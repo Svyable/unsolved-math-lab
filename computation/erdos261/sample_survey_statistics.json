@@ -1,0 +1,48 @@
+{
+  "survey_summary": {
+    "range": "1..500",
+    "all_solved": true,
+    "max_terms_needed": 6092,
+    "elapsed_s": 25.281
+  },
+  "borwein_loring_in_range": [
+    {
+      "M": 3,
+      "n": 4,
+      "k": 2
+    },
+    {
+      "M": 4,
+      "n": 11,
+      "k": 3
+    },
+    {
+      "M": 5,
+      "n": 26,
+      "k": 4
+    },
+    {
+      "M": 6,
+      "n": 57,
+      "k": 5
+    },
+    {
+      "M": 7,
+      "n": 120,
+      "k": 6
+    },
+    {
+      "M": 8,
+      "n": 247,
+      "k": 7
+    }
+  ],
+  "stats_n1_to_100": {
+    "min_k": 1,
+    "max_k": 6092,
+    "avg_k": 272.6,
+    "min_a_max": 2,
+    "max_a_max": 12230,
+    "avg_a_max": 599.3
+  }
+}
