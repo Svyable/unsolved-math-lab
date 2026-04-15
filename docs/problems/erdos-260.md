@@ -5,7 +5,7 @@
 - Source: [Erdős Problems #260](https://www.erdosproblems.com/260)
 - Canonical statement source: [LaTeX source for #260](https://www.erdosproblems.com/latex/260)
 - Status: open
-- Area: number theory, irrationality, sparse binary-type series
+- Area: number theory, irrationality, sparse weighted binary series
 - Last updated in this repo: 2026-04-14
 
 ## Statement
@@ -15,28 +15,51 @@ Let \(a_1<a_2<\cdots\) be an increasing sequence such that \(a_n/n\to\infty\). I
 \]
 irrational? ([LaTeX source for #260](https://www.erdosproblems.com/latex/260))
 
-## What is known
-Erdős proved the irrationality under either of two stronger assumptions: \(a_{n+1}-a_n\to\infty\) or \(a_n\gg n\sqrt{\log n\log\log n}\). ([LaTeX source for #260](https://www.erdosproblems.com/latex/260))
+## Confirmed facts
+Erdős proved irrationality under each of the stronger assumptions \(a_{n+1}-a_n\to\infty\) and \(a_n\gg n\sqrt{\log n\log\log n}\). ([LaTeX source for #260](https://www.erdosproblems.com/latex/260))
 
-Erdős later stated that he believed the full \(a_n/n\to\infty\) hypothesis should still imply irrationality, but that his proof broke down there. ([Erdős 1988 survey](https://www.renyi.hu/~p_erdos/1988-22.pdf))
+Erdős later wrote that he believed the full hypothesis \(a_n/n\to\infty\) should still imply irrationality, but that his proof broke down there, and he also remarked that a rational example with \(\limsup(a_{n+1}-a_n)=\infty\) was probably possible. ([Erdős 1988 survey](https://www.renyi.hu/~p_erdos/1988-22.pdf))
 
-The stronger-condition literature and nearby modern papers do not settle the full problem. In particular, recent work on sparse irrationality criteria and related Erdős irrationality problems does not cover the full \(a_n/n\to\infty\) range required here. ([arXiv:2601.20743](https://arxiv.org/abs/2601.20743)) ([arXiv:2406.17593](https://arxiv.org/pdf/2406.17593)) ([arXiv:2601.21442](https://arxiv.org/abs/2601.21442))
+Recent adjacent papers do not settle the full problem. The 2026 Kaneko–Suzuki–Tachiya criterion is relevant only under an additional weighted-mass condition, while the nearby 2024 and 2026 papers of Kovač–Tao and Barreto–Kang–Kim–Kovač–Zhang treat structurally different series. ([Kaneko–Suzuki–Tachiya 2026 PDF](https://arxiv.org/pdf/2601.20743)) ([Kovač–Tao 2024 PDF](https://arxiv.org/pdf/2406.17593)) ([Barreto–Kang–Kim–Kovač–Zhang 2026](https://arxiv.org/abs/2601.21442))
 
-## Important cautions
-Badea's Brun-style criterion is a useful nearby irrationality tool for series of the form \(\sum b_n/a_n\), but it does not directly apply here because the denominators in Problem 260 are \(2^{a_n}\), not \(a_n\) themselves. ([Glasgow Mathematical Journal](https://www.cambridge.org/core/journals/glasgow-mathematical-journal/article/irrationality-of-certain-infinite-series/F61CA06EF543DADB8F3970EF30D9B5CC))
+## Rigorous reductions
+Let \(A(x)=\#\{n:a_n\le x\}\). Then
+\[
+\frac{a_n}{n}\to\infty \quad\Longleftrightarrow\quad A(x)=o(x).
+\]
+So Problem 260 can be read as a weighted sparse-support irrationality problem for \(\sum m\mathbf 1_A(m)/2^m\). This equivalence is proved in the referee enhancement note from this sprint and is consistent with the canonical formulation. ([LaTeX source for #260](https://www.erdosproblems.com/latex/260))
 
-Erdős and Graham speculated that the much weaker condition \(\limsup (a_{n+1}-a_n)=\infty\) is probably not sufficient, but no counterexample is recorded on the canonical problem page. ([LaTeX source for #260](https://www.erdosproblems.com/latex/260))
+Defining \(c(m)=m\mathbf 1_A(m)\), the series becomes \(\sum c(m)/2^m\). The Kaneko–Suzuki–Tachiya theorem applies whenever there exists a sequence \(x_j\to\infty\) such that
+\[
+\sum_{a_n<x_j} a_n = O(x_j)
+\quad\text{and}\quad
+A(x_j)=o(x_j).
+\]
+This gives an exact route by which the 2026 sparse-power-series framework can prove irrationality for special families, but not yet for the full hypothesis of Problem 260. ([Kaneko–Suzuki–Tachiya 2026 PDF](https://arxiv.org/pdf/2601.20743))
 
-## Working interpretation
-This problem is a zero-density support irrationality question for the weighted binary series \(\sum a_n 2^{-a_n}\). The challenge is that zero density alone does not force long enough gaps often enough for the classic tail-estimate contradiction to work. ([Erdős 1988 survey](https://www.renyi.hu/~p_erdos/1988-22.pdf))
+## Referee-strengthened propositions
+There exists a strictly increasing sequence with \(a_n/n\to\infty\), infinitely many gap-1 steps, and also \(\limsup(a_{n+1}-a_n)=\infty\). One explicit example is obtained by taking the union of blocks \([k^3,k^3+k]\cap\mathbb N\). This shows zero density alone does not force a tail geometry suitable for the classic truncation argument. This proposition was derived in the referee enhancement note for this repo sprint.
 
-## Attack directions
-- Gap-refinement program: try to show zero density guarantees enough exceptionally good truncation points for an Erdős-style contradiction. ([Erdős 1988 survey](https://www.renyi.hu/~p_erdos/1988-22.pdf))
-- Sparse-power-series program: test whether the Kaneko–Suzuki–Tachiya framework can be extended from sublinear cumulative weights to the weighted support sizes appearing here. ([arXiv:2601.20743](https://arxiv.org/abs/2601.20743))
-- Counterexample program: search for rational constructions with sparse but carefully engineered support, motivated by Erdős–Graham’s speculation that some weaker gap conditions may fail. ([LaTeX source for #260](https://www.erdosproblems.com/latex/260))
+If
+\[
+\limsup_{n\to\infty}\frac{a_{n+1}-a_n}{\log_2(a_{n+1}+1)}>1,
+\]
+then \(\sum a_n/2^{a_n}\) is irrational. The proof is a direct tail estimate after clearing denominators: for infinitely many \(N\), the rescaled tail becomes a positive integer strictly between 0 and 1. This proposition was derived in the referee enhancement note for this repo sprint.
+
+In particular, the easier sufficient condition
+\[
+a_{n+1}-a_n-\log_2(a_{n+1}+1)\to\infty
+\]
+also implies irrationality. This is weaker than Erdős’s published diverging-gap theorem but is fully explicit and easy to verify in examples.
+
+## What remains open
+No fully checkable proof of the full problem was obtained in this sprint, and the repo should continue to treat the statement under the bare hypothesis \(a_n/n\to\infty\) as open. ([LaTeX source for #260](https://www.erdosproblems.com/latex/260)) ([Erdős 1988 survey](https://www.renyi.hu/~p_erdos/1988-22.pdf))
+
+The key obstruction is that zero density can coexist with infinitely many tiny gaps, so existing tail-based methods and current sparse-power-series criteria do not automatically close the problem. ([Kaneko–Suzuki–Tachiya 2026 PDF](https://arxiv.org/pdf/2601.20743))
 
 ## Repo status
 - canonical statement recovered
-- literature status checked
-- no full resolution found
-- research memo: `research/260/2026-04-14-research-memo.md`
+- theorem-level literature checked
+- referee corrections applied
+- new partial propositions recorded
+- no full resolution claimed

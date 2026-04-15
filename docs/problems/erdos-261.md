@@ -4,7 +4,7 @@
 - Problem ID: 261
 - Source: [Erdős Problems #261](https://www.erdosproblems.com/261)
 - Status: partially solved, with major open subquestions
-- Area: number theory, binary representations, Diophantine equations
+- Area: number theory, weighted binary representations, Diophantine equations
 - Last updated in this repo: 2026-04-14
 
 ## Statement
@@ -18,35 +18,51 @@ x=\sum_{k=1}^{\infty}\frac{a_k}{2^{a_k}}
 \]
 has at least \(2^{\aleph_0}\) solutions? ([Erdős Problems #261](https://www.erdosproblems.com/261))
 
-## What is solved
-The first question has a yes answer. Borwein and Loring proved an explicit infinite family: for every \(M>2\), setting \(n=2^M-M-1\) gives a valid representation, so infinitely many such \(n\) exist. ([Borwein–Loring 1990 PDF](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf))
+## Confirmed facts
+Question A is solved affirmatively. For every integer \(M\ge 3\), setting \(n=2^M-M-1\) gives the exact identity
+\[
+\frac{n}{2^n}=\sum_{j=1}^{M-1}\frac{n+j}{2^{n+j}},
+\]
+so infinitely many such \(n\) exist. ([Borwein–Loring 1990](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf))
 
-Tengely, Ulas, and Zygadło proved that for fixed \(k\), only finitely many solutions exist, established the bound \(n\le 2^{k+1}-k-2\), enumerated all solutions for \(k\le 8\), and verified computationally that every \(n\le 10^4\) has a representation. ([arXiv:2008.01501](https://arxiv.org/abs/2008.01501))
+For fixed \(k\), Tengely, Ulas, and Zygadło proved that every \(k\)-term solution satisfies \(n\le 2^{k+1}-k-2\), hence only finitely many solutions exist for each fixed \(k\). They also proved the structural constraints \(n+1\le a_1\le n+3\), \(2^{a_k-a_{k-1}}\mid a_k\), and, more generally, if \(n\ge 2^{j+1}-j\) with \(1\le j<k\), then \(a_i=n+i\) for \(1\le i\le j\). ([Tengely–Ulas–Zygadło 2020](https://arxiv.org/abs/2008.01501))
 
-They also constructed an infinite set of \(k\) values for which the equation has at least five distinct solutions, and produced infinitely many rationals with at least nine representations. ([arXiv:2008.01501](https://arxiv.org/abs/2008.01501))
+They completely enumerated all solutions for \(2\le k\le 8\), verified computationally that every \(2\le n\le 10^4\) has a representation, constructed infinitely many \(k\) with at least five solutions, and produced infinitely many rationals with at least nine representations. ([Tengely–Ulas–Zygadło 2020](https://arxiv.org/abs/2008.01501))
+
+Borwein and Loring also proved that rational nonterminating representations satisfy a logarithmic upper-gap restriction, while a dense set of irrationals has uncountably many representations. ([Borwein–Loring 1990](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf))
+
+## Referee-strengthened propositions
+Assume
+\[
+\frac{n}{2^n}=\sum_{i=1}^k\frac{a_i}{2^{a_i}},\qquad a_1<\cdots<a_k,
+\]
+and that \(a_i=n+i\) for \(1\le i\le k-1\). Then the last term must satisfy
+\[
+\frac{a_k}{2^{a_k}}=\frac{n+k+1-2^k}{2^{n+k-1}}.
+\]
+Equivalently, if \(d=a_k-(n+k-1)\ge 1\), then
+\[
+(2^d-1)(n+k+1-2^k)=2^k+d-2.
+\]
+This exact tail identity was derived in the referee enhancement note for this sprint.
+
+If a \(k\)-term solution exists and \(n\ge 2^k-k\), then necessarily
+\[
+n=2^{k+1}-k-2,
+\qquad
+ a_i=n+i\quad (1\le i\le k).
+\]
+So throughout the whole range \(n\ge 2^k-k\), the only possible \(k\)-term solution is the Borwein–Loring family. This rigidity proposition combines the Tengely–Ulas–Zygadło forced-prefix theorem with the exact tail identity derived in the referee note. ([Tengely–Ulas–Zygadło 2020](https://arxiv.org/abs/2008.01501)) ([Borwein–Loring 1990](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf))
 
 ## What remains open
-It is still open whether every positive integer \(n\) has such a representation. ([Erdős Problems #261](https://www.erdosproblems.com/261)) ([arXiv:2008.01501](https://arxiv.org/abs/2008.01501))
+It remains open whether every positive integer \(n\) has such a representation. The current safe formulation is that this is known computationally for \(n\le 10^4\), but not proved in general. ([Erdős Problems #261](https://www.erdosproblems.com/261)) ([Tengely–Ulas–Zygadło 2020](https://arxiv.org/abs/2008.01501))
 
-It is also still open whether some rational \(x\) has uncountably many representations of the form \(\sum a_k/2^{a_k}\). ([Erdős Problems #261](https://www.erdosproblems.com/261)) ([Borwein–Loring 1990 PDF](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf))
+It also remains open whether some rational \(x\) has at least \(2^{\aleph_0}\) representations of the form \(x=\sum a_k/2^{a_k}\). Borwein–Loring’s classical work discusses weaker rational multiplicity questions and proves continuum multiplicity only for a dense set of irrational targets, not for any rational one. ([Erdős Problems #261](https://www.erdosproblems.com/261)) ([Borwein–Loring 1990](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf))
 
-Borwein and Loring showed a dense set of irrationals with uncountably many representations, but that does not resolve the rational case because rational representations satisfy strong logarithmic gap restrictions. ([Borwein–Loring 1990 PDF](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf))
-
-## Structural insight
-Question 261 splits naturally into three layers:
-- existence for infinitely many \(n\), already solved
-- existence for every \(n\), still open
-- extreme multiplicity for rational targets, still open
-
-This makes 261 a good benchmark problem for a frontier-math pipeline because it contains one settled subproblem, one computation-supported conjectural zone, and one representation-theoretic extremal question. ([Erdős Problems #261](https://www.erdosproblems.com/261)) ([arXiv:2008.01501](https://arxiv.org/abs/2008.01501)) ([Borwein–Loring 1990 PDF](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf))
-
-## Attack directions
-- dynamics of the Borwein–Loring greedy process and Conjecture 1
-- extension of the \(n\le 10^4\) verification to much larger ranges with structural logging
-- study of rational multi-representation obstructions under the logarithmic gap law
+Borwein–Loring Conjecture 1 and Tengely–Ulas–Zygadło’s later conjectures remain open, so the repo should not upgrade any “all \(n\)” or large-multiplicity rational claim beyond conjectural status. ([Borwein–Loring 1990](http://www.cecm.sfu.ca/~pborwein/PAPERS/P46.pdf)) ([Tengely–Ulas–Zygadło 2020](https://arxiv.org/abs/2008.01501))
 
 ## Repo status
-- canonical statement recovered
-- theorem status separated by subquestion
-- main literature traced to 1990 and 2020
-- research memo: `research/261/2026-04-14-research-memo.md`
+- solved infinite-family formula corrected
+- theorem-level facts separated from heuristic commentary
+- new rigidity proposition recorded
+- open parts explicitly preserved as open
