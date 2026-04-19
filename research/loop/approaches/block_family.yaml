@@ -1,0 +1,46 @@
+name: "block_family_irrationality"
+description: "Prove irrationality for block union sequences with controlled gap lengths"
+target_problem: 260
+priority: 1
+
+success_criteria:
+  - "Prove irrationality lemma for A = U_j [j^3, j^3 + floor(c*log j)]"
+  - "Derive sharp threshold condition on block length"
+
+context_sources:
+  - "../../docs/problems/erdos-260.md"
+  - "../lamport-proof.md"
+  - "../../research/260/2026-04-14-referee-enhancement.md"
+
+prompt_template: |
+  ## Task: Prove irrationality for block family
+
+  You are working on Erdős Problem 260: determine if sum a_n/2^{a_n} is irrational
+  when a_n/n → ∞.
+
+  ### Context from Research Notes
+  ${{context}}
+
+  ### Reference: Lamport Proof Standards
+  ${{lamport_reference}}
+
+  ### Specific Goal
+  Focus on block union families of the form:
+  A = ∪_j [N_j, N_j + L_j]
+
+  where N_j grows rapidly (e.g., N_j = j^3) and L_j is relatively small.
+
+  The referee enhancement note shows that block unions with large gaps
+  and unit gaps inside blocks are the natural adversarial model.
+
+  ### Your Task
+  1. Analyze the case L_j = floor(c * log j) for various c
+  2. Try to prove irrationality for sufficiently small c
+  3. If you find a counterexample (rational sum), describe it explicitly
+
+  ### Output Format
+  Follow Lamport's structured proof style:
+  - State the lemma clearly
+  - Prove it with hierarchical structure
+  - Name each assertion
+  - Cite previous results explicitly

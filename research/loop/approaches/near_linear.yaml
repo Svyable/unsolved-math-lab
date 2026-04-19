@@ -1,0 +1,36 @@
+name: "near_linear_irrationality"
+description: "Prove irrationality for near-linear growth sequences"
+target_problem: 260
+priority: 2
+
+success_criteria:
+  - "Analyze a_n = floor(n log n)"
+  - "Analyze a_n = floor(n log log n)"
+
+context_sources:
+  - "../../docs/problems/erdos-260.md"
+  - "../lamport-proof.md"
+
+prompt_template: |
+  ## Task: Analyze near-linear families for Problem 260
+
+  You are working on Erdős Problem 260.
+
+  ### Context
+  ${{context}}
+
+  ### Reference: Lamport Proof Standards
+  ${{lamport_reference}}
+
+  ### Specific Goal
+  These are the "honest frontier" families that satisfy a_n/n → ∞
+  with weakest possible superlinearity.
+
+  ### Your Task
+  1. Compute growth rates: a_n = floor(n log n), floor(n log log n)
+  2. Check if current theorems apply (super-log-gap criterion, Kaneko-Suzuki-Tachiya)
+  3. Try to extend the current criteria to handle these cases
+  4. Record what new condition would be needed
+
+  ### Output Format
+  Structured analysis with named propositions.

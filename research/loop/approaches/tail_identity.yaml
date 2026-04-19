@@ -1,0 +1,42 @@
+name: "multi_tail_rigidity"
+description: "Extend exact tail identity to multiple non-consecutive terms"
+target_problem: 261
+priority: 1
+
+success_criteria:
+  - "Derive exact two-tail identity"
+  - "Classify solutions for k=9,10"
+
+context_sources:
+  - "../../docs/problems/erdos-261.md"
+  - "../lamport-proof.md"
+  - "../../research/261/2026-04-14-referee-enhancement.md"
+
+prompt_template: |
+  ## Task: Extend tail identity for Problem 261
+
+  You are working on Erdős Problem 261: binary representations
+  n/2^n = sum a_k/2^{a_k}.
+
+  ### Context
+  ${{context}}
+
+  ### Reference: Lamport Proof Standards
+  ${{lamport_reference}}
+
+  ### Specific Goal
+  The referee enhancement derives an exact identity when the first k-1
+  terms are consecutive (a_i = n+i for 1≤i≤k-1).
+
+  Extend this to the case where we have r trailing terms that may not
+  be consecutive. Specifically, derive the exact equation when:
+  - a_i = n+i for 1 ≤ i ≤ k-r (forced prefix)
+  - a_{k-r+1}, ..., a_k are arbitrary with gaps
+
+  ### Your Task
+  1. Derive the generalized tail identity
+  2. Use it to classify solutions for k=9, k=10
+  3. Compare with Tengely-Ulas-Zygadlo's forced-prefix theorem
+
+  ### Output Format
+  Follow Lamport's structured proof style with hierarchical assertions.

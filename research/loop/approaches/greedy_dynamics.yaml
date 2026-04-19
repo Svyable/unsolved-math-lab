@@ -1,0 +1,38 @@
+name: "greedy_dynamics_termination"
+description: "Find invariant for greedy algorithm termination"
+target_problem: 261
+priority: 2
+
+success_criteria:
+  - "Find monotone quantity for greedy dynamics"
+  - "Prove termination for one infinite class"
+
+context_sources:
+  - "../../docs/problems/erdos-261.md"
+  - "../lamport-proof.md"
+
+prompt_template: |
+  ## Task: Analyze greedy dynamics for Problem 261
+
+  You are working on Erdős Problem 261, specifically the greedy algorithm
+  that searches for representations n/2^n = sum a_k/2^{a_k}.
+
+  ### Context
+  ${{context}}
+
+  ### Reference: Lamport Proof Standards
+  ${{lamport_reference}}
+
+  ### Specific Goal
+  The Borwein-Loring algorithm uses greedy selection. We need to find
+  a monotone invariant or congruence condition that proves termination
+  for a nontrivial infinite class.
+
+  ### Your Task
+  1. Analyze the greedy process for small n (compute examples)
+  2. Look for patterns in successful/unsuccessful cases
+  3. Try to prove termination for n = 2^M - M - 1 (the known infinite family)
+  4. If you find an invariant, state it as a lemma
+
+  ### Output Format
+  Structured proof with named assertions following Lamport.

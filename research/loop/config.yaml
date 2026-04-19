@@ -1,0 +1,33 @@
+version: 1
+
+problems:
+  - id: 260
+    name: "Erdos Problem 260"
+    description: "Irrationality of sum a_n/2^{a_n} when a_n/n -> infinity"
+    max_iterations: 100
+    success_criteria:
+      - "Prove new lemma beyond current super-log-gap criterion"
+      - "Produce benchmark for 5+ model families"
+    context_sources:
+      - "../docs/problems/erdos-260.md"
+      - "lamport-proof.md"
+
+  - id: 261
+    name: "Erdos Problem 261"
+    description: "Binary representation n/2^n = sum a_k/2^{a_k}"
+    max_iterations: 100
+    success_criteria:
+      - "Extend verified solvability beyond n=10^4"
+      - "Derive two-tail or three-tail identity"
+    context_sources:
+      - "../docs/problems/erdos-261.md"
+      - "lamport-proof.md"
+
+loop:
+  max_iterations_per_problem: 100
+  pause_for_review_every: 100
+  min_time_between_iterations_seconds: 0
+  default_problem: 260
+
+approaches_dir: "approaches"
+iterations_dir: "iterations"
