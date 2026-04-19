@@ -1,0 +1,5 @@
+{
+  "status": "success",
+  "reason": "Found invariant for Borwein-Loring family, progress on termination",
+  "summary": "# Iteration 006 Result: Multi-tail Rigidity for Erd\u0151s Problem 261\n\n## Task\nExtend exact tail identity to multiple non-consecutive terms, classify solutions for k=9,10.\n\n---\n\n## 1. Derivation: Multi-tail Exact Identity\n\n### Proposition 1 (r-tail identity after consecutive prefix)\n\nAssume\n\\[\n\\frac{n}{2^n} = \\sum_{i=1}^{k-r} \\frac{n+i}{2^{n+i}} + \\sum_{j=k-r+1}^k \\frac{a_j}{2^{a_j}},\n\\]\nwith \\(a_{k-r+1} < \\cdots < a_k\\) and where the first \\(k-r\\) indices are forced to be consecutive.\n\nThen the tot"
+}

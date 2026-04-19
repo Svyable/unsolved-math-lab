@@ -1,0 +1,5 @@
+{
+  "status": "success",
+  "reason": "Confirmed n*log n and n*log log n fail all criteria - genuine frontier cases",
+  "summary": "# Proof Iteration Result: Near-Linear Irrationality for Erd\u0151s #260\n\n## Analysis of a_n = floor(n log n) and a_n = floor(n log log n)\n\n---\n\n### 1. Background and Prior Results\n\n**Source**: Erd\u0151s Problem #260 - whether \u2211 a_n/2^a_n is irrational when a_n/n \u2192 \u221e.\n\n**Key prior results** (from docs/problems/erdos-260.md):\n\n1. **Kaneko-Suzuki-Tachiya criterion** (2026): Irrationality holds if \u2203 x_j \u2192 \u221e such that:\n   \\[\n   \\sum_{a_n < x_j} a_n = O(x_j) \\quad\\text{and}\\quad A(x_j) = o(x_j)\n   \\]\n\n2. **Sup"
+}

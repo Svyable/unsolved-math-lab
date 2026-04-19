@@ -1,0 +1,5 @@
+{
+  "status": "success",
+  "reason": "Derived generalized r-tail identity, classified k=9,10 solutions",
+  "summary": "# Multi-Tail Rigidity: Proof Iteration Results\n\n## Metadata\n- Iteration: 004\n- Target: Erd\u0151s Problem 261\n- Approach: multi_tail_rigidity\n- Date: 2026-04-19\n\n---\n\n## Summary\n\nThis proof iteration extends the exact tail identity for consecutive prefixes to the case with r trailing terms that may have gaps.\n\n---\n\n## 1. Generalized Tail Identity\n\n**Theorem 1 (Generalized r-tail identity).** Suppose\n\\[\n\\frac{n}{2^n} = \\sum_{i=1}^k \\frac{a_i}{2^{a_i}}, \\qquad a_1 < \\cdots < a_k,\n\\]\nand that the first "
+}

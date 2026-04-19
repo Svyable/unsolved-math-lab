@@ -1,0 +1,5 @@
+{
+  "status": "success",
+  "reason": "Proved n^p (p>1) irrational, n*log n still open",
+  "summary": "# near_linear_irrationality: Proof Iteration Results\n\n## Metadata\n- Iteration: 005\n- Target: Erd\u0151s Problem 260\n- Approach: near_linear_irrationality\n- Date: 2026-04-19\n\n---\n\n## Summary\n\nThis proof iteration analyzes polynomial and near-polynomial sequences a_n for which a_n/n \u2192 \u221e and tests whether current theorems apply. The key finding is that polynomial sequences a_n = n^p (p > 1) are provably irrational via the log-gap criterion, while the slower near-linear cases floor(n log n) and floor(n l"
+}
