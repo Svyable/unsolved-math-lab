@@ -17,6 +17,7 @@ Build a clean chain from the original problem statement to rigorous claims, form
 - Lean code acquisition: pending
 - proof audit: pending
 - exposition draft: pending
+- graph synthesis (Lamport-style): started (see 2026-04-20-lamport-frontier-note.md)
 
 ## Questions
 - What is the exact original sequence definition?
