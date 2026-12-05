@@ -1,0 +1,64 @@
+{
+  "dual_f_vector": [
+    120,
+    720,
+    1200,
+    600
+  ],
+  "colors_and_graph_sha256": "52c07c7c0464e7bb11de3470700344bb8ac42c0c7df83bb4df366a22d230c0a6",
+  "b1_character_histogram": {
+    "0": 112,
+    "1": 5,
+    "4": 4,
+    "5": 6
+  },
+  "b1_by_deck_character": [
+    16,
+    15,
+    15,
+    3,
+    1,
+    0,
+    0,
+    1
+  ],
+  "chi_by_deck_character": [
+    36,
+    36,
+    36,
+    196,
+    116,
+    236,
+    236,
+    196
+  ],
+  "b2_by_deck_character": [
+    66,
+    66,
+    66,
+    202,
+    118,
+    236,
+    236,
+    198
+  ],
+  "b1_cover": 51,
+  "b1_intermediate": 49,
+  "b1_product": 16,
+  "euler_cover": 1088,
+  "b2_cover": 1188,
+  "b2_invariant": 400,
+  "b2_anti_invariant": 788,
+  "signatures_under_final_involution": [
+    [
+      200,
+      200
+    ],
+    [
+      394,
+      394
+    ]
+  ],
+  "minimum_facet_types_to_disconnect_chamber_graph": 30,
+  "disconnecting_character_witness": 1
+}
