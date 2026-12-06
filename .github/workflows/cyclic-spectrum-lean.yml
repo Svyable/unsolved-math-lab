@@ -2,12 +2,12 @@ name: Cyclic spectrum Lean certificate
 on:
   pull_request:
     paths:
-      - 'formalization/lean/CyclicSpectrumCertificate.lean'
+      - 'formalization/lean/CyclicSpectrum*.lean'
       - '.github/workflows/cyclic-spectrum-lean.yml'
   push:
     branches: ['research/formal-cyclic-spectrum-paper']
     paths:
-      - 'formalization/lean/CyclicSpectrumCertificate.lean'
+      - 'formalization/lean/CyclicSpectrum*.lean'
       - '.github/workflows/cyclic-spectrum-lean.yml'
   workflow_dispatch:
 permissions:
@@ -29,6 +29,7 @@ jobs:
           set -o pipefail
           lean --version
           lean formalization/lean/CyclicSpectrumCertificate.lean | tee lean-audit.txt
+          lean formalization/lean/CyclicSpectrumAlgebra.lean | tee -a lean-audit.txt
           if grep -Eq 'sorryAx|declaration uses .sorry.|depends on axioms:.*(sorryAx|ofReduceBool|ofReduceNat)' lean-audit.txt; then
             echo "Unaccepted proof assumption"
             exit 1
