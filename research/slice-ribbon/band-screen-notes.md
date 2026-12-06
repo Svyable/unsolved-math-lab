@@ -48,6 +48,12 @@ homology dimension of the double branched cover. This gives an exact
 multi-band filter to add before investing in stronger unlink recognition;
 it was not used to prune this run.
 
+## Seeded global follow-up
+
+The 61 shortest-path, zero-linking, Fox-compatible first outputs for 18nh_00000601 also received global simplification. None reduced to the unlink; the smallest residual had 17 crossings. Replay:
+
+    PYTHONHASHSEED=0 python global_followup.py 18nh_00000601.json | diff -u expected-18-global.json -
+
 ## Results and related proofs
 
 - 18nh_00000601: 128,595 first-stage simple-generator outputs and 26,003 second-stage outputs; no crossingless unlink found. After linking and five Fox screens, 2,143 first outputs were inconclusive.
