@@ -1,0 +1,17 @@
+# Physics Counterexample Bench
+
+Keep mathematical countermodels here before widening their interpretation. Record the exact claim, admissible models, a replayable witness, prior work, and what the witness does not establish.
+
+## QN-01: Proper marginals do not certify a global noise bound
+
+**Calibration case, not a novelty claim.** Let n ≥ 2 and 0 ≤ p ≤ 1/2. A stochastic Pauli-X channel applies X on the sites marked by an n-bit random error string E. Suppose every proper marginal of E is jointly independent Bernoulli(p). This does not imply that the probability of flipping every site is at most p^n. Among all such error laws the exact range is [0, p^(n−1)].
+
+**Proof.** Let Q be the product Bernoulli(p) law and P any qualifying law. For every pair of cube vertices differing in one bit, the respective differences P−Q sum to zero by the delete-one marginal condition. The cube is connected, so P(x) = Q(x) + t (−1)^(n−|x|), where t = P(11…1) − p^n. Conversely this perturbation preserves every proper marginal and normalization. For p ≤ 1/2 the product masses decrease with Hamming weight. On the plus class the smallest mass is p^n (at weight n); on the minus class it is p^(n−1)(1−p) (at weight n−1). Thus −p^n ≤ t ≤ p^(n−1)(1−p), and every value in this interval is attained. The endpoint p=0 is the point mass at zero.
+
+Each endpoint defines a physical completely positive trace-preserving channel as a classical mixture of tensor products of Pauli X and identity. At n=4 and p=0.01 the same proper marginals allow either zero full flips or probability 10^−6, as opposed to the product prediction 10^−8. A local-stochastic assumption of rate p bounds the chance that the error support contains S by p^|S| for *all* sets S. The upper endpoint violates precisely the full-set condition, so this is not a contradiction of a fault-tolerance theorem that assumes that condition. An all-site flip is not asserted to be a logical failure of a general code, and this construction makes no empirical noise claim.
+
+**Replay:** `node check.mjs`. Exact BigInt arithmetic checks normalization, nonnegativity, every delete-one marginal, both endpoints, and infeasibility one count beyond each endpoint for n=2–9 and four rates. The symbolic proof proves the general statement; the finite replay is a regression check.
+
+**Prior context:** [Aliferis and Preskill, local stochastic noise](https://arxiv.org/abs/0810.4953) defines the fault-path condition. [Fontana and Semeraro, multivariate Bernoulli laws with specified moments](https://www.sciencedirect.com/science/article/pii/S0047259X18300241) supplies the general prior context for marginal-versus-higher-order bounds.
+
+**Next target:** For a specific repetition-code decoder and matched k-site calibration data, bound the actual decoder failure probability, not just a full flip. Use finite linear programming only to find candidate extremizers; promote a result only with an exact primal and dual certificate or a closed-form proof and prior-art check. No experimental or publication claim.
