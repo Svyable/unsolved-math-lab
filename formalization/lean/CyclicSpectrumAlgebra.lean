@@ -1,0 +1,270 @@
+import Lean
+
+/-!
+# Normal intersection and finite interpolation
+An elementary abstract group proof, using explicit group operations and laws.
+No custom axioms are declared. Simplicity and noncommutativity are hypotheses,
+not proofs about a particular alternating group. This isolates the algebraic
+mechanism used in the cyclic-spectrum manuscript.
+-/
+
+namespace CyclicSpectrumAlgebra
+
+structure Ops (G : Type) where
+  e : G
+  mul : G → G → G
+  inv : G → G
+  assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
+  one_mul : ∀ a, mul e a = a
+  mul_one : ∀ a, mul a e = a
+  inv_mul : ∀ a, mul (inv a) a = e
+  mul_inv : ∀ a, mul a (inv a) = e
+
+def conj {G : Type} (g : Ops G) (a b : G) : G :=
+  g.mul (g.mul a b) (g.inv a)
+
+def comm {G : Type} (g : Ops G) (a b : G) : G :=
+  g.mul (conj g a b) (g.inv b)
+
+structure Normal {G : Type} (g : Ops G) (P : G → Prop) : Prop where
+  one_mem : P g.e
+  mul_mem : ∀ a b, P a → P b → P (g.mul a b)
+  inv_mem : ∀ a, P a → P (g.inv a)
+  conj_mem : ∀ a b, P b → P (conj g a b)
+
+structure Hom {G Q : Type} (g : Ops G) (q : Ops Q) where
+  f : G → Q
+  map_one : f g.e = q.e
+  map_mul : ∀ a b, f (g.mul a b) = q.mul (f a) (f b)
+  map_inv : ∀ a, f (g.inv a) = q.inv (f a)
+
+def Simple {Q : Type} (q : Ops Q) : Prop :=
+  ∀ P : Q → Prop, Normal q P → (∃ a, P a ∧ a ≠ q.e) → ∀ a, P a
+
+def SurjOn {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) (P : G → Prop) : Prop :=
+  ∀ y, ∃ x, P x ∧ f.f x = y
+
+theorem inv_one {G : Type} (g : Ops G) : g.inv g.e = g.e := by
+  calc
+    g.inv g.e = g.mul g.e (g.inv g.e) := (g.one_mul _).symm
+    _ = g.e := g.mul_inv _
+
+theorem map_conj {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) (a b : G) :
+    f.f (conj g a b) = conj q (f.f a) (f.f b) := by
+  simp only [conj, f.map_mul, f.map_inv]
+
+theorem map_comm {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) (a b : G) :
+    f.f (comm g a b) = comm q (f.f a) (f.f b) := by
+  simp only [comm, f.map_mul, map_conj, f.map_inv]
+
+theorem inter_normal {G : Type} {g : Ops G} {P R : G → Prop}
+    (hp : Normal g P) (hr : Normal g R) :
+    Normal g (fun a => P a ∧ R a) := by
+  constructor
+  · exact ⟨hp.one_mem, hr.one_mem⟩
+  · intro a b ha hb
+    exact ⟨hp.mul_mem a b ha.1 hb.1, hr.mul_mem a b ha.2 hb.2⟩
+  · intro a ha
+    exact ⟨hp.inv_mem a ha.1, hr.inv_mem a ha.2⟩
+  · intro a b hb
+    exact ⟨hp.conj_mem a b hb.1, hr.conj_mem a b hb.2⟩
+
+theorem kernel_normal {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) : Normal g (fun a => f.f a = q.e) := by
+  constructor
+  · exact f.map_one
+  · intro a b ha hb
+    change f.f (g.mul a b) = q.e
+    rw [f.map_mul, ha, hb, q.mul_one]
+  · intro a ha
+    change f.f (g.inv a) = q.e
+    rw [f.map_inv, ha, inv_one]
+  · intro a b hb
+    change f.f (conj g a b) = q.e
+    rw [map_conj, hb]
+    unfold conj
+    rw [q.mul_one, q.mul_inv]
+
+theorem image_normal {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) (hs : ∀ y, ∃ x, f.f x = y)
+    {P : G → Prop} (hp : Normal g P) :
+    Normal q (fun y => ∃ x, P x ∧ f.f x = y) := by
+  constructor
+  · exact ⟨g.e, hp.one_mem, f.map_one⟩
+  · intro a b ha hb
+    obtain ⟨x, hx, ex⟩ := ha
+    obtain ⟨y, hy, ey⟩ := hb
+    exact ⟨g.mul x y, hp.mul_mem x y hx hy, by rw [f.map_mul, ex, ey]⟩
+  · intro a ha
+    obtain ⟨x, hx, ex⟩ := ha
+    exact ⟨g.inv x, hp.inv_mem x hx, by rw [f.map_inv, ex]⟩
+  · intro a b hb
+    obtain ⟨x, ex⟩ := hs a
+    obtain ⟨y, hy, ey⟩ := hb
+    exact ⟨conj g x y, hp.conj_mem x y hy, by rw [map_conj, ex, ey]⟩
+
+theorem comm_mem_inter {G : Type} {g : Ops G} {P R : G → Prop}
+    (hp : Normal g P) (hr : Normal g R) (a b : G)
+    (ha : P a) (hb : R b) : P (comm g a b) ∧ R (comm g a b) := by
+  constructor
+  · have h := hp.mul_mem a (conj g b (g.inv a)) ha
+        (hp.conj_mem b (g.inv a) (hp.inv_mem a ha))
+    unfold comm conj at *
+    rw [g.assoc a b (g.inv a), g.assoc a (g.mul b (g.inv a)) (g.inv b)]
+    exact h
+  · exact hr.mul_mem (conj g a b) (g.inv b) (hr.conj_mem a b hb) (hr.inv_mem b hb)
+
+theorem comm_ne_one {G : Type} (g : Ops G) (a b : G)
+    (h : g.mul a b ≠ g.mul b a) : comm g a b ≠ g.e := by
+  intro he
+  have h1 : g.mul (comm g a b) b = g.mul (g.mul a b) (g.inv a) := by
+    unfold comm conj
+    rw [g.assoc (g.mul (g.mul a b) (g.inv a)) (g.inv b) b, g.inv_mul, g.mul_one]
+  have h2 : g.mul (g.mul (comm g a b) b) a = g.mul a b := by
+    rw [h1, g.assoc (g.mul a b) (g.inv a) a, g.inv_mul, g.mul_one]
+  rw [he, g.one_mul] at h2
+  exact h h2.symm
+
+/-- A nontrivial normal image in a simple target is the entire target. -/
+theorem normal_surj {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) (hs : ∀ y, ∃ x, f.f x = y) (simple : Simple q)
+    {P : G → Prop} (hp : Normal g P)
+    (hne : ∃ x, P x ∧ f.f x ≠ q.e) : SurjOn f P := by
+  obtain ⟨x, hx, hfx⟩ := hne
+  exact simple _ (image_normal f hs hp) ⟨f.f x, ⟨x, hx, rfl⟩, hfx⟩
+
+/-- The intersection of two normal subgroups surjecting onto a nonabelian
+simple group still surjects onto it. No finiteness assumption is needed. -/
+theorem inter_surj {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) (simple : Simple q)
+    (nonab : ∃ a b, q.mul a b ≠ q.mul b a)
+    {P R : G → Prop} (hp : Normal g P) (hr : Normal g R)
+    (sp : SurjOn f P) (sr : SurjOn f R) :
+    SurjOn f (fun a => P a ∧ R a) := by
+  obtain ⟨u, v, huv⟩ := nonab
+  obtain ⟨a, ha, ea⟩ := sp u
+  obtain ⟨b, hb, eb⟩ := sr v
+  apply normal_surj f (fun y => by obtain ⟨z, _, hz⟩ := sp y; exact ⟨z, hz⟩)
+      simple (inter_normal hp hr)
+  refine ⟨comm g a b, comm_mem_inter hp hr a b ha hb, ?_⟩
+  rw [map_comm, ea, eb]
+  exact comm_ne_one q u v huv
+
+/-- Any normal subgroup containing the commutators surjects onto a
+nonabelian simple quotient. This handles the derived subgroup constraint. -/
+theorem commutators_surj {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) (hs : ∀ y, ∃ x, f.f x = y)
+    (simple : Simple q) (nonab : ∃ a b, q.mul a b ≠ q.mul b a)
+    {P : G → Prop} (hp : Normal g P) (hc : ∀ a b, P (comm g a b)) :
+    SurjOn f P := by
+  obtain ⟨u, v, huv⟩ := nonab
+  obtain ⟨a, ea⟩ := hs u
+  obtain ⟨b, eb⟩ := hs v
+  apply normal_surj f hs simple hp
+  refine ⟨comm g a b, hc a b, ?_⟩
+  rw [map_comm, ea, eb]
+  exact comm_ne_one q u v huv
+
+def restricted {G Q I : Type} {g : Ops G} {q : Ops Q}
+    (f : I → Hom g q) (P : G → Prop) : List I → G → Prop
+  | [], a => P a
+  | j :: js, a => (f j).f a = q.e ∧ restricted f P js a
+
+theorem restricted_normal {G Q I : Type} {g : Ops G} {q : Ops Q}
+    (f : I → Hom g q) {P : G → Prop} (hp : Normal g P)
+    (js : List I) : Normal g (restricted f P js) := by
+  induction js with
+  | nil => exact hp
+  | cons j js ih => exact inter_normal (kernel_normal (f j)) ih
+
+theorem restricted_spec {G Q I : Type} {g : Ops G} {q : Ops Q}
+    (f : I → Hom g q) (P : G → Prop) (js : List I) (a : G) :
+    restricted f P js a ↔ P a ∧ ∀ j ∈ js, (f j).f a = q.e := by
+  induction js with
+  | nil => simp [restricted]
+  | cons j js ih =>
+    simp only [restricted, ih, List.mem_cons]
+    constructor
+    · intro h
+      refine ⟨h.2.1, ?_⟩
+      intro i hi
+      cases hi with
+      | inl he => rw [he]; exact h.1
+      | inr hm => exact h.2.2 i hm
+    · intro h
+      exact ⟨h.2 j (Or.inl rfl), h.1, fun i hi => h.2 i (Or.inr hi)⟩
+
+theorem isolate {G Q I : Type} {g : Ops G} {q : Ops Q}
+    (f : I → Hom g q) (simple : Simple q)
+    (nonab : ∃ a b, q.mul a b ≠ q.mul b a)
+    {P : G → Prop} (hp : Normal g P)
+    (sp : ∀ i, SurjOn (f i) P)
+    (separate : ∀ i j, i ≠ j → ∃ a, (f j).f a = q.e ∧ (f i).f a ≠ q.e)
+    (i : I) (js : List I) (havoid : i ∉ js) :
+    SurjOn (f i) (restricted f P js) := by
+  induction js with
+  | nil => exact sp i
+  | cons j js ih =>
+    have hij : i ≠ j := fun he => havoid (List.mem_cons.mpr (Or.inl he))
+    have hn : i ∉ js := fun hm => havoid (List.mem_cons.mpr (Or.inr hm))
+    have sk : SurjOn (f i) (fun a => (f j).f a = q.e) :=
+      normal_surj (f i) (fun y => by obtain ⟨z, _, hz⟩ := sp i y; exact ⟨z, hz⟩)
+        simple (kernel_normal (f j)) (separate i j hij)
+    exact inter_surj (f i) simple nonab (kernel_normal (f j))
+      (restricted_normal f hp js) sk (ih hn)
+
+/-- Simultaneous interpolation on an arbitrary finite list of coordinates,
+inside any normal subgroup mapping onto every simple target. The separation
+hypothesis is a concrete kernel witness for each ordered pair of coordinates. -/
+theorem interpolate {G Q I : Type} [DecidableEq I] {g : Ops G} {q : Ops Q}
+    (f : I → Hom g q) (simple : Simple q)
+    (nonab : ∃ a b, q.mul a b ≠ q.mul b a)
+    {P : G → Prop} (hp : Normal g P)
+    (sp : ∀ i, SurjOn (f i) P)
+    (separate : ∀ i j, i ≠ j → ∃ a, (f j).f a = q.e ∧ (f i).f a ≠ q.e)
+    (target : I → Q) (js : List I) :
+    ∃ a, P a ∧ ∀ j ∈ js, (f j).f a = target j := by
+  induction js with
+  | nil => exact ⟨g.e, hp.one_mem, by simp⟩
+  | cons i js ih =>
+    obtain ⟨a, ha, ea⟩ := ih
+    by_cases h : i ∈ js
+    · refine ⟨a, ha, ?_⟩
+      intro j hj
+      rcases List.mem_cons.mp hj with he | hm
+      · rw [he]; exact ea i h
+      · exact ea j hm
+    · obtain ⟨b, hb, eb⟩ := isolate f simple nonab hp sp separate i js h
+        (q.mul (q.inv ((f i).f a)) (target i))
+      have spec := (restricted_spec f P js b).mp hb
+      refine ⟨g.mul a b, hp.mul_mem a b ha spec.1, ?_⟩
+      intro j hj
+      rcases List.mem_cons.mp hj with he | hm
+      · subst j
+        rw [(f i).map_mul, eb, ← q.assoc, q.mul_inv, q.one_mul]
+      · rw [(f j).map_mul, ea j hm, spec.2 j hm, q.mul_one]
+
+/-- The word-interpolation specialization: the normal subgroup can be the
+derived subgroup, or any normal subgroup containing all commutators. -/
+theorem interpolate_commutators {G Q I : Type} [DecidableEq I]
+    {g : Ops G} {q : Ops Q}
+    (f : I → Hom g q) (simple : Simple q)
+    (nonab : ∃ a b, q.mul a b ≠ q.mul b a)
+    {P : G → Prop} (hp : Normal g P) (hc : ∀ a b, P (comm g a b))
+    (hs : ∀ i y, ∃ x, (f i).f x = y)
+    (separate : ∀ i j, i ≠ j → ∃ a, (f j).f a = q.e ∧ (f i).f a ≠ q.e)
+    (target : I → Q) (js : List I) :
+    ∃ a, P a ∧ ∀ j ∈ js, (f j).f a = target j :=
+  interpolate f simple nonab hp
+    (fun i => commutators_surj (f i) (hs i) simple nonab hp hc) separate target js
+
+#print axioms inter_surj
+#print axioms commutators_surj
+#print axioms isolate
+#print axioms interpolate
+#print axioms interpolate_commutators
+
+end CyclicSpectrumAlgebra
