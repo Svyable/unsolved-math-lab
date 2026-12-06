@@ -11,6 +11,7 @@ Replay from this directory with Python 3.12:
     python -m pip install snappy==3.3.2 spherogram==2.4.1 networkx==3.7
     python band_screen.py 18nh_00000601.json --encounters 4 | diff -u expected-18-simple.json -
     python band_screen.py 18nh_00000601.json --paths shortest --encounters 4 --second-budget 10 | diff -u expected-18-shortest.json -
+    python band_screen.py gst-figure2.json --paths shortest --encounters 4 --second-budget 0 | diff -u expected-gst-shortest.json -
 
 The first replay considers the Spherogram simple-path generator with ≤4
 interior encounters and ≤2 half-twists. Counts are generator outputs,
@@ -46,3 +47,9 @@ linear relation on a common vector space. Fox nullity is one plus first
 homology dimension of the double branched cover. This gives an exact
 multi-band filter to add before investing in stronger unlink recognition;
 it was not used to prune this run.
+
+## Results and related proofs
+
+- 18nh_00000601: 128,595 first-stage simple-generator outputs and 26,003 second-stage outputs; no crossingless unlink found. After linking and five Fox screens, 2,143 first outputs were inconclusive.
+- GST Figure 2: 39,157 shortest-generator first-stage outputs; 1,141 survived linking and the five Fox screens. No crossingless unlink; this run did not try a second band.
+- Separate kernel-checked strategy regressions: [1168/1218 block-size boundary](https://github.com/Svyable/erdos-1168/pull/5) and [514(ii)/1115 length conventions](https://github.com/Svyable/erdos-514/pull/25). Neither asserts a new solution to the underlying conjecture.
