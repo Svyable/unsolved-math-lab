@@ -119,3 +119,8 @@ This note uses a different finite certificate to address **every** rank-four
 colour subgroup, not just the composite deck action. The result is for
 internal review; no priority, referee approval, or unrestricted
 symplecticity claim is made.
+
+## Follow-up
+
+[The two rank-three quotients](RANK3-QUOTIENTS.md) records the exact branch and
+singularity counts and the reduction to the smaller smooth quotient.
