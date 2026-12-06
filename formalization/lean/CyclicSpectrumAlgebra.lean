@@ -267,4 +267,225 @@ theorem interpolate_commutators {G Q I : Type} [DecidableEq I]
 #print axioms interpolate
 #print axioms interpolate_commutators
 
+
+/-! ## Heterogeneous simple targets and arbitrary finite normal constraints -/
+
+theorem mul_inv_eq_one_of_eq {G : Type} (g : Ops G) {a b : G}
+    (h : a = b) : g.mul a (g.inv b) = g.e := by
+  rw [h, g.mul_inv]
+
+theorem eq_of_mul_inv_eq_one {G : Type} (g : Ops G) {a b : G}
+    (h : g.mul a (g.inv b) = g.e) : a = b := by
+  calc
+    a = g.mul a g.e := (g.mul_one a).symm
+    _ = g.mul a (g.mul (g.inv b) b) := by rw [g.inv_mul]
+    _ = g.mul (g.mul a (g.inv b)) b := (g.assoc _ _ _).symm
+    _ = b := by rw [h, g.one_mul]
+
+/-- Distinct kernels of epimorphisms to simple groups are incomparable.
+The targets need not be isomorphic or finite. -/
+theorem separator_of_distinct_kernels {G Q R : Type}
+    {g : Ops G} {q : Ops Q} {r : Ops R}
+    (f : Hom g q) (h : Hom g r)
+    (sf : ∀ y, ∃ a, f.f a = y)
+    (sh : ∀ y, ∃ a, h.f a = y)
+    (simpleR : Simple r)
+    (nontrivialQ : ∃ y, y ≠ q.e)
+    (different : ¬ ∀ a, f.f a = q.e ↔ h.f a = r.e) :
+    ∃ a, h.f a = r.e ∧ f.f a ≠ q.e := by
+  classical
+  by_contra hn
+  have included : ∀ a, h.f a = r.e → f.f a = q.e := by
+    intro a ha
+    by_contra hfa
+    exact hn ⟨a, ha, hfa⟩
+  have witness : ∃ a, f.f a = q.e ∧ h.f a ≠ r.e := by
+    by_contra hw
+    apply different
+    intro a
+    constructor
+    · intro ha
+      by_contra hha
+      exact hw ⟨a, ha, hha⟩
+    · exact included a
+  have sr : SurjOn h (fun a => f.f a = q.e) :=
+    normal_surj h sh simpleR (kernel_normal f) witness
+  obtain ⟨y, hy⟩ := nontrivialQ
+  obtain ⟨a, ea⟩ := sf y
+  obtain ⟨b, fb, hb⟩ := sr (h.f a)
+  have hz : h.f (g.mul a (g.inv b)) = r.e := by
+    rw [h.map_mul, h.map_inv, hb, r.mul_inv]
+  have fz := included (g.mul a (g.inv b)) hz
+  rw [f.map_mul, f.map_inv, fb, inv_one, q.mul_one, ea] at fz
+  exact hy fz
+
+def heteroRestricted {G I : Type} {Q : I → Type}
+    {g : Ops G} {q : (i : I) → Ops (Q i)}
+    (f : (i : I) → Hom g (q i)) (P : G → Prop) : List I → G → Prop
+  | [], a => P a
+  | j :: js, a => (f j).f a = (q j).e ∧ heteroRestricted f P js a
+
+theorem heteroRestricted_normal {G I : Type} {Q : I → Type}
+    {g : Ops G} {q : (i : I) → Ops (Q i)}
+    (f : (i : I) → Hom g (q i)) {P : G → Prop}
+    (hp : Normal g P) (js : List I) :
+    Normal g (heteroRestricted f P js) := by
+  induction js with
+  | nil => exact hp
+  | cons j js ih => exact inter_normal (kernel_normal (f j)) ih
+
+theorem heteroRestricted_spec {G I : Type} {Q : I → Type}
+    {g : Ops G} {q : (i : I) → Ops (Q i)}
+    (f : (i : I) → Hom g (q i)) (P : G → Prop) (js : List I) (a : G) :
+    heteroRestricted f P js a ↔ P a ∧ ∀ j ∈ js, (f j).f a = (q j).e := by
+  induction js with
+  | nil => simp [heteroRestricted]
+  | cons j js ih =>
+    simp only [heteroRestricted, ih, List.mem_cons]
+    constructor
+    · intro h
+      refine ⟨h.2.1, ?_⟩
+      intro i hi
+      cases hi with
+      | inl he => subst i; exact h.1
+      | inr hm => exact h.2.2 i hm
+    · intro h
+      exact ⟨h.2 j (Or.inl rfl), h.1, fun i hi => h.2 i (Or.inr hi)⟩
+
+theorem hetero_isolate {G I : Type} {Q : I → Type}
+    {g : Ops G} {q : (i : I) → Ops (Q i)}
+    (f : (i : I) → Hom g (q i))
+    (simple : ∀ i, Simple (q i))
+    (nonab : ∀ i, ∃ a b, (q i).mul a b ≠ (q i).mul b a)
+    {P : G → Prop} (hp : Normal g P)
+    (sp : ∀ i, SurjOn (f i) P)
+    (separate : ∀ i j, i ≠ j → ∃ a, (f j).f a = (q j).e ∧ (f i).f a ≠ (q i).e)
+    (i : I) (js : List I) (havoid : i ∉ js) :
+    SurjOn (f i) (heteroRestricted f P js) := by
+  induction js with
+  | nil => exact sp i
+  | cons j js ih =>
+    have hij : i ≠ j := fun he => havoid (List.mem_cons.mpr (Or.inl he))
+    have hn : i ∉ js := fun hm => havoid (List.mem_cons.mpr (Or.inr hm))
+    have sk : SurjOn (f i) (fun a => (f j).f a = (q j).e) :=
+      normal_surj (f i) (fun y => by obtain ⟨z, _, hz⟩ := sp i y; exact ⟨z, hz⟩)
+        (simple i) (kernel_normal (f j)) (separate i j hij)
+    exact inter_surj (f i) (simple i) (nonab i) (kernel_normal (f j))
+      (heteroRestricted_normal f hp js) sk (ih hn)
+
+theorem hetero_interpolate {G I : Type} [DecidableEq I] {Q : I → Type}
+    {g : Ops G} {q : (i : I) → Ops (Q i)}
+    (f : (i : I) → Hom g (q i))
+    (simple : ∀ i, Simple (q i))
+    (nonab : ∀ i, ∃ a b, (q i).mul a b ≠ (q i).mul b a)
+    {P : G → Prop} (hp : Normal g P)
+    (sp : ∀ i, SurjOn (f i) P)
+    (separate : ∀ i j, i ≠ j → ∃ a, (f j).f a = (q j).e ∧ (f i).f a ≠ (q i).e)
+    (target : (i : I) → Q i) (js : List I) :
+    ∃ a, P a ∧ ∀ j ∈ js, (f j).f a = target j := by
+  induction js with
+  | nil => exact ⟨g.e, hp.one_mem, by simp⟩
+  | cons i js ih =>
+    obtain ⟨a, ha, ea⟩ := ih
+    by_cases h : i ∈ js
+    · refine ⟨a, ha, ?_⟩
+      intro j hj
+      rcases List.mem_cons.mp hj with he | hm
+      · subst j; exact ea i h
+      · exact ea j hm
+    · obtain ⟨b, hb, eb⟩ := hetero_isolate f simple nonab hp sp separate i js h
+        ((q i).mul ((q i).inv ((f i).f a)) (target i))
+      have spec := (heteroRestricted_spec f P js b).mp hb
+      refine ⟨g.mul a b, hp.mul_mem a b ha spec.1, ?_⟩
+      intro j hj
+      rcases List.mem_cons.mp hj with he | hm
+      · subst j
+        rw [(f i).map_mul, eb, ← (q i).assoc, (q i).mul_inv, (q i).one_mul]
+      · rw [(f j).map_mul, ea j hm, spec.2 j hm, (q j).mul_one]
+
+/-- A list of normal constraints, not necessarily kernels of simple targets. -/
+def constraints {G : Type} (P : G → Prop) : List (G → Prop) → G → Prop
+  | [], a => P a
+  | R :: rs, a => R a ∧ constraints P rs a
+
+theorem constraints_normal {G : Type} {g : Ops G} {P : G → Prop}
+    (hp : Normal g P) (rs : List (G → Prop))
+    (hr : ∀ R ∈ rs, Normal g R) : Normal g (constraints P rs) := by
+  induction rs with
+  | nil => exact hp
+  | cons R rs ih =>
+    exact inter_normal (hr R (List.mem_cons.mpr (Or.inl rfl)))
+      (ih (fun T ht => hr T (List.mem_cons.mpr (Or.inr ht))))
+
+theorem constraints_spec {G : Type} (P : G → Prop)
+    (rs : List (G → Prop)) (a : G) :
+    constraints P rs a ↔ P a ∧ ∀ R ∈ rs, R a := by
+  induction rs with
+  | nil => simp [constraints]
+  | cons R rs ih =>
+    simp only [constraints, ih, List.mem_cons]
+    constructor
+    · intro h
+      refine ⟨h.2.1, ?_⟩
+      intro T ht
+      rcases ht with he | hm
+      · subst T; exact h.1
+      · exact h.2.2 T hm
+    · intro h
+      exact ⟨h.2 R (Or.inl rfl), h.1, fun T ht => h.2 T (Or.inr ht)⟩
+
+theorem constraints_surj {G Q : Type} {g : Ops G} {q : Ops Q}
+    (f : Hom g q) (hs : ∀ y, ∃ x, f.f x = y)
+    (simple : Simple q) (nonab : ∃ a b, q.mul a b ≠ q.mul b a)
+    {P : G → Prop} (hp : Normal g P) (sp : SurjOn f P)
+    (rs : List (G → Prop))
+    (hr : ∀ R ∈ rs, Normal g R)
+    (hne : ∀ R ∈ rs, ∃ a, R a ∧ f.f a ≠ q.e) :
+    SurjOn f (constraints P rs) := by
+  induction rs with
+  | nil => exact sp
+  | cons R rs ih =>
+    have hR := hr R (List.mem_cons.mpr (Or.inl rfl))
+    have htail : ∀ T ∈ rs, Normal g T :=
+      fun T ht => hr T (List.mem_cons.mpr (Or.inr ht))
+    have sR := normal_surj f hs simple hR (hne R (List.mem_cons.mpr (Or.inl rfl)))
+    exact inter_surj f simple nonab hR (constraints_normal hp rs htail)
+      sR (ih htail (fun T ht => hne T (List.mem_cons.mpr (Or.inr ht))))
+
+/-- Heterogeneous interpolation in a normal subgroup containing all
+commutators, subject to finitely many additional normal constraints.
+Distinct kernels and nontrivial constraint images are sufficient. -/
+theorem constrained_interpolation {G I : Type} [DecidableEq I] {Q : I → Type}
+    {g : Ops G} {q : (i : I) → Ops (Q i)}
+    (f : (i : I) → Hom g (q i))
+    (simple : ∀ i, Simple (q i))
+    (nonab : ∀ i, ∃ a b, (q i).mul a b ≠ (q i).mul b a)
+    (nontrivial : ∀ i, ∃ y, y ≠ (q i).e)
+    (hs : ∀ i y, ∃ a, (f i).f a = y)
+    (different : ∀ i j, i ≠ j →
+      ¬ ∀ a, (f i).f a = (q i).e ↔ (f j).f a = (q j).e)
+    {P : G → Prop} (hp : Normal g P)
+    (hc : ∀ a b, P (comm g a b))
+    (rs : List (G → Prop)) (hr : ∀ R ∈ rs, Normal g R)
+    (hne : ∀ i R, R ∈ rs → ∃ a, R a ∧ (f i).f a ≠ (q i).e)
+    (target : (i : I) → Q i) (js : List I) :
+    ∃ a, P a ∧ (∀ R ∈ rs, R a) ∧ ∀ i ∈ js, (f i).f a = target i := by
+  have sp : ∀ i, SurjOn (f i) (constraints P rs) := fun i =>
+    constraints_surj (f i) (hs i) (simple i) (nonab i) hp
+      (commutators_surj (f i) (hs i) (simple i) (nonab i) hp hc)
+      rs hr (hne i)
+  have sep : ∀ i j, i ≠ j →
+      ∃ a, (f j).f a = (q j).e ∧ (f i).f a ≠ (q i).e := fun i j hij =>
+    separator_of_distinct_kernels (f i) (f j) (hs i) (hs j)
+      (simple j) (nontrivial i) (different i j hij)
+  obtain ⟨a, ha, ea⟩ := hetero_interpolate f simple nonab
+    (constraints_normal hp rs hr) sp sep target js
+  have spec := (constraints_spec P rs a).mp ha
+  exact ⟨a, spec.1, spec.2, ea⟩
+
+#print axioms separator_of_distinct_kernels
+#print axioms hetero_interpolate
+#print axioms constraints_surj
+#print axioms constrained_interpolation
+
 end CyclicSpectrumAlgebra
