@@ -6,13 +6,17 @@
     "first_fox_reject_5": 1659,
     "first_fox_reject_7": 125,
     "first_inconclusive": 1141,
-    "first_nonzero_linking": 32797
+    "first_nonzero_linking": 32797,
+    "second_bands": 66799,
+    "second_inconclusive": 7070,
+    "second_nonzero_linking": 59729,
+    "second_seeds": 10
   },
   "encounters": 4,
   "fixture": "GST Figure 2 band-sum of L_{3,1}",
   "one_band_unlinks": [],
   "paths": "shortest",
-  "second_budget": 0,
+  "second_budget": 10,
   "twists": 2,
   "two_band_unlinks": []
 }
