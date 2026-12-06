@@ -1,0 +1,23 @@
+HIT 138 E?zO n=6 rad=2 local=0 c4=1 path=5 tree=5 k=1 ham=0 ev=4 d2=1 minDeg=1 girth=4 centerEcc=2 md=2 uniqueAlpha=1 cover=2 fore=5 bip=6
+HIT 138 F?Beo n=7 rad=2 local=0 c4=1 path=5 tree=6 k=1 ham=0 ev=5 d2=1 minDeg=1 girth=4 centerEcc=2 md=2 uniqueAlpha=1 cover=3 fore=6 bip=7
+HIT 138 F?BvO n=7 rad=2 local=0 c4=1 path=5 tree=5 k=1 ham=0 ev=5 d2=1 minDeg=1 girth=4 centerEcc=2 md=2 uniqueAlpha=1 cover=3 fore=6 bip=7
+HIT 138 F?re_ n=7 rad=2 local=0 c4=1 path=5 tree=6 k=1 ham=1 ev=4 d2=1 minDeg=1 girth=4 centerEcc=2 md=2 uniqueAlpha=1 cover=1 fore=6 bip=7
+HIT 138 F?reo n=7 rad=2 local=0 c4=1 path=5 tree=5 k=1 ham=1 ev=5 d2=1 minDeg=1 girth=3 centerEcc=2 md=2 uniqueAlpha=1 cover=1 fore=5 bip=6
+order 2 1
+order 3 2
+order 4 6
+order 5 21
+order 6 112
+order 7 853
+order 8 11117
+order 9 261080
+total 40 0
+total 84 0
+total 133 0
+total 1330 0
+total 189 0
+total 199 0
+total 136 0
+total 138 610
+total 1382 0
+total 144 0
