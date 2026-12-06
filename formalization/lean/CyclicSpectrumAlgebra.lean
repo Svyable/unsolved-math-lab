@@ -492,4 +492,162 @@ theorem constrained_interpolation {G I : Type} [DecidableEq I] {Q : I → Type}
 #print axioms constraints_surj
 #print axioms constrained_interpolation
 
+
+/-! ## Equal kernels, isomorphisms and periodic-kernel witnesses
+
+These lemmas connect the hypotheses of constrained_interpolation to
+generating-tuple orbit separation and periodic identifications.
+-/
+
+theorem fiber_eq_iff_of_equal_kernels {G Q R : Type}
+    {g : Ops G} {q : Ops Q} {r : Ops R}
+    (f : Hom g q) (h : Hom g r)
+    (same : ∀ a, f.f a = q.e ↔ h.f a = r.e)
+    (a b : G) : f.f a = f.f b ↔ h.f a = h.f b := by
+  constructor
+  · intro e
+    have he : f.f (g.mul a (g.inv b)) = q.e := by
+      rw [f.map_mul, f.map_inv, e, q.mul_inv]
+    have hh := (same (g.mul a (g.inv b))).mp he
+    rw [h.map_mul, h.map_inv] at hh
+    exact eq_of_mul_inv_eq_one r hh
+  · intro e
+    have he : h.f (g.mul a (g.inv b)) = r.e := by
+      rw [h.map_mul, h.map_inv, e, r.mul_inv]
+    have hf := (same (g.mul a (g.inv b))).mpr he
+    rw [f.map_mul, f.map_inv] at hf
+    exact eq_of_mul_inv_eq_one q hf
+
+/-- Equal kernels of surjections induce a bijective homomorphism of targets
+which identifies the two evaluation maps. Neither simplicity nor finiteness
+is needed. -/
+theorem equal_kernels_target_iso {G Q R : Type}
+    {g : Ops G} {q : Ops Q} {r : Ops R}
+    (f : Hom g q) (h : Hom g r)
+    (sf : ∀ y, ∃ a, f.f a = y)
+    (sh : ∀ y, ∃ a, h.f a = y)
+    (same : ∀ a, f.f a = q.e ↔ h.f a = r.e) :
+    ∃ iso : Hom q r,
+      (∀ a b, iso.f a = iso.f b → a = b) ∧
+      (∀ y, ∃ x, iso.f x = y) ∧
+      (∀ a, iso.f (f.f a) = h.f a) := by
+  classical
+  let lift : Q → G := fun y => Classical.choose (sf y)
+  have hl : ∀ y, f.f (lift y) = y :=
+    fun y => Classical.choose_spec (sf y)
+  let phi : Q → R := fun y => h.f (lift y)
+  have factor : ∀ a, phi (f.f a) = h.f a := by
+    intro a
+    exact (fiber_eq_iff_of_equal_kernels f h same (lift (f.f a)) a).mp (hl (f.f a))
+  have one : phi q.e = r.e := by
+    calc
+      phi q.e = phi (f.f g.e) := by rw [f.map_one]
+      _ = h.f g.e := factor g.e
+      _ = r.e := h.map_one
+  have mul : ∀ a b, phi (q.mul a b) = r.mul (phi a) (phi b) := by
+    intro a b
+    calc
+      phi (q.mul a b) = phi (f.f (g.mul (lift a) (lift b))) := by
+        rw [f.map_mul, hl a, hl b]
+      _ = h.f (g.mul (lift a) (lift b)) := factor _
+      _ = r.mul (phi a) (phi b) := h.map_mul _ _
+  have inv : ∀ a, phi (q.inv a) = r.inv (phi a) := by
+    intro a
+    calc
+      phi (q.inv a) = phi (f.f (g.inv (lift a))) := by
+        rw [f.map_inv, hl a]
+      _ = h.f (g.inv (lift a)) := factor _
+      _ = r.inv (phi a) := h.map_inv _
+  refine ⟨⟨phi, one, mul, inv⟩, ?_, ?_, factor⟩
+  · intro a b e
+    change h.f (lift a) = h.f (lift b) at e
+    have he := (fiber_eq_iff_of_equal_kernels f h same (lift a) (lift b)).mpr e
+    rw [hl a, hl b] at he
+    exact he
+  · intro y
+    obtain ⟨a, ea⟩ := sh y
+    exact ⟨f.f a, (factor a).trans ea⟩
+
+/-- The contrapositive needed for tuple evaluations: if no target
+isomorphism carries all the indicated entries, the kernels are different.
+The generating property is expressed by surjectivity of the maps. -/
+theorem distinct_kernels_of_tuple_orbits {G Q R J : Type}
+    {g : Ops G} {q : Ops Q} {r : Ops R}
+    (f : Hom g q) (h : Hom g r)
+    (sf : ∀ y, ∃ a, f.f a = y)
+    (sh : ∀ y, ∃ a, h.f a = y)
+    (letters : J → G)
+    (noIso : ¬ ∃ iso : Hom q r,
+      (∀ a b, iso.f a = iso.f b → a = b) ∧
+      (∀ y, ∃ x, iso.f x = y) ∧
+      (∀ j, iso.f (f.f (letters j)) = h.f (letters j))) :
+    ¬ ∀ a, f.f a = q.e ↔ h.f a = r.e := by
+  intro same
+  obtain ⟨iso, inj, surj, fact⟩ := equal_kernels_target_iso f h sf sh same
+  exact noIso ⟨iso, inj, surj, fun j => fact (letters j)⟩
+
+/-- A pair of letters identified by a constraint map but distinguished by
+an evaluation map supplies a nonidentity image of the constraint kernel. -/
+theorem periodic_kernel_witness {G Q R : Type}
+    {g : Ops G} {q : Ops Q} {r : Ops R}
+    (f : Hom g q) (p : Hom g r) (a b : G)
+    (identified : p.f a = p.f b) (distinguished : f.f a ≠ f.f b) :
+    ∃ z, p.f z = r.e ∧ f.f z ≠ q.e := by
+  refine ⟨g.mul a (g.inv b), ?_, ?_⟩
+  · rw [p.map_mul, p.map_inv, identified, r.mul_inv]
+  · intro hz
+    rw [f.map_mul, f.map_inv] at hz
+    exact distinguished (eq_of_mul_inv_eq_one q hz)
+
+/-- A direct application of the periodic witness to a list of normal
+constraints. Here the maps identifying letters may have arbitrary targets. -/
+theorem periodic_constraints_interpolate {G I J T : Type} [DecidableEq I]
+    {Q : I → Type} {R : T → Type}
+    {g : Ops G} {q : (i : I) → Ops (Q i)} {r : (t : T) → Ops (R t)}
+    (f : (i : I) → Hom g (q i)) (p : (t : T) → Hom g (r t))
+    (letters : J → G)
+    (simple : ∀ i, Simple (q i))
+    (nonab : ∀ i, ∃ a b, (q i).mul a b ≠ (q i).mul b a)
+    (nontrivial : ∀ i, ∃ y, y ≠ (q i).e)
+    (hs : ∀ i y, ∃ a, (f i).f a = y)
+    (noIso : ∀ i j, i ≠ j → ¬ ∃ iso : Hom (q i) (q j),
+      (∀ a b, iso.f a = iso.f b → a = b) ∧
+      (∀ y, ∃ x, iso.f x = y) ∧
+      (∀ l, iso.f ((f i).f (letters l)) = (f j).f (letters l)))
+    {P : G → Prop} (hp : Normal g P)
+    (hc : ∀ a b, P (comm g a b))
+    (ts : List T)
+    (collision : ∀ i t, t ∈ ts → ∃ a b : J,
+      (p t).f (letters a) = (p t).f (letters b) ∧
+      (f i).f (letters a) ≠ (f i).f (letters b))
+    (target : (i : I) → Q i) (js : List I) :
+    ∃ a, P a ∧ (∀ t ∈ ts, (p t).f a = (r t).e) ∧
+      ∀ i ∈ js, (f i).f a = target i := by
+  let rs := ts.map (fun t => fun a => (p t).f a = (r t).e)
+  have normal : ∀ N ∈ rs, Normal g N := by
+    intro N hn
+    obtain ⟨t, _, eq⟩ := List.mem_map.mp hn
+    rw [← eq]
+    exact kernel_normal (p t)
+  have nonzero : ∀ i N, N ∈ rs → ∃ a, N a ∧ (f i).f a ≠ (q i).e := by
+    intro i N hn
+    obtain ⟨t, ht, eq⟩ := List.mem_map.mp hn
+    rw [← eq]
+    obtain ⟨a, b, ea, eb⟩ := collision i t ht
+    exact periodic_kernel_witness (f i) (p t) (letters a) (letters b) ea eb
+  have different : ∀ i j, i ≠ j →
+      ¬ ∀ a, (f i).f a = (q i).e ↔ (f j).f a = (q j).e :=
+    fun i j hij => distinct_kernels_of_tuple_orbits
+      (f i) (f j) (hs i) (hs j) letters (noIso i j hij)
+  obtain ⟨a, ha, hrs, htarget⟩ := constrained_interpolation
+    f simple nonab nontrivial hs different hp hc rs normal nonzero target js
+  refine ⟨a, ha, ?_, htarget⟩
+  intro t ht
+  exact hrs _ (List.mem_map.mpr ⟨t, ht, rfl⟩)
+
+#print axioms equal_kernels_target_iso
+#print axioms distinct_kernels_of_tuple_orbits
+#print axioms periodic_kernel_witness
+#print axioms periodic_constraints_interpolate
+
 end CyclicSpectrumAlgebra
