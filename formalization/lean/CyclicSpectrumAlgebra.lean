@@ -895,9 +895,13 @@ theorem reconstructed_relator {G J : Type} (g : Ops G)
 
 theorem right_cancel {G : Type} (g : Ops G) (a b c : G)
     (h : g.mul a c = g.mul b c) : a = b := by
-  have e := congrArg (fun x => g.mul x (g.inv c)) h
-  rw [g.assoc, g.mul_inv, g.mul_one, g.assoc, g.mul_inv, g.mul_one] at e
-  exact e
+  calc
+    a = g.mul a g.e := (g.mul_one a).symm
+    _ = g.mul a (g.mul c (g.inv c)) := by rw [g.mul_inv]
+    _ = g.mul (g.mul a c) (g.inv c) := (g.assoc _ _ _).symm
+    _ = g.mul (g.mul b c) (g.inv c) := by rw [h]
+    _ = g.mul b (g.mul c (g.inv c)) := g.assoc _ _ _
+    _ = b := by rw [g.mul_inv, g.mul_one]
 
 /-- Any constant nonidentity window violating the local relation is
 excluded, independent of the actual word. This is the algebraic input
@@ -908,9 +912,11 @@ theorem constant_window_forbidden {G J : Type} (g : Ops G)
     (rel : g.mul x (W.eval g b) = W.eval g a) :
     x = g.e := by
   have he := word_eval_congr g a b same W
-  exact right_cancel g x g.e (W.eval g b) (by
-    rw [g.one_mul, ← he]
-    exact rel)
+  apply right_cancel g x g.e (W.eval g b)
+  calc
+    g.mul x (W.eval g b) = W.eval g a := rel
+    _ = W.eval g b := he
+    _ = g.mul g.e (W.eval g b) := (g.one_mul _).symm
 
 #print axioms word_eval_natural
 #print axioms word_eval_reindex
