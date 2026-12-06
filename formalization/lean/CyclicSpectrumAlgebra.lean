@@ -294,18 +294,22 @@ theorem separator_of_distinct_kernels {G Q R : Type}
     (different : ¬ ∀ a, f.f a = q.e ↔ h.f a = r.e) :
     ∃ a, h.f a = r.e ∧ f.f a ≠ q.e := by
   classical
-  by_contra hn
+  apply Classical.byContradiction
+  intro hn
   have included : ∀ a, h.f a = r.e → f.f a = q.e := by
     intro a ha
-    by_contra hfa
+    apply Classical.byContradiction
+    intro hfa
     exact hn ⟨a, ha, hfa⟩
   have witness : ∃ a, f.f a = q.e ∧ h.f a ≠ r.e := by
-    by_contra hw
+    apply Classical.byContradiction
+    intro hw
     apply different
     intro a
     constructor
     · intro ha
-      by_contra hha
+      apply Classical.byContradiction
+      intro hha
       exact hw ⟨a, ha, hha⟩
     · exact included a
   have sr : SurjOn h (fun a => f.f a = q.e) :=
