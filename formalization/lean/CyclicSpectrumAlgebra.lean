@@ -928,4 +928,78 @@ theorem constant_window_forbidden {G J : Type} (g : Ops G)
 #print axioms reconstructed_relator
 #print axioms constant_window_forbidden
 
+
+/-! ## Direct marker collisions and trivial-window relations -/
+
+/-- The last identity-to-u difference of a marker differs from the
+difference t positions earlier, for every 0 < t < R. These are exactly the
+short-period collisions needed for the periodic-kernel witness theorem. -/
+theorem marker_breaks_short_period {G : Type} (g : Ops G)
+    (b : Nat → G) (p R k t : Nat) (u v : G)
+    (marker : MarkerAt g b p R u v) (hu : u ≠ g.e)
+    (ht : 0 < t) (htR : t < R) (inside : p+R+1 ≤ k) :
+    ∃ i j : Nat, i < k ∧ j < k ∧ j = i+t ∧
+      diff g b i = g.e ∧ diff g b j ≠ g.e := by
+  let j := p+R-1
+  let i := p+R-1-t
+  have hij : j = i+t := by dsimp [i,j]; omega
+  have hil : i < k := by dsimp [i]; omega
+  have hjl : j < k := by dsimp [j]; omega
+  have i0 : b i = g.e := by
+    have h1 : i = p+(R-1-t) := by dsimp [i]; omega
+    rw [h1]
+    exact marker.1 _ (by omega)
+  have i1 : b (i+1) = g.e := by
+    have h1 : i+1 = p+(R-t) := by dsimp [i]; omega
+    rw [h1]
+    exact marker.1 _ (by omega)
+  have j0 : b j = g.e := by
+    have h1 : j = p+(R-1) := by dsimp [j]; omega
+    rw [h1]
+    exact marker.1 _ (by omega)
+  have j1 : b (j+1) = u := by
+    have h1 : j+1 = p+R := by dsimp [j]; omega
+    rw [h1]
+    exact marker.2.1
+  refine ⟨i,j,hil,hjl,hij,?_,?_⟩
+  · apply (diff_eq_one_iff g b i).mpr
+    rw [i0,i1]
+  · intro h
+    have he := (diff_eq_one_iff g b j).mp h
+    rw [j0,j1] at he
+    exact hu he.symm
+
+/-- If a word evaluates to the identity on the two adjacent windows,
+a local cyclic relation forces its generator value to be the identity. -/
+theorem trivial_windows_kill_generator {G J : Type} (g : Ops G)
+    (W : Word J) (a b : J → G) (x : G)
+    (ha : W.eval g a = g.e) (hb : W.eval g b = g.e)
+    (rel : g.mul x (W.eval g b) = W.eval g a) :
+    x = g.e := by
+  rw [ha,hb,g.mul_one] at rel
+  exact rel
+
+/-- A periodic word that vanishes under residue identification kills every
+generator assignment satisfying the local relations. Here the periodic
+specialization is expressed by the same letter map for each of the two
+windows; there is no implicit assumption about a free-group presentation. -/
+theorem vanishing_reindex_kills_generator {G J T : Type}
+    (g : Ops G) (W : Word J) (p : J → T)
+    (a b : T → G) (x : G)
+    (ha : (W.reindex p).eval g a = g.e)
+    (hb : (W.reindex p).eval g b = g.e)
+    (rel : g.mul x (W.eval g (fun j => b (p j))) =
+      W.eval g (fun j => a (p j))) :
+    x = g.e := by
+  apply trivial_windows_kill_generator g W _ _ x
+  · rw [word_eval_reindex] at ha
+    exact ha
+  · rw [word_eval_reindex] at hb
+    exact hb
+  · exact rel
+
+#print axioms marker_breaks_short_period
+#print axioms trivial_windows_kill_generator
+#print axioms vanishing_reindex_kills_generator
+
 end CyclicSpectrumAlgebra
