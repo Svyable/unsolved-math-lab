@@ -14,3 +14,14 @@ jobs:
           test -f README.md
           test -f docs/problems/erdos-460.md
           test -f docs/problems/TEMPLATE.md
+
+  contribution-preflight:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test read-only readiness decisions (no credentials or network)
+        run: python3 -m unittest discover -s tests -p 'test_contribution_readiness.py'
