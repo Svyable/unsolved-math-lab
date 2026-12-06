@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "first_bands": 128595,
+    "first_fox_reject_3": 14145,
+    "first_fox_reject_5": 8995,
+    "first_fox_reject_7": 207,
+    "first_inconclusive": 2143,
+    "first_nonzero_linking": 103105,
+    "second_bands": 26003,
+    "second_inconclusive": 3259,
+    "second_nonzero_linking": 22744,
+    "second_seeds": 20
+  },
+  "encounters": 4,
+  "fixture": "18nh_00000601",
+  "one_band_unlinks": [],
+  "paths": "simple",
+  "second_budget": 20,
+  "twists": 2,
+  "two_band_unlinks": []
+}
