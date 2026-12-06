@@ -71,6 +71,8 @@ claim. The hand proof above supplies the graph argument, Python independently
 checks 192 finite instances, and Lean 4.35.0-rc2 checks the arithmetic interface
 with standard axioms. None of those Lean declarations claims the graph bridge.
 
+**Restriction that still cannot rescue the conjecture.** [The bipartite construction](HIGH-MIN-DEGREE.md) has arbitrarily large prescribed minimum degree and still forces both sharp constants, with either uniqueness flag. It is a separate hand proof with 24 exact finite replay checks.
+
 ## Other lanes: exact negative results and stops
 
 | Target | New search in this round | Result |
