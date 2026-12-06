@@ -1,0 +1,18 @@
+{
+  "counts": {
+    "first_bands": 39157,
+    "first_fox_reject_11": 1,
+    "first_fox_reject_3": 3434,
+    "first_fox_reject_5": 1659,
+    "first_fox_reject_7": 125,
+    "first_inconclusive": 1141,
+    "first_nonzero_linking": 32797
+  },
+  "encounters": 4,
+  "fixture": "GST Figure 2 band-sum of L_{3,1}",
+  "one_band_unlinks": [],
+  "paths": "shortest",
+  "second_budget": 0,
+  "twists": 2,
+  "two_band_unlinks": []
+}
