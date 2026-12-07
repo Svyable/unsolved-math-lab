@@ -1,0 +1,45 @@
+# NOT submission metadata. Review and fill required release fields before
+# renaming to formalization.yaml. No authorship/rights attestation made here.
+version: "v0.4"
+project:
+  name: "Cyclic-spectrum supporting algebra"
+  description: "Conditional interpolation, difference-window rigidity, and local relation identities supporting an exact-spectrum realization proof draft."
+  authors: [] # Human approval/attribution outstanding.
+  responsible_maintainers: [] # Human confirmation outstanding.
+  license: "UNCONFIRMED"
+classification:
+  arxiv: ["math.GR", "math.GT"]
+  msc2020: ["20F05", "57K45", "03B35"]
+sources:
+  - title: "CV-15 direct construction and parallel formalization record"
+    type: "web post"
+    id: "https://github.com/Svyable/unsolved-math/issues/29#issuecomment-7466218581"
+    relationship: "formalizes"
+  - title: "Images of word maps in finite simple groups"
+    authors: ["Alexander Lubotzky"]
+    id: "https://arxiv.org/abs/1211.6575"
+    relationship: "background"
+status:
+  scope: "Six conditional supporting declarations, not a formal proof of the main theorem. Free-group and finite simple-group instances, block recognition, cardinality, asymptotic bounds and topology omitted."
+  sorry_count: 0 # Source inspection of Solution; migrated build must confirm.
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6.2"]
+      framework: "ChatGPT with GitHub connector and Actions"
+      tool_setup: "AI-authored proof, pinned Lean CI; no independent human review"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "GitHub Actions"
+      prompting_notes: "Operator requested continuation, reductions, formalization and packaging."
+  spend_usd: "not tracked"
+  notes: "Human-directed research; same-agent proof development and audit."
+fidelity:
+  divergences: "Matches conditional support theorem types, not the manuscript's unconditional headline theorem."
+review:
+  status: "self-assessed; independent review pending"
+  reviewers: []
+  notes: "Prior 4.19.0 kernel audit is pinned. Modern toolchain and Comparator outcomes must be recorded separately."
