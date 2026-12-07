@@ -31,3 +31,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-06: exact minimax decoder transition
 
 [Full usual depolarizing-range minimax](QN-06-MINIMAX-TRANSITION.md): exact saddle-point solution for 0≤p≤3/4. Above p≈0.4313 the optimal universal decoder uses a specific randomized correction whose risk is constant over the entire compatible noise family.
+
+### QN-07: tie-breaking on the Steane code
+
+[Steane seventh-order minimax](QN-07-STEANE-TIES.md): iid-optimal random tie-breaking is exactly minimax at low rates with excess order p⁷, whereas a particular iid-optimal deterministic policy produces order p⁶ excess under the same observed data.
