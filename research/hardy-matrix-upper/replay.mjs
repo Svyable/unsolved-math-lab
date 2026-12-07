@@ -5,3 +5,4 @@ import "./dimension3.mjs";
 import "./dimension4.mjs";
 import "./dimension5.mjs";
 import "./stable-rank.mjs";
+import "./dimension6.mjs";
