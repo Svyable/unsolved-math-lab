@@ -21,7 +21,7 @@ Free nonzero orientation-preserving color elements: 15, 48, 63, 127. The maximal
 
 ## Prior exploratory findings to recover, not promote
 
-The earlier float-based experiment reported 640 orientable ridges, a ridge span rank of 350, 180 facet hypersurfaces with min b1=6, and branch-sign feasibility in a 158×200 relation model. Its solver output was checked against its integer matrix, but neither the rank nor the geometric relation model has independent validation. In particular, feasible signs are not a characteristic class, let alone a basic class or a symplectic form. Preserve these as replay targets only; the raw solver certificate is not embedded in this commit.
+The earlier float-based experiment reported 640 orientable ridges, a ridge span rank of 350, 180 facet hypersurfaces with min b1=6, and branch-sign feasibility in a 158×200 relation model. Its solver output was checked against its integer matrix, but neither the rank nor the geometric relation model has independent validation. In particular, feasible signs are not a characteristic class, let alone a basic class or a symplectic form. The raw solver archive is not embedded; its 200-sign witness is preserved in lb_branch_check.py, which reconstructs the 158 integer rows using the exact model and checks the witness without NumPy or a solver. Run python3 research/4d-topology/lb_branch_check.py.
 
 ## Next executable obligations
 
@@ -35,4 +35,4 @@ The earlier float-based experiment reported 640 orientable ridges, a ridge span 
 
 ## Formalization
 
-See formalization/lean/Topology4DArithmetic.lean for a deliberately small Lean candidate. It is **not compiled in this environment**, and assumes the finite color list rather than formalizing the geometric construction. No sorry/axiom intended. Kernel check and axiom audit remain open.
+See formalization/lean/Topology4DArithmetic.lean for a deliberately small Lean candidate. It is standalone Lean 4 (pinned v4.19.0), **not compiled in this environment**, and exhaustively checks the 32 subsets of the allowed finite color list rather than formalizing the geometric construction. No sorry/axiom intended. The CI workflow runs both Python replays and the Lean module, including its axiom audit. Kernel acceptance remains pending until CI reports success.
