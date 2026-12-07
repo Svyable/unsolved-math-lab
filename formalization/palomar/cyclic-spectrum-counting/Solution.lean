@@ -409,7 +409,7 @@ theorem representationOf_surjective {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin
   apply MonoidHom.range_eq_top.mp
   apply top_unique
   rw [← hg]
-  apply Subgroup.closure_le.mpr
+  apply (Subgroup.closure_le _).2
   rintro _ ⟨i,rfl⟩
   exact ⟨gen hn W i, representationOf_gen hn W a h i⟩
 
