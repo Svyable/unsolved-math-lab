@@ -39,3 +39,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-08: deterministic derandomization of the Steane minimax decoder
 
 [A deterministic rule over GF(8)](QN-08-STEANE-DETERMINISTIC.md) matches the randomized tie rule on every compatible law, so it avoids the bad lexicographic policy without needing randomness.
+
+### QN-09: unavoidable eighth-order penalty on the Shor code
+
+[Explicit 192-cube adversarial law](QN-09-SHOR-UNAVOIDABLE.md): unlike Steane and the five-qubit code, the nine-qubit Shor code has an unavoidable p⁸ penalty even with all proper marginals and the syndrome histogram fixed. An eighth-order excess remains under the known-law optimum.
