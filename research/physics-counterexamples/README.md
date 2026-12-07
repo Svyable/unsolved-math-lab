@@ -35,3 +35,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-07: tie-breaking on the Steane code
 
 [Steane seventh-order minimax](QN-07-STEANE-TIES.md): iid-optimal random tie-breaking is exactly minimax at low rates with excess order p⁷, whereas a particular iid-optimal deterministic policy produces order p⁶ excess under the same observed data.
+
+### QN-08: deterministic derandomization of the Steane minimax decoder
+
+[A deterministic rule over GF(8)](QN-08-STEANE-DETERMINISTIC.md) matches the randomized tie rule on every compatible law, so it avoids the bad lexicographic policy without needing randomness.
