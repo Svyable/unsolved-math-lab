@@ -19,3 +19,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-03: low-order calibration with fixed full syndrome histogram
 
 [Exact marginal LP and closed pairwise solution](QN-03-MARGINAL-LP.md): odd-order constraints are the only additional constraints, the pairwise model has a clipped minimax decoder, and its fixed-p error exponent is unchanged even though its exact finite risk is larger.
+
+### QN-04: every proper marginal can hide the entire logical Pauli
+
+[Affine logical-noise counterexample](QN-04-AFFINE-LOGICAL.md): four perfectly correctable laws on the five-qubit code match all proper marginals and the complete ideal syndrome distribution yet force 75% common minimax entanglement infidelity. A separate rare correlated-mixture model gives an exact small-error gap.
