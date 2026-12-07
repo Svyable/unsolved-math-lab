@@ -134,3 +134,5 @@ singularity counts and the reduction to the smaller smooth quotient.
 ### Purely branched quotient
 
 [Symplectic 32-chamber π-orbifold](PURE-BRANCH-SYMPLECTIC.md): the free involution on the published 64-chamber intermediate preserves a symplectic form constructed using invariant branch data. Quotient Euler characteristic is 152, and the hyperbolic metric has 100 disjoint singular surfaces. This does not construct a symplectic form on the genuine hyperbolic cover.
+
+[Exact rational branch adjunction](BRANCH-ADJUNCTION-CHARACTERS.md): rank-24 isotropic locus; precisely 16 orientations satisfy the full signed rational adjunction test, even with canonical square fixed. The integral and symplectic-realization questions remain.
