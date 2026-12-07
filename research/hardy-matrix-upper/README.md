@@ -1,6 +1,6 @@
 # Matrix Hardy upper inequality: exact rank compression
 
-**Latest result:** The full inequality is proved in [dimension three](DIMENSION-3.md) and [dimension four](DIMENSION-4.md) and [dimension five](DIMENSION-5.md) by exact continuous certification. Any counterexample in any dimension requires rank at least six on both sides.
+**Latest result:** The upper bound holds for stable rank at least six on the H₁ operand in every dimension, and three from dimension 120. All pairs in dimensions three through six are covered separately by exact continuous certificates.
 
 **Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. This note proves a sharp rank restriction and reduction, not a counterexample or a solution of the full target.
 
@@ -69,3 +69,7 @@ The numerical scout is intentionally separate.
 ### Gamma-envelope strengthening
 
 [The gamma lower envelope](GAMMA-ENVELOPE.md) improves the sufficient stable rank of the H₁ operand from 33 to 11 in every dimension, and to 10 from dimension 28 onward. Exact small certificates verify both thresholds.
+
+### Moment-refined stable rank
+
+[Moment-refined gamma comparison](MOMENT-REFINED-STABLE-RANK.md) proves stable rank six by a short uniform analytic argument, and stable ranks five, four and three at dimensions at least 9, 16 and 120 respectively. The exact rational replay checks the latter three certificates.

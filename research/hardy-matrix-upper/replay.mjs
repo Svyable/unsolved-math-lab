@@ -7,3 +7,4 @@ import "./dimension5.mjs";
 import "./stable-rank.mjs";
 import "./dimension6.mjs";
 import "./gamma-envelope.mjs";
+import "./moment-refined-stable-rank.mjs";
