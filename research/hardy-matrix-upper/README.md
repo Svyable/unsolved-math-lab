@@ -55,9 +55,13 @@ From the repository root, with Node.js 18 or later and no package install:
     node research/hardy-matrix-upper/replay.mjs
 
 This runs the rank arithmetic, repeated-value certificate, and full
-dimension-three through dimension-five certificates. The repository CI runs the same command.
+dimension-three through dimension-six certificates. The repository CI runs the same command.
 The numerical scout is intentionally separate.
 
 ### Dimension-free follow-up
 
 [Stable rank at least 33 on the H₁ operand](STABLE-RANK.md) suffices for the upper inequality at arbitrary matrix size. The result is analytic; the common replay also checks its exact constants and pointwise polynomial identity.
+
+### Dimension six
+
+[Exact dimension-six proof](DIMENSION-6.md) covers all real 6×6 pairs, forcing both ranks at least seven for any upper-side counterexample. The full replay takes several minutes.
