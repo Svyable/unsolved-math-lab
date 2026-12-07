@@ -47,3 +47,13 @@ To see this, use E Σ a_i U_i²=0 and E(Σ a_i U_i²)²=2μ(a²)/(n+2). Expandin
 ### Dimension-three follow-up
 
 [The full repeated-singular-value slice](AXISYMMETRIC-3.md) is now proved by a one-dimensional dual reduction and an exact continuous certificate. The all-distinct case was then covered by the [full dimension-three certificate](DIMENSION-3.md).
+
+### Repeat the proof check
+
+From the repository root, with Node.js 18 or later and no package install:
+
+    node research/hardy-matrix-upper/replay.mjs
+
+This runs the rank arithmetic, repeated-value certificate, and full
+dimension-three certificate. The repository CI runs the same command.
+The numerical scout is intentionally separate.
