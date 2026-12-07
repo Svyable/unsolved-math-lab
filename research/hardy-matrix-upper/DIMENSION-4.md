@@ -127,5 +127,5 @@ corner. With 24 series terms the replay covers the rest with 4,183
 certified cubes and 5,389 distinct vertices, at depth at most six.
 Repeating with 48 terms independently gives coverage with 2,994
 cubes and 3,781 vertices. This is a covering proof, not an
-inference from sampled matrices. The first unresolved dimension
-for the upper inequality is now five.
+inference from sampled matrices. The [dimension-five follow-up](DIMENSION-5.md)
+uses a higher-dimensional version of the same covering argument.
