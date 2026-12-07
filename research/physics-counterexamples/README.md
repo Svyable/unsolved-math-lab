@@ -15,3 +15,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 **Prior context:** [Aliferis and Preskill, local stochastic noise](https://arxiv.org/abs/0810.4953) defines the fault-path condition. [Fontana and Semeraro, multivariate Bernoulli laws with specified moments](https://www.sciencedirect.com/science/article/pii/S0047259X18300241) supplies the general prior context for marginal-versus-higher-order bounds.
 
 **Next target:** For a specific repetition-code decoder and matched k-site calibration data, bound the actual decoder failure probability, not just a full flip. Use finite linear programming only to find candidate extremizers; promote a result only with an exact primal and dual certificate or a closed-form proof and prior-art check. No experimental or publication claim.
+
+### QN-03: low-order calibration with fixed full syndrome histogram
+
+[Exact marginal LP and closed pairwise solution](QN-03-MARGINAL-LP.md): odd-order constraints are the only additional constraints, the pairwise model has a clipped minimax decoder, and its fixed-p error exponent is unchanged even though its exact finite risk is larger.
