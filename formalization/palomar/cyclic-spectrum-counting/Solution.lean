@@ -233,4 +233,190 @@ theorem hom_count_forbidden_block_bound {k n : ℕ} (hn : 0 < n)
 #print axioms hom_count_block_bound
 #print axioms hom_count_forbidden_block_bound
 
+
+/-! ## Closing relation and standard presentation bridges -/
+
+def orderedProd {Q : Type} [Group Q] (a : ℕ → Q) : ℕ → Q
+  | 0 => 1
+  | m+1 => orderedProd a m * a m
+
+theorem orderedProd_telescopes {Q : Type} [Group Q] (a v : ℕ → Q) (m : ℕ)
+    (h : ∀ i < m, a i * v (i+1) = v i) :
+    orderedProd a m * v m = v 0 := by
+  induction m with
+  | zero => simp [orderedProd]
+  | succ m ih =>
+    change (orderedProd a m * a m) * v (m+1) = v 0
+    rw [mul_assoc, h m (by omega)]
+    exact ih (fun i hi => h i (by omega))
+
+theorem orderedProd_congr {Q : Type} [Group Q] (a b : ℕ → Q) (m : ℕ)
+    (h : ∀ i < m, a i = b i) :
+    orderedProd a m = orderedProd b m := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    change orderedProd a m * a m = orderedProd b m * b m
+    rw [ih (fun i hi => h i (by omega)), h m (by omega)]
+
+theorem eval_product_one {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin k))
+    {Q : Type} [Group Q] (f : CGroup hn W →* Q) :
+    orderedProd (fun i => f (gen hn W (atIndex hn i))) n = 1 := by
+  let v := fun i : ℕ => FreeGroup.lift
+    (fun j : Fin k => f (gen hn W (atIndex hn (i+j.val)))) W
+  have h : ∀ i < n, f (gen hn W (atIndex hn i)) * v (i+1) = v i := by
+    intro i hi
+    have e : (atIndex hn i).val = i := Nat.mod_eq_of_lt hi
+    simpa only [v, e] using local_relation hn W f (atIndex hn i)
+  have hv : v n = v 0 := by
+    dsimp only [v]
+    congr 1
+    funext j
+    congr 2
+    apply Fin.ext
+    change (n+j.val)%n = (0+j.val)%n
+    simp
+  have ht := orderedProd_telescopes (fun i => f (gen hn W (atIndex hn i))) v n h
+  rw [hv] at ht
+  exact mul_right_cancel (ht.trans (one_mul _).symm)
+
+/-- The closing identity holds in the presented group itself. -/
+theorem generator_product_one {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin k)) :
+    orderedProd (fun i => gen hn W (atIndex hn i)) n = 1 := by
+  exact eval_product_one hn W (MonoidHom.id (CGroup hn W))
+
+/-- Restriction to the first n-1 distinguished generators is injective. -/
+theorem prefix_evaluation_injective {k n : ℕ} (hn : 0 < n)
+    (W : FreeGroup (Fin k)) (Q : Type) [Group Q] :
+    Function.Injective (fun f : CGroup hn W →* Q =>
+      fun i : Fin (n-1) => f (gen hn W (atIndex hn i.val))) := by
+  intro f g he
+  have hs : ∀ i < n-1, f (gen hn W (atIndex hn i)) = g (gen hn W (atIndex hn i)) :=
+    fun i hi => congrFun he ⟨i,hi⟩
+  have hp := orderedProd_congr (fun i => f (gen hn W (atIndex hn i)))
+    (fun i => g (gen hn W (atIndex hn i))) (n-1) hs
+  have hf := eval_product_one hn W f
+  have hg := eval_product_one hn W g
+  have en : n-1+1 = n := by omega
+  have hfp : orderedProd (fun i => f (gen hn W (atIndex hn i))) (n-1) *
+      f (gen hn W (atIndex hn (n-1))) = 1 := by
+    change orderedProd (fun i => f (gen hn W (atIndex hn i))) (n-1+1) = 1
+    rw [en]; exact hf
+  have hgp : orderedProd (fun i => g (gen hn W (atIndex hn i))) (n-1) *
+      g (gen hn W (atIndex hn (n-1))) = 1 := by
+    change orderedProd (fun i => g (gen hn W (atIndex hn i))) (n-1+1) = 1
+    rw [en]; exact hg
+  have hl : f (gen hn W (atIndex hn (n-1))) = g (gen hn W (atIndex hn (n-1))) := by
+    rw [hp] at hfp
+    exact mul_left_cancel (hfp.trans hgp.symm)
+  apply PresentedGroup.ext
+  intro i
+  have ei : atIndex hn i.val = i := by
+    apply Fin.ext
+    exact Nat.mod_eq_of_lt i.isLt
+  change f (gen hn W i) = g (gen hn W i)
+  rw [← ei]
+  by_cases hi : i.val < n-1
+  · exact hs i.val hi
+  · have e : i.val = n-1 := by have := i.isLt; omega
+    rw [e]
+    exact hl
+
+theorem hom_count_prefix_bound {k n : ℕ} (hn : 0 < n)
+    (W : FreeGroup (Fin k)) (Q : Type) [Group Q] [Fintype Q] :
+    Nat.card (CGroup hn W →* Q) ≤ Fintype.card Q ^ (n-1) := by
+  calc
+    _ ≤ Nat.card (Fin (n-1) → Q) :=
+      Nat.card_le_card_of_injective _ (prefix_evaluation_injective hn W Q)
+    _ = _ := by rw [Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card]
+
+/-- Shift factorization through the unshifted residue-identification map. -/
+theorem shift_factor {k n : ℕ} (hn : 0 < n) (i : ℕ) :
+    shift (k := k) hn i =
+      (FreeGroup.lift (fun j : Fin n => FreeGroup.of (atIndex hn (i+j.val)))).comp
+        (shift hn 0) := by
+  apply FreeGroup.ext_hom
+  intro j
+  simp only [shift, MonoidHom.comp_apply, FreeGroup.lift_apply_of, atIndex, Nat.zero_add]
+  congr 1
+  apply Fin.ext
+  exact (Nat.add_mod_mod i j.val n).symm
+
+theorem shift_vanishes {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin k))
+    (h : shift hn 0 W = 1) (i : ℕ) : shift hn i W = 1 := by
+  rw [shift_factor hn i, MonoidHom.comp_apply, h, map_one]
+
+/-- The desired periodic kernel constraint kills the actual presented group,
+not merely its finite representations. -/
+theorem subsingleton_of_periodic_vanishing {k n : ℕ} (hn : 0 < n)
+    (W : FreeGroup (Fin k)) (h : shift hn 0 W = 1) :
+    Subsingleton (CGroup hn W) := by
+  have hg : ∀ i : Fin n, gen hn W i = 1 := by
+    intro i
+    have hm : FreeGroup.of i * shift hn (i.val+1) W * (shift hn i.val W)⁻¹ ∈
+        relators hn W := ⟨i, rfl⟩
+    have he := PresentedGroup.one_of_mem hm
+    simpa [shift_vanishes hn W h, gen, PresentedGroup.of] using he
+  constructor
+  intro a b
+  have hx : ∀ x : CGroup hn W, x = 1 := by
+    intro x
+    have hmem := PresentedGroup.generated_by (relators hn W)
+      (⊥ : Subgroup (CGroup hn W)) (fun i => by
+        change gen hn W i ∈ (⊥ : Subgroup (CGroup hn W))
+        simp [hg]) x
+    exact Subgroup.mem_bot.mp hmem
+  exact (hx a).trans (hx b).symm
+
+/-- Construct a homomorphism from any satisfying generator assignment. -/
+def representationOf {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin k))
+    {Q : Type} [Group Q] (a : Fin n → Q)
+    (h : ∀ i : Fin n, a i *
+      FreeGroup.lift (fun j : Fin k => a (atIndex hn (i.val+1+j.val))) W =
+      FreeGroup.lift (fun j : Fin k => a (atIndex hn (i.val+j.val))) W) :
+    CGroup hn W →* Q := by
+  apply PresentedGroup.toGroup (f := a)
+  intro z hz
+  obtain ⟨i,rfl⟩ := hz
+  have ev : ∀ s : ℕ, FreeGroup.lift a (shift hn s W) =
+      FreeGroup.lift (fun j : Fin k => a (atIndex hn (s+j.val))) W := by
+    intro s
+    let f := (FreeGroup.lift a).comp (shift (k := k) hn s)
+    change f W = _
+    apply FreeGroup.lift_unique
+    intro j
+    simp [f, shift]
+  simp only [map_mul, map_inv, FreeGroup.lift_apply_of, ev]
+  rw [h i, mul_inv_cancel]
+
+theorem representationOf_gen {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin k))
+    {Q : Type} [Group Q] (a : Fin n → Q)
+    (h : ∀ i : Fin n, a i *
+      FreeGroup.lift (fun j : Fin k => a (atIndex hn (i.val+1+j.val))) W =
+      FreeGroup.lift (fun j : Fin k => a (atIndex hn (i.val+j.val))) W)
+    (i : Fin n) : representationOf hn W a h (gen hn W i) = a i := by
+  exact PresentedGroup.toGroup.of _
+
+theorem representationOf_surjective {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin k))
+    {Q : Type} [Group Q] (a : Fin n → Q)
+    (h : ∀ i : Fin n, a i *
+      FreeGroup.lift (fun j : Fin k => a (atIndex hn (i.val+1+j.val))) W =
+      FreeGroup.lift (fun j : Fin k => a (atIndex hn (i.val+j.val))) W)
+    (hg : Subgroup.closure (Set.range a) = ⊤) :
+    Function.Surjective (representationOf hn W a h) := by
+  apply MonoidHom.range_eq_top.mp
+  apply top_unique
+  rw [← hg]
+  apply Subgroup.closure_le.mpr
+  rintro _ ⟨i,rfl⟩
+  exact ⟨gen hn W i, representationOf_gen hn W a h i⟩
+
+#print axioms generator_product_one
+#print axioms prefix_evaluation_injective
+#print axioms hom_count_prefix_bound
+#print axioms shift_vanishes
+#print axioms subsingleton_of_periodic_vanishing
+#print axioms representationOf_gen
+#print axioms representationOf_surjective
+
 end CyclicCoverSpectrum
