@@ -126,3 +126,6 @@ Section 1 or have no interior in the ordered region. Boundaries
 follow by continuity. The 36-term replay needs 81,571 certified
 cubes, 120,049 distinct vertex bounds, and depth at most six.
 No sign or coverage decision depends on floating-point quadrature.
+
+A second run with 52 terms also certifies complete coverage, with
+75,915 cubes and 112,229 distinct vertex bounds.
