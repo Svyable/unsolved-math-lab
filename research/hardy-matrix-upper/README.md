@@ -1,5 +1,7 @@
 # Matrix Hardy upper inequality: exact rank compression
 
+**Latest result:** [The full dimension-three inequality is proved](DIMENSION-3.md) by exact continuous certification. Consequently any counterexample in any dimension requires rank at least four on both sides.
+
 **Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. This note proves a sharp rank restriction and reduction, not a counterexample or a solution of the full target.
 
 ## Exact reduction
@@ -44,4 +46,4 @@ To see this, use E Σ a_i U_i²=0 and E(Σ a_i U_i²)²=2μ(a²)/(n+2). Expandin
 
 ### Dimension-three follow-up
 
-[The full repeated-singular-value slice](AXISYMMETRIC-3.md) is now proved by a one-dimensional dual reduction and an exact continuous certificate. A dimension-three counterexample must now have three distinct positive singular values on both sides. The all-distinct case remains open in this work.
+[The full repeated-singular-value slice](AXISYMMETRIC-3.md) is now proved by a one-dimensional dual reduction and an exact continuous certificate. The all-distinct case was then covered by the [full dimension-three certificate](DIMENSION-3.md).
