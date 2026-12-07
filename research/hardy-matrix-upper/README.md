@@ -1,6 +1,6 @@
 # Matrix Hardy upper inequality: exact rank compression
 
-**Latest result:** The full inequality is proved in [dimension three](DIMENSION-3.md) and [dimension four](DIMENSION-4.md) by exact continuous certification. Any counterexample in any dimension requires rank at least five on both sides.
+**Latest result:** The full inequality is proved in [dimension three](DIMENSION-3.md) and [dimension four](DIMENSION-4.md) and [dimension five](DIMENSION-5.md) by exact continuous certification. Any counterexample in any dimension requires rank at least six on both sides.
 
 **Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. This note proves a sharp rank restriction and reduction, not a counterexample or a solution of the full target.
 
@@ -55,5 +55,5 @@ From the repository root, with Node.js 18 or later and no package install:
     node research/hardy-matrix-upper/replay.mjs
 
 This runs the rank arithmetic, repeated-value certificate, and full
-dimension-three and dimension-four certificates. The repository CI runs the same command.
+dimension-three through dimension-five certificates. The repository CI runs the same command.
 The numerical scout is intentionally separate.
