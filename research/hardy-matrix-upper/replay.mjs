@@ -1,0 +1,4 @@
+// Dependency-free replay of the proof certificates, not the numerical scouts.
+import "./exact-check.mjs";
+import "./axisymmetric3.mjs";
+import "./dimension3.mjs";
