@@ -138,3 +138,7 @@ singularity counts and the reduction to the smaller smooth quotient.
 [Exact rational branch adjunction](BRANCH-ADJUNCTION-CHARACTERS.md): rank-24 isotropic locus; precisely 16 orientations satisfy the full signed rational adjunction test, even with canonical square fixed. The integral and symplectic-realization questions remain.
 
 [Distinct hyperbolic covers and the basic-class test](COVER-BETTI-SIGN-ORBITS.md): the two branch covers of the same 32-chamber base have different first Betti numbers; the sixteen signed adjunction patterns split into two eight-element oriented orbits. This gives a concrete restriction test for gauge theory.
+
+### LB-008 is not a symplectic base
+
+[LB-008 is the smooth rank-three quotient H_A](LB008-SPHERE-OBSTRUCTION.md): it has an essential embedded square-zero sphere. The exact census finds ten such ridge spheres in a one-dimensional span. This retires the 16-chamber symplectic-base route.
