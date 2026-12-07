@@ -2,3 +2,4 @@
 import "./exact-check.mjs";
 import "./axisymmetric3.mjs";
 import "./dimension3.mjs";
+import "./dimension4.mjs";
