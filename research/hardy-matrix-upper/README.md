@@ -1,6 +1,6 @@
 # Matrix Hardy upper inequality: exact rank compression
 
-**Latest result:** The upper bound holds for stable rank at least six on the H₁ operand in every dimension, and three from dimension 120. All pairs in dimensions three through six are covered separately by exact continuous certificates.
+**Latest result:** The upper bound holds for all real pairs in dimensions 3 through 32 by exact continuous certificates. Any counterexample must have both ordinary ranks at least 33. Independently, stable rank at least six for the H₁ operand suffices in every dimension.
 
 **Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. This note proves a sharp rank restriction and reduction, not a counterexample or a solution of the full target.
 
@@ -77,3 +77,7 @@ The numerical scout is intentionally separate.
 ### Sharp pinned moment envelopes
 
 [Pin the largest weight and the squared mass](PINNED-MOMENT-ENVELOPES.md): exact separate extrema for the H₁ lower and H₄ dual upper values reduce a sufficient comparison to two variables per dimension. The floating scout is not a proof of that comparison.
+
+### Exact pinned comparison through dimension 32
+
+[Continuous pinned-envelope certificate](PINNED-ENVELOPE-EXACT.md) proves dimensions 7–32 using exact lower H₁ and affine upper dual enclosures, closing the full two-variable cover in each certified dimension. This raises the global ordinary-rank barrier to 33.
