@@ -41,3 +41,7 @@ To see this, use E Σ a_i U_i²=0 and E(Σ a_i U_i²)²=2μ(a²)/(n+2). Expandin
 - `node numerical-search.mjs`: 4,200 aligned spectral probes across n=3,4,5,6,8,12,24, including the all-one benchmark. For each B-spectrum, the A optimization uses its one-dimensional normalization equation from the stationary H₄ dual problem. The H₁ moment is approximated using the Gaussian Laplace integral and Simpson quadrature. No ratio clearly above one was observed. This is scouting only: neither quadrature nor parameter coverage is rigorous.
 - The primary paper poses the upper inequality separately; the 2020/2021 two-dimensional result is classical input. The checked prior work identified no matching dimension-monotonic rank compression for the remaining upper question. No priority, Lean, or general upper-bound claim.
 - Next: full-rank positive diagonal n=3 away from the scalar neighborhood, using interval quadrature or validated reduction of the number of distinct singular values. Higher-dimensional rank-two searches cannot produce this counterexample.
+
+### Dimension-three follow-up
+
+[The full repeated-singular-value slice](AXISYMMETRIC-3.md) is now proved by a one-dimensional dual reduction and an exact continuous certificate. A dimension-three counterexample must now have three distinct positive singular values on both sides. The all-distinct case remains open in this work.
