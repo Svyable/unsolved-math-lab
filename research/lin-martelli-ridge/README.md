@@ -1,5 +1,7 @@
 # Seven-ridge obstruction on the Lin–Martelli cover
 
+**Latest:** [the rank-two census](RANK2-CENSUS.md) reduces the 47 locally viable rank-two groups to 27. Both surviving rank-three actions were already [excluded by a common involution quotient](QUOTIENT-SPHERES.md).
+
 **Internal research note.** On the closed real-hyperbolic manifold
 \(\widetilde M\) of [Lin–Martelli, v1, §2.2](https://arxiv.org/html/2610.15698v1#S2.SS2),
 no subgroup of rank at least four in the binary colour deck group preserves
