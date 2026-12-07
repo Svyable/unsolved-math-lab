@@ -1,0 +1,9 @@
+name = "hardy_gamma_certificate"
+defaultTargets = ["Solution"]
+moreLeanArgs = ["-j1"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
