@@ -27,3 +27,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-05: sharp bounds with iid-depolarizing proper marginals
 
 [Sharp representative and minimax risks](QN-05-IID-CALIBRATION.md): on the five-qubit perfect code, iid-matching calibration leaves an exact p⁴ fixed-decoder ambiguity and an exact p⁵ minimax penalty. The full syndrome histogram is redundant. Run `node pauli-biased.mjs` for the exact finite certificate.
+
+### QN-06: exact minimax decoder transition
+
+[Full usual depolarizing-range minimax](QN-06-MINIMAX-TRANSITION.md): exact saddle-point solution for 0≤p≤3/4. Above p≈0.4313 the optimal universal decoder uses a specific randomized correction whose risk is constant over the entire compatible noise family.
