@@ -23,3 +23,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-04: every proper marginal can hide the entire logical Pauli
 
 [Affine logical-noise counterexample](QN-04-AFFINE-LOGICAL.md): four perfectly correctable laws on the five-qubit code match all proper marginals and the complete ideal syndrome distribution yet force 75% common minimax entanglement infidelity. A separate rare correlated-mixture model gives an exact small-error gap.
+
+### QN-05: sharp bounds with iid-depolarizing proper marginals
+
+[Sharp representative and minimax risks](QN-05-IID-CALIBRATION.md): on the five-qubit perfect code, iid-matching calibration leaves an exact p⁴ fixed-decoder ambiguity and an exact p⁵ minimax penalty. The full syndrome histogram is redundant. Run `node pauli-biased.mjs` for the exact finite certificate.
