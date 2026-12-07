@@ -47,3 +47,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-10: exact Shor minimax risk at low and moderate rates
 
 [Sharp minimax risk and least-favorable law](QN-10-SHOR-EXACT-MINIMAX.md): on 0≤p≤3/7, the exact excess is 24160(p/3)⁸−6144(p/3)⁹. A 35-orbit packing problem has matching exact primal and dual certificates, and iid-optimal uniform tie-breaking is minimax.
+
+### QN-11: Leading calibration penalty for arbitrary stabilizer codes
+
+[General leading-order LP](QN-11-GENERAL-LEADING-CALIBRATION.md): full-support stabilizer characters remove specific leading tensor cubes, and an exact [[5,1,2]] example changes the order-(n−1) penalty from 12 to zero when the full histogram is fixed.
