@@ -1002,4 +1002,65 @@ theorem vanishing_reindex_kills_generator {G J T : Type}
 #print axioms trivial_windows_kill_generator
 #print axioms vanishing_reindex_kills_generator
 
+
+/-! ## Global telescoping and determination by the first n-1 entries -/
+
+def prefixProduct {G : Type} (g : Ops G) (a : Nat → G) : Nat → G
+  | 0 => g.e
+  | n+1 => g.mul (prefixProduct g a n) (a n)
+
+/-- No commutativity is used: the ordered product telescopes. -/
+theorem prefix_mul_endpoint {G : Type} (g : Ops G)
+    (a b : Nat → G) (n : Nat)
+    (rel : ∀ i, i < n → g.mul (a i) (b (i+1)) = b i) :
+    g.mul (prefixProduct g a n) (b n) = b 0 := by
+  induction n with
+  | zero => exact g.one_mul _
+  | succ n ih =>
+    have hrel : ∀ i, i < n → g.mul (a i) (b (i+1)) = b i :=
+      fun i hi => rel i (by omega)
+    change g.mul (g.mul (prefixProduct g a n) (a n)) (b (n+1)) = b 0
+    rw [g.assoc, rel n (by omega)]
+    exact ih hrel
+
+theorem cyclic_product_one {G : Type} (g : Ops G) (a b : Nat → G)
+    (n : Nat) (closed : b n = b 0)
+    (rel : ∀ i, i < n → g.mul (a i) (b (i+1)) = b i) :
+    prefixProduct g a n = g.e := by
+  apply right_cancel g _ _ (b n)
+  rw [prefix_mul_endpoint g a b n rel, closed, g.one_mul]
+
+theorem prefixProduct_congr {G : Type} (g : Ops G) (a c : Nat → G)
+    (n : Nat) (same : ∀ i, i < n → a i = c i) :
+    prefixProduct g a n = prefixProduct g c n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    change g.mul (prefixProduct g a n) (a n) =
+      g.mul (prefixProduct g c n) (c n)
+    rw [ih (fun i hi => same i (by omega)), same n (by omega)]
+
+/-- Two closed assignments agreeing on their first n entries agree on
+the remaining entry at index n. The closing relation supplies the
+missing generator, even in a nonabelian group. -/
+theorem closed_assignment_last_unique {G : Type} (g : Ops G)
+    (a c b d : Nat → G) (n : Nat)
+    (bclosed : b (n+1) = b 0) (dclosed : d (n+1) = d 0)
+    (arel : ∀ i, i < n+1 → g.mul (a i) (b (i+1)) = b i)
+    (crel : ∀ i, i < n+1 → g.mul (c i) (d (i+1)) = d i)
+    (same : ∀ i, i < n → a i = c i) :
+    a n = c n := by
+  have ap := cyclic_product_one g a b (n+1) bclosed arel
+  have cp := cyclic_product_one g c d (n+1) dclosed crel
+  have hp := prefixProduct_congr g a c n same
+  change g.mul (prefixProduct g a n) (a n) = g.e at ap
+  change g.mul (prefixProduct g c n) (c n) = g.e at cp
+  apply left_cancel g (prefixProduct g a n)
+  rw [ap, hp, cp]
+
+#print axioms prefix_mul_endpoint
+#print axioms cyclic_product_one
+#print axioms prefixProduct_congr
+#print axioms closed_assignment_last_unique
+
 end CyclicSpectrumAlgebra
