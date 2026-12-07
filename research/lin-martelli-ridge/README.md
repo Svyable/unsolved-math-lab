@@ -126,3 +126,7 @@ symplecticity claim is made.
 
 [The two rank-three quotients](RANK3-QUOTIENTS.md) records the exact branch and
 singularity counts and the reduction to the smaller smooth quotient.
+
+### Free hyperbolic quotient
+
+[Exact section census and character limitation](FREE-QUOTIENT-SECTIONS.md): all chamber-centered orthogonal sections, together with the native ridges, leave a 256-dimensional split block in rational homology unmeasured. They cannot give a Davis-style bound by themselves.
