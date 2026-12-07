@@ -109,7 +109,7 @@ let w=0n;for(let i=1;i<=opt.length;i++){let v=piv.get(i);if(!v)continue;let x=(v
 
 check(opt.length===40&&piv.size===40&&w===1759218604440n,"unique solution");
 const target=d=>d.ori.length===1?d.ori[0]:d.ori[Number((w>>BigInt(opt.indexOf(d)+1))&1n)];
-const details=[];
+const details=[], flows=new Map();
 for(const {c,V,k,a,r,ds} of graph){
  const base=compDel(V,new Set());
  const dim=a.length-k+base;
@@ -150,6 +150,7 @@ for(const {c,V,k,a,r,ds} of graph){
     flow.set(key,j<i?-net[j]:net[j]);net[i]+=net[j];net[j]=0;
    }
   }
+  flows.set(c,flow);
   check(net.every(x=>x===0),"full-graph divergence vanished");
   check(a.every(d=>Math.abs(flow.get(d.key)||0)===1),"marked evaluations");
  }
@@ -159,4 +160,42 @@ check(details.reduce((s,v)=>s+v.dim,0)===24,"rank");
 check(details.filter(x=>x.selected).map(x=>x.c).join(",")==="27,30,39,45","active characters");
 const surfaces=data.reduce((s,d)=>s+d.n,0);
 check(surfaces===100&&data.filter(d=>d.N===16).length===20,"component counts");
+
+
 console.log(JSON.stringify({parityRank:piv.size,surfaces,rank:24,orientationAssignments:16,details}));
+
+// All orientable native ridge components in the smooth quotient,
+// with exact integer comparisons after multiplying evaluations by 4.
+const q2=quotient(G);
+check(q2.chi===152&&!q2.A1&&!q2.nCross,"smooth base");
+const ridgeHist={},extraPerMask={}, squarePartners=[...flows.keys()].map(c=>c^15);
+let visible=0,branchCount=0;
+for(const R of ridge){
+ const ori=chars(H).filter(c=>R.C.every(x=>!parity(c&x))&&R.E.every(x=>parity(c&x)));
+ if(!ori.length)continue;
+ const {i,j}=R,key=i*120+j;
+ const B=span([...G,...R.C]),D=span([...B,...R.E]),count=128/D.size;
+ const f=D.size/B.size,e=R.E.reduce((s,x)=>s+D.size/span([...B,x]).size,0),
+       v=R.v.reduce((s,kl)=>s+D.size/span([...B,...kl.map(k=>colors[k])]).size,0);
+ const negChi=e-f-v;
+ check(!ori.some(c=>squarePartners.includes(c)),"square correction invisible");
+ const amount=ori.map(c=>flows.get(c)?.get(key)??0).reduce((s,t)=>s+Math.abs(t),0);
+ check(f*amount<=4*negChi,"ridge adjunction");
+ ridgeHist[negChi]=(ridgeHist[negChi]??0)+count;
+ if(R.involution===64){branchCount+=count;check(amount===1&&f*amount===4*negChi,"branch saturation");}
+ else if(negChi>0){
+  // The sole allowed character is active, and the edge is a bridge
+  // after deleting the branch marks. Its coefficient cannot change
+  // upon adding any circulation vanishing at the branch marks.
+  check(ori.length===1&&amount===1&&f*amount===4*negChi,"extra saturation");
+  const c=ori[0],b=graph.find(x=>x.c===c);
+  check(b&&!b.ds.has(key)&&compDel(b.V,new Set([...b.ds,key]))===b.k+1,"forced bridge");
+  extraPerMask[c]=(extraPerMask[c]??0)+count;
+ } else {
+  check(ori.length===1&&[51,60].includes(ori[0])&&amount===0,"torus directions");
+ }
+ visible+=count;
+}
+check(JSON.stringify(ridgeHist)==='{"0":20,"2":120,"4":20}'&&visible===160&&branchCount===100,"native ridge census");
+check(JSON.stringify(extraPerMask)==='{"27":10,"30":10,"39":10,"45":10}',"extra genus-two forced directions");
+console.log(JSON.stringify({signedPatterns:16,branchCount,nativeRidges:visible,ridgeHist,forcedExtra:extraPerMask,squarePartners},null,2));

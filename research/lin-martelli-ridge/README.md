@@ -139,6 +139,8 @@ singularity counts and the reduction to the smaller smooth quotient.
 
 [Distinct hyperbolic covers and the basic-class test](COVER-BETTI-SIGN-ORBITS.md): the two branch covers of the same 32-chamber base have different first Betti numbers; the sixteen signed adjunction patterns split into two eight-element oriented orbits. This gives a concrete restriction test for gauge theory.
 
+[All 160 native ridge adjunction tests](ALL-RIDGE-ADJUNCTION.md): the branch signs force saturation on another 40 genus-two sheets, but all 160 inequalities still admit a rational class of square 304.
+
 ### LB-008 is not a symplectic base
 
 [LB-008 is the smooth rank-three quotient H_A](LB008-SPHERE-OBSTRUCTION.md): it has an essential embedded square-zero sphere. The exact census finds ten such ridge spheres in a one-dimensional span. This retires the 16-chamber symplectic-base route.
