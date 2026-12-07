@@ -43,3 +43,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-09: unavoidable eighth-order penalty on the Shor code
 
 [Explicit 192-cube adversarial law](QN-09-SHOR-UNAVOIDABLE.md): unlike Steane and the five-qubit code, the nine-qubit Shor code has an unavoidable p⁸ penalty even with all proper marginals and the syndrome histogram fixed. An eighth-order excess remains under the known-law optimum.
+
+### QN-10: exact Shor minimax risk at low and moderate rates
+
+[Sharp minimax risk and least-favorable law](QN-10-SHOR-EXACT-MINIMAX.md): on 0≤p≤3/7, the exact excess is 24160(p/3)⁸−6144(p/3)⁹. A 35-orbit packing problem has matching exact primal and dual certificates, and iid-optimal uniform tie-breaking is minimax.
