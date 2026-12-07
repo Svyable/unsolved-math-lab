@@ -1,5 +1,9 @@
 # The two rank-three quotients
 
+**Follow-up:** [Both rank-three symplectic actions are ruled out](QUOTIENT-SPHERES.md)
+by the essential square-zero sphere in their common involution quotient.
+The calculations below are retained as the preliminary quotient analysis.
+
 This is an internal reduction, not a construction of a symplectic form.
 Use the binary colour encoding of the main note and the genuine
 real-hyperbolic cover in [Lin–Martelli, §2.2](https://arxiv.org/html/2610.15698v1#S2.SS2).
