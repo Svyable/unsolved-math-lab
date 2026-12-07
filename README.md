@@ -32,6 +32,10 @@ This repository is built to:
 4. Record conjectures, failed paths, computational evidence, and proof fragments.
 5. Promote mature results into `content/` and the publishing site.
 
+## Verified research results
+
+- [Kovalev’s Hardy matrix inequality in dimension three](research/hardy-matrix-upper/DIMENSION-3.md): proved with an exact continuous certificate; in any dimension a counterexample needs rank at least four on both sides. [Replay instructions](research/hardy-matrix-upper/README.md#repeat-the-proof-check).
+
 ## Research standards
 
 - Distinguish proved statements from heuristics.
