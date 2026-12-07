@@ -57,3 +57,7 @@ From the repository root, with Node.js 18 or later and no package install:
 This runs the rank arithmetic, repeated-value certificate, and full
 dimension-three through dimension-five certificates. The repository CI runs the same command.
 The numerical scout is intentionally separate.
+
+### Dimension-free follow-up
+
+[Stable rank at least 33 on the H₁ operand](STABLE-RANK.md) suffices for the upper inequality at arbitrary matrix size. The result is analytic; the common replay also checks its exact constants and pointwise polynomial identity.
