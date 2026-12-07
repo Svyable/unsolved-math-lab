@@ -65,3 +65,7 @@ The numerical scout is intentionally separate.
 ### Dimension six
 
 [Exact dimension-six proof](DIMENSION-6.md) covers all real 6×6 pairs, forcing both ranks at least seven for any upper-side counterexample. The full replay takes several minutes.
+
+### Gamma-envelope strengthening
+
+[The gamma lower envelope](GAMMA-ENVELOPE.md) improves the sufficient stable rank of the H₁ operand from 33 to 11 in every dimension, and to 10 from dimension 28 onward. Exact small certificates verify both thresholds.
