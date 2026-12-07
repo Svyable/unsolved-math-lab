@@ -1,0 +1,26 @@
+# WOWII #199 formalization handoff
+
+The [research proof](../COCOMPARABILITY.md) covers every connected cocomparability graph. The unrestricted problem stays open. This packet does not claim an entire kernel proof of that restriction and has not been sent to Palomar or upstream.
+
+## What is already kernel-checked
+
+- `Wow199.CenterWalk.drift` and `Wow199.doubledCenter_drift`: local endpoint and path-motion arithmetic.
+- `Wow199.orderedAttachmentBound`: the packed bounded-drift walk theorem, including division/rounding and extraction of a short walk among k disjoint lists.
+- `Wow199.scattering_of_ordered_bound`: the numeric conversion to the scattering inequality when b≤2k+1.
+- `WrittenOnTheWallII.GraphConjecture199.traceable_of_cutBound_and_transfer`: the final assembly with the ordered graph-level cut estimate and the classical path-cover transfer stated as explicit hypotheses. These are not declared axioms or verified graph lemmas.
+- `CocomparabilityTarget`: the exact typechecked destination proposition using the repository's induced-tree size, vertex connectivity, and Hamiltonian-walk definitions. It is a proposition definition, not an assumed theorem.
+
+Run `bash replay.sh /path/to/formal-conjectures` after installing that checkout's Lean toolchain and compiling `FormalConjecturesForMathlib`. Locally checked with Lean v4.33.1 against Formal Conjectures e1528c85e79cbeb98f16943eeef9079c068c79e7 and Mathlib 0df444a360eaa60ab8c11dca51a86ab692955474. Relevant upstream project files, instructions, and #199 source were unchanged at ca52fdd145f18004a85d35fedf5ddb74323b083c. The checks used warnings as errors; the audited proved declarations have only standard Lean axioms. Palomar's source-layout checker at e54accd4d2753bddebc7a485cad6f6ca73ec6df5 checked both Lean files (not the Comparator or registry preflight).
+
+## Proof obligations, in dependency order
+
+1. **Induced backbone.** At a cut, a vertex meets at most t−1 components by an induced star. For an edge or a shared-component pair, construct the induced path backbone and add one neighbor from every exclusive component. Prove its induced-tree certificate and the bound on the row symmetric difference. Reuse the upstream induced-tree and connected-component API; don't replace the maximum by a spanning-tree invariant.
+2. **Ordered rows.** In the strict partial order witnessing cocomparability, prove uniform direction of comparability across complement-of-cut components by propagation along walks. Order these components, identify every attachment row as a consecutive block (including empty rows), and prove its doubled center can move only by the row-distance bound.
+3. **Menger bridge.** For a vertex in the first component and one in the last, produce κ paths with internally disjoint supports, extract cut vertices in order, and turn them into the paths accepted by `orderedAttachmentBound`. Paths may share projected component labels; only cut vertices consume the disjointness budget. The pinned Mathlib checkout does not expose a named vertex-Menger theorem; import a compatible attributed formalization if one is found, or prove the needed vertex-capacitated version. Do not introduce an axiom.
+4. **Classical path-cover transfer.** Formalize the needed “scattering ≤1 implies traceable” case of [Deogun–Kratsch–Steiner](https://www.sciencedirect.com/science/article/pii/0012365X95003595), or import a matched licensed proof with attribution. Separate this classical dependency from the new induced-tree estimate. Then prove the exact universe-polymorphic cocomparability variant; do not leave assumptions for steps 1–4 on the public theorem.
+
+## Palomar → DeepMind release gate
+
+- Register the exact graph theorem, not just its arithmetic consequence or the assembly lemma with hypotheses. Prepare the standalone pinned proof package only after the graph bridges build. The eventual Challenge and Solution must expose the same namespace, name, definitions, and hypotheses; use the name `WrittenOnTheWallII.GraphConjecture199.conjecture199.variants.cocomparability`. Do not include the unrestricted conjecture among the compared declarations. Use the real implementation, not the proposition definition above, on the solution side.
+- Per [Palomar intake](https://palomar-registry.org/how-to-submit), export to a public GitHub snapshot at a full 40-character SHA, confirm the source license/attribution and disclosure, and replay exact matching and axiom checks. The module/header scan alone is not a submission or a proof match. Keep AI disclosure and accurately label prior mathematics versus new proof.
+- After registry acceptance, add only the same-file variant to `FormalConjectures/WrittenOnTheWallII/GraphConjecture199.lean`, with `@[category research solved, AMS 5]` and its real `formal_proof` link in `https://palomar-registry.org/entry.html?id=...` form, verified against the exact entry. Keep the main theorem and its `research open` tag unchanged; leave the Palomar linter on and run `lake --wfail build FormalConjectures.WrittenOnTheWallII.GraphConjecture199`. Existing [#8949](https://github.com/google-deepmind/formal-conjectures/pull/8949) handles connectivity at most one; no duplication, replacement or resolution claim.
