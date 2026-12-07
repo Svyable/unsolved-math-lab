@@ -112,8 +112,9 @@ def blockIndex {m r k : ℕ} (i : Fin m) (j : Fin (k+1)) :
     have h1 : i.val*(k+1)+j.val < (i.val+1)*(k+1) := by
       rw [Nat.add_mul, Nat.one_mul]
       omega
-    have h2 := Nat.mul_le_mul_right (k+1) (Nat.succ_le_of_lt i.isLt)
-    omega⟩
+    have h2 : (i.val+1)*(k+1) ≤ m*(k+1) :=
+      Nat.mul_le_mul_right (k+1) (Nat.succ_le_of_lt i.isLt)
+    exact lt_of_lt_of_le h1 (le_trans h2 (Nat.le_add_right _ _))⟩
 
 def tailIndex {m r k : ℕ} (j : Fin r) : Fin (m*(k+1)+r) :=
   ⟨m*(k+1)+j.val, by have := j.isLt; omega⟩
@@ -213,9 +214,16 @@ theorem hom_count_forbidden_block_bound {k n : ℕ} (hn : 0 < n)
     have h := Nat.mod_add_div n (k+1)
     rw [Nat.mul_comm (k+1) (n/(k+1))] at h
     omega
-  have h := hom_count_block_bound (m := n/(k+1)) (r := n%(k+1))
-    (by rw [e]; exact hn) W Q
-  simpa only [e] using h
+  let m := n/(k+1)
+  let r := n%(k+1)
+  have aux : ∀ (N : ℕ) (hN : 0 < N), N = m*(k+1)+r →
+      Nat.card (CGroup hN W →* Q) ≤
+        (Fintype.card Q ^ (k+1) - (Fintype.card Q - 1)) ^ m *
+        Fintype.card Q ^ r := by
+    intro N hN hEq
+    subst N
+    exact hom_count_block_bound hN W Q
+  exact aux n hn e.symm
 
 #print axioms generator_evaluation_injective
 #print axioms local_relation
