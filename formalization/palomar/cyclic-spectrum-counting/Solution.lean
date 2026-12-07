@@ -269,13 +269,15 @@ theorem eval_product_one {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin k))
     have e : (atIndex hn i).val = i := Nat.mod_eq_of_lt hi
     simpa only [v, e] using local_relation hn W f (atIndex hn i)
   have hv : v n = v 0 := by
-    dsimp only [v]
-    congr 1
-    funext j
-    congr 2
-    apply Fin.ext
-    change (n+j.val)%n = (0+j.val)%n
-    simp
+    have e : (fun j : Fin k => f (gen hn W (atIndex hn (n+j.val)))) =
+        (fun j : Fin k => f (gen hn W (atIndex hn (0+j.val)))) := by
+      funext j
+      have ei : atIndex hn (n+j.val) = atIndex hn (0+j.val) := by
+        apply Fin.ext
+        change (n+j.val)%n = (0+j.val)%n
+        simp [Nat.add_mod]
+      rw [ei]
+    exact congrArg (fun a : Fin k → Q => FreeGroup.lift a W) e
   have ht := orderedProd_telescopes (fun i => f (gen hn W (atIndex hn i))) v n h
   rw [hv] at ht
   exact mul_right_cancel (ht.trans (one_mul _).symm)
@@ -338,7 +340,7 @@ theorem shift_factor {k n : ℕ} (hn : 0 < n) (i : ℕ) :
   apply FreeGroup.ext_hom
   intro j
   simp only [shift, MonoidHom.comp_apply, FreeGroup.lift_apply_of, atIndex, Nat.zero_add]
-  congr 1
+  apply congrArg FreeGroup.of
   apply Fin.ext
   exact (Nat.add_mod_mod i j.val n).symm
 
@@ -418,5 +420,110 @@ theorem representationOf_surjective {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin
 #print axioms subsingleton_of_periodic_vanishing
 #print axioms representationOf_gen
 #print axioms representationOf_surjective
+
+
+/-! ## Refined n-1 block count -/
+
+/-- A complete interval in the non-wrapped generator prefix is good. -/
+theorem interval_good {k n : ℕ} (hn : 0 < n) (W : FreeGroup (Fin k))
+    {Q : Type} [Group Q] (f : CGroup hn W →* Q) (s : ℕ) (hs : s+k < n) :
+    ¬ Bad Q (fun j : Fin (k+1) => f (gen hn W (atIndex hn (s+j.val)))) := by
+  rintro ⟨x,hx⟩
+  have h0 : f (gen hn W (atIndex hn s)) = x.val := by
+    simpa using congrFun hx (0 : Fin (k+1))
+  have es : (atIndex hn s).val = s := Nat.mod_eq_of_lt (by omega)
+  have hw : ∀ j : Fin k,
+      f (gen hn W (atIndex hn ((atIndex hn s).val+1+j.val))) =
+      f (gen hn W (atIndex hn ((atIndex hn s).val+j.val))) := by
+    intro j
+    let j0 : Fin (k+1) := ⟨j.val, by have := j.isLt; omega⟩
+    let j1 : Fin (k+1) := ⟨j.val+1, by have := j.isLt; omega⟩
+    have e0 := congrFun hx j0
+    have e1 := congrFun hx j1
+    rw [es]
+    simpa [j0,j1,Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using e1.trans e0.symm
+  exact x.property (h0.symm.trans (equal_windows_force_one hn W f (atIndex hn s) hw))
+
+def prefixEncode {k m r : ℕ} (hn : 0 < m*(k+1)+r+1) (W : FreeGroup (Fin k))
+    {Q : Type} [Group Q] (f : CGroup hn W →* Q) :
+    (Fin m → Good (k+1) Q) × (Fin r → Q) :=
+  (fun i => ⟨fun j => f (gen hn W (atIndex hn (i.val*(k+1)+j.val))),
+    interval_good hn W f (i.val*(k+1)) (by
+      have h : i.val*(k+1)+k < (i.val+1)*(k+1) := by
+        rw [Nat.add_mul, Nat.one_mul]; omega
+      have h2 : (i.val+1)*(k+1) ≤ m*(k+1) :=
+        Nat.mul_le_mul_right (k+1) (Nat.succ_le_of_lt i.isLt)
+      omega)⟩,
+    fun j => f (gen hn W (atIndex hn (m*(k+1)+j.val))))
+
+theorem prefixEncode_injective {k m r : ℕ} (hn : 0 < m*(k+1)+r+1)
+    (W : FreeGroup (Fin k)) (Q : Type) [Group Q] :
+    Function.Injective (prefixEncode hn W : (CGroup hn W →* Q) →
+      (Fin m → Good (k+1) Q) × (Fin r → Q)) := by
+  intro f g h
+  apply prefix_evaluation_injective hn W Q
+  funext z
+  by_cases hz : z.val < m*(k+1)
+  · let i : Fin m := ⟨z.val/(k+1), (Nat.div_lt_iff_lt_mul (Nat.zero_lt_succ k)).2 hz⟩
+    let j : Fin (k+1) := ⟨z.val%(k+1), Nat.mod_lt _ (Nat.zero_lt_succ k)⟩
+    have ez : i.val*(k+1)+j.val = z.val := by
+      change z.val/(k+1)*(k+1)+z.val%(k+1) = z.val
+      have e := Nat.mod_add_div z.val (k+1)
+      rw [Nat.mul_comm (k+1) (z.val/(k+1))] at e
+      omega
+    have hh := congrFun (congrArg Prod.fst h) i
+    have hhh := congrFun (congrArg Subtype.val hh) j
+    change f (gen hn W (atIndex hn (i.val*(k+1)+j.val))) =
+      g (gen hn W (atIndex hn (i.val*(k+1)+j.val))) at hhh
+    rw [ez] at hhh
+    exact hhh
+  · let j : Fin r := ⟨z.val-m*(k+1), by have := z.isLt; omega⟩
+    have ez : m*(k+1)+j.val = z.val := by
+      change m*(k+1)+(z.val-m*(k+1)) = z.val
+      omega
+    have hh := congrFun (congrArg Prod.snd h) j
+    change f (gen hn W (atIndex hn (m*(k+1)+j.val))) =
+      g (gen hn W (atIndex hn (m*(k+1)+j.val))) at hh
+    rw [ez] at hh
+    exact hh
+
+theorem hom_count_refined_block_bound {k m r : ℕ} (hn : 0 < m*(k+1)+r+1)
+    (W : FreeGroup (Fin k)) (Q : Type) [Group Q] [Fintype Q] :
+    Nat.card (CGroup hn W →* Q) ≤
+      (Fintype.card Q ^ (k+1) - (Fintype.card Q - 1)) ^ m * Fintype.card Q ^ r := by
+  classical
+  calc
+    _ ≤ Nat.card ((Fin m → Good (k+1) Q) × (Fin r → Q)) :=
+      Nat.card_le_card_of_injective _ (prefixEncode_injective hn W Q)
+    _ = _ := by
+      rw [Nat.card_prod, Nat.card_fun, Nat.card_fun, Nat.card_fin, Nat.card_fin,
+        good_card, Nat.card_eq_fintype_card]
+
+/-- Refined CP-2: the final generator need not be counted. -/
+theorem hom_count_refined_bound {k n : ℕ} (hn : 0 < n)
+    (W : FreeGroup (Fin k)) (Q : Type) [Group Q] [Fintype Q] :
+    Nat.card (CGroup hn W →* Q) ≤
+      (Fintype.card Q ^ (k+1) - (Fintype.card Q - 1)) ^ ((n-1)/(k+1)) *
+      Fintype.card Q ^ ((n-1)%(k+1)) := by
+  let m := (n-1)/(k+1)
+  let r := (n-1)%(k+1)
+  have e : m*(k+1)+r+1 = n := by
+    have h := Nat.mod_add_div (n-1) (k+1)
+    rw [Nat.mul_comm (k+1) ((n-1)/(k+1))] at h
+    dsimp [m,r]
+    omega
+  have aux : ∀ (N : ℕ) (hN : 0 < N), N = m*(k+1)+r+1 →
+      Nat.card (CGroup hN W →* Q) ≤
+        (Fintype.card Q ^ (k+1) - (Fintype.card Q - 1)) ^ m *
+        Fintype.card Q ^ r := by
+    intro N hN hEq
+    subst N
+    exact hom_count_refined_block_bound hN W Q
+  exact aux n hn e.symm
+
+#print axioms interval_good
+#print axioms prefixEncode_injective
+#print axioms hom_count_refined_block_bound
+#print axioms hom_count_refined_bound
 
 end CyclicCoverSpectrum
