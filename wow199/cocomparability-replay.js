@@ -19,7 +19,20 @@ function test(up){
     if(d===2*(n-h-1))b=Math.max(b,n-h-1);
    }
  }
- if(b<=2*k+1&&sc>b-k)throw Error('scattering');
+ const ends=Array(F+1).fill(0), p=Array(F+1).fill(0);
+ for(let z=1;z<=F;z++){
+  for(let i=0;i<n;i++)if(z>>i&1){
+   const bit=1<<i;
+   if(z===bit||ends[z^bit]&a[i])ends[z]|=bit;
+  }
+  if(ends[z])p[z]=1;
+  else{
+   const first=z&-z; p[z]=n;
+   for(let y=z;y;y=(y-1)&z)if((y&first)&&ends[y])p[z]=Math.min(p[z],1+p[z^y]);
+  }
+ }
+ if(p[F]!==Math.max(1,sc))throw Error('path-cover transfer');
+ if(b<=2*k+1&&(sc>b-k||p[F]>Math.max(1,b-k)))throw Error('scattering');
  for(const [s,c] of cuts){
   if(2*c.length>2*b+(b-1)*(Math.floor(pop(s)/k)-1))throw Error('cut bound');
   c.sort((x,y)=>(x&-x)-(y&-y));
