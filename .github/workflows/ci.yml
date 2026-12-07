@@ -25,3 +25,14 @@ jobs:
           persist-credentials: false
       - name: Test read-only readiness decisions (no credentials or network)
         run: python3 -m unittest discover -s tests -p 'test_contribution_readiness.py'
+
+  hardy-matrix-certificate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Replay exact Hardy matrix certificates
+        run: node research/hardy-matrix-upper/replay.mjs
