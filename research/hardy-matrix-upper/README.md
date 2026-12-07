@@ -73,3 +73,7 @@ The numerical scout is intentionally separate.
 ### Moment-refined stable rank
 
 [Moment-refined gamma comparison](MOMENT-REFINED-STABLE-RANK.md) proves stable rank six by a short uniform analytic argument, and stable ranks five, four and three at dimensions at least 9, 16 and 120 respectively. The exact rational replay checks the latter three certificates.
+
+### Sharp pinned moment envelopes
+
+[Pin the largest weight and the squared mass](PINNED-MOMENT-ENVELOPES.md): exact separate extrema for the H₁ lower and H₄ dual upper values reduce a sufficient comparison to two variables per dimension. The floating scout is not a proof of that comparison.
