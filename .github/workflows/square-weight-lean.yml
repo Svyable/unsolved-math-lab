@@ -1,0 +1,42 @@
+name: Square-weight Lean arithmetic
+on:
+  push:
+    paths:
+      - 'formalization/lean/SquareWeightArithmetic.lean'
+      - 'formalization/lean/LinearTailArithmetic.lean'
+      - 'research/square-weight/**'
+      - '.github/workflows/square-weight-lean.yml'
+  pull_request:
+    paths:
+      - 'formalization/lean/SquareWeightArithmetic.lean'
+      - 'formalization/lean/LinearTailArithmetic.lean'
+      - 'research/square-weight/**'
+      - '.github/workflows/square-weight-lean.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Reject admitted proofs and replay
+        run: |
+          set -o pipefail
+          lean --version
+          for source in formalization/lean/SquareWeightArithmetic.lean formalization/lean/LinearTailArithmetic.lean; do
+            if grep -nE '^[[:space:]]*(axiom|sorry|admit)([[:space:]]|$)' "$source"; then exit 1; fi
+            lean -DwarningAsError=true "$source" | tee "/tmp/$(basename "$source").log"
+          done
+      - name: Replay exact finite checks when present
+        run: |
+          if test -f research/square-weight/verify_linear_tail.py; then
+            python3 research/square-weight/verify_linear_tail.py
+          fi
