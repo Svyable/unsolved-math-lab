@@ -144,3 +144,7 @@ singularity counts and the reduction to the smaller smooth quotient.
 ### LB-008 is not a symplectic base
 
 [LB-008 is the smooth rank-three quotient H_A](LB008-SPHERE-OBSTRUCTION.md): it has an essential embedded square-zero sphere. The exact census finds ten such ridge spheres in a one-dimensional span. This retires the 16-chamber symplectic-base route.
+
+### LB-007: the whole branch span is accounted for by tori
+
+[The new torus and complementary linking certificate](LB007-ALL-BRANCH-TORI.md) extends the parallel four-torus test from 20 components to all 100. Every basic class must evaluate to zero on the full branch span under the written geometric identification. This does not decide symplecticity of the underlying manifold or either hyperbolic cover.
