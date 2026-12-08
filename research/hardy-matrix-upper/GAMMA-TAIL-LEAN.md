@@ -20,12 +20,28 @@ The pointwise remainder before integration is $t^2(z-x)^2/[(1+xt)^2(1+zt)]$. Ave
 
 **Transfer beyond Hardy (mathematical corollary, not yet Lean).** For independent unit-scale gamma variables $G_i$ of any common shape $\alpha>0$, the weighted sum $X=\sum b_iG_i$ and the gamma variable $Y$ with shape $\alpha S/\mu$ and scale $\mu$ have identical means and variances. Their Laplace transforms satisfy $L_X(c)\le L_Y(c)\exp[-\alpha c^3V/(3(1+cB)^3)]$. Therefore $\mathbb E X^p\ge\mathbb E Y^p$ for every $0<p<1$, strictly for unequal positive weights, by integrating $1-L(c)$ against $p\,c^{-1-p}/\Gamma(1-p)$. Adding the same independent nonnegative summand with finite $p$-moment to both preserves the comparison by multiplication of Laplace transforms. Matched gamma approximations are classical; no priority claim is made here.
 
+## From Laplace transforms to Hardy’s half-moment (new Lean replay)
+
+[FractionalMoment.lean](lean/FractionalMoment.lean) proves the scalar identity
+$
+\int_0^\infty (1-e^{-xt})t^{-p-1}\,dt = \frac{\Gamma(1-p)}{p}x^p
+\qquad(x\ge0,\;0<p<1)
+$
+with integrability and both boundary terms checked. Tonelli then turns an ordering of two Laplace transforms into the reverse ordering of all their fractional moments. The probability spaces may differ, and the general result uses extended nonnegative moments so it does not assume finiteness. The square-root corollary is stated for usual real expectations with integrability. The separate $t=u^2$ change of variables also certifies the scalar kernel and constant used by the directed Hardy quadrature:
+$
+\int_0^\infty\frac{1-e^{-xu^2}}{u^2}\,du=\sqrt\pi\,\sqrt x.
+$
+
+[GammaLaplace.lean](lean/GammaLaplace.lean) proves the needed transforms for a gamma law (using the rate parameter), a squared standard Gaussian, and a weighted sum of independent squared Gaussians on a finite product space. Finite-product factorization follows by Mathlib's Fubini theorem. These results check the inputs on both sides and the abstract moment transfer separately. The remaining package step is to instantiate the transfer with the pinned spike plus matched gamma tail; the dual comparison and box certificate remain outside Lean.
+
 ## Replay
 
 [Lean source](lean/GammaTail.lean). From a Lake project with Mathlib built, run
 
 ```sh
 lake env lean -DwarningAsError=true /path/to/unsolved-math-lab/research/hardy-matrix-upper/lean/GammaTail.lean
+lake env lean -DwarningAsError=true /path/to/unsolved-math-lab/research/hardy-matrix-upper/lean/FractionalMoment.lean
+lake env lean -DwarningAsError=true /path/to/unsolved-math-lab/research/hardy-matrix-upper/lean/GammaLaplace.lean
 ```
 
-Locally replayed with Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. The four audit lines report only `propext`, `Classical.choice`, and `Quot.sound`. No hosted Lean CI or independent referee review is claimed. The remaining formal bridge is the gamma/Laplace identity and fractional-moment integration, then the diffuse-tail dual inequality and continuous covers.
+Locally replayed with Lean 4.33.1 and Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. The audit lines report only `propext`, `Classical.choice`, and `Quot.sound`. No hosted Lean CI or independent referee review is claimed.
