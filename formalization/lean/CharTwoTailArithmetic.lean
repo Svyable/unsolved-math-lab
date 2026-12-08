@@ -39,6 +39,17 @@ theorem field_margin (d2 : Int) (h : 9 ≤ d2) :
     2*(2*(d2-1))+5*(2-d2) ≤ -3 := by
   omega
 
+/-- Twice the exponent for the graph-field centralizer estimate. -/
+theorem graph_field_margin (d d2 : Int) (hd : 3 ≤ d)
+    (hd2 : 3*d ≤ d2) :
+    -3*d2+7*d+3 ≤ -3 := by
+  omega
+
+theorem graph_field_uniform_margin (d d2 : Int)
+    (hd2 : 3*d ≤ d2) :
+    3*(-3*d2+7*d+3) ≤ 9-2*d2 := by
+  omega
+
 end CharTwoTailArithmetic
 
 #print axioms CharTwoTailArithmetic.loss_floor
@@ -48,3 +59,6 @@ end CharTwoTailArithmetic
 #print axioms CharTwoTailArithmetic.small_dimension_margin
 #print axioms CharTwoTailArithmetic.uniform_margin
 #print axioms CharTwoTailArithmetic.field_margin
+
+#print axioms CharTwoTailArithmetic.graph_field_margin
+#print axioms CharTwoTailArithmetic.graph_field_uniform_margin
