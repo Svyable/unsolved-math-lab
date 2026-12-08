@@ -42,3 +42,4 @@ jobs:
           if test -f research/square-weight/verify_linear_tail.py; then
             python3 research/square-weight/verify_linear_tail.py
           fi
+          python3 research/square-weight/verify_char2_tail.py
