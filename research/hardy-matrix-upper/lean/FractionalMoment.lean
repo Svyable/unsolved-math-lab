@@ -152,6 +152,26 @@ theorem integral_sqrt_kernel {x : ℝ} (hx : 0 ≤ x) :
     show (1:ℝ) - 1/2 = 1/2 by norm_num, Gamma_one_half_eq, ← sqrt_eq_rpow]
   ring
 
+/-- The square-root integral in the variable used by the directed Hardy quadrature. -/
+theorem integral_sqrt_quadrature_kernel {x : ℝ} (hx : 0 ≤ x) :
+    ∫ u in Ioi 0, (1 - exp (-(x * u^2))) / u^2 = sqrt π * sqrt x := by
+  have hEq : (∫ u in Ioi 0, 2 * ((1 - exp (-(x * u^2))) / u^2)) =
+      ∫ t in Ioi 0, fractionalKernel (1/2) x t := by
+    rw [← integral_comp_rpow_Ioi_of_pos (g := fractionalKernel (1/2) x) (by norm_num : (0 : ℝ) < 2)]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro u hu
+    have hu' : 0 < u := hu
+    have hre : (u ^ (2 : ℝ)) ^ (-(1/2:ℝ)-1) = u ^ (-3:ℝ) := by
+      rw [← rpow_mul hu'.le]
+      norm_num
+    change 2 * ((1 - exp (-(x*u^2))) / u^2) =
+      (2*u^((2:ℝ)-1)) * fractionalKernel (1/2) x (u^(2:ℝ))
+    rw [show (2:ℝ)-1 = 1 by norm_num, rpow_one, fractionalKernel, hre,
+      rpow_two, show (-3:ℝ) = -(↑(3:ℕ):ℝ) by norm_num, rpow_neg hu'.le, rpow_natCast]
+    field_simp
+  rw [integral_const_mul, integral_sqrt_kernel hx] at hEq
+  linarith
+
 private noncomputable def laplace {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (X : Ω → ℝ) (t : ℝ) : ℝ := ∫ ω, exp (-(X ω * t)) ∂μ
 
@@ -242,3 +262,4 @@ end HardyFractional
 #print axioms HardyFractional.integral_sqrt_kernel
 #print axioms HardyFractional.fractionalMoment_le_of_laplace_le
 #print axioms HardyFractional.integral_sqrt_le_of_laplace_le
+#print axioms HardyFractional.integral_sqrt_quadrature_kernel
