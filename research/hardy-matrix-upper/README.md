@@ -81,3 +81,7 @@ The numerical scout is intentionally separate.
 ### Exact pinned comparison through dimension 32
 
 [Continuous pinned-envelope certificate](PINNED-ENVELOPE-EXACT.md) proves dimensions 7–32 using exact lower H₁ and affine upper dual enclosures, closing the full two-variable cover in each certified dimension. This raises the global ordinary-rank barrier to 33.
+
+### Dimension-uniform high-spike region
+
+[One-spike guardrail](HIGH-SPIKE-GUARDRAIL.md) covers every dimension when the largest squared singular value of B carries at least 797/1000 of its energy.
