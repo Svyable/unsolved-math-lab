@@ -56,7 +56,7 @@ It is at most -3/2 for d>=3, and decreases quadratically. Hence this family is s
 
 ## 4. Scope
 
-Combined with earlier drafts, for three distinct odd primes, 19 chords give a positive probability of killing the abelianization and every alternating simple quotient, every paired PSL kernel, and every PSL fixed kernel with inversion implemented by PGL a pure field automorphism, or a graph-field automorphism. PSL_2 was covered previously. Higher-rank pure graph automorphisms, other classical families and exceptional families remain outside this claim. In particular this does not show that probabilistic square weight is finite. The discrete conjecture is unchanged; the pair-plus-triple reduction remains useful, but the full-support/full-support case is open.
+Combined with earlier drafts, for three distinct odd primes, 19 chords give a positive probability of killing the abelianization and every alternating simple quotient, every paired PSL kernel, and every PSL fixed kernel with inversion implemented by PGL, a pure field automorphism, or a graph-field automorphism. PSL_2 was covered previously. Higher-rank pure graph automorphisms, other classical families and exceptional families remain outside this claim. In particular this does not show that probabilistic square weight is finite. The discrete conjecture is unchanged; the pair-plus-triple reduction remains useful, but the full-support/full-support case is open.
 
 ## Evidence and prior art
 
