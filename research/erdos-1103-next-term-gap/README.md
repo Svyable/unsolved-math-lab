@@ -6,6 +6,9 @@ This folder works on the user's steer: bound how soon the next legal term appear
 * [`NEXT-TERM-GAP.md`](NEXT-TERM-GAP.md): frozen statement, verified sources, Theorem G (written), the target Lemma S
   (conjectural), computations and the gap register.
 * [`REFEREE-GAP.md`](REFEREE-GAP.md): uniform window-count strengthening, realizable residue profiles, and the separate Bonferroni obstruction.
+* [`GLUING-AND-LI.md`](GLUING-AND-LI.md): Theorem R (rigidity of saturated patterns, Lean-checked core) explains why pasting finite blocks by translation stalls at `exp(O(√j))`. Theorem C (conditional on hypothesis LI) gives `a_j ≤ exp((c₀+o(1))√j/log j)`, beating Tao's pasting heuristic. Exact LI evidence is included.
+* [`lean/Erdos1103Rigidity.lean`](lean/Erdos1103Rigidity.lean): four lemmas (`cover`, `mem_iff_of_saturated`, `eq_zero_of_add_eq`, `glue_unique`), Lean-checked locally with standard axioms only.
+* `glue_shifts.py`, `legal_count.c`, `li_ratio.py`: exact gluing-shift counts and dyadic legal-extension counts. Outputs are `glue_shifts_seed*.out`, `legal_counts.txt` and `li_ratio.out`; `legal_count` runs in about 35 s with `-fopenmp`, using a 1 GB bitmap.
 * [`lean/Erdos1103GapLemmas.lean`](lean/Erdos1103GapLemmas.lean): six support lemmas, **Lean-checked locally** against
   Lean v4.36.0 / Mathlib `fc4f59e577`, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`.
   There is no Lean CI in this repo; replay with `lake env lean lean/Erdos1103GapLemmas.lean` inside any Mathlib project at that
