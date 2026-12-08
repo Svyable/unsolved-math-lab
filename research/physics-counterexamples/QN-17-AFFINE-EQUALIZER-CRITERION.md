@@ -32,3 +32,7 @@ It vanishes at both endpoint rates (at p=0 by continuous extension) and is posit
 ## Replay
 
 Run `node research/physics-counterexamples/five-qubit-affine-equalizers.mjs`. Replay uses integer sums over all 1,024 error words, not sampling. The Fourier criterion and cleaning implication are written proofs. No priority or referee claim.
+
+## Lean scope
+
+[`CalibrationEqualizer.lean`](lean/CalibrationEqualizer.lean) checks the finite linear-duality step in both directions given a Fourier expansion in observed and invisible modes: an observed-mode expansion fixes success, while a nonzero invisible coefficient gives an explicit nonnegative normalized rival distribution. It also checks sign-flip cancellation and the strict polynomial sign in the five-qubit comparison. Lean 4.33.1 with Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, warnings as errors; all six audit reports list only the standard axioms. The Pauli Fourier expansion, cleaning and native code census are not yet instantiated in Lean; the census and polynomial coefficients were independently replayed from the hosted JavaScript.
