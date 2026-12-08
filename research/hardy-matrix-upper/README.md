@@ -1,6 +1,6 @@
 # Matrix Hardy upper inequality: exact rank compression
 
-**Latest result:** A computer-assisted proof package now covers the real upper inequality in **every dimension n≥3**. [Start with the complete cover and exact replay](ALL-DIMENSIONS.md). [All equality cases](REFEREE-AND-EQUALITY.md) are now classified. It is not a proof of the lower inequality and has not been externally reviewed or fully Lean-checked.
+**Latest result:** A computer-assisted proof package now covers the real upper inequality in **every dimension n≥3**. [Start with the consolidated proof map](UNIFIED-CONCENTRATION.md): one exact concentration checker for every \(n\ge21\), the stable-rank-four result, and the existing small-dimension checks. The [original complete cover](ALL-DIMENSIONS.md) remains a cross-check. [All equality cases](REFEREE-AND-EQUALITY.md) are now classified. It is not a proof of the lower inequality and has not been externally reviewed or fully Lean-checked.
 
 **Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. The original rank reduction is recorded below; the later proof package settles the upper bound only.
 
