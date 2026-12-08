@@ -6,7 +6,7 @@ Normalize squared singular values of B to a vector β of mass one. Define m=max 
 
 ## 1. Two Gaussian comparisons
 
-Write h(β)=E√(Σ βᵢGᵢ²) for independent standard real normals. The spherical ratio is the Gaussian ratio times F_n, from [the radius normalization](README.md). For n≥37 use F_n≤F₃₇, with the exact odd-dimensional Gaussian radius recurrence. The dimension no longer appears in the parameter boxes.
+Write h(β)=E√(Σ βᵢGᵢ²) for independent standard real normals. The spherical ratio is the Gaussian ratio times F_n, from [the radius normalization](README.md). For n≥37 use F_n≤F₃₇; for 33≤n≤36 use F_n≤F₃₃ and q²≥1/(n−1)>1/36. Both radial factors use the exact odd-dimensional Gaussian radius recurrence. The dimension no longer appears in the parameter boxes.
 
 **Lower bound on h using a gamma tail.** For t≥0, convexity of g(x)=log(1+x)/x (use g(x)=∫₀¹(1+vx)⁻¹ dv) and Jensen with probabilities βᵢ/S give
 
@@ -30,23 +30,23 @@ For the gamma comparison X in §1, let L(u²)=E exp(−u²X) and f(u)=(1−L(u²
 
 The identity follows from the elementary integration-by-parts formula for a nonnegative constant X and Tonelli. On u≥U use f(u)≥[1−L(U²)]/u², giving an exact expression for the lower tail contribution to the integral. On [0,U], integrate by composite trapezoids. To get the error direction rigorously, write f(u)=E ∫₀^X exp(−s u²) ds. The integral over u≥0 of the absolute second derivative of exp(−s u²) is 2 sup|d exp(−s u²)/du|=2√(2s/e)≤2√s. Therefore ∫|f″|≤(4/3) E X^(3/2)≤4, using E X²≤3. The trapezoid error in absolute value is at most (mesh²/8)∫|f″|; this follows on each subinterval by two integrations by parts with the quadratic remainder kernel. The mixture argument also justifies the bound by first applying it under the positive integral, without requiring a derivative at u=0.
 
-The replay uses U=20, mesh 1/64, and subtracts 1/8192. It rounds L upward using positive fixed-point inverse factors, repeated directed square roots, and directed multiplication. Specifically ℓ=j/64 with j=floor(64/q₊²), capped at 65536, and the exponent ℓ/2=j/128 uses up to seven square roots followed by integer powering. This caps the approximating degrees of freedom, not any original dimension. The factor 1/√π is rounded downward to 564189/10⁶ (using π<355/113); the exact F₃₇⁴ is rounded upward using π>333/106. Compare fourth powers by integer cross multiplication. A box is pruned only by the necessary condition q²(1−m)≤m.
+The replay uses U=20, mesh 1/64, and subtracts 1/8192. It rounds L upward using positive fixed-point inverse factors, repeated directed square roots, and directed multiplication. Specifically ℓ=j/64 with j=floor(64/q₊²), capped at 65536, and the exponent ℓ/2=j/128 uses up to seven square roots followed by integer powering. This caps the approximating degrees of freedom, not any original dimension. The factor 1/√π is rounded downward to 564189/10⁶ (using π<355/113); the exact radial factors to the fourth power are bounded upward using π>333/106. Compare fourth powers by integer cross multiplication. A box is pruned only by the necessary condition q²(1−m)≤m.
 
-The exact replay accepted 244 boxes, pruned five, and reached depth 16 with no unresolved boxes. It proves the whole continuous middle strip for all n≥37 at once.
+The exact replay covers n≥37 on the full q interval and covers 33≤n≤36 on q≥1/6. Both comparisons have a strict factor 5001/5000. See [the audit](REFEREE-AND-EQUALITY.md) for counts and equality cases.
 
 ## 3. Cover of dimensions and parameters
 
 - n=3–6: the earlier exact finite-dimensional comparisons linked in [the index](README.md).
-- n=7–36: [the pinned continuous box certificate](PINNED-ENVELOPE-EXACT.md), with 33–36 replayed at the unchanged verifier and recorded in [the run totals](pinned-envelope-33-36.json).
-- n≥37 and m≤1/4: [the stable-rank-four proof](MOMENT-REFINED-STABLE-RANK.md), valid from n=16 onward.
-- n≥37 and 1/4≤m≤4/5: §§1–2 above.
-- n≥37 and m≥797/1000: [the one-spike guardrail](HIGH-SPIKE-GUARDRAIL.md). The overlap with the previous line is intentional.
+- n=7–32: [the pinned continuous box certificate](PINNED-ENVELOPE-EXACT.md), with an optional redundant 33–36 replay recorded in [the run totals](pinned-envelope-33-36.json).
+- n≥33 and m≤1/4: [the stable-rank-four proof](MOMENT-REFINED-STABLE-RANK.md), valid from n=16 onward.
+- n≥33 and 1/4≤m≤4/5: §§1–2 above.
+- n≥33 and m≥797/1000: [the one-spike guardrail](HIGH-SPIKE-GUARDRAIL.md). The overlap with the previous line is intentional.
 
 The zero matrix case follows directly. The identity gives equality, hence the sharp upper constant is one.
 
 Replay this new part from the repository root:
 
     node research/hardy-matrix-upper/middle-strip.mjs
-    for n in 33 34 35 36; do node research/hardy-matrix-upper/pinned-envelope-exact.mjs "$n" || exit; done
+    node research/hardy-matrix-upper/high-spike-guardrail.mjs
 
 Suggested proof-move name: **split-tail sandwich**. Replace one difficult distribution by two different bounds with the same pinned mass and second moment: a gamma control for a half-moment and a diffuse-tail limit for a norm dual. Neither comparison says that those two different spectra jointly extremize the ratio.

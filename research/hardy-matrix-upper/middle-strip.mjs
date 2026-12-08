@@ -1,4 +1,4 @@
-// Directed integer certificate for the middle strip in dimensions n >= 37.
+// Directed integer certificate for the middle strip in dimensions n >= 33.
 // Floating point only proposes a probe; all comparisons and pruning use BigInt.
 const Q=1n<<38n, R=10000n, B=3n*2n**18n;
 const K64=64n, cap=65536n, U=20n, J=Number(64n*U);
@@ -8,8 +8,11 @@ function root(a){const n=a*Q,z=isqrt(n);return z*z===n?z:z+1n;}
 function mul(a,b){return ceil(a*b,Q);}
 function power(a,e){let u=Q;for(;e;e>>=1n,a=mul(a,a))if(e&1n)u=mul(u,a);return u;}
 const piN=333n,piD=106n;
-let P=1n,D=1n;for(let n=3n;n<37n;n+=2n){P*=n+1n;D*=n;}
-const fNum=37n*39n*64n*P**4n*piD**2n,fDen=37n**4n*D**4n*piN**2n;
+function factor(n){
+ let P=1n,D=1n;
+ for(let j=3n;j<n;j+=2n){P*=j+1n;D*=j;}
+ return [n*(n+2n)*64n*P**4n*piD**2n,n**4n*D**4n*piN**2n];
+}
 // 1/sqrt(pi)> 564189/10^6 is certified below using pi<355/113.
 const Inv=564189n,InvD=1000000n;
 if(355n*Inv**2n>=113n*InvD**2n)throw Error("bad pi bound");
@@ -40,7 +43,7 @@ function probe(m,q){
  const a=BigInt(Math.max(0,Math.min(Number(R),Math.round(w[0]*Number(R))))), b=BigInt(Math.max(0,Math.min(Number(R-a),Math.round(w[1]*Number(R)))));
  return [a,b];
 }
-function ok(ml,mr,ql,qr){
+function ok(ml,mr,ql,qr,fNum,fDen){
  let l=qr?K64*B*B/(qr*qr):cap;if(l>cap)l=cap;
  const good=h(ml,l)<h(mr,l)?h(ml,l):h(mr,l);
  const [a,b]=probe(Number(ml+mr)/Number(2n*B), Number(ql)/Number(B));
@@ -49,19 +52,26 @@ function ok(ml,mr,ql,qr){
  const v=val(ml)>val(mr)?val(ml):val(mr);
  const left=fNum*(R*R+2n*(a*a+b*b))*v*v*Q**4n;
  const right=fDen*R*R*div*div*good**4n;
- return left<=right;
+ return left*5001n**4n<right*5000n**4n;
 }
-let done=0,split=0,depth=0,maxFail=0,pruned=0;
-const q=[[B/4n,4n*B/5n+1n,0n,B,0]];
-while(q.length){
- const [ml,mr,ql,qr,d]=q.pop();
- // Tail max squares Q_tail <= m(1-m).
- if(ql*ql*(B-mr)>mr*B*B){pruned++;continue;}
- if(ok(ml,mr,ql,qr)){done++;depth=Math.max(depth,d);continue;}
- if(d>=30){maxFail++;if(maxFail===1)console.log(JSON.stringify([ml,mr,ql,qr].map(v=>Number(v)/Number(B))));if(maxFail>=50)break;continue;}
- split++;
- if(mr-ml>=qr-ql){let c=(ml+mr)>>1n;q.push([c,mr,ql,qr,d+1],[ml,c,ql,qr,d+1]);}
- else {let c=(ql+qr)>>1n;q.push([ml,mr,c,qr,d+1],[ml,mr,ql,c,d+1]);}
+function run(n,qMin){
+ const [fNum,fDen]=factor(n);
+ cache.clear();
+ let done=0,split=0,depth=0,maxFail=0,pruned=0;
+ const q=[[B/4n,4n*B/5n+1n,qMin,B,0]];
+ while(q.length){
+  const [ml,mr,ql,qr,d]=q.pop();
+  // Tail max squares Q_tail <= m(1-m).
+  if(ql*ql*(B-mr)>mr*B*B){pruned++;continue;}
+  if(ok(ml,mr,ql,qr,fNum,fDen)){done++;depth=Math.max(depth,d);continue;}
+  if(d>=24){maxFail++;if(maxFail===1)console.log(JSON.stringify([ml,mr,ql,qr].map(v=>Number(v)/Number(B))));if(maxFail>=50)break;continue;}
+  split++;
+  if(mr-ml>=qr-ql){let c=(ml+mr)>>1n;q.push([c,mr,ql,qr,d+1],[ml,c,ql,qr,d+1]);}
+  else {let c=(ql+qr)>>1n;q.push([ml,mr,c,qr,d+1],[ml,mr,ql,c,d+1]);}
+ }
+ console.log(JSON.stringify({dimensionFloor:Number(n),done,split,depth,pruned,maxFail,cache:cache.size}));
+ if(maxFail||q.length)throw Error("unresolved certificate boxes");
+ 
 }
-console.log(JSON.stringify({done,split,depth,pruned,maxFail,cache:cache.size}));
-if(maxFail||q.length)throw Error("unresolved certificate boxes");
+run(37n,0n);
+run(33n,B/6n);
