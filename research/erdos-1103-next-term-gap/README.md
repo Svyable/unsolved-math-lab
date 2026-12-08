@@ -5,6 +5,7 @@ This folder works on the user's steer: bound how soon the next legal term appear
 
 * [`NEXT-TERM-GAP.md`](NEXT-TERM-GAP.md): frozen statement, verified sources, Theorem G (written), the target Lemma S
   (conjectural), computations and the gap register.
+* [`REFEREE-GAP.md`](REFEREE-GAP.md): uniform window-count strengthening, realizable residue profiles, and the separate Bonferroni obstruction.
 * [`lean/Erdos1103GapLemmas.lean`](lean/Erdos1103GapLemmas.lean): six support lemmas, **Lean-checked locally** against
   Lean v4.36.0 / Mathlib `fc4f59e577`, standard axioms only (`propext`, `Classical.choice`, `Quot.sound`), no `sorry`.
   There is no Lean CI in this repo; replay with `lake env lean lean/Erdos1103GapLemmas.lean` inside any Mathlib project at that

@@ -61,7 +61,7 @@ in place of `√M` is equally harmless. So per-step gap bounds translate directl
 |---|---|---|---|
 | union bound + CRT (van Doorn–Tao §4.3 method) | `exp(O(k/log k))` | `a_n ≤ exp(O(n/log n))` | published (arXiv) |
 | **Theorem G** (this folder): CRT for `p ≤ √(2k+2)`, pure Brun sieve for `√(2k+2) < p ≤ 4k+4`, union bound above | `exp(O(√k)) · (1 + √M)` | greedy: `a_n ≤ exp(O(√n))` | **written** (support lemmas Lean-checked) |
-| **Lemma S** (target) | `δ(A)^{-κ} · exp(o(√k/log k)) · (1 + M^θ)`, fixed `κ`, `θ < 1` | `a_n ≤ exp(O(√n / log n))`; with `κ = 1`, constant `4 log(1+√2)` | **conjectural**; strong numerical support (§5) |
+| **Lemma S** (target) | `δ(A)^{-κ} · exp(o(√k/log k)) · (1 + M^θ)`, fixed `κ`, `θ < 1` | `a_n ≤ exp(O(√n / log n))` | **conjectural**; strong numerical support (§5) |
 
 Theorem G's growth order `exp(O(√n))` matches the unrefereed Hu claim and is weaker than Tao's pasting heuristic
 `exp(O(√(n/log n)))`. No novelty is claimed. What it adds is that (i) it is a bound on the **next term**, uniform over all
@@ -76,8 +76,8 @@ seeds, and (ii) it applies to the **greedy sequence itself**, with an elementary
 
 ### Proof (Lamport hierarchy)
 
-Fix `A`, `k`, `M`. For a prime `p` let `F_p = {0} ∪ {−a mod p² : a ∈ A}`, `f_p = |F_p| ≤ k + 1`, `g_p = f_p / p²`.
-An integer `x > M` is legal iff `x mod p² ∉ F_p` for every prime `p` (the conditions `p² ∤ 2x` and `p² ∤ x + a`).
+Fix `A`, `k`, `M`. For an odd prime `p` let `F_p = {0} ∪ {−a mod p² : a ∈ A}`, `f_p = |F_p| ≤ k + 1`, `g_p = f_p / p²`. At 2 set `F_2 = {0, 2} ∪ {−a mod 4 : a ∈ A}`.
+An integer `x > M` is legal iff `x mod p² ∉ F_p` for every prime `p` (the conditions `p² ∤ 2x` and `p² ∤ x + a`). The size bound `f_p ≤ k + 1` is used only at odd primes.
 
 Parameters: `z = ⌈√(2k+2)⌉`, `w = 4(k+1)`, `P₂ = {primes z < p ≤ w}`, `P₃ = {primes p > w}`,
 `W = 4 ∏_{3 ≤ p ≤ z} p²`, `λ = Σ_{p∈P₂} g_p`, `Π = ∏_{p∈P₂}(1 − g_p)`, `m` = least odd integer `≥ e²λ + 3`,
@@ -143,22 +143,18 @@ Self-audit notes (forward and reverse):
 
 ## 4. The lemma that would change the outcome
 
-The bottleneck in Theorem G is ⟨1⟩1: fixing one CRT class at every `p ≤ √(2k)` costs a factor
-`W = e^{(2+o(1))√(2k)}`. The true local density there is only `2^{-π(√(2k))} = e^{-(c+o(1))√k/log k}`. Everything above
-`√(2k)` already costs only `e^{O(√k)}`, and the CRT step is what stops that from becoming `e^{O(√k/log k)}`.
+There are **two** bottlenecks in the displayed proof: the CRT modulus `W` and the absolute Bonferroni error budget `R`. Each is `exp(Θ(√k))` in the worst case, even though the small-prime density loss is only `exp(O(√k/log k))`. See the [referee note](REFEREE-GAP.md) for a seed construction, a lower bound on `R`, and the window-count strengthening of Theorem G.
 
 **Lemma S (conjectural).** There are `κ ≥ 1` and `θ < 1` such that for every finite `A` with squarefree sums, `|A| = k`,
 `max A = M`: `L(A) − M ≤ δ(A)^{-κ} · e^{o(√k/log k)} · (1 + M^θ)`.
 
 Lemma S with any fixed `κ` would give `a_n ≤ exp(O(√n/log n))` for the greedy sequence, because `δ(A) ≥ δ_k` for every
-admissible `k`-set and `−log δ_k = O(√k/log k)`. That beats the Hu claim's order and Tao's pasting heuristic. With `κ = 1` the
-constant is `4 log(1+√2) ≈ 3.53`, which is what the greedy data show (§5). It still would not decide Erdős's
+admissible `k`-set and `−log δ_k = O(√k/log k)`. That beats the Hu claim's order and Tao's pasting heuristic. For a bound with `0 ≤ θ < 1`, the recurrence alone gives an upper leading constant at most `κ·4 log(1+√2)/(1−θ)` in `log a_n` on this scale, not the bare density constant unless `θ = 0`. The greedy data are only heuristic (§5). It still would not decide Erdős's
 polynomial-growth question; that needs a matching lower bound.
 
 What Lemma S reduces to. With CRT for `p ≤ √(2k)` replaced by sieving, the small-prime part is a **Jacobsthal-type** question
 for a dense product sieve. If `S_z(A) = {x ≡ a₁ (4) : x mod p² ∉ F_p for odd p ≤ z}` has density `d_z` and maximal gap `G_z`,
-the needed input is `G_z ≤ d_z^{-κ} z^{O(1)}` at `z ≈ √(2k)`, uniformly in `A`, combined with Theorem G's treatment of the
-larger primes. For one excluded class per prime, Jacobsthal gaps exceed the reciprocal density only by polynomial factors in `z`,
+a candidate input is `G_z ≤ d_z^{-κ} z^{O(1)}` at `z ≈ √(2k)`, uniformly in `A`. That would control the small-prime stage, but would not by itself control the Bonferroni remainders or counts after conditioning on a larger prime square. A separate compatibility bound is still needed. For one excluded class per prime, Jacobsthal gaps exceed the reciprocal density only by polynomial factors in `z`,
 and that is the analogy behind the conjecture. Here about half the classes at each `p²` are excluded, so it is a high-dimensional
 sieve, and I know of no bound in this regime. I have not proved it.
 
