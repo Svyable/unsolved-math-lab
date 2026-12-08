@@ -54,9 +54,30 @@ As in the pure-field case, the PGL orbit of t has size Theta(u^(d^2-1)), and the
 
 It is at most -3/2 for d>=3, and decreases quadratically. Hence this family is summable as well. The same argument, with any available uniform centralizer class-number bound, is useful beyond type A.
 
-## 4. Scope
+## 4. Pure graph automorphisms: closing the PSL family
 
-Combined with earlier drafts, for three distinct odd primes, 19 chords give a positive probability of killing the abelianization and every alternating simple quotient, every paired PSL kernel, and every PSL fixed kernel with inversion implemented by PGL, a pure field automorphism, or a graph-field automorphism. PSL_2 was covered previously. Higher-rank pure graph automorphisms, other classical families and exceptional families remain outside this claim. In particular this does not show that probabilistic square weight is finite. The discrete conjecture is unchanged; the pair-plus-triple reduction remains useful, but the full-support/full-support case is open.
+For d>=3 a pure graph involution is int(A) tau, where tau is inverse transpose and A^T=+/-A (in characteristic two the sign is +). Its projective linear centralizer C is the projective similitude group of this nondegenerate bilinear form. We claim the uniform estimates
+
+    |C| = O(q^(d(d+1)/2)),
+    #{x in C:x^2=1} = O(q^(d^2/4+d/2)).
+
+For alternating forms, or symmetric forms in odd characteristic, C contains the projective isometry group with index at most two (the multiplier modulo squares); use standard order formulas, Fulman-Guralnick's uniform class-number bounds k(O_d(q)), k(Sp_d(q))=O(q^(d/2)), and the Frobenius-Schur inequality in section 3. Class numbers do not increase under a quotient and satisfy k(H)<= [H:N] k(N) for N normal: Burnside's lemma for N-conjugacy on each coset gives at most k(N) orbits, since each coset intersection with a centralizer is empty or has size |C_N(n)|. These yield the two estimates.
+
+For a nonalternating symmetric form B in characteristic two, define the nonzero linear functional l(v)=sqrt(B(v,v)), represented by a unique vector v0 via B(v,v0)=l(v). Isometries fix v0. If l(v0) is nonzero, its orthogonal complement is alternating and nondegenerate, so the isometry group is Sp_(d-1)(q). If l(v0)=0, the quotient ker(l)/<v0> is nondegenerate alternating of dimension d-2. The kernel of the action on that quotient has at most q^(d-1) elements: fix v0, choose a complement W to it in ker(l), and choose u with B(u,v0)=1. Each w in W maps to w+c(w)v0 for a linear functional c; u maps to u+z+t v0, with z in W determined uniquely by preserving the pairings with W, leaving at most q choices for t. This gives q^(d-2)*q. Thus the full group has order at most q^(d-1)|Sp_(d-2)(q)|, and its involutions number at most q^(d-1) times the number in Sp_(d-2)(q), since each fiber has size at most the kernel. Frobenius-Schur and the symplectic class-number bound give the required estimates. In even characteristic all scalars have square roots, so projective similitudes are represented uniquely by isometries.
+
+As before, beta->beta*t injects commuting S-conjugates into the elements of order dividing two in C. The S orbit size is at least the PGL orbit size divided by d, hence the single-chord probability is O(d*q^(-L)), L=d^2/4-d-1. For d>=6,
+
+    36*(L-d^2/18)=(d-6)(7*d+6)>=0.
+
+All simple quotient kernels together number at most |S|^2<=q^(2(d^2-1)), by counting generating triples modulo inner conjugation. Thus for 50 chords, the contribution at d>=6 is O(d^50*q^(-2-7*d^2/9)), summable.
+
+For d=3,4,5 use a uniform polynomial bound instead. The product of t and its conjugate by g in GL_d(q) is represented, up to inversion/conjugation, by g A g^T A^(-1). Its projective square being trivial says the square of this matrix is scalar. These are polynomial equations in the entries of g of degree at most four. At least one is nonzero over the algebraic closure: for symmetric nonalternating A, scale one nonisotropic line in an orthogonal splitting by a scalar lambda with lambda^4!=1; for alternating A (d>=4), scale one vector of a symplectic pair by lambda with lambda^2!=1, leaving another symplectic pair unchanged. In a suitable basis the product matrix then has two eigenvalues with different squares. Nonzero over the algebraic closure means the polynomial over F_q is nonzero. Schwartz-Zippel gives at most 4*q^(d^2-1) candidate matrices out of q^(d^2), and GL has uniformly positive density among matrices. Passing from PGL to S costs at most d. Thus p_O=O(d/q) for these ranks. With 50 chords the contribution is O(q^(2(d^2-1)-50))=O(q^-2) or smaller.
+
+Together with sections 1--3 and the previous PSL2/odd-characteristic/paired-kernel drafts this covers every automorphism type of PSL_d(q) (standard diagonal, field, graph automorphism classification). This is a coarse sufficient bound, not claimed sharp. The untwisted type-A simple family, including all ranks and fields, is therefore summable for 50 chords.
+
+## 5. Scope
+
+Combined with earlier drafts, for three distinct odd primes, 50 chords give a positive probability of killing the abelianization, every alternating simple quotient, and every PSL simple quotient. Other classical families (including PSU) and exceptional families remain outside this claim. In particular this does not show that probabilistic square weight is finite. The discrete conjecture is unchanged; the pair-plus-triple reduction remains useful, but the full-support/full-support case is open.
 
 ## Evidence and prior art
 
