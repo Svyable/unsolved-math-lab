@@ -42,7 +42,7 @@ The exact replay covers n≥37 on the full q interval and covers 33≤n≤36 on 
 - n≥33 and 1/4≤m≤4/5: §§1–2 above.
 - n≥33 and m≥797/1000: [the one-spike guardrail](HIGH-SPIKE-GUARDRAIL.md). The overlap with the previous line is intentional.
 
-The zero matrix case follows directly. The identity gives equality, hence the sharp upper constant is one.
+The sharp upper constant is one. For nonzero A and B, equality in the absolute-value inequality holds exactly when B is a scalar multiple of an orthogonal matrix and A is a nonzero scalar multiple of B. In the signed inequality A must be a positive multiple of B. If either input is zero, equality holds. See [the equality proof](REFEREE-AND-EQUALITY.md).
 
 Replay this new part from the repository root:
 
