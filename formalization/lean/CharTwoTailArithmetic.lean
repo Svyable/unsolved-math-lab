@@ -50,6 +50,21 @@ theorem graph_field_uniform_margin (d d2 : Int)
     3*(-3*d2+7*d+3) ≤ 9-2*d2 := by
   omega
 
+/-- Pure graph large-rank loss; loss36 represents 36 times L. -/
+theorem pure_graph_loss (d d2 loss36 : Int)
+    (h : loss36 = 9*d2-36*d-36)
+    (hb : 0 ≤ 7*d2-36*d-36) : 2*d2 ≤ loss36 := by
+  omega
+
+theorem pure_graph_large_margin (d2 loss36 : Int)
+    (h : 2*d2 ≤ loss36) :
+    36*(2*d2-2)-50*loss36 ≤ -72-28*d2 := by
+  omega
+
+theorem pure_graph_small_margin (d2 : Int)
+    (h : d2 ≤ 25) : 2*(d2-1)-50 ≤ -2 := by
+  omega
+
 end CharTwoTailArithmetic
 
 #print axioms CharTwoTailArithmetic.loss_floor
@@ -62,3 +77,7 @@ end CharTwoTailArithmetic
 
 #print axioms CharTwoTailArithmetic.graph_field_margin
 #print axioms CharTwoTailArithmetic.graph_field_uniform_margin
+
+#print axioms CharTwoTailArithmetic.pure_graph_loss
+#print axioms CharTwoTailArithmetic.pure_graph_large_margin
+#print axioms CharTwoTailArithmetic.pure_graph_small_margin
