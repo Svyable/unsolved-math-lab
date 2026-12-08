@@ -4,12 +4,14 @@ on:
     paths:
       - 'formalization/lean/SquareWeightArithmetic.lean'
       - 'formalization/lean/LinearTailArithmetic.lean'
+      - 'formalization/lean/CharTwoTailArithmetic.lean'
       - 'research/square-weight/**'
       - '.github/workflows/square-weight-lean.yml'
   pull_request:
     paths:
       - 'formalization/lean/SquareWeightArithmetic.lean'
       - 'formalization/lean/LinearTailArithmetic.lean'
+      - 'formalization/lean/CharTwoTailArithmetic.lean'
       - 'research/square-weight/**'
       - '.github/workflows/square-weight-lean.yml'
 permissions:
@@ -31,7 +33,7 @@ jobs:
         run: |
           set -o pipefail
           lean --version
-          for source in formalization/lean/SquareWeightArithmetic.lean formalization/lean/LinearTailArithmetic.lean; do
+          for source in formalization/lean/SquareWeightArithmetic.lean formalization/lean/LinearTailArithmetic.lean formalization/lean/CharTwoTailArithmetic.lean; do
             if grep -nE '^[[:space:]]*(axiom|sorry|admit)([[:space:]]|$)' "$source"; then exit 1; fi
             lean -DwarningAsError=true "$source" | tee "/tmp/$(basename "$source").log"
           done
