@@ -148,3 +148,5 @@ singularity counts and the reduction to the smaller smooth quotient.
 ### LB-007: the whole branch span is accounted for by tori
 
 [The new torus and complementary linking certificate](LB007-ALL-BRANCH-TORI.md) extends the parallel four-torus test from 20 components to all 100. Every basic class must evaluate to zero on the full branch span under the written geometric identification. This does not decide symplecticity of the underlying manifold or either hyperbolic cover.
+
+- [Mixed genus-two adjunction](MIXED-GENUS-TWO.md): ten branch classes split as sums of genus-two translates in R_89, forcing adjunction saturation; exact replay and a Lean arithmetic bridge.
