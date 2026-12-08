@@ -38,9 +38,25 @@ Let q=u^2, d>=3, t induced by a field automorphism of order two, possibly compos
 
 Counting triples of conjugates and dividing by the freely acting projective centralizer gives O(u^(2(d^2-1))) fixed kernels. If beta commutes with sigma and is a conjugate by S, beta*sigma is a projective matrix fixed by sigma and of order dividing two. This injection bounds the numerator by the number of involutions (including identity) in PGL_d(u), O(d*u^(d^2/2)), by the same uniform Jordan/semisimple class counts used in LINEAR-TAIL.md. The denominator is at least the PGL class divided by d. Consequently p_O=O(d^2*u^(1-d^2/2)). After five chords the expected survivors per d,u are O(d^10*u^(3-d^2/2)), summable over d>=3 and prime powers u.
 
-## 3. Scope
+## 3. Graph-field automorphisms
 
-Combined with earlier drafts, for three distinct odd primes, 19 chords give a positive probability of killing the abelianization and every alternating simple quotient, every paired PSL kernel, and every PSL fixed kernel with inversion implemented by PGL or a pure field automorphism. PSL_2 was covered previously. Higher-rank graph and graph-field automorphisms, other classical families and exceptional families remain outside this claim. In particular this does not show that probabilistic square weight is finite. The discrete conjecture is unchanged; the pair-plus-triple reduction remains useful, but the full-support/full-support case is open.
+Let q=u^2 and d>=3. Let star denote conjugate transpose for the quadratic extension. A projective graph-field involution has the form int(A) tau sigma, where tau sigma sends a matrix to the inverse of its star. Its square being trivial means A=lambda A^star with lambda*lambda^sigma=1. Scalar Hilbert 90 makes A Hermitian by rescaling, and equivalence of nondegenerate Hermitian forms conjugates the automorphism to tau sigma. The centralizer in PGL_d(q) is PGU_d(u): the projective fixed condition is the Hermitian similitude condition, and norm surjectivity permits rescaling to an isometry. Its order is Theta(u^(d^2-1)) with absolute constants.
+
+For any finite group H, Frobenius-Schur indicators and Cauchy-Schwarz give
+
+    #{x in H:x^2=1} <= sqrt(k(H)*|H|),
+
+where k(H) is the number of conjugacy classes. Indeed the count is sum_chi nu(chi)*chi(1), |nu|<=1, and sum chi(1)^2=|H|. For H=PGU_d(u), k(H)<=k(GU_d(u))=O(u^d) uniformly by Fulman-Guralnick's classical group class-number bounds (https://arxiv.org/abs/0902.2238). Thus the involution count is O(u^((d^2+d-1)/2)).
+
+As in the pure-field case, the PGL orbit of t has size Theta(u^(d^2-1)), and the S orbit is at least this divided by d. The number of fixed kernels is O(u^(2(d^2-1))), counting generating triples modulo the centralizer. A commuting conjugate beta maps injectively to an element beta*t of order dividing two in PGU_d(u). Therefore p_O=O(d*u^(-(d^2-d-1)/2)). Seven chords yield exponent
+
+    2(d^2-1)-7(d^2-d-1)/2 = (-3d^2+7d+3)/2.
+
+It is at most -3/2 for d>=3, and decreases quadratically. Hence this family is summable as well. The same argument, with any available uniform centralizer class-number bound, is useful beyond type A.
+
+## 4. Scope
+
+Combined with earlier drafts, for three distinct odd primes, 19 chords give a positive probability of killing the abelianization and every alternating simple quotient, every paired PSL kernel, and every PSL fixed kernel with inversion implemented by PGL a pure field automorphism, or a graph-field automorphism. PSL_2 was covered previously. Higher-rank pure graph automorphisms, other classical families and exceptional families remain outside this claim. In particular this does not show that probabilistic square weight is finite. The discrete conjecture is unchanged; the pair-plus-triple reduction remains useful, but the full-support/full-support case is open.
 
 ## Evidence and prior art
 
