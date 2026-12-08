@@ -1,0 +1,50 @@
+import Lean.Elab.Tactic.Omega
+
+/-! Arithmetic bridge for characteristic-two commuting matrix counts.
+The matrix enumeration, polynomial identities and analytic estimates are
+separately justified in the research note, not formalized by these lemmas. -/
+namespace CharTwoTailArithmetic
+
+theorem loss_floor (L r2 defect sq extra : Int)
+    (hdef : defect ≤ r2) (hsq : 0 ≤ sq) (hextra : 0 ≤ extra)
+    (h : 2*L = 2*r2-defect+sq+extra) : r2 ≤ 2*L := by
+  omega
+
+theorem sixteen_loss (L D d2 boundary sq extra : Int)
+    (hb : 0 ≤ boundary) (hs : 0 ≤ sq) (he : 0 ≤ extra)
+    (h : 16*L-(4*D-d2) = boundary+8*sq+8*extra) :
+    4*D-d2 ≤ 16*L := by
+  omega
+
+theorem dimension_loss (L r2 d2 : Int)
+    (hr : d2 ≤ 16*r2) (hl : r2 ≤ 2*L) : d2 ≤ 32*L := by
+  omega
+
+theorem nineteen_margin (L D d2 : Int)
+    (h : 4*D-d2 ≤ 16*L) :
+    4*D-d2+1-19*L ≤ 1-3*L := by
+  omega
+
+theorem small_dimension_margin (L : Int) (h : 1 ≤ L) :
+    1-3*L ≤ -2 := by
+  omega
+
+theorem uniform_margin (L D d2 : Int)
+    (h : 4*D-d2 ≤ 16*L) (hl : d2 ≤ 32*L) :
+    32*(4*D-d2+1-19*L) ≤ 32-3*d2 := by
+  omega
+
+/-- Twice the exponent for the higher-rank subfield case. -/
+theorem field_margin (d2 : Int) (h : 9 ≤ d2) :
+    2*(2*(d2-1))+5*(2-d2) ≤ -3 := by
+  omega
+
+end CharTwoTailArithmetic
+
+#print axioms CharTwoTailArithmetic.loss_floor
+#print axioms CharTwoTailArithmetic.sixteen_loss
+#print axioms CharTwoTailArithmetic.dimension_loss
+#print axioms CharTwoTailArithmetic.nineteen_margin
+#print axioms CharTwoTailArithmetic.small_dimension_margin
+#print axioms CharTwoTailArithmetic.uniform_margin
+#print axioms CharTwoTailArithmetic.field_margin
