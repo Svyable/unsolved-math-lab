@@ -1,6 +1,6 @@
 # Matrix Hardy upper inequality: exact rank compression
 
-**Latest result:** The upper bound holds for all real pairs in dimensions 3 through 32 by exact continuous certificates. Any counterexample must have both ordinary ranks at least 33. Independently, stable rank at least six for the H₁ operand suffices in every dimension.
+**Latest result:** A computer-assisted proof package now covers the real upper inequality in **every dimension n≥3**. [Start with the complete cover and exact replay](ALL-DIMENSIONS.md). It is not a proof of the lower inequality and has not been externally reviewed or fully Lean-checked.
 
 **Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. This note proves a sharp rank restriction and reduction, not a counterexample or a solution of the full target.
 
@@ -85,3 +85,7 @@ The numerical scout is intentionally separate.
 ### Dimension-uniform high-spike region
 
 [One-spike guardrail](HIGH-SPIKE-GUARDRAIL.md) covers every dimension when the largest squared singular value of B carries at least 797/1000 of its energy.
+
+### Middle strip, all large dimensions
+
+[Split-tail comparison and complete dimension cover](ALL-DIMENSIONS.md) use a directed gamma lower bound and diffuse-tail dual upper bound, then cover dimensions 33–36 with the unchanged finite checker.

@@ -9,3 +9,4 @@ import "./dimension6.mjs";
 import "./gamma-envelope.mjs";
 import "./moment-refined-stable-rank.mjs";
 import "./high-spike-guardrail.mjs";
+import "./middle-strip.mjs";
