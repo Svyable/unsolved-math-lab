@@ -51,3 +51,7 @@ Each endpoint defines a physical completely positive trace-preserving channel as
 ### QN-11: Leading calibration penalty for arbitrary stabilizer codes
 
 [General leading-order LP](QN-11-GENERAL-LEADING-CALIBRATION.md): full-support stabilizer characters remove specific leading tensor cubes, and an exact [[5,1,2]] example changes the order-(n−1) penalty from 12 to zero when the full histogram is fixed.
+
+### QN-12: Exact residual with full calibration
+
+[The fifth-order certificate](QN-12-FIFTH-ORDER-RESIDUAL.md) gives the exact residual minimax excess **512(p/3)^5** for the QN-11 distance-two code, 0≤p≤3/20, even with the full syndrome histogram matched. A compatible least-favorable law reaches the same risk under known-law Bayes recovery.
