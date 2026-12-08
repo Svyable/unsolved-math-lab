@@ -1,0 +1,30 @@
+name: Square-weight Lean arithmetic
+on:
+  push:
+    paths:
+      - 'formalization/lean/SquareWeightArithmetic.lean'
+      - '.github/workflows/square-weight-lean.yml'
+  pull_request:
+    paths:
+      - 'formalization/lean/SquareWeightArithmetic.lean'
+      - '.github/workflows/square-weight-lean.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Reject admitted proofs and replay
+        run: |
+          if grep -nE '^[[:space:]]*(axiom|sorry|admit)([[:space:]]|$)' formalization/lean/SquareWeightArithmetic.lean; then exit 1; fi
+          lean --version
+          lean -DwarningAsError=true formalization/lean/SquareWeightArithmetic.lean | tee /tmp/square-weight-axioms.log
