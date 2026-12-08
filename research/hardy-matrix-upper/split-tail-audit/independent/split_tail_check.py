@@ -80,12 +80,9 @@ def hlo_c(m, ell):
 ELLCAP = Fr(10**6)
 def check_box(m0, m1, q0, q1, F4):
     ell = ELLCAP if q1 == 0 else min(ELLCAP, 1 / (q1 * q1))
-    good = min(hlo_c(m0, ell), hlo_c(m1, ell), key=lambda a: float(a.mid()))
-    good = min(hlo_c(m0, ell), hlo_c(m1, ell)) if False else good
-    # take the certified smaller of two lower bounds
+    # hlo returns an exact (zero-radius) lower endpoint, so the comparison below is decided exactly
     a0, a1 = hlo_c(m0, ell), hlo_c(m1, ell)
-    good = a0 if (a0 < a1) else (a1 if (a1 < a0) else arb(min(float(a0.lower()), float(a1.lower()))))
-    good = arb(min(a0.lower(), a1.lower())) if not (a0 < a1 or a1 < a0) else good
+    good = a0 if a0 <= a1 else a1
     if not (good > 0):
         return False, None
     x, y = choose_probe(float((m0 + m1) / 2), float(q0))
