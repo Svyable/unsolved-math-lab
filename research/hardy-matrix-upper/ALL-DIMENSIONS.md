@@ -22,6 +22,8 @@ More explicitly, choose any two rational probe weights x,y≥0 with x+y≤1; dis
 
 The edge q=1 also follows directly or by continuity. The bracket decreases in q at fixed m and is affine in m at fixed q. Evaluate at q₋ and the two m endpoints of a box. Floating estimates only choose x,y; every rational probe is admissible and every acceptance is exact.
 
+The [Lean-checked gamma-tail lemma](GAMMA-TAIL-LEAN.md) proves the logarithmic comparison with an explicit nonnegative cubic correction and exact equality cases. The matrix theorem and box certificate are not yet kernel-checked.
+
 ## 2. Directed half-moment computation
 
 For the gamma comparison X in §1, let L(u²)=E exp(−u²X) and f(u)=(1−L(u²))/u², with f(0)=1. Then
