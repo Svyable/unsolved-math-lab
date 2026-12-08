@@ -4,7 +4,7 @@
 
 **Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. The original rank reduction is recorded below; the later proof package settles the upper bound only.
 
-**Formalization map:** The [pinned half-moment](PINNED-MOMENT-LEAN.md), [finite dual bound](DIRECT-DUAL-LEAN.md), and [dimension normalization arithmetic](RADIAL-FACTOR-LEAN.md) now have separate Lean checks. The [Gaussian-to-sphere measure bridge and chi moments](GAUSSIAN-POLAR-LEAN.md) are now checked as well. The singular-value alignment and continuous box evaluator remain outside the assembled Lean proof. These links track proof components, not independent certification of the full matrix theorem.
+**Formalization map:** The [pinned half-moment](PINNED-MOMENT-LEAN.md), [finite dual bound](DIRECT-DUAL-LEAN.md), and [dimension normalization arithmetic](RADIAL-FACTOR-LEAN.md) now have separate Lean checks. The [Gaussian-to-sphere measure bridge and chi moments](GAUSSIAN-POLAR-LEAN.md) are now checked as well. The [finite overlap inequality for singular-value alignment](ORDERED-OVERLAP-LEAN.md) is now checked. The SVD interface and the continuous box evaluator remain outside the assembled Lean proof. These links track proof components, not independent certification of the full matrix theorem.
 
 ## Exact reduction
 
