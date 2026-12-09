@@ -199,3 +199,5 @@ for(const R of ridge){
 check(JSON.stringify(ridgeHist)==='{"0":20,"2":120,"4":20}'&&visible===160&&branchCount===100,"native ridge census");
 check(JSON.stringify(extraPerMask)==='{"27":10,"30":10,"39":10,"45":10}',"extra genus-two forced directions");
 console.log(JSON.stringify({signedPatterns:16,branchCount,nativeRidges:visible,ridgeHist,forcedExtra:extraPerMask,squarePartners},null,2));
+
+export {span, parity, ridge, G, colors, adj, data, target, flows, check};
