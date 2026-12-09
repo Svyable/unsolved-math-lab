@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "CyclicSpectrumAlgebra.periodic_word_interpolate",
+    "CyclicSpectrumAlgebra.marker_orbit_rigid",
+    "CyclicSpectrumAlgebra.marker_breaks_short_period",
+    "CyclicSpectrumAlgebra.reconstructed_relator",
+    "CyclicSpectrumAlgebra.vanishing_reindex_kills_generator",
+    "CyclicSpectrumAlgebra.constant_window_forbidden"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

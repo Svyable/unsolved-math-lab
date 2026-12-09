@@ -1,0 +1,46 @@
+name: CP-2 finite representation count
+on:
+  pull_request:
+    paths:
+      - 'formalization/palomar/cyclic-spectrum-counting/**'
+      - '.github/workflows/cyclic-spectrum-counting.yml'
+  push:
+    branches: ['research/formal-cyclic-spectrum-paper']
+    paths:
+      - 'formalization/palomar/cyclic-spectrum-counting/**'
+      - '.github/workflows/cyclic-spectrum-counting.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: formalization/palomar/cyclic-spectrum-counting
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean release
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.35.0-rc2/lean-4.35.0-rc2-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Fetch mathlib cache
+        run: lake exe cache get
+      - name: Build and audit
+        run: |
+          set -o pipefail
+          lean --version
+          lake build | tee "$RUNNER_TEMP/count-build.log"
+          lake env lean Solution.lean | tee "$RUNNER_TEMP/count-axioms.log"
+          if grep -Eq 'sorryAx|Lean.ofReduceBool|Lean.ofReduceNat|declaration uses .sorry.' "$RUNNER_TEMP/count-axioms.log"; then exit 1; fi
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Compare independent CP-2 statement
+        run: bash verify-comparator.sh
