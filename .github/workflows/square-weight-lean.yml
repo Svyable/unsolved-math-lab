@@ -49,3 +49,4 @@ jobs:
             python3 research/square-weight/verify_linear_tail.py
           fi
           python3 research/square-weight/verify_char2_tail.py
+          python3 research/square-weight/verify_prime_threshold.py
