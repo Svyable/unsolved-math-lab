@@ -1,0 +1,13 @@
+# LB-007 gap closure — 2026-12-07
+
+Status: author-side computation; geometric bridge and independent review remain open. No conjecture resolved.
+
+The signed PD cochain transport uses the normal character n, not n XOR 15. The prior rejection of H={0,15} is withdrawn. Corrected witnesses pass for H={0}, {0,15}, {0,63}, {0,127}, and {0,63,64,127}; H containing 48 still has a single-term contradictory orbit constraint. In the rational Fourier graph for character ch, eligible branch edges E' are isolated from triangles; coboundaries supported on E' are gradients of functions constant on components of G-E'. Their rank is c(G-E')-c(G). Summing |E'|-c(G-E')+c(G) over characters trivial on H gives branch rank 58, 34, 24, 24, 24 respectively for those five feasible groups. Exact complementary relation ranks are 142, 166, 176, 176, 176 (200 upstairs variables). This completes the rational linear restriction calculation, conditional on the cellular PD model.
+
+The new standalone lb007_cycle.py verifies an integer 160-cell cycle in the quotient dual 2-skeleton (32 vertices, 1920 edges, 6240 faces, 960 branch bigons) with zero edge boundary and all 100 half-adjunction evaluations ±(g-1). Every branch bigon is the half-turn quotient of a normal square; its boundary is half the projected square boundary. The checker was replayed locally against the legacy graph transcription; the committed variant uses the existing exact lb_exact module. No optimizer needed for replay. A modified certificate is rejected.
+
+If the model identifies the smooth common base B, the dual integral class L has those half-evaluations; 2L therefore has saturated adjunction evaluations. This is not necessarily characteristic. The separate mod-2 calculation of the boundary matrix and its augmentation gives ranks 1832 and 1852; the image on mod-2 cycles has dimension 20, versus rational rank 24. Thus one must not assume a saturated branch evaluation lattice. Computing the actual characteristic coset remains necessary.
+
+Conditional next lemma: if B is spin (or an integral characteristic class K0 annihilating every branch class exists), take K=2L (or K0+2L). For a genus-2 branch A with A^2=0 and K.A=±2, the classes K+2n PD(A) preserve all evaluations and characteristicity, with squares K^2±8n. Signature zero and the characteristic congruence permit square 304. This is only a characteristic-vector construction, not a SW basic class or symplectic form. No claim of spin or existence of K0 is made.
+
+Primary source https://arxiv.org/abs/2610.15698; full primary text inaccessible in this round. The remaining tasks are source/geometry verification, integral characteristic class extension, and actual symplectic or SW realization.
