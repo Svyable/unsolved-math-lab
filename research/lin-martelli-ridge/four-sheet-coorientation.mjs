@@ -98,3 +98,31 @@ function color(verts){
 const bad=color(V);check(!bad.possible&&bad.nodes===106,"three colors impossible");
 for(const i of V)check(color(V.filter(j=>j!==i)).possible,"delete-one red control");
 console.log({vertices:V.length,edges:edgeCount,searchNodes:bad.nodes,deleteOneControls:V.length});
+
+const incident = V.map(v => joint.filter(([i,j])=>i===v||j===v).length);
+check(Math.min(...incident)===2,"each core wall sees an independent pair");
+// Units 1,i,j,k and their negatives; bit 2 is sign.
+const qm=(a,b)=>{
+ const u=a&3,v=b&3;
+ const minus=(u!==0&&v!==0&&(u===v||((u-v+3)%3===1)))?4:0;
+ return (a&4)^(b&4)^minus^(u^v);
+};
+let subgroups=0, properCyclic=0, nonzeroChars=0;
+const all=[0,1,2,3,4,5,6,7];
+for(const a of all)for(const b of all)for(const c of all)
+ check(qm(qm(a,b),c)===qm(a,qm(b,c)),"Q8 associativity");
+for(let mask=1;mask<256;mask+=2){
+ const A=all.filter(x=>mask&(1<<x));
+ if(!A.every(a=>A.every(b=>A.includes(qm(a,b)))))continue;
+ subgroups++;
+ if(A.length===8)continue;
+ const cyc=A.some(a=>{const s=new Set();let x=0;do{s.add(x);x=qm(x,a)}while(!s.has(x));return s.size===A.length;});
+ check(cyc,"proper subgroup cyclic");properCyclic++;
+}
+for(let mask=2;mask<256;mask+=2){
+ const w=x=>(mask>>x)&1;
+ if(!all.every(a=>all.every(b=>w(qm(a,b))===(w(a)^w(b)))))continue;
+ check(w(4)===0,"character kills central involution");nonzeroChars++;
+}
+check(subgroups===6&&properCyclic===5&&nonzeroChars===3,"quaternion audit");
+console.log({quaternionCoreWalls:V.length,minIndependentPairs:Math.min(...incident),subgroups,properCyclic,nonzeroChars});
