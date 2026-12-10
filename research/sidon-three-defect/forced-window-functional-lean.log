@@ -1,0 +1,14 @@
+/home/hatch/workspace/unsolved-math-lab/research/sidon-three-defect/ForcedWindowFunctional.lean:205:8: warning: declaration uses `sorry`
+/home/hatch/workspace/unsolved-math-lab/research/sidon-three-defect/ForcedWindowFunctional.lean:215:8: warning: declaration uses `sorry`
+/home/hatch/workspace/unsolved-math-lab/research/sidon-three-defect/ForcedWindowFunctional.lean:224:8: warning: declaration uses `sorry`
+/home/hatch/workspace/unsolved-math-lab/research/sidon-three-defect/ForcedWindowFunctional.lean:234:8: warning: declaration uses `sorry`
+/home/hatch/workspace/unsolved-math-lab/research/sidon-three-defect/ForcedWindowFunctional.lean:247:8: warning: declaration uses `sorry`
+/home/hatch/workspace/unsolved-math-lab/research/sidon-three-defect/ForcedWindowFunctional.lean:261:8: warning: declaration uses `sorry`
+'ForcedWindow.transport_comparison' depends on axioms: [propext, Quot.sound]
+'ForcedWindow.rigidity_assembly' does not depend on any axioms
+'ForcedWindow.window_forced_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.fillingCost_lower_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.fillingCost_upper_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.seamGap_uniform_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.triple_counting_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.triple_forcing_SPEC' depends on axioms: [sorryAx]
