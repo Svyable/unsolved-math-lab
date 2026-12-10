@@ -143,11 +143,12 @@ character-sum bound `Δ = O(√m log v)`.
 
 ## 5. Lean build status
 
-**Pending.** The machine is contended (multiple Lean builds running
-concurrently at the time of writing; load average > 11); per the task's
-sequencing rule the build was not started while other burners' builds are
-running. What remains: one `lake env lean` run of each file against a
-Mathlib checkout (Lean 4.35.0-rc2, as used by `DefectTransport.lean` in this
-lane), plus the `#print axioms` audit. Until that run passes, the 2.53%
-floor is **written + replayed, Lean pending** — do not cite it as
-Lean-checked and do not use it to retire construction lanes.
+**Pending.** The machine is contended (15 Lean/`lake env` processes from
+other burners running at the final check, load average 9.1/16.8/16.1);
+per the task's sequencing rule the build was not started while other
+burners' builds are running. What remains: one `lake env lean` run of each
+file against a Mathlib checkout (Lean 4.35.0-rc2, as used by
+`DefectTransport.lean` in this lane), plus the `#print axioms` audit.
+Until that run passes, the 2.53% floor is **written + replayed, Lean
+pending** — do not cite it as Lean-checked and do not use it to retire
+construction lanes.
