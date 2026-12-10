@@ -1,7 +1,7 @@
 # Variant Matrix — Erdős Portfolio (variant-level)
 
 **Date:** 2026-12-09/10. **Scope:** top 10 problems — 514, 1218, 1168, 30, 460, 517, 881, 820, 855, 985.
-One row per variant. Every fact below was read firsthand from live sources by five parallel
+The coverage table counts 75 tracked variant units; the ten detail tables have 74 data rows because some rows group declarations. Every fact below was read firsthand from live sources by five parallel
 researchers (plus the coordinator's own firsthand read of the 1168 package at 6f86db4);
 nothing here is copied from the Dec 9 chat matrix or from memory notes.
 
@@ -17,8 +17,7 @@ Svyable repos at the SHAs stated (verified live via `gh api` + fresh clones).
 formal_status / formalized fields — see "Source disagreements": these fields contradict
 each other inside several entries). `Palomar` = registered entry ID + submitter, or NONE.
 `fc` = state in formal-conjectures main (`sorry` / `linked → ID` / `proved` / absent /
-open PR). `Svyable` = our repo + commit + proof state. **"Proved" means 0 `sorry` in the
-Solution path at the stated commit (grep + CI/replay where noted).** `sorry` tokens inside
+open PR). `Svyable` = our repo + commit + proof state. **"Proved" in this inventory means proof source is present without a reported `sorry` in its Solution path; it is not an independent verification label.** Use the exact-head CI or registry links where shown. `sorry` tokens inside
 `*Challenge.lean` files are Palomar-design statement placeholders, not proof gaps.
 
 **Palomar NONE caveat.** No full-registry enumeration endpoint exists
@@ -46,7 +45,7 @@ proved in our repos (0 sorry in Solution path), whether submitted or not.
 | 820 | 8 | 1 (000072, Mira Leung) | 2 (H_spec transplant; log-log lower half conditional) | Entry exists but fc + teorth are stale, no link |
 | 855 | 3 | 0 | 2 (both RH variants, RH-only) | SchoenfeldPi conditionality gone at head; no CI on main |
 | 985 | 4 | 0 | 0 (17 sorries) | Bach Lemma 1 + grh_import blockers |
-| **Total** | **75** | **19** | **44** | |
+| **Total** | **75** | **16** | **44** | Coverage is the sum of the per-problem rows, not a count of entry IDs. |
 
 ## 514 — dominating number / entire functions
 
@@ -67,7 +66,7 @@ Definitions: `IsPathToInfinity`, `maxModulus`, `IsOfInfiniteOrder`,
 |---|---|---|---|---|---|
 | `erdos_514.parts.i` — Boas escape path | ZFC; `f : ℂ → ℂ` entire (`Differentiable ℂ f`) + `Transcendental ℂ[X] f` | ∃ path `γ` to ∞ with `‖f(γ t)/γ t ^ n‖ → ∞` for **every** `n : ℕ` | **000043** (Sven), compared as `Erdos514.erdos_514.parts.i` | PR #8514 head: `sorry`, `formal_proof` → 000043 | erdos-514 main head `a1ee9f5`: Solution.lean 0 sorry; part (i) imported from HongJin HE (attributed, `Erdos514/ImportedPartI/`) |
 | `erdos_514.variants.hayman` — Hayman envelope | ZFC; same `f` hypotheses | ∃ transcendental entire `f` with `maxModulus f → ∞`, `IsOfInfiniteOrder f` (`∀ C, ∃ᶠ r, exp(r^C) < M(r)`), `HasFiniteOrderOnAsymptoticPaths f` (`log‖f‖ ≤ ‖z‖^C` on every path where `f→∞`) | **000043**, compared as `Erdos514.erdos_514.variants.hayman` | PR #8514 head: `sorry`, `formal_proof` → 000043 | erdos-514 main: `parts_iii_of_hayman`, `not_parts_iii` proved (0 sorry in Solution.lean); `CardinalSolution.lean` proves `radial_envelope` |
-| `erdos_514.parts.iii` — power comparison (negative) | ZFC; universal over all transcendental entire `f` | `¬ ∀ f, … ∃ ε > 0, ∃ γ, ‖f(γ t)‖ / M(‖γ t‖)^ε → ∞` — no `ε>0`, no path gives divergent quotient vs `M(r)^ε`, for any `f` | **000043**, compared as `Erdos514.erdos_514.parts.iii` | PR #8514 head: `sorry`, `formal_proof` → 000043 | erdos-514 main: `not_parts_iii` proved via `not_exists_fast_path`; 0 sorry in Solution.lean |
+| `erdos_514.parts.iii` — power comparison (negative) | ZFC; universal over all transcendental entire `f` | `¬ ∀ f, … ∃ ε > 0, ∃ γ, ‖f(γ t)‖ / M(‖γ t‖)^ε → ∞` — no `ε>0`, no path gives divergent quotient vs `M(r)^ε`, for at least one transcendental entire `f` | **000043**, compared as `Erdos514.erdos_514.parts.iii` | PR #8514 head: `sorry`, `formal_proof` → 000043 | erdos-514 main: `not_parts_iii` proved via `not_exists_fast_path`; 0 sorry in Solution.lean |
 | `erdos_514.variants.fixed_comparison` — single universal comparison Φ | ZFC; Φ chosen **before** `f` (quantifier order differs from parts.iii) | `¬ ∃ Φ : ℝ → ℝ, Tendsto Φ atTop atTop ∧ ∀ f, … ∃ γ, ‖f(γ t)‖ / Φ(M(‖γ t‖)) → ∞` | **000043**, compared as `Erdos514.erdos_514.variants.fixed_comparison` | PR #8514 head: `sorry`, `formal_proof` → 000043 | erdos-514 main: `not_exists_universal_comparison` proved; 0 sorry in Solution.lean |
 | Cardinal / dominating-number classification (extension of (iii), **not** an fc variant name in PR #8514) | ZFC; no GCH | Minimum cardinality of a fixed family of divergent comparisons, member + escaping path selectable **after** `f` is given, **equals the dominating number 𝔡**; one `f` defeats every member of any smaller family on every escaping path, and every positive real power comparison | **000076** (Sven), source `Svyable/erdos-514-palomar @ 51c8250`, run 48083301224, trust `high`; 3 compared theorems: `Erdos514.CardinalPublication.exact_cardinal_threshold`, `.small_menu_exact_liminf`, `.small_menu_and_all_powers`; Challenge `CardinalRegistryChallenge.lean` 126 lines, Mathlib-only. Review warning: `RadialEnvelopeStatement` docstring calls it a Comparator target though omitted from config. (000043's 5th compared theorem is named `Erdos514.erdos_514.variants.cardinal_threshold` — a *different* declaration in the fork's `UpstreamChallenge.lean`, statement not fetched) | **Absent** from fc entirely | `Svyable/erdos-514-palomar` head `5184655` (pushed 2026-12-09T12:33:25Z — **ahead of registered `51c8250`**); `Svyable/erdos-514` main head `a1ee9f5`: `CardinalSolution.lean` proves `exact_cardinal_threshold`, `small_menu_exact_liminf`, `small_menu_and_all_powers`, `radial_envelope`, `cardinal_bounds` (no sorry). `formalization.yaml` at `51c8250`: `sorry_count: 0`, "separate four-threshold theorem and part (ii) are not submitted" |
 | `erdos_514.variants.length_bound` — part (ii) length estimate | ZFC; same `f` hypotheses | ∃ arc-length-parametrised path `γ` (`Erdos1115.IsArcLengthParam γ`, imported from fc 1115) with superpolynomial growth `∀ n`, and `∀ ε > 0, ∃ C > 0, ∀ᶠ r, lengthInDisc γ r ≤ ENNReal.ofReal (C * maxModulus f r ^ ε)` — full-disc length counting repeated visits | **RE-SUBMITTED Dec 10 00:01:09Z, verification pending** — NOT registered yet. First submit `57ea842a9815005163081aa8cd76053204dfb019` **FAILED** Palomar mechanical verification (run 48216040374; `Challenge.lean` did `public import Statement`, sibling module unresolvable in Palomar's standalone build: `unknown module prefix 'Statement'`). Sven re-submitted the repaired snapshot as a NEW submission (comparator.json, formalization.yaml citing the fixed snapshot's green CI); Palomar verification run **48435877059** (Palomar-side, not visible in repo Actions — status on Sven's Palomar status link). **Do NOT re-submit 57ea842 or the merge commit.** Explicitly excluded from both registered entries: 000043 abstract/feed: "Part (ii) is not among them"; 000076 yaml: "part (ii) [is] not submitted" | PR #8514 head: `sorry`, category `research solved`, **no `formal_proof` link** (unlike the other four). File's own docstring: full-disc estimate follows from Wu85 Thm B via LRW84; Chojecki [Ch26 Thm 1] bounds only length up to first circle-hit | `Svyable/erdos-514` main: root theorem `Erdos514.ShortAscent.erdos514_ii_of_sublevel` + `Erdos514.TauL15.erdos514_ii` (via `sublevelSimplyConnected_root`, no sorry in that file); `LengthSolution.lean` applies it as `length_variant`. `PathLength.lean` proves reductions `length_variant_of_weighted`, `length_variant_real_constant`, `length_variant_little_o` (δ·M(r)^ε — strictly stronger little-o form), `length_variant_of_time_power`. Standalone package `Svyable/erdos-514-ii-palomar`: main `b8b2cf0` (PR #1 merge); submit `57ea842`: 0 sorry in `Solution.lean` (`theorem length_variant : LengthStatement`), CI run 48204314906 success — **not registered**. Repair **PR #2 MERGED under tap** ("Fix Palomar canonical build: self-contained Challenge.lean", merge commit `6a15167`): Challenge.lean inlines the five Statement defs verbatim (byte-identical, diff-confirmed), sole import `public import Mathlib`; Statement.lean untouched for Solution; ci.yml gained a "Palomar gate" step replicating the standalone-Challenge compile (green on both CI runs 48430721273 + 48433554837, all 4 jobs green, axiom audit standard, 0 sorry Solution path). **New submit commit `aa6bc7e45ad0497a6bd27fb93400e7d7ce9530a7`** (differs from `ec4de27` only in review notes citing run 48430721273's green CI) — the SHA Sven re-submitted Dec 10 |
@@ -489,15 +488,14 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
    "has no precise claim and is not stated"; the head-branch file states
    `length_bound` precisely. The (ii) repair PR #2 is **MERGED** (main 6a15167)
    and Sven **re-submitted aa6bc7e as a new Palomar submission Dec 10 00:01:09Z**
-   (verification run 48435877059 pending) — if it passes, 514 becomes the first
-   problem fully covered, 6/6.
+   (verification run 48435877059 pending) — if it is registered, the six variants tracked here will all have coverage. This does not count the separate four-threshold expansion.
 4. **517 is proved in source and red in replay.** `lake build` green, Comparator
    replay panics: `fejer_of_finite_order` is listed in `comparator.json` but not
-   declared in `Challenge.lean`. A one-line packaging fix, not a proof gap.
+   declared in `Challenge.lean`. [Draft PR #17](https://github.com/Svyable/erdos-517/pull/17) adds the exact finite-order signature and its definition to the Challenge, leaving the Solution and targets unchanged. Replay pending.
 5. **855 changed hypotheses under us.** The SchoenfeldPi conditionality is gone
    at head `4ed6204` — both RH variants are now proved from Mathlib's
    `RiemannHypothesis` alone. But main has **no CI at all** (no workflows
-   directory), and CEFVV25 may be withdrawn (unverified).
+   directory), The journal version of CEFVV25 is published; see below.
 6. **1168 is 18/19 proved and 0/19 registered** — and its fc port branch
    `svyable/1168-under-gch-proof` is 404 on both repos (verified live).
    Main is 18 commits ahead of the submit snapshot.
@@ -526,10 +524,7 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
   1218 `same_first_target` (linked, but body sorry). The category marks the
   mathematical literature status, not a Lean proof. Only a `formal_proof`
   annotation (or a proved body) means Lean-proved.
-- **855 publication status.** fc PR #8223 says CEFVV25 is "Published in Acta
-  Arith. (2026), doi:10.4064/aa250808-4-11"; a web-search snippet
-  (erdosproblemaday.com) says arXiv:2503.02766 is withdrawn for a wrong-direction
-  inequality. Unresolved here — verify before citing CEFVV25 as published.
+- **855 publication status.** The [Acta Arithmetica publisher record](https://doi.org/10.4064/aa250808-4-11) confirms the journal version (223(2), 185–196, published online April 1, 2026). Cite that version; an arXiv posting's status does not determine whether the journal article is published.
 - **517 replay vs build.** `lake build` green, Comparator replay red — a
   packaging/config mismatch (missing declaration in `Challenge.lean`), not a
   proof failure. The repo's own NOTES.md anticipates this class of issue.
@@ -559,8 +554,7 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
   517 `formalized: yes` (2025-12-29).
 - 820: Mira Leung entry's comparator equivalence (registry JSON only); Svyable
   820 assembly elaboration (unverified by its own header).
-- 855: CEFVV25 published-vs-withdrawn; axiom audit and 0-sorry rest on repo
-  claims + grep (no Lean run by the researcher).
+- 855: axiom audit and 0-sorry rest on repo claims + grep (no Lean run by the researcher); the journal publication is confirmed above.
 - 881: fc PR numbers #9223/#7858 not verified against GitHub.
 - 985: 985 Lean-checked claims rest on CI-green runs + micro-trace (read, not
   re-run).
