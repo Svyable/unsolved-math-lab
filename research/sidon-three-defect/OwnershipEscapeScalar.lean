@@ -12,7 +12,7 @@ theorem escape_bound (n l r K e d : Nat)
     n*n ≤ 2738*e + 1369*(d*d) := by
   by_cases h : n ≤ 37*K
   · have hsq : n*n ≤ (37*K)*(37*K) :=
-      (Nat.mul_le_mul_right n h).trans (Nat.mul_le_mul_left (37*K) h)
+      Nat.le_trans (Nat.mul_le_mul_right n h) (Nat.mul_le_mul_left (37*K) h)
     have heq : (37*K)*(37*K) = 1369*(K*K) := by
       calc
         (37*K)*(37*K) = (37*37)*(K*K) := by ac_rfl
