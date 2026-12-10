@@ -8,6 +8,10 @@ below 2^53; extension-obstruction table exact `BigInt`).
 Files:
 - `cyclic-defect-replay.mjs` — the replay + measurements (Node stdlib only).
   Run: `node research/sidon-three-defect/cyclic-defect-replay.mjs`
+- `frobenius-fixed-char-scan.mjs` — fixed-characteristic re-do of the
+  Frobenius gap scan (Dec 10 correction; machinery copied verbatim from
+  `cyclic-defect-replay.mjs`). Run:
+  `node research/sidon-three-defect/frobenius-fixed-char-scan.mjs`
 - `cyclic-defect-run.log` — full raw output of the run reported here.
 - `pr34-replay-extracted.py` — PR #34's embedded replay, extracted verbatim
   from `SINGER-CIRCULAR-EDIT-BUDGET.md` §5 at `c558634` (run with python3).
@@ -32,6 +36,27 @@ Files:
    fails — verified firsthand: for D={0,1,3}, v=7, modular reading gives
    Z−P=−3 vs RHS 0. With the integer-difference reading all identities below
    hold exactly. The derivation note must state this reading.
+
+## Correction (Dec 10) — the mixed-characteristic scan does NOT test the Frobenius asymptotic
+
+The (3b) table below and the Frobenius measurements table mix
+characteristics: (3b) runs q = 2..13 over primes, and the Frobenius
+ladder mixes p=2 rows (q=2,4,8,16) with p=3, p=5, p=7 rows. The
+Frobenius deficit theorem is FIXED-CHARACTERISTIC (q = p^e, p fixed,
+e → ∞), so neither table tests its asymptotic — a scan mixing primes
+cannot measure a fixed-characteristic asymptotic. The old numbers are
+kept below, relabeled; they are not deleted.
+
+The scan has been re-done with the characteristic fixed
+(`frobenius-fixed-char-scan.mjs`, machinery copied verbatim from
+`cyclic-defect-replay.mjs`): p=2 at q=2,4,8,16,32; p=3 at q=3,9,27;
+p=5 at q=5,25. Result: still no trend toward 1/√2 at s ≤ q^{5/4} and
+no trend toward 0 at s ≤ q WITHIN any fixed characteristic — flat
+~1.0–1.8 at s ≤ q^{5/4} in every characteristic. The corrected
+statement: the gap, if real, emerges only at larger q AND only in
+fixed characteristic. This is not a disproof (the asymptotic is
+untested at computable q) and not a confirmation (no finite-q
+evidence). Full table in the Frobenius measurements section.
 
 ## PR #34 replay — VERIFIED, counts exact
 
@@ -187,7 +212,19 @@ appears from q=2 to q=13 (s=q column: 1.41, 1.15, 1.00, 1.34, 1.13, 1.41,
 for a universal ε>0 with sup ≤ (1−ε)√q. If the strict gap holds, it only
 emerges at larger q.
 
+**Correction (Dec 10):** this table mixes characteristics (q = 2..13
+primes), so it does not test the fixed-characteristic Frobenius
+asymptotic. The "emerges only at larger q" above must read "emerges
+only at larger q AND only in fixed characteristic" — see the
+fixed-characteristic scan in the Frobenius measurements section, which
+reaches the same qualitative outcome per characteristic.
+
 ## Frobenius measurements — gap NOT visible at q≤16; climb at q^{3/2} YES
+
+**Correction (Dec 10): the table below mixes characteristics** — rows
+q=2,4,8,16 are p=2, rows q=3,5,7 are p=3,5,7 — so it does NOT test the
+fixed-characteristic Frobenius asymptotic. It is kept as the
+mixed-characteristic record; the fixed-characteristic scan follows it.
 
 M_q(s)/√q, sup over units and arcs of span s. Trace Singer sets via
 GF(q³) (q=2,3,4,5,7,8,9,11,13,16 built and verified perfect; q=16 matches
@@ -213,6 +250,53 @@ kicked in at q≤16.
 (iii) **Climb toward 1 at s→q^{3/2}: YES.** Ratio rises to 2.121 (q=8)
 and 2.000 (q=16) at s=q^{3/2}, consistent with the averaging lower bound
 M_q(s)/√q ≥ s(q+1)/(v√q) ≈ s/q^{3/2} → 1 at s=q^{3/2}.
+
+**Correction (Dec 10):** (i)–(ii) above are the mixed-characteristic
+reading and do not test the Frobenius asymptotic. The
+fixed-characteristic verdict is the table below: same qualitative
+outcome (no trend), now stated per characteristic.
+
+### Fixed-characteristic scan (Dec 10) — `frobenius-fixed-char-scan.mjs`
+
+M_q(s)/√q, sup over units and arcs, with the characteristic fixed.
+Trace Singer sets via GF(q³); every D verified perfect and
+multiplication by p verified to preserve D. Run time ~1 s total.
+
+| p | f | q | v | s=q: sup (ratio) | s=⌊q^{5/4}⌋: sup (ratio) | s=⌊q^{3/2}⌋: sup (ratio) |
+|---|---|---|---|---|---|---|
+| 2 | 1 | 2 | 7 | 2 (1.4142) | 2 (1.4142) | — |
+| 2 | 2 | 4 | 21 | 2 (1.0000) | 3 (1.5000) | 3 (1.5000) |
+| 2 | 3 | 8 | 73 | 4 (1.4142) | 4 (1.4142) | 6 (2.1213) |
+| 2 | 4 | 16 | 273 | 5 (1.2500) | 6 (1.5000) | 8 (2.0000) |
+| 2 | 5 | 32 | 1057 | 6 (1.0607) | 8 (1.4142) | 12 (2.1213) |
+| 3 | 1 | 3 | 13 | 2 (1.1547) | 3 (1.7321) | — |
+| 3 | 2 | 9 | 91 | 4 (1.3333) | 4 (1.3333) | 6 (2.0000) |
+| 3 | 3 | 27 | 757 | 5 (0.9623) | 8 (1.5396) | 11 (2.1170) |
+| 5 | 1 | 5 | 31 | 3 (1.3416) | 4 (1.7889) | 4 (1.7889) |
+| 5 | 2 | 25 | 651 | 5 (1.0000) | 7 (1.4000) | 11 (2.2000) |
+
+(q=2: s=q^{5/4} and s=q^{3/2} coincide with s=q after flooring, so one
+column. q=3: s=q^{3/2} floors to the s=q^{5/4} value, so one column is
+omitted.)
+
+**Fixed-characteristic verdict:**
+- **p=2 (q=2→32):** s=q ratios 1.4142, 1.0000, 1.4142, 1.2500, 1.0607 —
+  no downward trend toward 0 as f grows. s=q^{5/4} ratios 1.4142,
+  1.5000, 1.4142, 1.5000, 1.4142 — flat ~1.4–1.5, far above
+  1/√2 ≈ 0.7071, no trend toward it.
+- **p=3 (q=3→27):** s=q ratios 1.1547, 1.3333, 0.9623 — flat ~1.0–1.3.
+  The single sub-1 value (q=27, s=q) is one point at one scale, not a
+  trend: the same q at s=q^{5/4} gives 1.5396. s=q^{5/4} ratios
+  1.7321, 1.3333, 1.5396 — flat, no trend toward 1/√2.
+- **p=5 (q=5→25):** s=q ratios 1.3416, 1.0000; s=q^{5/4} ratios
+  1.7889, 1.4000 — flat over the two computable powers.
+- **Climb at s=q^{3/2} confirmed within every fixed characteristic:**
+  ratios 2.0000–2.2000 at the largest computable q in each row.
+- **Computable range:** q ≤ 32 (p=2), q ≤ 27 (p=3), q ≤ 25 (p=5).
+  No extrapolation beyond it. The gap, if real, emerges only at
+  larger q AND only in fixed characteristic. This is not a disproof
+  (the asymptotic is untested at computable q) and not a confirmation
+  (no finite-q evidence).
 
 ## Extension obstruction — exact arithmetic, matches theory sharply
 
@@ -242,6 +326,16 @@ squeeze is quantitatively severe, not just asymptotic. Non-monotonicity in
 q (e.g. p=3, α=6/5, J=2: feasible at q=81, not at 243/729, feasible again
 at 2187) is the sparsity of powers of p against the interval, as expected.
 
+**Boundary stated exactly (Dec 10 re-verification — full replay re-run
+firsthand, output byte-identical to `cyclic-defect-run.log`):** the
+(s,t,H) two-scale squeeze is feasible exactly below α < 5/4 (for J=2)
+and empty at α = 5/4 — NOT "empty at o(q^{5/4})". α=5/4 is literally an
+empty interval (s/q = q^{3/2}/s at α=5/4, so no multiplier t exists at
+any q), confirmed empty for every J=2,3,4 at both p=2 and p=3 for all
+q ≤ 2²², while α=6/5 < 5/4 is feasible (J=2: first raw q=16 at p=2,
+q=81 at p=3). Generally feasible exactly below α < 1+1/(2J), empty
+at/above.
+
 ## Headline verdict
 
 - **Identities (a)–(c): all verified** — (a) exact on Sidon, strict
@@ -257,8 +351,13 @@ at 2187) is the sparsity of powers of p against the interval, as expected.
   flat ~1.0–1.5 at s≤q^{5/4} with no trend toward 1/√2 or toward 0. The
   asymptotic theorems are not contradicted (their o(1) terms are not small
   at q≤16), but the data provides no finite-q evidence for them — the gap,
-  if real, emerges only at larger q. The climb back toward ratio ≥1 at
-  s≈q^{3/2} is confirmed.
+  if real, emerges only at larger q AND only in fixed characteristic.
+  **Correction (Dec 10):** the mixed-characteristic scan does not test the
+  Frobenius asymptotic; the fixed-characteristic re-scan (p=2 to q=32,
+  p=3 to q=27, p=5 to q=25) gives the same qualitative outcome per
+  characteristic — flat ~1.0–1.8 at s≤q^{5/4}, no trend toward 1/√2 or
+  toward 0. The climb back toward ratio ≥1 at s≈q^{3/2} is confirmed
+  (2.00–2.20 at the largest computable q in each fixed characteristic).
 - **Extension obstruction: pinned exactly.** The (s,t,H) two-scale squeeze
   is feasible exactly below the predicted thresholds (α<5/4 for J=2,
   α<1+1/(2J) generally) and empty at/above them, with the α=5/4 boundary
@@ -269,6 +368,7 @@ at 2187) is the sparsity of powers of p against the interval, as expected.
 ```sh
 cd research/sidon-three-defect
 node cyclic-defect-replay.mjs            # full replay + measurements (~5 s)
+node frobenius-fixed-char-scan.mjs       # fixed-characteristic gap scan (~1 s)
 python3 pr34-replay-extracted.py         # {'variance': 129, 'single cluster': 115827, 'joint cluster': 6450, 'cut/edit': 61627}
 git show e4b47f8:research/sidon-three-defect/frobenius-cluster-deficit.mjs > /tmp/f.mjs
 node /tmp/f.mjs                          # { overlap: 380313, packing: 191817, controls: 20727 }

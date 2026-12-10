@@ -232,6 +232,16 @@ Observed output (all pass):
   not small at $q\le16$), but the data gives no finite-$q$ evidence
   for them. The climb back to ratio $\ge1$ at $s\approx q^{3/2}$ is
   confirmed (2.00 at $q=16$).
+  **Correction (Dec 10):** the scan above mixes characteristics
+  ($q=2..13$ primes; Frobenius ladder mixes p=2 rows with p=3,5,7
+  rows), so it does NOT test the fixed-characteristic Frobenius
+  asymptotic. Re-done with the characteristic fixed
+  (`frobenius-fixed-char-scan.mjs`): p=2 to $q=32$, p=3 to $q=27$,
+  p=5 to $q=25$ — same qualitative outcome per characteristic
+  (flat ~1.0–1.8 at $s\le q^{5/4}$, no trend toward $1/\sqrt2$ or
+  toward 0; climb to 2.00–2.20 at $s=q^{3/2}$). The gap, if real,
+  emerges only at larger $q$ AND only in fixed characteristic.
+  Full table in `cyclic-defect-results.md`.
 - Extension obstruction: exact BigInt table — the $(s,t,H)$
   two-scale squeeze is feasible exactly below the predicted
   thresholds ($\alpha<5/4$ for $J=2$, $\alpha<1+1/(2J)$ generally)
