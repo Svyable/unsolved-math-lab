@@ -1,0 +1,10 @@
+Standalone replay, Lean 4.35.0-rc2 (11acb17ec6b07a8f9e9173e6845197929540936b)
+lean -DwarningAsError=true MeanSpacingLedger.lean
+Exit 0; no warnings.
+commonWindowIccCard: [propext, Quot.sound]
+phaseThreshold: [propext, Classical.choice, Quot.sound]
+phaseCount: [propext, Quot.sound]
+bulkComplement: [propext, Quot.sound]
+node mean-spacing-replay.mjs
+Exit 0: {"ledgers":113086,"variances":134548,"phases":7218,"ensemble":105}
+Neither receipt certifies the asymptotic analytical proof.
