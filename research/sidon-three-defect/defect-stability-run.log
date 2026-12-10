@@ -1,0 +1,89 @@
+core q=7 v=57 m=8 D={1,6,7,9,19,38,42,49}
+core q=8 v=73 m=9 D={17,33,34,45,53,59,63,66,68}
+core q=13 v=183 m=14 D={1,8,13,27,61,67,71,104,122,139,160,168,169,171}
+core q=31 v=993 m=32 D={1,12,31,49,96,138,306,331,351,372,410,418,526,532,533,535,549,604,609,635,662,684,697,754,782,794,818,850,900,951,961,990}
+core q=61 v=3783 m=62 D={1,40,61,75,98,174,260,277,474,561,728,792,824,828,876,1080,1085,1134,1261,1283,1303,1329,1471,1490,1569,1626,1741,1765,1831,1859,1874,1984,2015,2100,2155,2161,2195,2205,2206,2208,2275,2283,2433,2440,2522,2578,2587,2603,2704,2722,2795,2833,2916,3048,3075,3199,3261,3373,3680,3692,3721,3751}
+
+(1) SINGLE-INSERTION COST PROFILE: minK(x) and C0(x) vs t=x/v
+    PR #33 asymptotic lower bound: k/m >= max(0, 1/16 - min(t,1-t)/4) - o(1)
+  q=7 m=8 v=57 m/16=0.50 sqrt(m)=2.83:
+      t~[0.0,0.1): n=11 meanK=1.91 meanK/m=0.239 meanC0/m=0.534 meanSym=0.18 minK=1 maxK=3
+      t~[0.1,0.2): n=8 meanK=1.88 meanK/m=0.234 meanC0/m=0.656 meanSym=0.25 minK=1 maxK=2
+      t~[0.2,0.3): n=11 meanK=2.00 meanK/m=0.250 meanC0/m=0.693 meanSym=0.27 minK=1 maxK=3
+      t~[0.3,0.4): n=8 meanK=1.63 meanK/m=0.203 meanC0/m=0.516 meanSym=0.25 minK=1 maxK=2
+      t~[0.4,0.5): n=11 meanK=1.73 meanK/m=0.216 meanC0/m=0.455 meanSym=0.36 minK=1 maxK=2
+      worst middle (t>=0.25): minK=2 at x=15 (t=0.263); worst endpoint (t<0.25): minK=3 at x=5 (t=0.088)
+  q=8 m=9 v=73 m/16=0.56 sqrt(m)=3.00:
+      t~[0.0,0.1): n=14 meanK=1.93 meanK/m=0.214 meanC0/m=0.500 meanSym=0.07 minK=1 maxK=3
+      t~[0.1,0.2): n=12 meanK=2.25 meanK/m=0.250 meanC0/m=0.593 meanSym=0.17 minK=1 maxK=3
+      t~[0.2,0.3): n=12 meanK=2.33 meanK/m=0.259 meanC0/m=0.713 meanSym=0.33 minK=1 maxK=3
+      t~[0.3,0.4): n=15 meanK=2.53 meanK/m=0.281 meanC0/m=0.785 meanSym=0.40 minK=2 maxK=3
+      t~[0.4,0.5): n=11 meanK=2.55 meanK/m=0.283 meanC0/m=0.828 meanSym=0.45 minK=2 maxK=4
+      worst middle (t>=0.25): minK=4 at x=40 (t=0.548); worst endpoint (t<0.25): minK=3 at x=13 (t=0.178)
+  q=13 m=14 v=183 m/16=0.88 sqrt(m)=3.74:
+      t~[0.0,0.1): n=32 meanK=3.19 meanK/m=0.228 meanC0/m=0.587 meanSym=0.13 minK=2 maxK=5
+      t~[0.1,0.2): n=34 meanK=2.71 meanK/m=0.193 meanC0/m=0.487 meanSym=0.18 minK=2 maxK=4
+      t~[0.2,0.3): n=35 meanK=2.66 meanK/m=0.190 meanC0/m=0.482 meanSym=0.29 minK=2 maxK=5
+      t~[0.3,0.4): n=34 meanK=3.32 meanK/m=0.237 meanC0/m=0.676 meanSym=0.38 minK=2 maxK=5
+      t~[0.4,0.5): n=34 meanK=2.91 meanK/m=0.208 meanC0/m=0.529 meanSym=0.38 minK=1 maxK=5
+      worst middle (t>=0.25): minK=5 at x=99 (t=0.541); worst endpoint (t<0.25): minK=5 at x=141 (t=0.770)
+  q=31 m=32 v=993 m/16=2.00 sqrt(m)=5.66:
+      t~[0.0,0.1): n=191 meanK=6.27 meanK/m=0.196 meanC0/m=0.526 meanSym=0.05 minK=3 maxK=9
+      t~[0.1,0.2): n=194 meanK=6.71 meanK/m=0.210 meanC0/m=0.600 meanSym=0.14 minK=4 maxK=9
+      t~[0.2,0.3): n=195 meanK=7.19 meanK/m=0.225 meanC0/m=0.661 meanSym=0.29 minK=4 maxK=9
+      t~[0.3,0.4): n=191 meanK=7.39 meanK/m=0.231 meanC0/m=0.706 meanSym=0.38 minK=5 maxK=10
+      t~[0.4,0.5): n=190 meanK=7.45 meanK/m=0.233 meanC0/m=0.727 meanSym=0.44 minK=4 maxK=10
+      worst middle (t>=0.25): minK=10 at x=431 (t=0.434); worst endpoint (t<0.25): minK=9 at x=137 (t=0.138)
+  q=61 m=62 v=3783 m/16=3.88 sqrt(m)=7.87 (stratified sample n=400):
+      t~[0.0,0.1): n=80 meanK=12.35 meanK/m=0.199 meanC0/m=0.539 meanSym=0.09 minK=9 maxK=17
+      t~[0.1,0.2): n=81 meanK=13.04 meanK/m=0.210 meanC0/m=0.627 meanSym=0.10 minK=9 maxK=16
+      t~[0.2,0.3): n=79 meanK=13.77 meanK/m=0.222 meanC0/m=0.691 meanSym=0.27 minK=10 maxK=17
+      t~[0.3,0.4): n=80 meanK=14.47 meanK/m=0.233 meanC0/m=0.758 meanSym=0.41 minK=12 maxK=17
+      t~[0.4,0.5): n=80 meanK=14.66 meanK/m=0.236 meanC0/m=0.785 meanSym=0.42 minK=12 maxK=18
+      worst middle (t>=0.25): minK=18 at x=1783 (t=0.471)
+(1) counts: xChecked=1643 PR33-ineq-ok=1643 (rhs>0: 573) hitting-set-verified=1243
+
+(2) CLUSTER INSERTION: thin interval J, cluster C subset J, exact min deletions
+    Subcritical budget reference: k <= (1/16-o(1))m. Cluster size iota ~ alpha*sqrt(m).
+  q=31 MIDDLE: NO feasible cluster within depth 12 (exact runs=120, LB-blocked=0, min LB=8, mean LB=8.64, gen-fail=0, node-budget aborts=0; budget m/16=2.00)
+  q=31 MIDDLE-small: NO feasible cluster within depth 12 (exact runs=120, LB-blocked=0, min LB=8, mean LB=8.72, gen-fail=0, node-budget aborts=0; budget m/16=2.00)
+  q=31 ENDPOINT-control: NO feasible cluster within depth 12 (exact runs=120, LB-blocked=0, min LB=6, mean LB=6.97, gen-fail=0, node-budget aborts=0; budget m/16=2.00)
+  q=61 MIDDLE: NO feasible cluster within depth 12 (exact runs=0, LB-blocked=120, min LB=15, mean LB=16.42, gen-fail=0, node-budget aborts=0; budget m/16=3.88)
+  q=61 MIDDLE-small: NO feasible cluster within depth 12 (exact runs=0, LB-blocked=120, min LB=15, mean LB=16.31, gen-fail=0, node-budget aborts=0; budget m/16=3.88)
+  q=61 ENDPOINT-control: NO feasible cluster within depth 12 (exact runs=0, LB-blocked=120, min LB=13, mean LB=13.98, gen-fail=0, node-budget aborts=0; budget m/16=3.88)
+
+(3) TRANSLATION SANITY: B_t = D+t has Delta_H = 0 exactly, k = m-1 (outside budget)
+  q=7 t=1: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=7 (budget m/16=0.50)
+  q=7 t=2: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=7 (budget m/16=0.50)
+  q=7 t=19: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=7 (budget m/16=0.50)
+  q=13 t=1: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=13 (budget m/16=0.88)
+  q=13 t=2: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=13 (budget m/16=0.88)
+  q=13 t=61: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=13 (budget m/16=0.88)
+  q=31 t=1: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=31 (budget m/16=2.00)
+  q=31 t=2: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=31 (budget m/16=2.00)
+  q=31 t=331: Defect_H=0 Delta_H=0.000 |D cap B_t|=1 k=m-1=31 (budget m/16=2.00)
+
+(4) ESCAPE-CONSISTENCY SPOT CHECK (PR #40 §5 finite identities)
+  q=7 concentrated B: global Z=9 P=9 (Z=P at matched modulus, as required)
+  h=3: holes=0 C_B=3 Z_B(h)=0 P_B(h)=3 (identities hold; P_B(h)/m=0.375, Z_B(h)/m=0.000)
+  h=5: holes=0 C_B=5 Z_B(h)=0 P_B(h)=5 (identities hold; P_B(h)/m=0.625, Z_B(h)/m=0.000)
+  h=8: holes=2 C_B=7 Z_B(h)=1 P_B(h)=6 (identities hold; P_B(h)/m=0.750, Z_B(h)/m=0.125)
+  h=11: holes=5 C_B=8 Z_B(h)=3 P_B(h)=6 (identities hold; P_B(h)/m=0.750, Z_B(h)/m=0.375)
+  h=15: holes=7 C_B=9 Z_B(h)=4 P_B(h)=6 (identities hold; P_B(h)/m=0.750, Z_B(h)/m=0.500)
+  Split visible at finite q: P_B(h) macroscopic at small h, Z_B(h) small at small h, Z_B=P_B globally.
+
+(5) CUT-UNIFORMITY SPOT CHECK: single-insertion cost on affine images of the core
+  q=13 affine image (u=62, c=112), n=169: minK over sample=1 (budget m/16=0.88)
+      t~[0.0,0.1): n=35 meanK=2.86 meanK/m=0.204
+      t~[0.1,0.2): n=33 meanK=3.12 meanK/m=0.223
+      t~[0.2,0.3): n=33 meanK=3.30 meanK/m=0.236
+      t~[0.3,0.4): n=35 meanK=3.37 meanK/m=0.241
+      t~[0.4,0.5): n=33 meanK=3.70 meanK/m=0.264
+  q=31 affine image (u=778, c=946), n=120: minK over sample=4 (budget m/16=2.00)
+      t~[0.0,0.1): n=24 meanK=6.42 meanK/m=0.201
+      t~[0.1,0.2): n=24 meanK=6.88 meanK/m=0.215
+      t~[0.2,0.3): n=24 meanK=6.75 meanK/m=0.211
+      t~[0.3,0.4): n=24 meanK=6.67 meanK/m=0.208
+      t~[0.4,0.5): n=24 meanK=7.17 meanK/m=0.224
+
+ALL CHECKS PASSED
