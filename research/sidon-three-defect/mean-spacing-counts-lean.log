@@ -1,0 +1,8 @@
+Lean 4.35.0-rc2; Mathlib 065356127b1dc0016f66b7283ce0ce2c4055aa55
+lake env lean -DwarningAsError=true MeanSpacingCounts.lean: exit 0
+'SidonMeanSpacing.Counts.mem_commonWindows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonMeanSpacing.Counts.card_commonWindows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonMeanSpacing.Counts.card_phases_distinct_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonMeanSpacing.Counts.card_distinct_grid_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonMeanSpacing.Counts.opposite_ends_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonMeanSpacing.Counts.ledger_indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
