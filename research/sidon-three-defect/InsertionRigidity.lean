@@ -147,6 +147,22 @@ theorem sum_card_filter_eq {ι : Type*} [Fintype ι] (m : ℕ) (τ : ι → ℝ)
   rw [Finset.card_eq_sum_ones, Nat.cast_sum, Finset.sum_filter]
   simp only [Nat.cast_one]
 
+/-- Gauss sum over `Icc 1 n`, by induction peeling off the top element
+(`Finset.sum_Icc_succ_top`). -/
+theorem sum_Icc_one_id (n : ℕ) :
+    ∑ j ∈ Finset.Icc 1 n, (j : ℝ) = (n : ℝ) * ((n : ℝ) + 1) / 2 := by
+  induction n with
+  | zero =>
+    have h : Finset.Icc 1 0 = (∅ : Finset ℕ) :=
+      Finset.Icc_eq_empty (by omega)
+    rw [h]
+    simp
+  | succ k ih =>
+    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ k + 1)]
+    rw [ih]
+    push_cast
+    ring
+
 /-- The discrete grid sum: summing the positive parts `(A - j)₊` over the
 grid `j = 1, …, 2m` recovers `(A - 1)₊² / 2`.  This is the discrete form of
 `∫₀^∞ (A - 4mt)₊ dt = A² / (8m)`; the `- 1` is the grid discretization loss
@@ -173,11 +189,12 @@ theorem grid_sum_ge {m : ℕ} (hm : 0 < m) {A : ℝ} (hAm : A ≤ (m : ℝ)) :
       Finset.Icc_subset_Icc_right hn2m
     have hsum : ∑ j ∈ Finset.Icc 1 (2 * m), max (A - (j : ℝ)) 0
         ≥ ∑ j ∈ Finset.Icc 1 n, (A - (j : ℝ)) := by
-      apply Finset.sum_le_sum_of_subset_of_nonneg hsub
-      · intro j _
-        exact le_max_left _ _
-      · intro j _ _
-        exact le_max_right _ _
+      calc ∑ j ∈ Finset.Icc 1 n, (A - (j : ℝ))
+          ≤ ∑ j ∈ Finset.Icc 1 n, max (A - (j : ℝ)) 0 :=
+            Finset.sum_le_sum (fun j _ => le_max_left _ _)
+        _ ≤ ∑ j ∈ Finset.Icc 1 (2 * m), max (A - (j : ℝ)) 0 :=
+            Finset.sum_le_sum_of_subset_of_nonneg hsub
+              (fun j _ _ => le_max_right _ _)
     have hgauss : ∑ j ∈ Finset.Icc 1 n, (A - (j : ℝ))
         = (n : ℝ) * A - (n : ℝ) * ((n : ℝ) + 1) / 2 := by
       rw [Finset.sum_sub_distrib]
@@ -185,16 +202,8 @@ theorem grid_sum_ge {m : ℕ} (hm : 0 < m) {A : ℝ} (hAm : A ≤ (m : ℝ)) :
         rw [Finset.sum_const, Finset.card_Icc]
         simp [nsmul_eq_mul]
       have h2 : ∑ j ∈ Finset.Icc 1 n, (j : ℝ)
-          = (n : ℝ) * ((n : ℝ) + 1) / 2 := by
-        have hsum := Finset.sum_Icc_id_mul_two n
-        have hcast : ((∑ j ∈ Finset.Icc 1 n, j : ℕ) : ℝ)
-            = ∑ j ∈ Finset.Icc 1 n, (j : ℝ) :=
-          Nat.cast_sum _ _
-        have hcast2 : ((∑ j ∈ Finset.Icc 1 n, j : ℕ) : ℝ) * 2
-            = (n : ℝ) * ((n : ℝ) + 1) := by
-          exact_mod_cast hsum
-        rw [← hcast]
-        linarith [hcast2]
+          = (n : ℝ) * ((n : ℝ) + 1) / 2 :=
+        sum_Icc_one_id n
       rw [h1, h2]
     rw [hgauss] at hsum
     have hmax : max (A - 1) 0 = A - 1 := max_eq_left (by linarith)
@@ -501,6 +510,7 @@ theorem deletion_floor_bounds :
 #print axioms lower_orbit_sum
 #print axioms card_filter_lt_le
 #print axioms sum_card_filter_eq
+#print axioms sum_Icc_one_id
 #print axioms grid_sum_ge
 #print axioms sum_ge_of_threshold_count
 #print axioms integrated_squared_bound
