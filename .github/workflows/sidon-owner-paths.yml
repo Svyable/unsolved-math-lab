@@ -31,7 +31,7 @@ jobs:
           import re
           from pathlib import Path
           log=Path('/tmp/owner-axioms.txt').read_text()
-          names=['equal_span_endpoints','source_left_rigid','source_right_rigid','two_path_rigid','rectangle_paths_forbidden','rectangle_paths_swapped_forbidden']
+          names=['equal_span_endpoints','source_left_rigid','source_right_rigid','two_path_rigid','rectangle_paths_forbidden','rectangle_paths_swapped_forbidden','Path.span','Path.positive','Path.endpoints_bulk','path_voltage_rigid']
           for name in names:
               name='SidonOwnerPaths.'+name
               match=re.search(r"'" + re.escape(name) + r"' (does not depend on any axioms|depends on axioms: \[([^\]]*)\])",log)
