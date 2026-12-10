@@ -134,3 +134,51 @@ theorem rectangle_paths_swapped_forbidden {F : Frame} {N : Int}
 #print axioms rectangle_paths_forbidden
 #print axioms rectangle_paths_swapped_forbidden
 end SidonOwnerPaths
+
+namespace SidonOwnerPaths
+
+/-- Nonempty directed path. Its type records the two carrier endpoints. -/
+inductive Path (F : Frame) (N : Int) : Int → Int → Type where
+  | single (e : Edge F N) : Path F N e.x e.y
+  | cons (e : Edge F N) {z : Int} (p : Path F N e.y z) : Path F N e.x z
+
+/-- The additive voltage of a path: sum of its seam lengths. -/
+def Path.voltage {F : Frame} {N x y : Int} : Path F N x y → Int
+  | .single e => N + e.a - e.b
+  | .cons e p => N + e.a - e.b + p.voltage
+
+theorem Path.span {F : Frame} {N x y : Int} (p : Path F N x y) :
+    p.voltage = y - x := by
+  induction p with
+  | single e => exact e.seam.symm
+  | cons e p ih =>
+    change N + e.a - e.b + p.voltage = _
+    rw [ih, ← e.seam]
+    omega
+
+theorem Path.positive {F : Frame} {N x y : Int} (p : Path F N x y) : x < y := by
+  induction p with
+  | single e => exact e.rise
+  | cons e p ih => have he := e.rise; omega
+
+theorem Path.endpoints_bulk {F : Frame} {N x y : Int} (p : Path F N x y) :
+    F.bulk x ∧ F.bulk y := by
+  induction p with
+  | single e => exact ⟨e.hx, e.hy⟩
+  | cons e p ih => exact ⟨e.hx, ih.2⟩
+
+/-- Equal positive voltage forces equal carrier endpoints, for paths of
+arbitrary and possibly unequal numbers of edges. -/
+theorem path_voltage_rigid {F : Frame} {N x y u v : Int}
+    (p : Path F N x y) (q : Path F N u v) (h : p.voltage = q.voltage) :
+    x = u ∧ y = v := by
+  rw [p.span, q.span] at h
+  exact F.sidon x y u v (F.bulk_mark _ p.endpoints_bulk.1)
+    (F.bulk_mark _ p.endpoints_bulk.2) (F.bulk_mark _ q.endpoints_bulk.1)
+    (F.bulk_mark _ q.endpoints_bulk.2) p.positive q.positive h
+
+#print axioms Path.span
+#print axioms Path.positive
+#print axioms Path.endpoints_bulk
+#print axioms path_voltage_rigid
+end SidonOwnerPaths
