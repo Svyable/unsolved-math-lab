@@ -126,3 +126,46 @@ for(let mask=2;mask<256;mask+=2){
 }
 check(subgroups===6&&properCyclic===5&&nonzeroChars===3,"quaternion audit");
 console.log({quaternionCoreWalls:V.length,minIndependentPairs:Math.min(...incident),subgroups,properCyclic,nonzeroChars});
+
+const pair=(a,b)=>incompatible.has(edge(a,b));
+function no3(A,cap=2500){
+  const n=A.length, masks=A.map(a=>A.reduce((v,b,j)=>v|(pair(a,b)?1<<j:0),0));let ticks=0;
+  const pop=x=>{let a=0;for(;x;x&=x-1)a++;return a;};
+  function dfs(t,x,y,z){
+    if(!t)return true;
+    if(++ticks>cap)return true;
+    let j=-1, score=-1,ban=0;
+    for(let a=t;a;a&=a-1){
+      const k=31-Math.clz32(a&-a),m=masks[k];
+      const b=(m&x?1:0)|(m&y?2:0)|(m&z?4:0);
+      if(b===7)return false;
+      const q=100*pop(b)+pop(m&t);
+      if(q>score){j=k;score=q;ban=b;}
+    }
+    const b=1<<j; t^=b;
+    if(!(ban&1)&&dfs(t,x|b,y,z))return true;
+    if(x&&!(ban&2)&&dfs(t,x,y|b,z))return true;
+    if(y&&!(ban&4)&&dfs(t,x,y,z|b))return true;
+    return false;
+  }
+  return !dfs((1<<n)-1,0,0,0);
+}
+
+const families=[[0,3],[6,9]].map(([i,j])=>Array.from({length:20},(_,k)=>(k<10?i:j)*10+k%10));
+const familyCert=families.map(A=>{
+ const copies=new Map();
+ for(let x=0;x<128;x++){const B=A.map(a=>wall(a,x));copies.set(B.join(","),B);}
+ const graphs=[...copies.values()];
+ for(const B of graphs){
+  check(B.every(a=>W.has(a)),"one-sided family");
+  check(B.reduce((n,a)=>n+B.filter(b=>pair(a,b)).length,0)===80,"forty unequal-side edges");
+  check(no3(B),"family not three-colorable");
+ }
+ const support=new Set(graphs.flat()), common=graphs[0].filter(a=>graphs.every(B=>B.includes(a)));
+ check(graphs.length===4&&support.size===50&&common.length===10,"four copies with common backbone");
+ const seen=new Set(common);
+ for(const B of graphs)for(const a of B)if(!common.includes(a)){check(!seen.has(a),"disjoint petals");seen.add(a);}
+ return {support,common};
+});
+check(![...familyCert[0].support].some(a=>familyCert[1].support.has(a)),"two disjoint families");
+console.log({families:2,graphs:8,graphSize:20,graphEdges:40,commonBackbones:familyCert.map(r=>r.common.map(a=>Math.floor(a/128)))});
