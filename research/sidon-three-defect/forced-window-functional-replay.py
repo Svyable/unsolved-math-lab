@@ -99,6 +99,18 @@ def triple_patterns(B, H):
     return pats
 
 
+def endpoint_triple_patterns(E, B, H):
+    """Joint patterns (x-e, y-x) for e in E and x<y in B with y-e <= H."""
+    pats = set()
+    for e in E:
+        for x in B:
+            if e < x:
+                for y in B:
+                    if x < y and y - e <= H:
+                        pats.add((x - e, y - x))
+    return sorted(pats)
+
+
 def pairing(B, v):
     """Return (P, T3, Q): doubled classes, three-mark classes, four-sets.
     A doubled class d has exactly two realizing pairs; they share a mark
@@ -150,6 +162,127 @@ def injected(B, v, h=2):
                         n_iso += 1
                         partners.add(min(b - ll, r - a))
     return n_iso, partners
+
+
+def esc_data(L, R):
+    """Return (Esc, I, C) for endpoint offset lists L, R."""
+    I = diffs(L) | diffs(R)
+    C = {1 + x + y for x in L for y in R}
+    return sorted(C - I), I, C
+
+
+def owner_pair(A, d):
+    """First (x, y) in A with y - x = d, or None."""
+    pos = set(A)
+    for x in A:
+        if x + d in pos:
+            return (x, x + d)
+    return None
+
+
+def mark_shell(S, j):
+    """Marks of S in dyadic shell j: 2^j <= x+1 < 2^(j+1)."""
+    lo, hi = 1 << j, 1 << (j + 1)
+    return sum(1 for x in S if lo <= x + 1 < hi)
+
+
+def max_shell(L, R, J):
+    return max(max(mark_shell(L, j), mark_shell(R, j)) for j in range(J + 1))
+
+
+def ledger(A, L, R, J):
+    """Multiscale ownership ledger: [(owned_j, unowned_j)] for j = 0..J."""
+    E, _, _ = esc_data(L, R)
+    out = []
+    for j in range(J + 1):
+        lo, hi = 1 << j, 1 << (j + 1)
+        o = u = 0
+        for c in E:
+            if lo <= c < hi:
+                if owner_pair(A, c) is not None:
+                    o += 1
+                else:
+                    u += 1
+        out.append((o, u))
+    return out
+
+
+def overlap_triples(EL, ER, B, N):
+    """(a, b, x, y) with x + a + N == y + b: P_L cap P_R with labels."""
+    out = []
+    for a in EL:
+        for b in ER:
+            for x in B:
+                for y in B:
+                    if x + a + N == y + b:
+                        out.append((a, b, x, y))
+    return out
+
+
+def ownership_checks():
+    """K-e: exhaustive ownership inequalities on linear Sidon subsets of
+    [0, N-1], N = 1..12 (1,368 sets, same corpus as OWNERSHIP-ESCAPE-
+    DICHOTOMY.md §5), canonical endpoint strips E_L = A cap [0, w],
+    E_R = A cap [N-1-w, N-1] for 1 <= w with 2w < N-1.
+    Checks per strip case: shell bound K^2 <= 2E + d^2, matching bound
+    |I cap C| <= 9nK, full inequality 2738E + 1369d^2 >= n^2, ledger
+    partition (sum of ledger entries = |Esc|), and every overlap entry's
+    seam distance in Esc."""
+    n_sets = 0
+    n_cases = 0
+    n_esc_pos = 0
+    min_slack = 10 ** 9
+    min_slack_case = None
+    max_overlap = 0
+    for N in range(1, 13):
+        for mask in range(1 << N):
+            A = [i for i in range(N) if mask >> i & 1]
+            if not is_sidon(A):
+                continue
+            n_sets += 1
+            for w in range(1, (N - 1) // 2 + 1):
+                if 2 * w >= N - 1:
+                    continue
+                EL = [x for x in A if x <= w]
+                ER = [x for x in A if x >= N - 1 - w]
+                if not EL or not ER:
+                    continue
+                L = EL
+                R = [N - 1 - b for b in ER]
+                B = [x for x in A if x not in EL and x not in ER]
+                E, I, C = esc_data(L, R)
+                l, r = len(L), len(R)
+                n, d = l + r, abs(l - r)
+                e = len(E)
+                J = max([0] + [(x + 1).bit_length() for x in L + R])
+                K = max_shell(L, R, J)
+                n_cases += 1
+                if e > 0:
+                    n_esc_pos += 1
+                # shell bound (dichotomy §2, simplified: K^2 <= 2E + d^2)
+                assert K * K <= 2 * e + d * d, ("shell bound fails", A, N, w, K, e, d)
+                # matching bound (comparable-scale §1)
+                assert len(I & C) <= 9 * n * K, ("matching bound fails", A, N, w)
+                # full inequality 2738E + 1369d^2 >= n^2
+                slack = 2738 * e + 1369 * d * d - n * n
+                assert slack >= 0, ("full inequality fails", A, N, w)
+                if slack < min_slack:
+                    min_slack, min_slack_case = slack, (list(A), N, w, e, K)
+                # ledger partition: sum of (owned + unowned) over shells = |Esc|
+                JL = max([0] + [c.bit_length() for c in E])
+                led = ledger(A, L, R, JL)
+                assert sum(o + u for (o, u) in led) == e, ("ledger partition fails", A, N, w)
+                # overlap entries are labelled owned escaped seam distances
+                ov = overlap_triples(EL, ER, B, N)
+                max_overlap = max(max_overlap, len(ov))
+                Eset = set(E)
+                for (a, b, x, y) in ov:
+                    assert y - x in Eset, ("overlap distance not escaped", A, N, w, (a, b, x, y))
+                    assert owner_pair(A, y - x) == (x, y), ("overlap owner mismatch", A, N, w)
+    print(f"K-e sets={n_sets} strip_cases={n_cases} esc_pos={n_esc_pos} "
+          f"min_slack={min_slack} case={min_slack_case} max_overlap={max_overlap}")
+    assert n_sets == 1368, n_sets
+    return n_cases
 
 
 def main():
@@ -208,6 +341,18 @@ def main():
     assert min_ratio[0] >= 2.0, f"bulk capacity ratio below 2: {min_ratio}"
     assert maxF_lowW / maxF >= 0.5, "flux cost must not detect bad windows"
     assert e1 == e2 and p1 != p2, "triple patterns must separate equal-eta sets"
+    # K-e: exhaustive ownership inequalities (1,368 linear Sidon sets, N<=12).
+    n_own_cases = ownership_checks()
+    # K-e2: (e)-vs-(d) separation. Same endpoint-triple pattern [(5,1)], but
+    # case 1 has a bulk-owned escaped seam distance (ledger [(1,0),(0,0)],
+    # overlap 1) and case 2 has an unowned one (ledger [(0,0),(0,1)], overlap 0).
+    assert endpoint_triple_patterns([0], [5, 6], 6) == [(5, 1)]
+    assert ledger([0, 5, 6, 14], [0], [0], 1) == [(1, 0), (0, 0)]
+    assert ledger([0, 5, 6, 13], [0], [1], 1) == [(0, 0), (0, 1)]
+    assert len(overlap_triples([0], [14], [5, 6], 15)) == 1
+    assert len(overlap_triples([0], [13], [5, 6], 15)) == 0
+    print(f"K-e2 same-pattern [(5,1)]; ledgers [(1,0),(0,0)] vs [(0,0),(0,1)]; "
+          f"overlap 1 vs 0; ownership strip cases={n_own_cases}")
     print("ALL CHECKS PASSED")
 
 
