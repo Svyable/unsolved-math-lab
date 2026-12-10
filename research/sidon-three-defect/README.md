@@ -59,12 +59,38 @@ to derive that tradeoff from a constraint on actual Sidon sets, not
 from a feasibility relaxation for arbitrary densities. No such
 uniform positive bound is established here.
 
+## Fourier tiling lemma for the end strips
+
+`FOURIER-TILING.md` proves a uniform tradeoff for the end strips of a
+near-extremal set, with explicit constant `2/(3π) ≈ 0.2122`: if
+`L, R ⊆ [0, h]` are Sidon sets of size `m` with disjoint positive
+difference sets, then `Δ(L) ∪ Δ(R)` misses at least
+`(2h+1)/(3π) − m + 1/2` values in `[1, h]`. At saturation the two end
+strips are tight (`m² ≈ h_N`), so they miss `≈ 21%` of the short
+distances in their range — a filling debt the middle must repay for
+`D` to stay small. The constant is within 2.5% of the best possible
+for any one-frequency argument (numerical Dirichlet scan in
+`fourier_ledger.py`). This does **not** give a uniform lower bound on
+the bracket: the middle can in principle repay the debt, and the
+endpoint profiles alone cannot force a contradiction
+(`ENDPOINT-REALIZABILITY.md`, commit `8563c26`). The sharp open step
+is now the middle-fill question (§4 of that note): can the middle
+simultaneously reach `≈ √N` points, realize `[1, H]` up to
+`O(N^{1/2})` missing differences while avoiding the ends' spent
+values, and keep the endpoint profile (see `FOURIER-TILING.md` §4,
+and the companion `BULK-CLUSTER-BUDGET.md`)?
+
 ## Replay
 
 `python3 ledger.py` exhausts Sidon subsets of [0,11] for two exact
 kernel/weight systems and checks the full identity and signs (926
-checks). `SidonDefect.lean` verifies the scalar step, Lean 4.33.1 +
+checks). `python3 fourier_ledger.py` verifies the Fourier tiling lemma
+(Dirichlet scan; 14,914 exhaustive disjoint-difference pairs to
+`h ≤ 15`; 2,030 exhaustive single sets to `h ≤ 12`; Singer sets
+`p = 2, 3, 5, 7`; random pairs to `h = 5000`). `SidonDefect.lean` verifies the scalar step, Lean 4.33.1 +
 Mathlib with warnings as errors, axioms propext and Quot.sound.
+`FourierTiling.lean` is the Lean formalization of the tiling lemma —
+see its header and `FOURIER-TILING.md` §5 for the build status.
 The convolution, asymptotic reduction and passage from Theorem 2.1
 are written, not Lean-checked here. No changes to the formalization
 worker's branch, no submission, and no new Sidon bound claimed.
