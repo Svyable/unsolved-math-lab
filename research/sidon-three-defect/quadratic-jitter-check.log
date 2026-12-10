@@ -1,0 +1,5 @@
+Lean 4.35.0-rc2, warnings as errors: exit 0
+neighboring_columns: [propext, Classical.choice, Quot.sound]
+neighboring_carry: [propext, Quot.sound]
+182396 exact modular owner checks; 25 exact torus area controls
+p=100003: 16628 collisions
