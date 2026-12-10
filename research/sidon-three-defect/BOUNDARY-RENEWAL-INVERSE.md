@@ -97,6 +97,18 @@ gives μ_N^L([0,t])→U(t)/2 and likewise at the right end.
 Use kM/N∼√2 N^(1/4). Let t tend to zero slowly by a diagonal
 choice to get the shrinking strip assertion.
 
+## A concrete consequence in the difference set
+
+Let L_N and R_N be the two shrinking-strip subsets above. Sidon
+uniqueness implies that the internal positive differences from L_N
+and R_N are disjoint. Together they occupy (1/2+o(1))√N distinct
+positive distances in [1,h_N]. All cross pairs L_N×R_N also give
+distinct positive distances, occupying (1/2+o(1))√N distances in
+[N−1−2h_N,N−1]. In particular h_N≥(1/2−o(1))√N already from the
+short-distance count. The strip can shrink on the smoothing scale,
+but cannot shrink on the √N scale. These counts do not by themselves
+contradict the Sidon constraints.
+
 ## What this reduction buys
 
 A strict improvement now follows from ruling out the renewal
