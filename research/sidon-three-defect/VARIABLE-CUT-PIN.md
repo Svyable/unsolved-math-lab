@@ -489,3 +489,37 @@ strip share with the total budget accounted for.
   certified, with the split stated exactly.
 - This is an obstruction of the augmented-Singer route, not a Sidon
   bound and not a solved conjecture. Label it as such everywhere.
+
+## Inverse saturation — CLOSED: direct HZ endpoint-weight comparison (Dec 10, PR #40)
+
+PR #40 (`research/renewal-gap-identity`, commit `4b03aaf`, draft, stacked
+on PR #38) closes the direct-comparison route. The HZ boundary weight is
+eight distinct vectors w_r, not a scalar determined by b; the endpoint
+atom is ρ/2 = 0.5040935580438117 in HZ measure units (σ = 1.4027292551219064,
+ρ = 1.0081871160876235, γ = 0.942837379248193, γ − 2√2/3 =
+0.000028337666130). Under the hypothetical Umaru-saturating profile, the
+two HZ endpoint penalties σE + 2σC account for the ENTIRE available gap
+exactly (PR #40 equation (2): E + 2C = b − 2ρ/3, hence σ(E+2C) =
+√(ab) − 2√2/3). There is no positive margin for a new bound from the
+direct HZ comparison. The scalar Q(0) route (1+b vs √(1+b)) is closed
+with it. Replay: firsthand in RENEWAL-REALIZABILITY.md §0
+(`pr40-replay-verify.py`, `pr40-replay-verify.log`) — exact (a, b),
+Decimal cancellation to 1.45e-60, R(d) = d/2 to ≤7.2e-10, kernel identity
+(1) for uniform K to +8.3e-17 and for all 8 cert kernels to ≤8e-16,
+trim `{'trim': 68265, 'seam': 51379}`.
+
+**Established (PR #38, e100e95):** exact saturation of the fixed HZ
+certificate is impossible — limsup c_N ≤ γ − 8.5255e-13 (first-cell
+residual; forced mass c ≈ 0.7126066 vs 1/√2; 2c² ≈ 1.015616 vs budget 1) —
+but the loss is ~7 orders below the gap. **Killed (PR #38 head 3a409af):**
+the finite multi-cell QCQP relaxation — rational witness with
+Φ ≈ 1.464e-5, Ψ ≈ 0.663e-5, sum ≈ 2.126e-5 < γ − c₀ ≈ 2.834e-5.
+**Top attack is now AMPLIFICATION** (barrier note §3): (A) phase-resolved
+transfer, (B) shared missing-difference measure, (C) bulk compatibility.
+Burner (e) leads the formulation. Realizability support (pinned inputs
+only, no new relaxation): overlap |L∩R′| ≤ 1, sum-distinctness
+|L+R′| = |L|·|R|, sumset containment Σ ∩ [0,h] ⊂ Δ(B) up to o(m), and
+the saturation lemmas (variance, Fourier flatness, middle variance) —
+see RENEWAL-REALIZABILITY.md §§3–4, §7. The reflected set S = L ∪ R′ is
+NOT Sidon in general (501/2342 finite violations), so the reflection
+route to a strip-width bound is dead.

@@ -1,0 +1,27 @@
+a = 258309682557403973281115232849/195312500000000000000000000000  float 1.3225455746939083
+b = 2150863826770345232787344924316097/3200000000000000000000000000000000  float 0.6721449458657329
+exact (a,b) match PR #40 section 4 (unreduced BigInt form): PASS
+sigma = 1.40272925512190606951920465175990313089400081397372708864570
+rho   = 1.00818711608762370906675388171687825455081713423819182161574  rho>=1: True  sigma<=sqrt2: True
+sigma*(b-2rho/3) = 0.0000283376661300027800831973114142929795470485384522522972874509
+sqrt(ab)-2sqrt2/3 = 0.000028337666130002780083197311414292979547048538452252297286
+difference        = 1.4509E-60
+exact cancellation (2): PASS (to 1e-55, Decimal 60-digit)
+gap = 2.833766613000278e-05  endpoint atom rho/2 = 0.5040935580438118
+R(d) vs d/2:
+  d=0.1: R=0.050000000060 d/2=0.050000000000 diff=+6.00e-11
+  d=0.25: R=0.124999999710 d/2=0.125000000000 diff=-2.90e-10
+  d=0.5: R=0.249999999982 d/2=0.250000000000 diff=-1.81e-11
+  d=0.75: R=0.374999999503 d/2=0.375000000000 diff=-4.97e-10
+  d=0.9: R=0.449999999286 d/2=0.450000000000 diff=-7.14e-10
+renewal correlation R(d)=d/2 on (0,1): PASS
+int_0^14 (u-1) = -0.166666666519  (target -1/6 = -0.166666666667, tail exp. small)
+first mass int(u-1) = -1/6: PASS
+kernel identity (1):
+  uniform K: int(g-1)^2 = 0.081985571203  target = 0.081985571203  diff = +8.33e-17
+kernel identity (1) for uniform K: PASS
+NOTE: identity (1) for all 8 cert kernels was checked separately with a
+numpy quadrature over the full kink breakpoint set {k*rho + i/m} (see the
+note): per-kernel diffs <= 8e-16; lambda-weighted J = 0.16394772887439135
+vs Jtarget 0.1639477288744507 (diff -5.9e-14, within 12-digit rounding).
+ALL INDEPENDENT CHECKS PASS
