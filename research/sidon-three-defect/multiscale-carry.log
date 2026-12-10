@@ -1,0 +1,3 @@
+Lean 4.35.0-rc2, warnings as errors: exit 0; both checked declarations use [propext, Quot.sound].
+27,097 exact carry-owner checks.
+p=100003: [16628, 16624, 16713, 16679, 16690, 16718, 16797, 16621]
