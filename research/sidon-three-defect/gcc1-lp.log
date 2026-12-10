@@ -1,0 +1,42 @@
+== (A) literal GCC-1: phi(i)=2i mod n, integer differences ==
+  n=5: complete mapping: True; positive diffs = [1, 2]
+  n=7: complete mapping: True; positive diffs = [1, 2, 3]
+  n=9: complete mapping: True; positive diffs = [1, 2, 3, 4]
+  n=11: complete mapping: True; positive diffs = [1, 2, 3, 4, 5]
+  n=13: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6]
+  n=15: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7]
+  n=17: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7, 8]
+  n=19: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  n=21: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  n=23: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  n=25: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  n=27: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+  n=29: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  n=31: complete mapping: True; positive diffs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  => g = 1_(0,1/2) on the grid: LITERAL GCC-1 IS YES (doubling map).
+  (But the doubling map FAILS the pair law: census pair density on
+   (1,2) is [1,1,4/3,4/3,2/3,2/3,1,1]-shaped, and its positive
+   mean is 1/8, not the 1/6 the pair law forces. See part (B).)
+
+== (B) LP n=7, E=[1, 2, 5]: pos mean 0.16327, neg mean 0.16327 (balanced: True)
+   feasible: True  (Optimization terminated successfully. (HiGHS Status 7: Optimal))
+   re-verified histograms from solution: True
+   implied P(z-x=d>0) = [0.073, 0.159, 0.053, 0.114, 0.027, 0.0]
+   P(z-x=0) = 0.145
+== (B) LP n=7, E=[1, 3, 4]: pos mean 0.16327, neg mean 0.16327 (balanced: True)
+   feasible: True  (Optimization terminated successfully. (HiGHS Status 7: Optimal))
+   re-verified histograms from solution: True
+   implied P(z-x=d>0) = [0.113, 0.068, 0.053, 0.077, 0.086, 0.0]
+   P(z-x=0) = 0.175
+== (B) LP n=13, E=[1, 2, 3, 4, 8, 10]: pos mean 0.16568, neg mean 0.16568 (balanced: True)
+   feasible: True  (Optimization terminated successfully. (HiGHS Status 7: Optimal))
+   re-verified histograms from solution: True
+   implied P(z-x=d>0) = [0.058, 0.074, 0.099, 0.027, 0.038, 0.049, 0.014, 0.009, 0.025, 0.021, 0.031, 0.009]
+   P(z-x=0) = 0.084
+DONE
+
+== (C) 4-law LP n=7, E=[1, 2, 5] (window (2,3) included)
+   feasible: True  (Optimization terminated successfully. (HiGHS Status 7: Optimal))
+== (C) 4-law LP n=7, E=[1, 3, 4] (window (2,3) included)
+   feasible: True  (Optimization terminated successfully. (HiGHS Status 7: Optimal))
+DONE (C)
