@@ -1,0 +1,9 @@
+square-slack n=2 inputs=1 evaluated=0 hits=0 unflooredOnly=0
+square-slack n=3 inputs=2 evaluated=0 hits=0 unflooredOnly=0
+square-slack n=4 inputs=6 evaluated=0 hits=0 unflooredOnly=0
+square-slack n=5 inputs=21 evaluated=0 hits=0 unflooredOnly=0
+square-slack n=6 inputs=112 evaluated=0 hits=0 unflooredOnly=0
+square-slack n=7 inputs=853 evaluated=0 hits=0 unflooredOnly=0
+square-slack n=8 inputs=11117 evaluated=2 hits=0 unflooredOnly=0
+square-slack n=9 inputs=261080 evaluated=20 hits=0 unflooredOnly=0
+square-slack n=10 inputs=11716571 evaluated=359 hits=0 unflooredOnly=0

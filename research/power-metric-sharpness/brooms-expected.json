@@ -1,0 +1,17 @@
+{
+  "cases": 192,
+  "double_broom_example_138": {
+    "length": 14,
+    "mass": 2,
+    "maximizers": [
+      1,
+      13
+    ],
+    "original_distance": 12,
+    "path_order": 17,
+    "power": 2,
+    "power_distance": 6,
+    "unique_maximum_independent_set": true
+  },
+  "largest_checked_power": 8
+}

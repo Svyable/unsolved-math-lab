@@ -1,0 +1,4 @@
+'PowerBounds.lower' depends on axioms: [propext, Quot.sound]
+'PowerBounds.square_lower' depends on axioms: [propext, Quot.sound]
+'PowerBounds.defeats_affine' depends on axioms: [propext, Quot.sound]
+'PowerBounds.defeats_original' depends on axioms: [propext, Quot.sound]
