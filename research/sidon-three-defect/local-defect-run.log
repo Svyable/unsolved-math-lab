@@ -1,0 +1,34 @@
+(a) correction algebra v-(m^2-m+1) = -2qd-d-d^2 exact in 7964 cases
+(b) correction/(qH) vs H/q^{3/2}  (delta = round(gamma0 sqrt q))
+  q=100 (delta=9)  0.001: 0.00187  0.01: 0.01871  0.05: 0.09356  0.1: 0.18711
+  q=10000 (delta=94)  0.001: 0.00189  0.01: 0.01889  0.05: 0.09444  0.1: 0.18887
+  q=1000000 (delta=943)  0.001: 0.00189  0.01: 0.01887  0.05: 0.09434  0.1: 0.18869
+(c) (l-mean)^2/(2q), l = sqrt(2) sqrt(q), mean = mH/v
+  q=10000  0.001: 0.9986  0.01: 0.9858  0.05: 0.9299  0.1: 0.8623
+  q=1000000  0.001: 0.9986  0.01: 0.9859  0.05: 0.9305  0.1: 0.8635
+  checkpoint q=1e6 c=0.01: ratio=0.9859 (coordinator: 0.9859)
+(d) variance identity with correction exact in 286 cases (162 with delta!=0)
+(e) pairing classification (H = floor(v/4)):
+  fixture | P_B(H) S_s C_s A_s A>=H A_macro | P_B Z_B | dichotomy 2C_s+A>=H+S_s=P_B(H)
+  Singer q=2 | 0 0 0 0 0 0 | 0 0 | 0=0 OK
+  Singer q=3 | 0 0 0 0 0 0 | 0 0 | 0=0 OK
+  Singer q=4 | 0 0 0 0 0 0 | 0 0 | 0=0 OK
+  Singer q=5 | 0 0 0 0 0 0 | 0 0 | 0=0 OK
+  Singer q=7 | 0 0 0 0 0 0 | 0 0 | 0=0 OK
+  conc q=4 {0,1,5,17,20} | 2 1 0 1 1 1 | 3 3 | 2=2 OK
+  conc q=5 {0,2,7,11,29,30} | 3 2 0 1 1 1 | 4 4 | 3=3 OK
+  conc q=7 {0,2,7,25,39,52,55,56} | 6 2 2 2 0 0 | 9 9 | 6=6 OK
+  random Sidon sets: dichotomy + involution + injectivity exact in 34 sets
+(f) carrying capacity: max #{y in B: 0<|x-y|<H} per point
+  conc q=4 {0,1,5,17,20}: middle max=0 (mean -, n=0), strip max=2
+  conc q=5 {0,2,7,11,29,30}: middle max=0 (mean -, n=0), strip max=2
+  conc q=7 {0,2,7,25,39,52,55,56}: middle max=0 (mean -, n=0), strip max=3
+(g) finite local-bound chain on concentrated sets (exact ints, v^2-scaled)
+  conc q=4 {0,1,5,17,20} H=11 ell=4 clus=3: var/(qH)=1.16 base/(qH)=0.48 excess/(qH)=0.68 P_B(H)/q=0.75 P_B=3
+  conc q=5 {0,2,7,11,29,30} H=11 ell=6 clus=4: var/(qH)=1.45 base/(qH)=0.65 excess/(qH)=0.80 P_B(H)/q=0.80 P_B=4
+  conc q=5 {0,2,7,11,29,30} H=13 ell=6 clus=4: var/(qH)=1.38 base/(qH)=0.58 excess/(qH)=0.80 P_B(H)/q=0.80 P_B=4
+  conc q=5 {0,2,7,11,29,30} H=15 ell=6 clus=4: var/(qH)=1.29 base/(qH)=0.52 excess/(qH)=0.77 P_B(H)/q=0.80 P_B=4
+  conc q=7 {0,2,7,25,39,52,55,56} H=11 ell=9 clus=5: var/(qH)=1.79 base/(qH)=0.81 excess/(qH)=0.99 P_B(H)/q=0.86 P_B=9
+  conc q=7 {0,2,7,25,39,52,55,56} H=13 ell=9 clus=5: var/(qH)=1.74 base/(qH)=0.77 excess/(qH)=0.97 P_B(H)/q=0.86 P_B=9
+  conc q=7 {0,2,7,25,39,52,55,56} H=15 ell=9 clus=5: var/(qH)=1.69 base/(qH)=0.74 excess/(qH)=0.95 P_B(H)/q=0.86 P_B=9
+ALL REPLAY CHECKS PASSED
