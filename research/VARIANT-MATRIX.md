@@ -11,7 +11,7 @@ nothing here is copied from the Dec 9 chat matrix or from memory notes.
 statement library; a `theorem … := by sorry` there is a *statement*, not a proof);
 Palomar registry JSON at `data.palomar-registry.org` (`entries/<ID>-v1.json`, `api/v1/results`,
 `recent.json`, `feed.xml` — the HTML entry pages are JS-rendered and return only a shell);
-Svyable repos at the SHAs stated (verified live via `gh api` + fresh clones).
+Svyable repos at the SHAs stated (verified live via `gh api` + fresh clones). A live fifth source for constants with exact certificates is `teorth/optimizationproblems` (Tao's optimization-problem catalog, repo-backed; page `teorth.github.io/optimizationproblems/constants/5a.html`, data in `constants/5a.md`).
 
 **How to read the status columns.** `teorth` = Tao's database entry (informal status /
 formal_status / formalized fields — see "Source disagreements": these fields contradict
@@ -38,7 +38,7 @@ proved in our repos (0 sorry in Solution path), whether submitted or not.
 | 514 | 6 | 5 (000043 + 000076) | 6 (incl. (ii), re-submitted, mechanical verification passed) | (ii) proved; repair PR #2 MERGED; new submit aa6bc7e re-submitted Dec 10, verification run 48435877059 passed |
 | 1218 | 5 | 4 (000069) | 4 | Main GCH/strong-limit statement open everywhere |
 | 1168 | 19 | 0 (submit pending) | 18 | 18/19 proved, 0 registered; submit commit 6f86db4, replay green |
-| 30 | 10 | 3 (000061 + 000049, others') | 2 (erdos_turan unsubmitted; lindstrom not re-registered) | Hou–Zhao attack has real PRs, certs to γ = 0.94286 |
+| 30 | 10 | 3 (000061 + 000049, others') | 2 (erdos_turan unsubmitted; lindstrom not re-registered) | Hou–Zhao attack has real PRs, certs to γ = 0.94284 (second-best; catalog best 0.942809048611) |
 | 460 | 11 | 0 | 7 (proper-only package + oscillation) | Full divergence has no Lean theorem at all |
 | 517 | 5 | 0 | 3 (finite-order family) | Proved in source, Comparator replay failing (packaging) |
 | 881 | 4 | 3 (000017 + 000121, others') | 0 (k=12 assembly-incomplete) | k=12 per-level bound is a sorry; BEL/LEV/LOW/PLANT absent from repo |
@@ -207,14 +207,20 @@ from fc. fc 30.lean live: proved textbook lemmas `elementary_difference_count`,
 | `Erdos30.erdos_30.variants.carter_hunter_obryant` (CHO) | ∀ᶠ N | coeff **0.98183**: `∃ C, ∀ᶠ N, h(N) ≤ √N + 0.98183·N^{1/4} + C` (current record in fc) | NONE | **sorry**, research solved, **no formal_proof link** | Svyable/erdos-30: scope only — open PR #2 "Scope: CHO record bound (0.98183)" (head `6ac5bd69`, file `research/CHO-SCOPE.md` only; CI green at head). Not proved. Hand-verifiable §2 route gives 0.99529 (b ≤ 1.99058, coeff b/2); full 0.98183 needs a verified-LP pipeline (40,964 floating-point LPs, no exact certificates published) |
 | `Erdos30.erdos_30.variants.singer` (lower bound) | ∀ ε>0, ∀ᶠ N | `(1−ε)·√N ≤ h(N)` — lower bound, no N^{1/4} coefficient | NONE | **sorry**, research solved, no link | Not formalized (`formalization.yaml`: second burner target, pending perfect difference sets) |
 | `Erdos30.erdos_30.variants.isEquivalent_sqrt` | none | `h(N) ~ √N` | NONE | **sorry** despite "research solved" category | Not proved |
-| Hou–Zhao (**NON-fc variant**) | ∀ᶠ N (asymptotic + O(1)) | coeff **0.94349… < 0.9435**: `F(N) ≤ N^{1/2} + γ₀N^{1/4} + O(1)`, γ₀ = 0.94349…; arXiv:2607.01169 "An Improved Upper Bound for Finite Sidon Sets via Vector-Valued Smoothing", submitted 1 Jul 2026 (v1), last revised 4 Sep 2026 (v3); **no "Journal ref" on the arXiv abstract page — unrefereed as far as the page shows**; 8-kernel vector-smoothing, exact rational certificate of **129 covering inequalities**, √(ab) = 0.943492590713545… (verified from repo HbZhao1/sidon-vector-smoothing README, pushed 2026-07-04) | NONE | **Absent from fc** | Svyable/erdos-30: attack running, NOT in Lean — open PR #4 "Hou-Zhao optimize" (head `394169b`, CI green) with exact-rational certs down to γ = **0.942859147075093** (m=96, `certs/cert_m96_L6_R8.json`); open PR #3 "Hybrid: Hou–Zhao × CHO/ETSSE — verdict no gain" (head `a1ee85c`). PR #4's claims were NOT independently re-verified by the researcher (checker/SHA not re-run; forum constants 0.94325 Madeiros and 0.9428096 likewise UNVERIFIED) |
+| Hou–Zhao (**NON-fc variant**) | ∀ᶠ N (asymptotic + O(1)) | coeff **0.94349… < 0.9435**: `F(N) ≤ N^{1/2} + γ₀N^{1/4} + O(1)`, γ₀ = 0.94349…; arXiv:2607.01169 "An Improved Upper Bound for Finite Sidon Sets via Vector-Valued Smoothing", submitted 1 Jul 2026 (v1), last revised 4 Sep 2026 (v3); **no "Journal ref" on the arXiv abstract page — unrefereed as far as the page shows**; 8-kernel vector-smoothing, exact rational certificate of **129 covering inequalities**, √(ab) = 0.943492590713545… (verified from repo HbZhao1/sidon-vector-smoothing README, pushed 2026-07-04) | NONE | **Absent from fc** | Svyable/erdos-30: attack running, NOT in Lean — open PR #4 "Hou-Zhao optimize" (head `394169b`, CI green) with exact-rational certs down to γ = **0.942837379248193** (m=128, L=6, R=8, 769 inequalities, `certs/cert_m128_L6_R8.json`); open PR #3 "Hybrid: Hou–Zhao × CHO/ETSSE — verdict no gain" (head `a1ee85c`). **Second-best, not the record:** the Tao optimization catalog lists **0.942809048611** [Nutz26] (n=4096, m=8192, L=12, D=10^18, 98,305 covering inequalities, exact 256-bit integer arithmetic, cert `sidon_c5a_n4096_cert.json` SHA-256 `5bf70f6f…38aa2`, gap 7.03e-9 above the 2√2/3 = 0.9428090415 smoothing barrier; independent cert [Var26] gives 0.9428095) in the same symmetric framework. Finer-grid optimization is DEAD (gains ~1/m² toward an already-reached floor); next attack must change the framework. PR #4's γ = 0.942837379248193 re-verified exact by integer-checker re-run Dec 10; correction comment posted on erdos-30 PR #4 (Dec 10) |
 
 30 notes: 000061's abstract also covers Erdős #1, #329, #350, #470 — a bundle,
 not a #30-only entry. 000049's abstract states the Erdős–Turán window inequality
 and Lindström's bound were proved "on the way" as intermediate lemmas — they are
 NOT among its two checked theorems. fc category ≠ proved: `singer` and
 `isEquivalent_sqrt` are labelled "research solved" yet still `sorry`; only
-`lindstrom`, `balogh_furedi_roy`, `obryant` carry `formal_proof` links.
+`lindstrom`, `balogh_furedi_roy`, `obryant` carry `formal_proof` links. Tracked Palomar entry (not an fc variant): **PALOMAR-2026-12-05-000029 (Umaru)** — Lean-verified 2√2/3 upper bound (symmetric-framework floor); exact statement not yet verified firsthand, row pending.
+
+### Lead 30 attack — three-defect identity
+
+The lead 30 attack is the three-defect identity (Svyable/unsolved-math-lab @ `b87f092`, `research/sidon-three-defect/` — README + `SidonDefect.lean` + `ledger.py`). Exact identity: `M[1+a(k−1)/H]−k² = 2MD+MV+B(2k+B)`; asymptotic: `c_N = √(ab) − [N^{1/4}D + (N^{1/4}/2)V + N^{−1/4}B] + o(1)`, where D = missing short differences, V = uneven smoothed occupancy, B = endpoint overshoot. A uniform lower bound η > γ−2√2/3 on the bracket for near-extremal Sidon sets would beat 2√2/3 without kernel tuning. Evidence: 926 exact checks (`ledger.py`); `SidonDefect.lean` verifies the scalar step (Lean 4.33.1, `propext` + `Quot.sound`). Missing step: the uniform slack bound for actual Sidon sets. No record claim until it is proved.
+
+2√2/3 distinction, recorded exactly: 2√2/3 is an upper bound on the Sidon constant, not a lower bound on what methods can achieve — the symmetric framework's optimality is a separate claim from the constant's value.
 
 ## 460 — divergence
 
@@ -500,9 +506,8 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
    `svyable/1168-under-gch-proof` is 404 on both repos (verified live).
    Main is 18 commits ahead of the submit snapshot.
 7. **30's Hou–Zhao attack is further along than a scope.** Open PR #4 has
-   exact-rational certificates down to γ = 0.942859147075093 (CI green); PR #3
-   records a hybrid verdict of "no gain". Neither was independently re-verified
-   here.
+   exact-rational certificates down to γ = 0.942837379248193 (m=128, CI green; re-verified exact Dec 10); PR #3
+   records a hybrid verdict of "no gain". The catalog best is 0.942809048611 [Nutz26] — PR #4 is second-best, not the record.
 8. **460's density-one result is written-only.** Only the proper-only package
    (5 theorems) + oscillation are Lean-proved; the density-one divergence, the
    split-concentration refutation, and the M_D sign are written-only or open.
@@ -544,9 +549,8 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
   byte-identity of fc `length_bound` vs 514-ii `length_variant`; byte-identity
   of fc `same_first_target` vs Komjáth variant (1218); submitter identity beyond
   author name + `"relationship": "maintainer"` in registry JSON.
-- 30: PR #4's Hou–Zhao checker re-run and SHA comparison; forum constants
-  0.94325 (Madeiros) and 0.9428096; nyapi fc-equivalence claim (no proof file
-  in their repo).
+- 30: forum constant 0.94325 (Madeiros) still unverified; nyapi fc-equivalence claim (no proof file
+  in their repo). PR #4's γ re-verified exact (Dec 10); catalog best 0.942809048611 [Nutz26] verified from the Tao optimization catalog.
 - 460: internal certification of Li's ported analytic dependency beyond the
   "Analytic comparator audit" job's success at head.
 - 517: contents of fc PRs #9698/#9697/#3202/#2680 beyond title/state/head SHA;
@@ -563,6 +567,7 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
 
 - teorth/erdosproblems `data/problems.yaml`, raw GitHub main (md5
   `cad15efef5f57aeaf2d98eb9cf74f4e9`).
+- teorth/optimizationproblems (Tao's optimization-problem catalog): `constants/5a.md` and `teorth.github.io/optimizationproblems/constants/5a.html` — exact certificates for the Sidon constant (see the 30 Hou–Zhao row).
 - google-deepmind/formal-conjectures main: `FormalConjectures/ErdosProblems/{30,517,820,855,881,985,1168,1218}.lean`;
   514 via open PR #8514 head branch; 460 verified 404; 855 variants via open PR
   #8223 head `fc-855-rh @ d44020663943244a6912c75edd74ded3d25dd760`; 517
