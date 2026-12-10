@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsolved Math Lab — Svyable</title>
+<meta name="description" content="The lab where unsolved problems get cooked: Erdős problems, Collatz, and Sidon sets, formalized in Lean 4. Full unconditional proofs only. Nothing ships uncertified.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="#">UNSOLVED<b>·</b>MATH<b>·</b>LAB</a>
+    <div class="nav-links">
+      <a href="#standard">Standard</a>
+      <a href="#programs">Programs</a>
+      <a href="#matrix">Matrix</a>
+      <a href="#registry">Registry</a>
+      <a href="#elsewhere">Elsewhere</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Svyable &middot; Chicago &middot; Lean 4</p>
+    <h1>Unsolved problems,<span class="thin">cooked in the open.</span></h1>
+    <p class="lede">A research lab for attacking unsolved problems with agents, proofs, and experiments — Erdős problems, Collatz, Sidon sets. We scan for what exists, build what doesn't, push it to a branch, review it, and <strong>ship it once it's certified</strong>.</p>
+    <div class="hero-cta">
+      <a class="btn" href="https://github.com/Svyable/unsolved-math-lab/blob/main/research/VARIANT-MATRIX.md">Read the variant matrix</a>
+      <a class="btn ghost" href="https://github.com/Svyable/unsolved-math-lab">Browse the lab &rarr;</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">75</div><div class="lbl">Variants tracked</div></div>
+      <div class="stat"><div class="num"><span>16</span></div><div class="lbl">Palomar-covered</div></div>
+      <div class="stat"><div class="num"><span>44</span></div><div class="lbl">Svyable-proved</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Sorry shipped</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="standard">
+  <div class="wrap">
+    <p class="sec-label">The standard</p>
+    <h2>Full solutions or nothing.</h2>
+    <p class="sec-sub">Registry count is not the objective. Mathematical substance and correctness are. Everything below is the rule, not the aspiration.</p>
+    <div class="rules">
+      <div class="rule"><h3><span class="n">01</span>Unconditional, end to end</h3><p>Only full, unconditional, end-to-end Lean proofs count as solved. Certified reductions and conditional theorems are real research — and are labelled exactly as such.</p></div>
+      <div class="rule"><h3><span class="n">02</span>Zero sorry, standard axioms</h3><p>No sorry, no custom axioms, no oracles. A proof counts when Lean exits 0 with only <i>propext</i>, <i>Classical.choice</i>, <i>Quot.sound</i>.</p></div>
+      <div class="rule"><h3><span class="n">03</span>PRs only</h3><p>Work lands as pull requests, reviewed before it merges. No issues, no partial-progress logging. The PR is the record.</p></div>
+      <div class="rule"><h3><span class="n">04</span>Exact statements</h3><p>Source-faithful theorem statements, byte-matched against formal-conjectures and the Palomar registry. A variant is a target only when named explicitly.</p></div>
+      <div class="rule"><h3><span class="n">05</span>Reductions are first-class</h3><p>Reduce A to B, ship the reduction, queue B. A rigorous, Lean-certified reduction or falsification is a legitimate deliverable.</p></div>
+      <div class="rule"><h3><span class="n">06</span>Postprint first, eponym after</h3><p>Build in the open. Postprint first; the eponym — the name a result carries — comes after the approvers upstream.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="programs">
+  <div class="wrap">
+    <p class="sec-label">Live programs</p>
+    <h2>What&rsquo;s cooking right now.</h2>
+    <div class="programs">
+
+      <div class="program">
+        <span class="tag">Erdős portfolio</span>
+        <h3>Ten problems, variant by variant</h3>
+        <p>Every variant of the top ten Erdős problems — <strong>514, 1218, 1168, 30, 460, 517, 881, 820, 855, 985</strong> — tracked against four live sources plus our own repos, with GCH/ZFC thresholds and exact status. The coverage ladder: claim one problem with <strong>all</strong> its variations formalized, then double 0 &rarr; 1 &rarr; 2 &rarr; 4 &rarr; 8.</p>
+        <ul>
+          <li><strong>514 is rung #1.</strong> The dominating number and universal growth comparisons — registered, with (ii) mechanically verified and awaiting registration.</li>
+          <li><strong>1168: 18 of 19 proved, 0 registered.</strong> Submit commit <code>6f86db4</code> — GCH case plus 15 local ZFC results; the transversal stays open.</li>
+          <li><strong>1218:</strong> the non-strong-limit case is registered. The main GCH/strong-limit statement is still open; the two-ended chain is now blocked on the <code>e_z</code> construction alone.</li>
+        </ul>
+        <div class="links">
+          <a href="https://github.com/Svyable/unsolved-math-lab/blob/main/research/VARIANT-MATRIX.md">Variant matrix &rarr;</a>
+          <a href="https://github.com/Svyable/erdos-1218-palomar">erdos-1218-palomar &rarr;</a>
+          <a href="https://github.com/Svyable/erdos-1168">erdos-1168 &rarr;</a>
+        </div>
+      </div>
+
+      <div class="program">
+        <span class="tag">Collatz</span>
+        <h3>Smaller-orbit coalescence</h3>
+        <p>Prove every starting value above a verified base range eventually shares a point with the orbit of some smaller value — then strong induction kills both escape and nontrivial cycles. The meeting point can be larger than both starts; you don&rsquo;t need a downhill Collatz step, you need a downhill move <strong>between orbits</strong>.</p>
+        <ul>
+          <li><strong>Profile (2;1,4) certified:</strong> Collatz reduces to one family, <code>Term(10+144k) &hArr; Term(89+1296k)</code> — independently compiled and axiom-audited.</li>
+          <li><strong>Exact depths:</strong> the two-halving family has <code>D(n) = r+2</code> exactly, verified exhaustively at the base cases. The one-halving lane is the frontier.</li>
+          <li><strong>The obstruction is concrete:</strong> <code>(&minus;1, 0) &isin; &#8484;&#8322; &times; &#8484;&#8323;</code> lies outside every bounded-clock atlas — so no fixed clock bound can finish it. Variable depth or nothing.</li>
+          <li><strong>Now running:</strong> a 100-item kill list — pin the input first, exclude whole detour classes, and intersect every surviving chart with the real Residual11 frontier.</li>
+        </ul>
+        <div class="links">
+          <a href="https://github.com/Svyable/collatz">Svyable/collatz &rarr;</a>
+          <a href="https://github.com/Svyable/collatz/pull/41">PR #41 — fresh-branch detours &rarr;</a>
+          <a href="https://github.com/Svyable/unsolved-math-lab/tree/main/research/collatz">Lab notes &rarr;</a>
+        </div>
+      </div>
+
+      <div class="program">
+        <span class="tag">Sidon &middot; Erdős 30</span>
+        <h3>Beating 2&radic;2&frasl;3, or proving you can&rsquo;t</h3>
+        <p>How dense can a Sidon set be? The symmetric smoothing framework floors at <code>2&radic;2/3 &approx; 0.9428090416</code>. Finer grids are dead — the work is framework change: defect identities, endpoint ownership, and carry obstructions.</p>
+        <ul>
+          <li><strong>&gamma; = 0.942837379248193</strong> — exact certified (m=128, 769 inequalities), second-best in the framework; the catalog best is 0.942809048611.</li>
+          <li><strong>Three-defect identity:</strong> the slack splits exactly into missing short differences, uneven occupancy, and endpoint overshoot — <code>2MD + MV + B(2k+B)</code>.</li>
+          <li><strong>Cyclic defects, Lean-certified:</strong> the finite core of PR #38 — counting identity, window variance, translation average — exit 0, standard axioms only.</li>
+          <li><strong>Carry obstruction:</strong> quadratic jitter forces a macroscopic carry cost; the general carry condition lives at k&ge;4 or in Sidon distinctness.</li>
+        </ul>
+        <div class="links">
+          <a href="https://github.com/Svyable/erdos-30">Svyable/erdos-30 &rarr;</a>
+          <a href="https://github.com/Svyable/unsolved-math-lab/tree/main/research/sidon-three-defect">Three-defect program &rarr;</a>
+          <a href="https://github.com/Svyable/unsolved-math-lab/pull/59">PR #59 — finite-core certification &rarr;</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="matrix">
+  <div class="wrap">
+    <p class="sec-label">Variant matrix &middot; Dec 9&ndash;10, 2026</p>
+    <h2>Coverage, variant by variant.</h2>
+    <p class="sec-sub">Read firsthand from live sources — Tao&rsquo;s database, formal-conjectures, the Palomar registry, and our repos at pinned commits. &ldquo;Proved&rdquo; means the proof source is present with no sorry in its Solution path.</p>
+    <div class="matrix-wrap">
+      <table>
+        <thead>
+          <tr><th>Problem</th><th>Variants</th><th>Palomar-covered</th><th>Svyable-proved</th><th>Headline</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>514</strong></td><td class="num">6</td><td class="num hot">5</td><td class="num hot">6</td><td><span class="hl">Dominating number; (ii) proved, verification passed</span></td></tr>
+          <tr><td><strong>1218</strong></td><td class="num">5</td><td class="num hot">4</td><td class="num hot">4</td><td><span class="hl">Main GCH/strong-limit statement open everywhere</span></td></tr>
+          <tr><td><strong>1168</strong></td><td class="num">19</td><td class="num">0</td><td class="num hot">18</td><td><span class="hl">18/19 proved, 0 registered; submit pending</span></td></tr>
+          <tr><td><strong>30</strong></td><td class="num">10</td><td class="num hot">3</td><td class="num">2</td><td><span class="hl">Sidon constant &gamma; = 0.94284, second-best</span></td></tr>
+          <tr><td><strong>460</strong></td><td class="num">11</td><td class="num">0</td><td class="num hot">7</td><td><span class="hl">Full divergence has no Lean theorem at all</span></td></tr>
+          <tr><td><strong>517</strong></td><td class="num">5</td><td class="num">0</td><td class="num">3</td><td><span class="hl">Finite-order family proved; Biernacki in flight</span></td></tr>
+          <tr><td><strong>881</strong></td><td class="num">4</td><td class="num hot">3</td><td class="num">0</td><td><span class="hl">k = 12 assembly-incomplete</span></td></tr>
+          <tr><td><strong>820</strong></td><td class="num">8</td><td class="num hot">1</td><td class="num">2</td><td><span class="hl">H&le;K bridge; analytic core open</span></td></tr>
+          <tr><td><strong>855</strong></td><td class="num">3</td><td class="num">0</td><td class="num">2</td><td><span class="hl">Both RH variants, RH-only</span></td></tr>
+          <tr><td><strong>985</strong></td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td><span class="hl">Bach Lemma 1 + grh_import blockers</span></td></tr>
+          <tr><td><strong>Total</strong></td><td class="num">75</td><td class="num hot">16</td><td class="num hot">44</td><td><span class="hl">Coverage is the sum of the rows, not a count of entry IDs</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="matrix-note">Full table with sources, thresholds, and per-variant status: <a href="https://github.com/Svyable/unsolved-math-lab/blob/main/research/VARIANT-MATRIX.md">research/VARIANT-MATRIX.md</a> (581 lines, 107 rows).</p>
+  </div>
+</section>
+
+<section id="registry">
+  <div class="wrap">
+    <p class="sec-label">Palomar registry</p>
+    <h2>Registered. Verified. Open.</h2>
+    <p class="sec-sub">Registration certifies mechanical soundness — not peer review, not novelty. Each entry below is a machine-checked proof in the Palomar registry.</p>
+    <div class="entries">
+      <div class="entry"><div class="what">Erdős 514 — dominating number<span>Universal growth comparisons for entire functions</span></div><a class="id" href="https://palomar-registry.org/entry?id=PALOMAR-2026-12-08-000076&amp;version=1">000076 &rarr;</a></div>
+      <div class="entry"><div class="what">Erdős 514 — parts (i)/(iii)/cardinal<span>Fork entry, cardinal + comparison variants</span></div><a class="id" href="https://palomar-registry.org/entry?id=PALOMAR-2026-12-08-000043&amp;version=1">000043 &rarr;</a></div>
+      <div class="entry"><div class="what">Erdős 1218 — non-strong-limit case<span>Komjáth variant + negative relations in ZFC</span></div><a class="id" href="https://palomar-registry.org/entry?id=PALOMAR-2026-12-05-000069&amp;version=1">000069 &rarr;</a></div>
+      <div class="entry"><div class="what">Erdős 820 — two_pow_upper<span>Registered by Mira Leung; H(n) upper half follows</span></div><a class="id" href="https://palomar-registry.org/entry?id=PALOMAR-2026-12-08-000072&amp;version=1">000072 &rarr;</a></div>
+      <div class="entry"><div class="what">Erdős 30 — Lindström<span>Classical Sidon bound, registered</span></div><a class="id" href="https://palomar-registry.org/entry?id=PALOMAR-2026-11-29-000061&amp;version=1">000061 &rarr;</a></div>
+      <div class="entry"><div class="what">Erdős 30 — BFR / O&rsquo;Bryant<span>0.998 and 0.99703 bounds, registered</span></div><a class="id" href="https://palomar-registry.org/entry?id=PALOMAR-2026-12-03-000049&amp;version=1">000049 &rarr;</a></div>
+    </div>
+    <p class="matrix-note" style="margin-top:20px">Pending: 514(ii) — mechanical verification passed, registration awaiting; 1168 — submit commit <code style="font-family:var(--mono);color:var(--acid)">6f86db4</code>, submission pending. Browse the registry at <a href="https://palomar-registry.org">palomar-registry.org</a>.</p>
+  </div>
+</section>
+
+<section id="elsewhere">
+  <div class="wrap">
+    <p class="sec-label">Elsewhere</p>
+    <h2>The lab doesn&rsquo;t live alone.</h2>
+    <div class="elsewhere">
+      <a class="dest" href="https://maith.app"><div class="name">mAIth <span>&rarr;</span></div><p>Mathematics, taught and explored — Sven&rsquo;s learning project. Code at github.com/Svyable/maith.</p><div class="url">maith.app</div></a>
+      <a class="dest" href="https://github.com/Svyable/eponym"><div class="name">Eponym <span>&rarr;</span></div><p>Where results earn their names. Postprint first, eponym after — the &ldquo;Hardy split-tail sandwich&rdquo; lives here.</p><div class="url">github.com/Svyable/eponym</div></a>
+      <a class="dest" href="https://github.com/Svyable/postprint"><div class="name">Postprint <span>&rarr;</span></div><p>Preprints and notes, posted first — the public record before the name.</p><div class="url">github.com/Svyable/postprint</div></a>
+      <a class="dest" href="https://github.com/Svyable"><div class="name">Sven Hardy Benson <span>&rarr;</span></div><p>Chicago-based independent researcher and builder — Svyable. Formalized mathematics, books, music, systems.</p><div class="url">github.com/Svyable</div></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="foot-big">Built in the open.<br><span>Nothing ships uncertified.</span></p>
+    <p class="legend">
+      <b>Claim tags used across the lab:</b> open &middot; conjecture &middot; lemma &middot; proved &middot; failed &middot; needs-check<br>
+      Failed ideas stay documented when they illuminate structure. A reduction is a deliverable. A falsification is a result.
+    </p>
+    <div class="foot-meta">
+      <span>Unsolved Math Lab &mdash; Svyable</span>
+      <span><a href="https://github.com/Svyable/unsolved-math-lab">github.com/Svyable/unsolved-math-lab</a></span>
+      <span>Site: docs/ &middot; plain HTML + CSS, no build step</span>
+      <span>Matrix current as of Dec 10, 2026</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
