@@ -37,7 +37,7 @@ jobs:
           import re
           from pathlib import Path
           log=Path('/tmp/owner-budget.txt').read_text()
-          names=['multiplicity_tail','multiplicity_pos','multiplicity_two','multiplicity_zero','multiplicity_le_one','bin_cost','conflict_cost','physical_collision_cost','sidon_of_zero','zero_of_sidon','zero_budget_iff_sidon','rectangle_collision','collision_floor']
+          names=['multiplicity_tail','multiplicity_pos','multiplicity_two','multiplicity_zero','multiplicity_le_one','bin_cost','conflict_cost','physical_collision_cost','sidon_of_zero','zero_of_sidon','zero_budget_iff_sidon','rectangle_collision','collision_floor','selected_conflict_budget']
           for short in names:
               name='SidonOwnerBudget.'+short
               match=re.search(r"'" + re.escape(name) + r"' (does not depend on any axioms|depends on axioms: \[([^\]]*)\])",log)
