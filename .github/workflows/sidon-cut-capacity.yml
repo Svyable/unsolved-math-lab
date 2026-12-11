@@ -6,6 +6,7 @@ on:
       - 'research/sidon-three-defect/LagOwnership.lean'
       - 'research/sidon-three-defect/RainbowCut.lean'
       - 'research/sidon-three-defect/rainbow-cut-replay.py'
+      - 'research/sidon-three-defect/rainbow-cut-density-test.py'
       - 'research/sidon-three-defect/lag-ownership-replay.py'
       - 'research/sidon-three-defect/cut-capacity-replay.py'
       - '.github/workflows/sidon-cut-capacity.yml'
@@ -15,6 +16,7 @@ on:
       - 'research/sidon-three-defect/LagOwnership.lean'
       - 'research/sidon-three-defect/RainbowCut.lean'
       - 'research/sidon-three-defect/rainbow-cut-replay.py'
+      - 'research/sidon-three-defect/rainbow-cut-density-test.py'
       - 'research/sidon-three-defect/lag-ownership-replay.py'
       - 'research/sidon-three-defect/cut-capacity-replay.py'
       - '.github/workflows/sidon-cut-capacity.yml'
@@ -47,7 +49,7 @@ jobs:
           out = Path('/tmp/sidon-axioms.log').read_text()
           names = ['SidonCutCapacityCount.deletion_count', 'SidonCutCapacityCount.corrected_capacity'] + [
               'SidonLagOwnership.' + name for name in ('pointwise_ledger', 'inventory_ledger', 'transport_budget', 'twoSteps_head_bound', 'rank_two_budget', 'four_gap_obstruction')] + [
-              'SidonRainbowCut.' + name for name in ('arrivals_length', 'cover_classes', 'crossing_sublist', 'partition_budget', 'exception_budget', 'partition_tail_budget', 'excess_step', 'multithreshold_budget')]
+              'SidonRainbowCut.' + name for name in ('arrivals_length', 'cover_classes', 'crossing_sublist', 'partition_budget', 'exception_budget', 'partition_tail_budget', 'excess_step', 'multithreshold_budget', 'tailCount_cons', 'excess_cons')]
           for name in names:
               match = re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", out)
               if match:
@@ -61,3 +63,5 @@ jobs:
         run: python3 research/sidon-three-defect/lag-ownership-replay.py
       - name: Replay rainbow cuts
         run: python3 research/sidon-three-defect/rainbow-cut-replay.py
+      - name: Replay density-conditioned palette comparison
+        run: python3 research/sidon-three-defect/rainbow-cut-density-test.py

@@ -116,7 +116,7 @@ def excess (T : Nat) (ds : List Nat) : Nat :=
 theorem tailCount_cons (T d : Nat) (ds : List Nat) :
     tailCount T (d :: ds) =
       (if T < d then 1 else 0) + tailCount T ds := by
-  by_cases h : T < d <;> simp [tailCount, h]
+  by_cases h : T < d <;> simp [tailCount, h] <;> omega
 
 theorem excess_cons (T d : Nat) (ds : List Nat) :
     excess T (d :: ds) = d - T + excess T ds := rfl
@@ -158,3 +158,5 @@ end SidonRainbowCut
 #print axioms SidonRainbowCut.partition_tail_budget
 #print axioms SidonRainbowCut.excess_step
 #print axioms SidonRainbowCut.multithreshold_budget
+#print axioms SidonRainbowCut.tailCount_cons
+#print axioms SidonRainbowCut.excess_cons
