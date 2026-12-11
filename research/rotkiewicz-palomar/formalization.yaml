@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Rotkiewicz's theorem (1965): squarefree Mersenne numbers and non-Wieferich primes"
+  description: >-
+    Lean 4 formalization of Rotkiewicz's 1965 theorem in the exact form
+    stated in Formal Conjectures
+    (Mersenne.rotkiewicz_infinite_non_wieferich_of_squarefree_mersenne):
+    if infinitely many Mersenne numbers 2^n - 1 are squarefree, then
+    infinitely many primes are not Wieferich primes. The implication is
+    proved unconditionally as stated. This is a formalization of a known
+    classical result, not new mathematics: it does not prove that
+    infinitely many Mersenne numbers are squarefree, and it does not prove
+    unconditionally that infinitely many primes are non-Wieferich.
+  authors:
+    - "Sven Hardy Benson"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Sven Hardy Benson"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11A41", "11B39"]
+
+sources:
+  - title: "Sur les nombres de Mersenne dépourvus de diviseurs carrés et sur les nombres naturels n, tels que n^2 | 2^n - 2"
+    authors:
+      - "Andrzej Rotkiewicz"
+    id: "Ro65"
+    type: "article"
+    location: "Mat. Vesnik 2 (17) (1965), 78-80"
+    relationship: "formalizes"
+    note: >-
+      Classical source of the implication formalized here: infinitely many
+      squarefree Mersenne numbers imply infinitely many non-Wieferich
+      primes. Proof via lifting the exponent: a Wieferich prime dividing a
+      Mersenne number divides it squared, so prime factors of a squarefree
+      Mersenne number are non-Wieferich.
+    author_endorsement: "n/a"
+  - title: "Wieferich prime"
+    authors:
+      - "Wikipedia contributors"
+    id: "https://en.wikipedia.org/wiki/Wieferich_prime"
+    type: "web page"
+    location: "https://en.wikipedia.org/wiki/Wieferich_prime"
+    relationship: "background"
+    note: "Statement source as recorded in Formal Conjectures (Wikipedia/Mersenne.lean)."
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "builds-on"
+    note: >-
+      Theorem statement copied exactly from
+      FormalConjectures/Wikipedia/Mersenne.lean
+      (rotkiewicz_infinite_non_wieferich_of_squarefree_mersenne, category
+      research solved; upstream proof is a sorry). Definitions
+      IsWieferichPrimeBase / IsWieferichPrime copied verbatim from
+      FormalConjecturesForMathlib/NumberTheory/WieferichPrime.lean
+      (Apache-2.0). mersenne is Mathlib's definition.
+
+status:
+  scope: >-
+    Formalized: the exact Formal Conjectures implication, proved
+    unconditionally as stated, standard axioms only, zero sorry in
+    Solution.lean. Not formalized / not claimed: existence of infinitely
+    many squarefree Mersenne numbers; unconditional infinitude of
+    non-Wieferich primes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Muse Spark"]
+      framework: "n/a"
+      tool_setup: "AI assistant used to draft and repair Lean proofs, checked with Lean and Lake"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "not tracked"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: >-
+    The mathematical argument is classical (Rotkiewicz 1965). The Lean
+    proof is new formalization work. The human author chose the statement
+    and audited it against Formal Conjectures.
