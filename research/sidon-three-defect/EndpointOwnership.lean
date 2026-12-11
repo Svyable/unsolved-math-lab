@@ -40,7 +40,9 @@ theorem collision_split (i x : Nat) :
   induction x with
   | zero => simp [collisions]
   | succ x ih =>
-    simp only [Nat.add_succ, collisions, Nat.mul_succ, ih]
+    change collisions (i + x) + (i + x) =
+      collisions i + (collisions x + x) + i * (x + 1)
+    rw [ih, Nat.mul_succ]
     omega
 
 /-- The local ownership capacity is strictly stronger than internal uniqueness. -/
@@ -66,7 +68,7 @@ theorem weighted_mono (w : Nat → Nat) (p q : Nat → Bool)
     (h : ∀ d, p d = true → q d = true) (ds : List Nat) :
     weightedCount w p ds ≤ weightedCount w q ds := by
   induction ds with
-  | nil => rfl
+  | nil => exact Nat.le_refl _
   | cons d ds ih =>
     have hd := h d
     cases hp : p d <;> cases hq : q d <;>
@@ -115,7 +117,9 @@ def cross (ls : List Owner) (d : Nat) : Nat :=
 
 theorem ledger_split (ls : List Owner) (d : Nat) :
     total ls d = internal ls d + cross ls d :=
-  count_split (fun a => decide (a.1 = d)) (fun a => a.2) ls
+  by
+    unfold total internal cross
+    exact count_split (fun a : Owner => decide (a.1 = d)) (fun a : Owner => a.2) ls
 
 theorem ledger_collision_split (ls : List Owner) (d : Nat) :
     collisions (total ls d) =
@@ -135,6 +139,94 @@ theorem sidon_ledger_weighted (ls : List Owner) (h : PointwiseSidon ls)
   intro d
   rw [← ledger_split]
   exact h d
+
+/-! ## Exact ownership balance and quantitative interface -/
+
+/-- The strict-hole cost includes the globally missing cost plus cross-owned
+cost. It is an equality, not a substitution of one defect for another. -/
+theorem weighted_hole_balance (I X w : Nat → Nat)
+    (h : ∀ d, I d + X d ≤ 1) (ds : List Nat) :
+    weightedCount w (fun d => decide (I d = 0)) ds =
+      weightedCount w (fun d => decide (I d + X d = 0)) ds +
+      weightedCount w (fun d => decide (0 < X d)) ds := by
+  induction ds with
+  | nil => rfl
+  | cons d ds ih =>
+    have hd := h d
+    by_cases hi : I d = 0
+    · by_cases hx : X d = 0
+      · simp [weightedCount, hi, hx]
+        omega
+      · have hxpos : 0 < X d := by omega
+        simp [weightedCount, hi, hx, hxpos]
+        omega
+    · have hx : X d = 0 := by omega
+      simp [weightedCount, hi, hx]
+      omega
+
+/-- The exact identity for a pointwise Sidon ledger. -/
+theorem ledger_hole_balance (ls : List Owner) (h : PointwiseSidon ls)
+    (w : Nat → Nat) (ds : List Nat) :
+    weightedCount w (fun d => decide (internal ls d = 0)) ds =
+      weightedCount w (fun d => decide (internal ls d + cross ls d = 0)) ds +
+      weightedCount w (fun d => decide (0 < cross ls d)) ds := by
+  apply weighted_hole_balance
+  intro d
+  rw [← ledger_split]
+  exact h d
+
+/-- A strict-hole lower bound transfers to a genuine global-hole lower
+bound only after paying the cross-ownership upper bound. -/
+theorem global_gap_of_strict_gap (I X w : Nat → Nat)
+    (h : ∀ d, I d + X d ≤ 1) (ds : List Nat) (G B : Nat)
+    (hl : G + B ≤ weightedCount w (fun d => decide (I d = 0)) ds)
+    (hu : weightedCount w (fun d => decide (0 < X d)) ds ≤ B) :
+    G ≤ weightedCount w (fun d => decide (I d + X d = 0)) ds := by
+  have he := weighted_hole_balance I X w h ds
+  omega
+
+/-- Dual interface: if the profile forces more cross ownership than the
+strict-hole budget allows, the pointwise cap is impossible. -/
+theorem cap_impossible_of_cross_budget (I X w : Nat → Nat)
+    (ds : List Nat) (B : Nat)
+    (hh : weightedCount w (fun d => decide (I d = 0)) ds ≤ B)
+    (hx : B < weightedCount w (fun d => decide (0 < X d)) ds) :
+    ¬ (∀ d, I d + X d ≤ 1) := by
+  intro h
+  have he := weighted_cross_le_strict_holes I X w h ds
+  omega
+
+/-- Integer-weight bridge for counting short holes: if each selected
+distance has weight at least c, its contribution is at least c times
+its multiplicity in the chosen window list. -/
+theorem weighted_floor (w : Nat → Nat) (p : Nat → Bool) (c : Nat)
+    (h : ∀ d, p d = true → c ≤ w d) (ds : List Nat) :
+    c * countBy p ds ≤ weightedCount w p ds := by
+  induction ds with
+  | nil => simp [countBy, weightedCount]
+  | cons d ds ih =>
+    cases hp : p d with
+    | false => simpa [countBy, weightedCount, hp] using ih
+    | true =>
+      have hd := h d hp
+      simp [countBy, weightedCount, hp, Nat.mul_add]
+      omega
+
+/-- Explicit quantitative moment-to-kernel interface on a short-hole list.
+No assertion that the required number of short missing distances exists. -/
+theorem short_holes_pay (I X : Nat → Nat) (H L : Nat)
+    (ds : List Nat) (hs : ∀ d, d ∈ ds → d ≤ L) :
+    (H - L) * countBy (fun d => decide (I d + X d = 0)) ds ≤
+      weightedCount (fun d => H - d) (fun d => decide (I d + X d = 0)) ds := by
+  induction ds with
+  | nil => simp [countBy, weightedCount]
+  | cons d ds ih =>
+    have hd := hs d (by simp)
+    have ht := ih (fun e he => hs e (by simp [he]))
+    by_cases hp : I d + X d = 0
+    · simp [countBy, weightedCount, hp, Nat.mul_add]
+      omega
+    · simpa [countBy, weightedCount, hp] using ht
 
 /-! ## Finite Fang block-law support witness from PR #65 -/
 
@@ -192,6 +284,12 @@ theorem witness_collision_totals :
 #print axioms ledger_split
 #print axioms ledger_collision_split
 #print axioms sidon_ledger_weighted
+#print axioms weighted_hole_balance
+#print axioms ledger_hole_balance
+#print axioms global_gap_of_strict_gap
+#print axioms cap_impossible_of_cross_budget
+#print axioms weighted_floor
+#print axioms short_holes_pay
 #print axioms witness_pair_count
 #print axioms witness_block_counts
 #print axioms witness_cover_zero
