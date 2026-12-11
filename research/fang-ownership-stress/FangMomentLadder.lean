@@ -66,11 +66,9 @@ private theorem split_length (xs : List Nat) (B : Nat) :
   | cons x xs ih =>
     by_cases hx : x ≤ B
     · have hn : ¬ B < x := by omega
-      simp [List.filter, hx, hn]
-      omega
+      simp [List.filter, hx, hn] <;> omega
     · have hp : B < x := by omega
-      simp [List.filter, hx, hp]
-      omega
+      simp [List.filter, hx, hp] <;> omega
 
 theorem ladder_mono_count (q a m n : Nat) (h : m ≤ n) :
     ladder q a m ≤ ladder q a n := by
@@ -127,8 +125,7 @@ theorem holes_mem {A : List Nat} {B d : Nat} :
     d ∈ holes A B ↔ 0 < d ∧ d ≤ B ∧ multiplicity A d = 0 := by
   unfold holes
   rw [List.mem_filter]
-  simp only [List.mem_range, Bool.and_eq_true, decide_eq_true_eq]
-  omega
+  simp <;> omega
 
 /-- No other ownership or cover predicate is used. The small distances
 of a spaced missing list inject into the genuine global holes. -/
@@ -144,7 +141,7 @@ theorem spaced_moment_bound (A : List Nat) (B q : Nat) (xs : List Nat)
     pairwise_filter _ hs
   have hnd : lo.Nodup := by
     rw [List.nodup_iff_pairwise_ne]
-    exact hlo.imp (fun a b h => by omega)
+    exact hlo.imp (fun {a b} h => by omega)
   have hsub : lo ⊆ holes A B := by
     intro d hd
     obtain ⟨hdx,hdb⟩ := List.mem_filter.mp hd
