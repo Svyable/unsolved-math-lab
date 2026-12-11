@@ -33,6 +33,18 @@ Pending — the three burners are running. Verdict will be recorded here and in 
 
 Sven's addition (2026-12-10): meta-test the battery. Run the recursive Markov sampler over the 1,000 tests (sample by leverage, update V recursively from outcomes, meta-policy updates the update rule) and measure whether the target ranking sharpens — does the posterior concentrate on a few high-value targets as the sampler runs? Identify tests that don't discriminate (always pass, always fail, or uncorrelated with payoff) and flag them for pruning or fixing. The battery is validated by whether the recursive search over it converges to a honed ranking. If the ranking doesn't sharpen, that is a finding about the battery, not just the targets, and will be reported as such. The meta-test result (is the battery a good instrument? which tests discriminate?) is a deliverable alongside the scoreboard and the honed ranking. The Markov-chain search coordinator owns the sampler/policy machinery; coordination is via the parent agent (the ranked-1000-tests coordinator cannot reach it directly).
 
+Meta-test dry run (SIMULATION, 2026-12-10, burner e8fdd1e8 — no real outcomes yet): harness `meta_test.py` (modes prior / simulate / live) in `~/workspace/collatz/ranked-1000-tests/meta-test/` with `META-TEST.md`, `dry_run_results.json` (200 pulls), `long_sim_results.json` (1,000 pulls). Prior: entropy 4.5825 nats (max 4.6052), top-10 mass 0.1413, effective N 95.61 — a nearly flat prior. Signal arm (true rates from prior Betas) sharpens monotonically at 1,000 pulls (H 4.5247, top-10 0.1807, effN 85.89) while the null arm (rate 0.5 everywhere) stays flat (H 4.5812, top-10 0.1354, effN 95.50); corr(observed pass rate, true rate) = 0.749. Calibration finding: even a genuinely informative battery sharpens slowly (200 pulls move entropy only −0.014 nats, 1,000 pulls only −0.058) — no battery verdict is meaningful before ~500 pulls. Live status: 0 real outcomes consumed; ranks 1–3 still running; nothing invented.
+
+## Next target: exact fingerprint lemma for live parents
+
+Sven's naming (2026-12-10): the next target is the exact fingerprint lemma for live parents — the missing lemma that would let the Sidon counting theorem cross via the Samotij-to-Collatz container bridge. Prioritized in the probabilistic search: the tests that attack it (container-encoding / fingerprint tests) are weighted at the top of the sampling, ahead of heuristic order. Their prior heuristic scores are low (12–17), so this is a deliberate override of the prior by Sven's naming, not a consequence of the scores. The 19 tests: the Container fingerprint target (C6-0501–C6-0510; ranks 846–851, 940–942) and the Fingerprint encoding method rows (C6-0306 rank 602, C6-0106 rank 744, C6-1006 rank 751, C6-0206 rank 812, C6-0606 rank 822, C6-0406 rank 842, C6-0706 rank 856, C6-0806 rank 863, C6-0906 rank 870). Hypothesis (Container fingerprint): encode unresolved parents as small fingerprints with auditable containers; gate: injective or bounded-fiber encoding, plus explicit container size. Reporting on this target explicitly is a standing item; the fingerprint lemma's status (proved / open) is tracked here. Status: OPEN — no fingerprint lemma exists yet; the container bridge is proposed, not crossed (see Bridges).
+
+## Bridges — a clone inherits the proof plan, never the proof status
+
+Rule: for each bridge, record which hypotheses crossed and which still need proving on the far side.
+- All-child Bellman rule — REAL bridge. Exact transition certificate + lower ranks on every child = proof by induction. Crossed: the induction structure (a certified transition + rank decrease on all children discharges the parent). Still to prove on the far side: the per-case certificates themselves (each transition's exactness and each child's rank decrease) — the bridge is the rule, not the instances.
+- Samotij-to-Collatz container bridge — PROPOSED until the fingerprint lemma exists. Crossed (from Sidon): the container-encoding proof plan (greedy max-degree encoding, Lemma 3.1; dyadic iteration, Lemma 3.2; the counting bound as a product of binomials). Still to prove on the far side: the exact fingerprint lemma for live parents (an injective or bounded-fiber encoding of unresolved parents with an explicit container size) — plus the Collatz replacement for the C4-free/uniqueness step (two parents can meet at many affine points; the container bound R = 2n/(σs) depends on that uniqueness). Until the fingerprint lemma is proved, the container idea is a proposed bridge, not a crossed one.
+
 ## Per-target prior / posterior (100 targets)
 
 Prior = heuristic score (estimated leverage) across the target's 10 methods. Posterior = observed payoff, updated as tests run (payoff raises priority, failure lowers it). Sorted by prior max, then prior mean.
@@ -127,7 +139,7 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | Affine graph fibre product | Collatz | Representations and bridge structures | 14 | 13.5 | 0/10 | — | pending |
 | Proof-complexity separation | Collatz | Representations and bridge structures | 14 | 13.5 | 0/10 | — | pending |
 | Conflict hypergraph degree | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
-| Container fingerprint | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
+| Container fingerprint | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | prioritized — fingerprint target |
 | Conditional model calibration | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
 | Compressed atlas suffix | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
 | Outlier-clock tail | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
@@ -745,7 +757,7 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | 599 | C6-0301 | Collatz | Rank-paid losses by octave | Held-out octave fit | 17 | pending | — | — |
 | 600 | C6-0303 | Collatz | Rank-paid losses by octave | Worst-block sampling | 17 | pending | — | — |
 | 601 | C6-0305 | Collatz | Rank-paid losses by octave | Conflict dual | 17 | pending | — | — |
-| 602 | C6-0306 | Collatz | Rank-paid losses by octave | Fingerprint encoding | 17 | pending | — | — |
+| 602 | C6-0306 | Collatz | Rank-paid losses by octave | Fingerprint encoding | 17 | prioritized — fingerprint target | — | — |
 | 603 | C6-0307 | Collatz | Rank-paid losses by octave | Null model stress test | 17 | pending | — | — |
 | 604 | C6-0308 | Collatz | Rank-paid losses by octave | Quantile rather than mean | 17 | pending | — | — |
 | 605 | C6-0309 | Collatz | Rank-paid losses by octave | Adversarial matching | 17 | pending | — | — |
@@ -887,14 +899,14 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | 741 | C5-0910 | Collatz | Cutoff-stable valuation partitions | Proof-rank versus numerical rank | 16 | pending | — | — |
 | 742 | C6-0103 | Collatz | Octave exponent audit | Worst-block sampling | 16 | pending | — | — |
 | 743 | C6-0105 | Collatz | Octave exponent audit | Conflict dual | 16 | pending | — | — |
-| 744 | C6-0106 | Collatz | Octave exponent audit | Fingerprint encoding | 16 | pending | — | — |
+| 744 | C6-0106 | Collatz | Octave exponent audit | Fingerprint encoding | 16 | prioritized — fingerprint target | — | — |
 | 745 | C6-0107 | Collatz | Octave exponent audit | Null model stress test | 16 | pending | — | — |
 | 746 | C6-0108 | Collatz | Octave exponent audit | Quantile rather than mean | 16 | pending | — | — |
 | 747 | C6-0109 | Collatz | Octave exponent audit | Adversarial matching | 16 | pending | — | — |
 | 748 | C6-1001 | Collatz | Deterministic coverage accounting | Held-out octave fit | 16 | pending | — | — |
 | 749 | C6-1003 | Collatz | Deterministic coverage accounting | Worst-block sampling | 16 | pending | — | — |
 | 750 | C6-1005 | Collatz | Deterministic coverage accounting | Conflict dual | 16 | pending | — | — |
-| 751 | C6-1006 | Collatz | Deterministic coverage accounting | Fingerprint encoding | 16 | pending | — | — |
+| 751 | C6-1006 | Collatz | Deterministic coverage accounting | Fingerprint encoding | 16 | prioritized — fingerprint target | — | — |
 | 752 | C6-1007 | Collatz | Deterministic coverage accounting | Null model stress test | 16 | pending | — | — |
 | 753 | C6-1008 | Collatz | Deterministic coverage accounting | Quantile rather than mean | 16 | pending | — | — |
 | 754 | C6-1009 | Collatz | Deterministic coverage accounting | Adversarial matching | 16 | pending | — | — |
@@ -955,7 +967,7 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | 809 | C6-0201 | Collatz | Density-to-block transfer | Held-out octave fit | 15 | pending | — | — |
 | 810 | C6-0203 | Collatz | Density-to-block transfer | Worst-block sampling | 15 | pending | — | — |
 | 811 | C6-0205 | Collatz | Density-to-block transfer | Conflict dual | 15 | pending | — | — |
-| 812 | C6-0206 | Collatz | Density-to-block transfer | Fingerprint encoding | 15 | pending | — | — |
+| 812 | C6-0206 | Collatz | Density-to-block transfer | Fingerprint encoding | 15 | prioritized — fingerprint target | — | — |
 | 813 | C6-0207 | Collatz | Density-to-block transfer | Null model stress test | 15 | pending | — | — |
 | 814 | C6-0208 | Collatz | Density-to-block transfer | Quantile rather than mean | 15 | pending | — | — |
 | 815 | C6-0209 | Collatz | Density-to-block transfer | Adversarial matching | 15 | pending | — | — |
@@ -965,7 +977,7 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | 819 | C6-0601 | Collatz | Adversarial control rows | Held-out octave fit | 15 | pending | — | — |
 | 820 | C6-0603 | Collatz | Adversarial control rows | Worst-block sampling | 15 | pending | — | — |
 | 821 | C6-0605 | Collatz | Adversarial control rows | Conflict dual | 15 | pending | — | — |
-| 822 | C6-0606 | Collatz | Adversarial control rows | Fingerprint encoding | 15 | pending | — | — |
+| 822 | C6-0606 | Collatz | Adversarial control rows | Fingerprint encoding | 15 | prioritized — fingerprint target | — | — |
 | 823 | C6-0607 | Collatz | Adversarial control rows | Null model stress test | 15 | pending | — | — |
 | 824 | C6-0608 | Collatz | Adversarial control rows | Quantile rather than mean | 15 | pending | — | — |
 | 825 | C6-0609 | Collatz | Adversarial control rows | Adversarial matching | 15 | pending | — | — |
@@ -985,35 +997,35 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | 839 | C6-0401 | Collatz | Conflict hypergraph degree | Held-out octave fit | 14 | pending | — | — |
 | 840 | C6-0403 | Collatz | Conflict hypergraph degree | Worst-block sampling | 14 | pending | — | — |
 | 841 | C6-0405 | Collatz | Conflict hypergraph degree | Conflict dual | 14 | pending | — | — |
-| 842 | C6-0406 | Collatz | Conflict hypergraph degree | Fingerprint encoding | 14 | pending | — | — |
+| 842 | C6-0406 | Collatz | Conflict hypergraph degree | Fingerprint encoding | 14 | prioritized — fingerprint target | — | — |
 | 843 | C6-0407 | Collatz | Conflict hypergraph degree | Null model stress test | 14 | pending | — | — |
 | 844 | C6-0408 | Collatz | Conflict hypergraph degree | Quantile rather than mean | 14 | pending | — | — |
 | 845 | C6-0409 | Collatz | Conflict hypergraph degree | Adversarial matching | 14 | pending | — | — |
-| 846 | C6-0501 | Collatz | Container fingerprint | Held-out octave fit | 14 | pending | — | — |
-| 847 | C6-0503 | Collatz | Container fingerprint | Worst-block sampling | 14 | pending | — | — |
-| 848 | C6-0505 | Collatz | Container fingerprint | Conflict dual | 14 | pending | — | — |
-| 849 | C6-0506 | Collatz | Container fingerprint | Fingerprint encoding | 14 | pending | — | — |
-| 850 | C6-0507 | Collatz | Container fingerprint | Null model stress test | 14 | pending | — | — |
-| 851 | C6-0508 | Collatz | Container fingerprint | Quantile rather than mean | 14 | pending | — | — |
-| 852 | C6-0509 | Collatz | Container fingerprint | Adversarial matching | 14 | pending | — | — |
+| 846 | C6-0501 | Collatz | Container fingerprint | Held-out octave fit | 14 | prioritized — fingerprint target | — | — |
+| 847 | C6-0503 | Collatz | Container fingerprint | Worst-block sampling | 14 | prioritized — fingerprint target | — | — |
+| 848 | C6-0505 | Collatz | Container fingerprint | Conflict dual | 14 | prioritized — fingerprint target | — | — |
+| 849 | C6-0506 | Collatz | Container fingerprint | Fingerprint encoding | 14 | prioritized — fingerprint target | — | — |
+| 850 | C6-0507 | Collatz | Container fingerprint | Null model stress test | 14 | prioritized — fingerprint target | — | — |
+| 851 | C6-0508 | Collatz | Container fingerprint | Quantile rather than mean | 14 | prioritized — fingerprint target | — | — |
+| 852 | C6-0509 | Collatz | Container fingerprint | Adversarial matching | 14 | prioritized — fingerprint target | — | — |
 | 853 | C6-0701 | Collatz | Conditional model calibration | Held-out octave fit | 14 | pending | — | — |
 | 854 | C6-0703 | Collatz | Conditional model calibration | Worst-block sampling | 14 | pending | — | — |
 | 855 | C6-0705 | Collatz | Conditional model calibration | Conflict dual | 14 | pending | — | — |
-| 856 | C6-0706 | Collatz | Conditional model calibration | Fingerprint encoding | 14 | pending | — | — |
+| 856 | C6-0706 | Collatz | Conditional model calibration | Fingerprint encoding | 14 | prioritized — fingerprint target | — | — |
 | 857 | C6-0707 | Collatz | Conditional model calibration | Null model stress test | 14 | pending | — | — |
 | 858 | C6-0708 | Collatz | Conditional model calibration | Quantile rather than mean | 14 | pending | — | — |
 | 859 | C6-0709 | Collatz | Conditional model calibration | Adversarial matching | 14 | pending | — | — |
 | 860 | C6-0801 | Collatz | Compressed atlas suffix | Held-out octave fit | 14 | pending | — | — |
 | 861 | C6-0803 | Collatz | Compressed atlas suffix | Worst-block sampling | 14 | pending | — | — |
 | 862 | C6-0805 | Collatz | Compressed atlas suffix | Conflict dual | 14 | pending | — | — |
-| 863 | C6-0806 | Collatz | Compressed atlas suffix | Fingerprint encoding | 14 | pending | — | — |
+| 863 | C6-0806 | Collatz | Compressed atlas suffix | Fingerprint encoding | 14 | prioritized — fingerprint target | — | — |
 | 864 | C6-0807 | Collatz | Compressed atlas suffix | Null model stress test | 14 | pending | — | — |
 | 865 | C6-0808 | Collatz | Compressed atlas suffix | Quantile rather than mean | 14 | pending | — | — |
 | 866 | C6-0809 | Collatz | Compressed atlas suffix | Adversarial matching | 14 | pending | — | — |
 | 867 | C6-0901 | Collatz | Outlier-clock tail | Held-out octave fit | 14 | pending | — | — |
 | 868 | C6-0903 | Collatz | Outlier-clock tail | Worst-block sampling | 14 | pending | — | — |
 | 869 | C6-0905 | Collatz | Outlier-clock tail | Conflict dual | 14 | pending | — | — |
-| 870 | C6-0906 | Collatz | Outlier-clock tail | Fingerprint encoding | 14 | pending | — | — |
+| 870 | C6-0906 | Collatz | Outlier-clock tail | Fingerprint encoding | 14 | prioritized — fingerprint target | — | — |
 | 871 | C6-0907 | Collatz | Outlier-clock tail | Null model stress test | 14 | pending | — | — |
 | 872 | C6-0908 | Collatz | Outlier-clock tail | Quantile rather than mean | 14 | pending | — | — |
 | 873 | C6-0909 | Collatz | Outlier-clock tail | Adversarial matching | 14 | pending | — | — |
@@ -1083,9 +1095,9 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | 937 | C6-0402 | Collatz | Conflict hypergraph degree | Exact inclusion census | 12 | pending | — | — |
 | 938 | C6-0404 | Collatz | Conflict hypergraph degree | Deletion ledger | 12 | pending | — | — |
 | 939 | C6-0410 | Collatz | Conflict hypergraph degree | Set-union replay | 12 | pending | — | — |
-| 940 | C6-0502 | Collatz | Container fingerprint | Exact inclusion census | 12 | pending | — | — |
-| 941 | C6-0504 | Collatz | Container fingerprint | Deletion ledger | 12 | pending | — | — |
-| 942 | C6-0510 | Collatz | Container fingerprint | Set-union replay | 12 | pending | — | — |
+| 940 | C6-0502 | Collatz | Container fingerprint | Exact inclusion census | 12 | prioritized — fingerprint target | — | — |
+| 941 | C6-0504 | Collatz | Container fingerprint | Deletion ledger | 12 | prioritized — fingerprint target | — | — |
+| 942 | C6-0510 | Collatz | Container fingerprint | Set-union replay | 12 | prioritized — fingerprint target | — | — |
 | 943 | C6-0702 | Collatz | Conditional model calibration | Exact inclusion census | 12 | pending | — | — |
 | 944 | C6-0704 | Collatz | Conditional model calibration | Deletion ledger | 12 | pending | — | — |
 | 945 | C6-0710 | Collatz | Conditional model calibration | Set-union replay | 12 | pending | — | — |
