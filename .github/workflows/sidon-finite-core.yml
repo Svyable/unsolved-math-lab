@@ -1,0 +1,64 @@
+name: Sidon finite core
+on:
+  push:
+    paths:
+      - 'research/sidon-three-defect/CollisionLift.lean'
+      - 'research/sidon-three-defect/OwnershipPaths.lean'
+      - 'research/sidon-three-defect/OwnerBudget.lean'
+      - '.github/workflows/sidon-finite-core.yml'
+  pull_request:
+    paths:
+      - 'research/sidon-three-defect/CollisionLift.lean'
+      - 'research/sidon-three-defect/OwnershipPaths.lean'
+      - 'research/sidon-three-defect/OwnerBudget.lean'
+      - '.github/workflows/sidon-finite-core.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/leanprover/elan/releases/download/v4.0.0/elan-x86_64-unknown-linux-gnu.tar.gz -o /tmp/elan.tar.gz
+          tar -xzf /tmp/elan.tar.gz -C /tmp
+          /tmp/elan-init -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile all modules and audit transitive axioms
+        working-directory: research/sidon-three-defect
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$PWD"
+          elan run leanprover/lean4:v4.33.1 lean --version
+          for module in CollisionLift OwnershipPaths OwnerBudget; do
+            elan run leanprover/lean4:v4.33.1 lean -DwarningAsError=true -o "$module.olean" "$module.lean" | tee "/tmp/$module-axioms.txt"
+          done
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          groups = {
+              'CollisionLift': ('SidonCollisionLift', 'balance excess_zero_iff holes_zero_iff cap_iff_charges saturation_iff_charges sidon_saturation weighted_balance weighted_cap_iff weighted_zero_excess_iff weighted_holes_lower weighted_sidon_deficit lifted_localization'),
+              'OwnershipPaths': ('SidonOwnerPaths', 'equal_span_endpoints source_left_rigid source_right_rigid two_path_rigid rectangle_paths_forbidden rectangle_paths_swapped_forbidden Path.span Path.positive Path.endpoints_bulk path_voltage_rigid'),
+              'OwnerBudget': ('SidonOwnerBudget', 'multiplicity_tail multiplicity_pos multiplicity_two multiplicity_zero multiplicity_le_one bin_cost conflict_cost physical_collision_cost sidon_of_zero zero_of_sidon zero_budget_iff_sidon rectangle_collision collision_floor selected_conflict_budget'),
+          }
+          total = 0
+          for module, (ns, names) in groups.items():
+              log = Path(f'/tmp/{module}-axioms.txt').read_text()
+              for short in names.split():
+                  name = f'{ns}.{short}'
+                  matches = list(re.finditer(r"'" + re.escape(name) + r"' (does not depend on any axioms|depends on axioms: \[([^\]]*)\])", log))
+                  assert len(matches) == 1, f'Expected one axiom report: {name}'
+                  axioms = {a.strip() for a in (matches[0].group(2) or '').split(',') if a.strip()}
+                  assert axioms <= {'propext','Classical.choice','Quot.sound'}, (name, axioms)
+                  print('Audited:', name, sorted(axioms))
+                  total += 1
+          assert total == 36, total
+          print(f'PASS: {total} named declarations, standard axioms only')
+          PY
