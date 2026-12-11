@@ -50,7 +50,7 @@ private theorem pairwise_filter {R : Nat → Nat → Prop} (p : Nat → Bool)
 private theorem squares_filter_le (xs : List Nat) (p : Nat → Bool) :
     squares (xs.filter p) ≤ squares xs := by
   induction xs with
-  | nil => decide
+  | nil => exact Nat.le_refl 0
   | cons x xs ih =>
     cases hp : p x
     · have h : squares (xs.filter p) ≤ x*x + squares xs := by omega
@@ -92,7 +92,7 @@ theorem ladder_le_squares {q a : Nat} {xs : List Nat}
     (ha : ∀ x ∈ xs, a ≤ x) :
     ladder q a xs.length ≤ squares xs := by
   induction xs generalizing a with
-  | nil => decide
+  | nil => exact Nat.le_refl 0
   | cons x xs ih =>
     obtain ⟨hh,ht⟩ := List.pairwise_cons.mp h
     have hax : a ≤ x := ha x (by simp)
@@ -237,6 +237,7 @@ theorem missingWeight_mono (A : List Nat) (W : Nat → Nat) {B H : Nat}
   | succ H ih =>
     by_cases he : B = H+1
     · rw [he]
+      exact Nat.le_refl _
     · have hb : B ≤ H := by omega
       have hprev := ih hb
       have hnext : missingWeight A H W ≤ missingWeight A (H+1) W := by
