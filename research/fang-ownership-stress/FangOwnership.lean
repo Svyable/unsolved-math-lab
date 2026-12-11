@@ -110,9 +110,10 @@ theorem slot_balance (r : Nat) (c : Int) :
   cases r with
   | zero => simp
   | succ n =>
-    have h : (1 : Int) - ((n+1 : Nat) : Int) = -(n : Int) := by omega
-    simp only [Nat.succ_eq_add_one, Nat.add_one_sub_one, Nat.add_one_ne_zero, if_false]
-    rw [h, Int.mul_neg]
+    have h : (1 : Int) - ((Nat.succ n : Nat) : Int) = -(n : Int) := by omega
+    have hn : Nat.succ n ≠ 0 := by omega
+    have hs : Nat.succ n - 1 = n := by omega
+    rw [if_neg hn, hs, h, Int.mul_neg]
     omega
 
 def signed : List (Nat × Int) → Int
