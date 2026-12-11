@@ -31,17 +31,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source=research/fang-ownership-stress/FangOwnership.lean
-          if grep -En '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$source"; then exit 1; fi
+          sources=(research/fang-ownership-stress/FangOwnership.lean research/fang-ownership-stress/FangMomentLadder.lean)
+          if grep -En '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "${sources[@]}"; then exit 1; fi
           elan toolchain install leanprover/lean4:v4.35.0-rc2
-          lean +leanprover/lean4:v4.35.0-rc2 "$source" 2>&1 | tee /tmp/fang-axioms.log
+          tmp=$(mktemp -d)
+          lean +leanprover/lean4:v4.35.0-rc2 -o "$tmp/FangOwnership.olean" "${sources[0]}" 2>&1 | tee /tmp/fang-axioms.log
+          LEAN_PATH="$tmp" lean +leanprover/lean4:v4.35.0-rc2 "${sources[1]}" 2>&1 | tee -a /tmp/fang-axioms.log
           python3 - <<'PY'
           import re
           from pathlib import Path
-          source = Path('research/fang-ownership-stress/FangOwnership.lean').read_text()
+          source = '\n'.join(Path(p).read_text() for p in ['research/fang-ownership-stress/FangOwnership.lean', 'research/fang-ownership-stress/FangMomentLadder.lean'])
           log = Path('/tmp/fang-axioms.log').read_text()
-          names = re.findall(r'^#print axioms (FangOwnership\.\w+)', source, re.M)
-          assert len(names) == 18
+          names = re.findall(r'^#print axioms ((?:FangOwnership|FangMomentLadder)\.\w+)', source, re.M)
+          assert len(names) == 34
           for name in names:
               prefix = re.escape("'" + name + "'")
               match = re.search(prefix + r" depends on axioms: \[([^\]]*)\]", log)
@@ -50,5 +52,5 @@ jobs:
                   assert found <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, found)
               else:
                   assert re.search(prefix + r" does not depend on any axioms", log), name
-          print('18 declarations audited')
+          print('34 declarations audited')
           PY
