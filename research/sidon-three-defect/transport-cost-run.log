@@ -1,0 +1,46 @@
+A1 constant: (5-2 sqrt6)/4 in (0.02525, 0.02526); ~ 0.0252551286084110 = 2.5255%
+A1 1/72 check: 89^2=7921 > 36^2*6=7776; c / (1/72) = 1.8182 (exact: 18(5-2 sqrt6) > 1)
+A2 quadratic: (5-2 sqrt6) is a root of u^2-10u+1=0 exactly; larger root (5+2 sqrt6)/4 = 2.4747 > 1/4
+A3 threshold integral: int (A-4mt)_+ dt = A^2/(8m) exact in 5 (A,m) pairs
+A4 q=2 v=7 m=3: 4 insertions, min d/m=0.3333, mean d/m=0.3333, DnumLin=9 (Delta=1.286), DnumCyc=9
+A4 q=3 v=13 m=4: 9 insertions, min d/m=0.2500, mean d/m=0.2500, DnumLin=23 (Delta=1.769), DnumCyc=23
+A4 q=4 v=21 m=5: 16 insertions, min d/m=0.2000, mean d/m=0.2375, DnumLin=45 (Delta=2.143), DnumCyc=45
+A4 q=5 v=31 m=6: 25 insertions, min d/m=0.1667, mean d/m=0.2733, DnumLin=78 (Delta=2.516), DnumCyc=78
+A4 q=7 v=57 m=8: 49 insertions, min d/m=0.1250, mean d/m=0.2194, DnumLin=167 (Delta=2.930), DnumCyc=167
+A4 total: 103 insertions, finite integrated inequality holds exactly in all cases; tightest slack at q=2 x=4 (slack=5928)
+A4 note: finite-q min d/m sits far above 0.0253 (small-q Delta is O(sqrt m), not o(m)); the 2.53% floor is the ASYMPTOTIC content of the inequality once Delta = o(m) (Fourier, written).
+B2 exhaustive odd v<=19: 10262 Sidon sets; Abel 82486 checks; triangle lemma 10384 checks; W_1 flux==matching on 333/333 balanced sets
+B3 conc q=4 m=5 H=7: W_1=15 P_B(H)=3 Z_B(H)=0 Defect_H=11 (floor (1/2)mH=17.5) sum|J| below H=11 J(H-1)=3 sum|J| above=7 triangle=6 (above>=tri: true)
+B3 conc q=5 m=6 H=9: W_1=29 P_B(H)=3 Z_B(H)=1 Defect_H=17 (floor (1/2)mH=27.0) sum|J| below H=17 J(H-1)=2 sum|J| above=14 triangle=3 (above>=tri: true)
+B3 conc q=7 m=8 H=13: W_1=66 P_B(H)=6 Z_B(H)=3 Defect_H=44 (floor (1/2)mH=52.0) sum|J| below H=44 J(H-1)=3 sum|J| above=25 triangle=6 (above>=tri: true)
+B3 single swaps Singer q=7: 27 valid; W_1 mean=22.6 max=56; max changed classes=12 (bound 2m-2=14); max Z_B=6 (natural charge fiber L_emp = Z_B at k=1)
+B4 F_req leading order: F_req >= (1/2) m H + (1/8) q^2; far-payback ceiling adds (q/2)(T-H)
+B4    q |    H=q ln q: F_req | triangle q^2/8 | far-payback F | far/min | H=q^1.4: F_req
+B4     100 | 2.451e+4 | 1.250e+3 | 2.527e+5 | 10.3x | 3.311e+4
+B4   10000 | 4.731e+8 | 1.250e+7 | 2.500e+11 | 528.5x | 2.003e+9
+B4 1000000 | 7.033e+12 | 1.250e+11 | 2.500e+17 | 35547.9x | 1.257e+14
+B4 note: the payback position is the open unknown; it spans a factor q/(2 ln q) in F_req (10.3x at q=100, 529x at 1e4, 3.55e4x at 1e6, computed). The triangle term is the MINIMUM (payback immediately above H).
+C1 UB-1 crossover: cap < 1/2 iff 4k sqrt(m) + 4k^2 < m; k* = (sqrt2-1) sqrt(m)/2
+C1    q | k* (cap bites) | k_forced=m/16 | ratio forced/k* | UB-1 cap at forced k | cap/required
+C1     100 | 2.08 | 6.3 | 3.0x | 2.0 | 4.1x
+C1   10000 | 20.71 | 625.1 | 30.2x | 90.6 | 181.3x
+C1 1000000 | 207.11 | 62500.1 | 301.8x | 7937.5 | 15875.0x
+C1 check: UB-1 cap at m=101 is 0.4772 for k=2 (< 1/2) and 0.7752 for k=3 (> 1/2); k* = 2.08 in (2,3)
+C2 W_1 counting cap k(2m-k-1)T at k=m/16 vs F_req at H = q ln q
+C2    q | counting cap ~q^4/16 | F_req | cap/F_req ~ q^2/(8 ln q)
+C2     100 | 6.206e+6 | 2.451e+4 | 253.3x
+C2   10000 | 6.056e+14 | 4.731e+8 | 1280208.1x
+C2 1000000 | 6.055e+22 | 7.033e+12 | 8609280931.6x
+C2 note: the counting cap is the ONLY in-hand W_1 upper bound for repairs, and it exceeds F_req by q^2/(8 ln q) -> infinity. UB-1 bounds signed Defect_H, not W_1; no in-hand bound caps W_1 below the counting cap.
+C3 fiber pigeonhole: needed L < Z_B/k; forced L >= ceil(Z_B/k). Table uses Zmin=ceil(q/2), kmax=floor(m/16)
+C3    q | Zmin | kmax | forced L >= ceil(Zmin/kmax) | needed L <= (forced-1) | gap
+C3     100 | 50 | 6 | 9 | 8 | exactly 1 fiber
+C3   10000 | 5000 | 625 | 8 | 7 | exactly 1 fiber
+C3 1000000 | 500000 | 62500 | 8 | 7 | exactly 1 fiber
+C3 natural charge map, single-swap repairs Singer q=7: 27 repairs; L_emp = Z_B: max=6, mean=4.52 (m=8; trivial cap 2m-2=14; vs <= 7 needed asymptotically)
+C3 random 2-deletion repairs Singer q=7: 40 valid; max fiber max=6, mean=3.83 (k=2; pigeonhole floor ceil(Z_B/2) is the operative scale)
+C3 random 3-deletion repairs Singer q=7: 8 valid; max fiber max=4, mean=3.38 (k=3; pigeonhole floor ceil(Z_B/3) is the operative scale)
+C3 note: UB-2 as a hole-mass cap is vacuous for EVERY charge map (k L H >= Z_B H >= sum w). As a deletion floor it needs uniform L <= 7; the pigeonhole forces L >= 8 for any subcritical saturating repair. The charging route is closed by arithmetic, not by a missing proof.
+C4 written single-insertion floor: 0.025255 (2.526%) vs subcritical threshold 0.0625 (6.25%); factor short: 2.4747x
+C4 note: the written floor is BELOW the subcritical threshold, so it cannot push saturation out of the subcritical regime. UIL (open) is exactly the lemma that would: empirical minK_1/m is 0.071-0.145 at q=7..61, mean ~0.22 (DEFECT-STABILITY.md §4.1, cited).
+ALL TRANSPORT-COST CHECKS PASSED
