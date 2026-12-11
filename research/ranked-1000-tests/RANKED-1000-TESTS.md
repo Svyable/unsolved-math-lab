@@ -29,6 +29,10 @@ That is 100 research targets with 10 attacks each, NOT 1,000 independent proof i
 
 Pending — the three burners are running. Verdict will be recorded here and in the PR as soon as they report.
 
+## Meta-test (recursive Markov over the battery)
+
+Sven's addition (2026-12-10): meta-test the battery. Run the recursive Markov sampler over the 1,000 tests (sample by leverage, update V recursively from outcomes, meta-policy updates the update rule) and measure whether the target ranking sharpens — does the posterior concentrate on a few high-value targets as the sampler runs? Identify tests that don't discriminate (always pass, always fail, or uncorrelated with payoff) and flag them for pruning or fixing. The battery is validated by whether the recursive search over it converges to a honed ranking. If the ranking doesn't sharpen, that is a finding about the battery, not just the targets, and will be reported as such. The meta-test result (is the battery a good instrument? which tests discriminate?) is a deliverable alongside the scoreboard and the honed ranking. The Markov-chain search coordinator owns the sampler/policy machinery; coordination is via the parent agent (the ranked-1000-tests coordinator cannot reach it directly).
+
 ## Per-target prior / posterior (100 targets)
 
 Prior = heuristic score (estimated leverage) across the target's 10 methods. Posterior = observed payoff, updated as tests run (payoff raises priority, failure lowers it). Sorted by prior max, then prior mean.
