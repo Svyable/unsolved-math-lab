@@ -21,7 +21,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Exact arithmetic replay
-        run: python3 research/fang-ownership-stress/replay.py
+        run: |
+          python3 research/fang-ownership-stress/replay.py
+          python3 research/fang-ownership-stress/moment_ladder_replay.py
       - name: Install pinned Lean via elan
         run: |
           curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/v4.1.2/elan-init.sh -o /tmp/elan-init.sh
