@@ -12,7 +12,7 @@ theorem deletion_count {E : Type} (edges : List E) (p q : E → Bool) :
   | nil => simp
   | cons e edges ih =>
     cases hp : p e <;> cases hq : q e <;>
-      simp [hp, hq, List.filter_cons] <;> omega
+      simp [hp, hq] <;> omega
 
 /-- The exact overlap correction, given the distinct-owner capacity
 bound. The owner bridge itself is not assumed to follow from this lemma. -/
