@@ -27,7 +27,7 @@ That is 100 research targets with 10 attacks each, NOT 1,000 independent proof i
 
 ## Matrix verdict (first three: C2-0302, C1-0401, C8-0304)
 
-Pending — the three burners are running. Verdict will be recorded here and in the PR as soon as they report.
+Progress (2026-12-10): C1-0401 (Rank 2) PASS with a flagged vacuous clause — minimal guard EMPTY, 0/8,638 pilot destinations hit, obstruction mod 729; uncovered t ≡ 0 (mod 27), witness t=0 (z=14, child 1 in no destination class). C2-0302 (Rank 1) and C8-0304 (Rank 3) still running. Matrix verdict awaits all three. Reconstruction caveat: the row underdetermines the test — the (5,7) word (EOOOEOEEOEEE, φ(x) = (243x+694)/4096, domain x ≡ 14 mod 4096) and the target class (18920+19683v) were reconstructed from the row’s numbers + the 16-step pilot data (m2-pairs16.json coverage matches the PIN’s 25,241/65,536 exactly); neither "14+196608t" nor "reversed (5,7)" is locatable elsewhere in the workspace. The parent should confirm the reconstruction, especially the target class and that the misleading rule’s claim is destination coverage (not termination or S-membership). If a different single target class was meant, the pullback solver takes it as a one-line change.
 
 ## Meta-test (recursive Markov over the battery)
 
@@ -51,7 +51,7 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 
 | Target | Lane | Family | Prior max | Prior mean | Run | Posterior payoff | Status |
 |---|---|---|---:|---:|---:|---|---|
-| Minimal guard of z=14+196608t | Collatz | Robust Markov policy | 27 | 26.6 | 0/10 | — | pending |
+| Minimal guard of z=14+196608t | Collatz | Robust Markov policy | 27 | 26.6 | 1/10 | 1/1 pass (vacuous clause — no subprogression certified) | running — 1/10 done |
 | Rank-two sequence | Collatz | Robust Markov policy | 27 | 26.6 | 0/10 | — | pending |
 | Exact cylinder image | Collatz | Robust Markov policy | 27 | 26.6 | 0/10 | — | pending |
 | Guard refinement without new words | Collatz | Robust Markov policy | 27 | 26.6 | 0/10 | — | pending |
@@ -157,7 +157,7 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | Rank | ID | Lane | Target | Method | Heuristic | Status | Result | Evidence |
 |---:|---|---|---|---|---:|---|---|---|
 | 1 | C2-0302 | Collatz | Live intersection of depth-two charts | Affine CRT intersection | 25 | pending | — | — |
-| 2 | C1-0401 | Collatz | Minimal guard of z=14+196608t | Residue-bit preimage | 27 | pending | — | — |
+| 2 | C1-0401 | Collatz | Minimal guard of z=14+196608t | Residue-bit preimage | 27 | PASS (vacuous clause flagged) | Minimal guard EMPTY; 0/8,638 pilot destinations hit; obstruction mod 729; uncovered t ≡ 0 (mod 27), witness t=0 (z=14, child 1) | C1-0401/REPORT.md |
 | 3 | C8-0304 | Collatz | Two-move policy regression | Adversarial mutation | 20 | pending | — | — |
 | 4 | C8-0201 | Collatz | Independent checker equivalence | Lean theorem pin | 18 | pending | — | — |
 | 5 | C2-0808 | Collatz | Upper-arm late payment | Logical weakening check | 23 | pending | — | — |
