@@ -209,3 +209,13 @@ footer { padding: 56px 0 72px; }
   .hero { padding: 56px 0 48px; }
   section { padding: 52px 0; }
 }
+
+/* article pages */
+.article{max-width:760px;margin:0 auto;padding:64px 24px;position:relative;z-index:1}
+.article h1{font-size:clamp(36px,6vw,64px);margin:16px 0}
+.article h2{margin:40px 0 12px}
+.article p,.article li{color:var(--muted);margin:12px 0}
+.article strong{color:var(--text)}
+.article code{font-family:var(--mono);color:var(--acid)}
+.callout{border:1px solid var(--line);border-left:3px solid var(--acid);border-radius:12px;padding:20px 24px;background:var(--panel);margin:28px 0}
+@media(max-width:720px){.nav-links{display:none}.stats{grid-template-columns:repeat(2,1fr)}}
