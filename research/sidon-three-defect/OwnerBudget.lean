@@ -75,7 +75,9 @@ theorem multiplicity_le_one {os : List Owner} {d : Int}
         apply multiplicity_zero
         intro q hq he
         have eq := h p (by simp) q (List.mem_cons_of_mem _ hq) hp he
-        exact hnd.1 (eq ▸ hq)
+        apply hnd.1
+        rw [eq]
+        exact hq
       simp [multiplicity, hp, hz]
     · have ht := ih hnd.2 (fun a ha b hb => h a (List.mem_cons_of_mem _ ha) b (List.mem_cons_of_mem _ hb))
       simpa [multiplicity, hp] using ht
@@ -143,7 +145,7 @@ theorem sidon_of_zero {A : Int → Prop} {os : List Owner}
   · exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
   · have hd := cover x y hx hy hxy
     have hp := positive (y-x) hd
-    have hcost := physical_collision_cost hc hd
+    have hcost := physical_collision_cost (w := w) hc hd
       ⟨x,y,u,v,hx,hy,hu,hv,hxy,huv,rfl,he.symm,h⟩
     omega
 
@@ -179,7 +181,7 @@ theorem rectangle_collision (A : Int → Prop) (N a b c d x y z u v t : Int)
     (hx : A x) (hy : A y) (hz : A z) (hu : A u) (hv : A v) (ht : A t)
     (hb : A b) (hd : A d)
     (hxy : x < y) (hyz : y < z) (huv : u < v) (hvt : v < t)
-    (hyb : y < b) (hvb : v < b) (hyd : y < d) (hvd : v < d)
+    (hvb : v < b) (hyd : y < d)
     (ne : b ≠ d)
     (e1 : y-x = N+a-b) (e2 : z-y = N+c-d)
     (e3 : v-u = N+a-d) (e4 : t-v = N+c-b) :
