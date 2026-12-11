@@ -1,0 +1,48 @@
+name: Sidon cut capacity replay
+on:
+  push:
+    paths:
+      - 'research/sidon-three-defect/CutCapacityCount.lean'
+      - 'research/sidon-three-defect/cut-capacity-replay.py'
+      - '.github/workflows/sidon-cut-capacity.yml'
+  pull_request:
+    paths:
+      - 'research/sidon-three-defect/CutCapacityCount.lean'
+      - 'research/sidon-three-defect/cut-capacity-replay.py'
+      - '.github/workflows/sidon-cut-capacity.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.35.0-rc2
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify standalone counting lemma and audit axioms
+        run: |
+          set -o pipefail
+          lean --version
+          src=research/sidon-three-defect/CutCapacityCount.lean
+          if grep -nE '\b(sorry|admit|axiom)\b' "$src"; then exit 1; fi
+          lean -DwarningAsError=true "$src" | tee /tmp/sidon-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          out = Path('/tmp/sidon-axioms.log').read_text()
+          names = ['SidonCutCapacityCount.deletion_count', 'SidonCutCapacityCount.corrected_capacity']
+          for name in names:
+              match = re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", out)
+              if match:
+                  assert set(filter(None, map(str.strip, match.group(1).split(',')))) <= {'propext','Classical.choice','Quot.sound'}
+              else:
+                  assert f"'{name}' does not depend on any axioms" in out, out
+          PY
+      - name: Replay finite Singer fixtures
+        run: python3 research/sidon-three-defect/cut-capacity-replay.py
