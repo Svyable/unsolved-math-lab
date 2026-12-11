@@ -4,10 +4,12 @@ on:
     branches: [research/sidon-all-modulus-finite-core, main]
     paths:
       - 'research/sidon-three-defect/AllModulusMoment.lean'
+      - 'research/sidon-three-defect/ALL-MODULUS-FINITE-CORE.md'
       - '.github/workflows/sidon-all-modulus-moment.yml'
   pull_request:
     paths:
       - 'research/sidon-three-defect/AllModulusMoment.lean'
+      - 'research/sidon-three-defect/ALL-MODULUS-FINITE-CORE.md'
       - '.github/workflows/sidon-all-modulus-moment.yml'
   workflow_dispatch:
 permissions:
