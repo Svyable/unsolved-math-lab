@@ -1,5 +1,5 @@
 """Exact finite rank-ownership and threshold-transport replay."""
-from itertools import combinations
+from itertools import combinations, permutations
 from fractions import Fraction as F
 
 sets = checks = strict = 0
@@ -26,6 +26,9 @@ for n in range(2, 9):
                 assert cost <= cap - T*count + prefix
                 checks += 1
                 strict += cost < cap-T*count+prefix
+for g in permutations(range(1,5)):
+    two = [a+b for a,b in zip(g,g[1:])]
+    assert len(set(g)|set(two)) < 7
 # Exact integral of min(s,1) and s*min(s,1) to the threshold r+1/2.
 for r in range(1,1001):
     T = F(r)+F(1,2)

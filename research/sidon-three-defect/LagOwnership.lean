@@ -51,7 +51,7 @@ def twoSteps : List Nat → List Nat
 theorem twoSteps_head_bound (a : Nat) (tail : List Nat) :
     (twoSteps (a :: tail)).sum + a ≤ 2 * (a :: tail).sum := by
   induction tail generalizing a with
-  | nil => simp [twoSteps]
+  | nil => simp [twoSteps] <;> omega
   | cons b tail ih =>
     have h := ih b
     change a + b + (twoSteps (b :: tail)).sum + a ≤
@@ -67,6 +67,18 @@ theorem rank_two_budget (gaps : List Nat) :
     have h := twoSteps_head_bound a tail
     omega
 
+/-- Four different gaps from the first four positive integers cannot
+have distinct adjacent two-step distances disjoint from the gaps.
+This checks an arithmetic compatibility obstruction, not an asymptotic bound. -/
+theorem four_gap_obstruction (a b c d : Nat)
+    (ha : 1 ≤ a ∧ a ≤ 4) (hb : 1 ≤ b ∧ b ≤ 4)
+    (hc : 1 ≤ c ∧ c ≤ 4) (hd : 1 ≤ d ∧ d ≤ 4)
+    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
+    (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
+    (h₁ : 4 < a + b) (h₂ : 4 < b + c) (h₃ : 4 < c + d)
+    (hne : a + b ≠ c + d) : False := by
+  omega
+
 end SidonLagOwnership
 
 #print axioms SidonLagOwnership.pointwise_ledger
@@ -74,3 +86,4 @@ end SidonLagOwnership
 #print axioms SidonLagOwnership.transport_budget
 #print axioms SidonLagOwnership.twoSteps_head_bound
 #print axioms SidonLagOwnership.rank_two_budget
+#print axioms SidonLagOwnership.four_gap_obstruction
