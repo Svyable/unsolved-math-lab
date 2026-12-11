@@ -80,3 +80,26 @@ commit-specific. The finite class/edge argument and scalar layer cake
 are separate from the unformalized extraction of gap labels from the
 full formal-conjectures statement. No external submission or solved
 status.
+
+## Finite usefulness test: the cut-only attack is weak
+
+A second replay (rainbow-cut-density-test.py) uses the entire candidate
+palette (all pair sums <=t not in G or F), instead of conditioning on
+the actual rank-two labels. Enumerate 6,936 Sidon rulers anchored at zero
+with last mark <=25, 11,582 endpoint/middle splits (one or two marks at
+each end, at least three in the middle), and 19,166 thresholds starting
+at floor(2.5 sqrt(span+1)). Compare the maximum partition deficit to the
+scalar palette deficit (|G|-1 - number of cheap colors)_+.
+
+Only 2 thresholds, in 2 splits, strictly improve the scalar deficit;
+both have positive cut deficit when the scalar deficit is zero. Example
+A=(0,1,11,16,19,23,25), middle=(1,11,16,19,23),
+gaps=(10,5,3,4), F empty, t=12. Exactly one long rank-two label is
+forced by the partition, not by total color count.
+
+This is a negative result for the practical strength of the rank-two
+cut relaxation in this small, nonasymptotic test. It does not prove
+asymptotic weakness. Do not present this cut as a solution. Before
+investing in a larger matroid solver, target the additional coupling of
+rank two to rank three (the two consecutive edges share their middle
+gap, so the rank-three label is their color sum minus that gap).

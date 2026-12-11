@@ -55,7 +55,7 @@ theorem crossing_sublist (cls : Nat → Nat) (a : Nat) (bs : List Nat) :
   | cons b bs ih =>
     by_cases h : cls a = cls b
     · simpa [crossing, steps, h] using (ih b).cons (a+b)
-    · simpa [crossing, steps, h] using (ih b).cons₂ (a+b)
+    · simpa [crossing, steps, h] using (ih b).cons_cons (a+b)
 
 /-- A rainbow path through q occupied classes needs q-1 different
 crossing colors. Each color belongs either to the available palette or
@@ -113,16 +113,21 @@ def tailCount (T : Nat) (ds : List Nat) : Nat :=
 def excess (T : Nat) (ds : List Nat) : Nat :=
   (ds.map (fun d => d - T)).sum
 
+theorem tailCount_cons (T d : Nat) (ds : List Nat) :
+    tailCount T (d :: ds) =
+      (if T < d then 1 else 0) + tailCount T ds := by
+  by_cases h : T < d <;> simp [tailCount, h]
+
+theorem excess_cons (T d : Nat) (ds : List Nat) :
+    excess T (d :: ds) = d - T + excess T ds := rfl
+
 theorem excess_step (T : Nat) (ds : List Nat) :
     excess T ds = tailCount T ds + excess (T+1) ds := by
   induction ds with
   | nil => rfl
   | cons d ds ih =>
-    by_cases h : T < d
-    · simp [excess, tailCount, h] at *
-      omega
-    · simp [excess, tailCount, h] at *
-      omega
+    simp only [excess_cons, tailCount_cons, ih]
+    by_cases h : T < d <;> simp [h] <;> omega
 
 /-- Sum the certified lower bounds at successive thresholds. -/
 def deficitSum (f : Nat → Nat) (T : Nat) : Nat → Nat
