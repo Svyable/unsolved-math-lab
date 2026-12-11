@@ -27,7 +27,7 @@ theorem multiplicity_pos {os : List Owner} {p : Owner} {d : Int}
     rcases List.mem_cons.mp hp with h | h
     · subst p
       simp [multiplicity, hd]
-    · exact (ih h).trans (multiplicity_tail a os d)
+    · exact Nat.le_trans (ih h) (multiplicity_tail a os d)
 
 /-- Two genuinely distinct owners consume at least two occurrences. -/
 theorem multiplicity_two {os : List Owner} {p q : Owner} {d : Int}
@@ -51,7 +51,7 @@ theorem multiplicity_two {os : List Owner} {p q : Owner} {d : Int}
         have h1 := multiplicity_pos h hdp
         simp only [multiplicity, if_pos hdq]
         omega
-      · exact (ih h e).trans (multiplicity_tail a os d)
+      · exact Nat.le_trans (ih h e) (multiplicity_tail a os d)
 
 theorem multiplicity_zero {os : List Owner} {d : Int}
     (h : ∀ p ∈ os, span p ≠ d) : multiplicity os d = 0 := by
@@ -109,7 +109,7 @@ theorem conflict_cost {os : List Owner} {ds : List Int} {w : Int → Nat}
   have he : 1 ≤ excess (multiplicity os d) := by unfold excess; omega
   have h := Nat.mul_le_mul_left (w d) he
   rw [Nat.mul_one] at h
-  exact h.trans (bin_cost os ds w hd)
+  exact Nat.le_trans h (bin_cost os ds w hd)
 
 /-- Complete physical owner table: no positive pair of marks can be hidden. -/
 def Complete (A : Int → Prop) (os : List Owner) : Prop :=
@@ -180,8 +180,8 @@ collision is in the common total span or the right-label difference. -/
 theorem rectangle_collision (A : Int → Prop) (N a b c d x y z u v t : Int)
     (hx : A x) (hy : A y) (hz : A z) (hu : A u) (hv : A v) (ht : A t)
     (hb : A b) (hd : A d)
-    (hxy : x < y) (hyz : y < z) (huv : u < v) (hvt : v < t)
-    (hvb : v < b) (hyd : y < d)
+    (hxy : x < y) (hyz : y < z) (_huv : u < v) (_hvt : v < t)
+    (hvb : v < b) (_hyd : y < d)
     (ne : b ≠ d)
     (e1 : y-x = N+a-b) (e2 : z-y = N+c-d)
     (e3 : v-u = N+a-d) (e4 : t-v = N+c-b) :
@@ -220,7 +220,7 @@ theorem collision_floor {A : Int → Prop} {os : List Owner}
     obtain ⟨x,y,_,_,hx,hy,_,_,hlt,_,he,_,_⟩ := h
     rw [← he]
     exact cover x y hx hy hlt
-  exact (floor d hm).trans (physical_collision_cost complete hm h)
+  exact Nat.le_trans (floor d hm) (physical_collision_cost complete hm h)
 
 #print axioms multiplicity_tail
 #print axioms multiplicity_pos
@@ -235,4 +235,41 @@ theorem collision_floor {A : Int → Prop} {os : List Owner}
 #print axioms zero_budget_iff_sidon
 #print axioms rectangle_collision
 #print axioms collision_floor
+
+/-- Charge a set of certified conflicting distance bins, not the number of
+possibly overlapping witness configurations. With nodup distance support,
+each distinct selected bin is charged exactly once. -/
+def selectedWeight (ds : List Int) (w : Int → Nat) (test : Int → Bool) : Nat :=
+  match ds with
+  | [] => 0
+  | d::rest => (if test d then w d else 0) + selectedWeight rest w test
+
+theorem selected_conflict_budget {A : Int → Prop} {os : List Owner}
+    (ds : List Int) (w : Int → Nat) (test : Int → Bool)
+    (complete : Complete A os)
+    (valid : ∀ d ∈ ds, test d = true → CollisionAt A d) :
+    selectedWeight ds w test ≤ budget os ds w := by
+  induction ds with
+  | nil => simp [selectedWeight, budget, bins, weightedExcess]
+  | cons d ds ih =>
+    have ht := ih (fun a ha => valid a (List.mem_cons_of_mem _ ha))
+    change (if test d then w d else 0) + selectedWeight ds w test ≤
+      w d * excess (multiplicity os d) + budget os ds w
+    cases htest : test d with
+    | false =>
+      simp only [htest, Bool.false_eq_true, if_false, Nat.zero_add]
+      omega
+    | true =>
+      obtain ⟨x,y,u,v,hx,hy,hu,hv,hxy,huv,h1,h2,hn⟩ :=
+        valid d (by simp) htest
+      have hm := multiplicity_two (complete x y hx hy hxy)
+        (complete u v hu hv huv) hn (by simpa [span] using h1)
+        (by simpa [span] using h2)
+      have he : 1 ≤ excess (multiplicity os d) := by unfold excess; omega
+      have hw := Nat.mul_le_mul_left (w d) he
+      rw [Nat.mul_one] at hw
+      simp only [htest, if_true]
+      exact Nat.add_le_add hw ht
+
+#print axioms selected_conflict_budget
 end SidonOwnerBudget
