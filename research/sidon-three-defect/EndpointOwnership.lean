@@ -153,16 +153,25 @@ theorem weighted_hole_balance (I X w : Nat → Nat)
   | nil => rfl
   | cons d ds ih =>
     have hd := h d
-    by_cases hi : I d = 0
-    · by_cases hx : X d = 0
-      · simp [weightedCount, hi, hx]
-        omega
-      · have hxpos : 0 < X d := by omega
-        simp [weightedCount, hi, hx, hxpos]
-        omega
-    · have hx : X d = 0 := by omega
-      simp [weightedCount, hi, hx]
-      omega
+    have hhead :
+        (if decide (I d = 0) then w d else 0) =
+          (if decide (I d + X d = 0) then w d else 0) +
+          (if decide (0 < X d) then w d else 0) := by
+      by_cases hi : I d = 0
+      · by_cases hx : X d = 0
+        · simp [hi, hx]
+        · have hxpos : 0 < X d := by omega
+          simp [hi, hx, hxpos]
+      · have hx : X d = 0 := by omega
+        simp [hi, hx]
+    change (if decide (I d = 0) then w d else 0) +
+      weightedCount w (fun e => decide (I e = 0)) ds =
+      ((if decide (I d + X d = 0) then w d else 0) +
+        weightedCount w (fun e => decide (I e + X e = 0)) ds) +
+      ((if decide (0 < X d) then w d else 0) +
+        weightedCount w (fun e => decide (0 < X e)) ds)
+    omega
+
 
 /-- The exact identity for a pointwise Sidon ledger. -/
 theorem ledger_hole_balance (ls : List Owner) (h : PointwiseSidon ls)
@@ -218,15 +227,64 @@ theorem short_holes_pay (I X : Nat → Nat) (H L : Nat)
     (ds : List Nat) (hs : ∀ d, d ∈ ds → d ≤ L) :
     (H - L) * countBy (fun d => decide (I d + X d = 0)) ds ≤
       weightedCount (fun d => H - d) (fun d => decide (I d + X d = 0)) ds := by
+  have hh : ∀ d, d ∈ ds → (H - L) ≤ H - d := by
+    intro d hd
+    have := hs d hd
+    omega
+  generalize hp : (fun d => decide (I d + X d = 0)) = p
+  clear hp hs
   induction ds with
   | nil => simp [countBy, weightedCount]
   | cons d ds ih =>
-    have hd := hs d (by simp)
-    have ht := ih (fun e he => hs e (by simp [he]))
-    by_cases hp : I d + X d = 0
-    · simp [countBy, weightedCount, hp, Nat.mul_add]
+    have hd := hh d (by simp)
+    have ht := ih (fun e he => hh e (by simp [he]))
+    cases hb : p d with
+    | false => simpa [countBy, weightedCount, hb] using ht
+    | true =>
+      simp [countBy, weightedCount, hb, Nat.mul_add]
       omega
-    · simpa [countBy, weightedCount, hp] using ht
+
+/-- A pointwise quadratic majorant of the triangular kernel. All quantities
+are natural numbers, so the kernel is truncated automatically. -/
+theorem square_pays_triangle (H d : Nat) :
+    H * H ≤ 2 * H * (H - d) + d * d := by
+  by_cases h : H ≤ d
+  · have hm : H * H ≤ d * d := Nat.mul_le_mul h h
+    omega
+  · let t := H - d
+    have he : H = d + t := by dsimp [t]; omega
+    have hh : H * H = d*d + (d*t + t*d) + t*t := by
+      calc
+        H * H = (d+t)*(d+t) := by rw [← he]
+        _ = d*d + (d*t + t*d) + t*t := by
+          simp only [Nat.add_mul, Nat.mul_add]
+          omega
+    have ht : H * t = d*t + t*t := by
+      calc
+        H * t = (d+t)*t := by rw [← he]
+        _ = d*t + t*t := Nat.add_mul _ _ _
+    have hc : t*d = d*t := Nat.mul_comm _ _
+    change H * H ≤ 2 * H * t + d*d
+    rw [Nat.mul_assoc]
+    omega
+
+/-- Moment-to-defect bridge: a selected short second moment forces positive
+triangular mass whenever it lies below the count times H squared. The
+selection predicate is arbitrary; applying it to missing distances in a
+distinct window list gives the actual unnormalized global smoothing cost. -/
+theorem moment_kernel_bound (H : Nat) (p : Nat → Bool) (ds : List Nat) :
+    (H * H) * countBy p ds ≤
+      (2 * H) * weightedCount (fun d => H - d) p ds +
+      weightedCount (fun d => d*d) p ds := by
+  induction ds with
+  | nil => simp [countBy, weightedCount]
+  | cons d ds ih =>
+    cases hp : p d with
+    | false => simpa [countBy, weightedCount, hp] using ih
+    | true =>
+      have hd := square_pays_triangle H d
+      simp [countBy, weightedCount, hp, Nat.mul_add]
+      omega
 
 /-! ## Finite Fang block-law support witness from PR #65 -/
 
@@ -290,6 +348,8 @@ theorem witness_collision_totals :
 #print axioms cap_impossible_of_cross_budget
 #print axioms weighted_floor
 #print axioms short_holes_pay
+#print axioms square_pays_triangle
+#print axioms moment_kernel_bound
 #print axioms witness_pair_count
 #print axioms witness_block_counts
 #print axioms witness_cover_zero
