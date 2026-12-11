@@ -1,0 +1,48 @@
+name: Endpoint ownership Lean
+on:
+  pull_request:
+    paths:
+      - 'research/sidon-three-defect/EndpointOwnership.lean'
+      - 'research/sidon-three-defect/fang_ownership_replay.py'
+      - '.github/workflows/endpoint-ownership-lean.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.35.0-rc2
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Kernel check and strict axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          f=research/sidon-three-defect/EndpointOwnership.lean
+          lean --version
+          lean -DwarningAsError=true "$f" | tee /tmp/ownership-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s = Path("research/sidon-three-defect/EndpointOwnership.lean").read_text()
+          assert not re.search(r"\b(sorry|admit|native_decide)\b", s)
+          expected = set(re.findall(r"^#print axioms (\w+)$", s, re.M))
+          log = Path("/tmp/ownership-axioms.log").read_text()
+          seen = set()
+          for name, tail in re.findall(r"'EndpointOwnership\.(\w+)' (depends on axioms: \[[^\]]*\]|does not depend on any axioms)", log):
+              seen.add(name)
+              if tail.startswith("depends"):
+                  axioms = set(x.strip() for x in tail.split("[",1)[1][:-1].split(",") if x.strip())
+                  assert axioms <= {"propext", "Classical.choice", "Quot.sound"}, (name, axioms)
+          assert seen == expected, (seen, expected)
+          print(f"Audited {len(seen)} declarations")
+          PY
+      - name: Independent finite replay
+        run: python3 research/sidon-three-defect/fang_ownership_replay.py
