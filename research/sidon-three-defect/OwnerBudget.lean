@@ -257,7 +257,7 @@ theorem selected_conflict_budget {A : Int → Prop} {os : List Owner}
       w d * excess (multiplicity os d) + budget os ds w
     cases htest : test d with
     | false =>
-      simp only [htest, Bool.false_eq_true, if_false, Nat.zero_add]
+      simp only [Bool.false_eq_true, if_false, Nat.zero_add]
       omega
     | true =>
       obtain ⟨x,y,u,v,hx,hy,hu,hv,hxy,huv,h1,h2,hn⟩ :=
@@ -268,7 +268,7 @@ theorem selected_conflict_budget {A : Int → Prop} {os : List Owner}
       have he : 1 ≤ excess (multiplicity os d) := by unfold excess; omega
       have hw := Nat.mul_le_mul_left (w d) he
       rw [Nat.mul_one] at hw
-      simp only [htest, if_true]
+      simp only [if_true]
       exact Nat.add_le_add hw ht
 
 #print axioms selected_conflict_budget
