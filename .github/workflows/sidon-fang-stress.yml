@@ -1,0 +1,47 @@
+name: Sidon Fang stress controls
+on:
+  push:
+    branches: [research/cyclic-difference-defects]
+    paths:
+      - 'research/sidon-three-defect/FangStress.lean'
+      - 'research/sidon-three-defect/CollisionLift.lean'
+      - 'research/sidon-three-defect/fang-averaged-stress.cjs'
+      - '.github/workflows/sidon-fang-stress.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Replay finite controls
+        run: node research/sidon-three-defect/fang-averaged-stress.cjs
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/leanprover/elan/releases/download/v4.0.0/elan-x86_64-unknown-linux-gnu.tar.gz -o /tmp/elan.tar.gz
+          tar -xzf /tmp/elan.tar.gz -C /tmp
+          /tmp/elan-init -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and audit
+        run: |
+          set -euo pipefail
+          elan run leanprover/lean4:v4.33.1 lean --version
+          elan run leanprover/lean4:v4.33.1 lean research/sidon-three-defect/FangStress.lean | tee /tmp/fang-axioms.txt
+          elan run leanprover/lean4:v4.33.1 lean research/sidon-three-defect/CollisionLift.lean | tee -a /tmp/fang-axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log=Path('/tmp/fang-axioms.txt').read_text()
+          names = ['SidonFangStress.'+s for s in ['bin_balance','zero_excess_iff','cancellation_control','control_not_sidon','control_ap_free','all_symmetric_strips_pass','nonvacuous_strip']]
+          names += ['SidonCollisionLift.'+s for s in ['balance','excess_zero_iff','holes_zero_iff','cap_iff_charges','saturation_iff_charges','sidon_saturation','weighted_balance','weighted_cap_iff','weighted_zero_excess_iff','weighted_holes_lower','weighted_sidon_deficit','lifted_localization']]
+          for name in names:
+              match=re.search(r"'" + re.escape(name) + r"' (does not depend on any axioms|depends on axioms: \[([^\]]*)\])",log)
+              assert match, f'Missing audit {name}'
+              axioms={a.strip() for a in (match.group(2) or '').split(',') if a.strip()}
+              assert axioms <= {'propext','Classical.choice','Quot.sound'}, axioms
+              print('Audited:',name,sorted(axioms))
+          PY
