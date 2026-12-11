@@ -4,6 +4,8 @@ on:
     paths:
       - 'research/sidon-three-defect/CutCapacityCount.lean'
       - 'research/sidon-three-defect/LagOwnership.lean'
+      - 'research/sidon-three-defect/RainbowCut.lean'
+      - 'research/sidon-three-defect/rainbow-cut-replay.py'
       - 'research/sidon-three-defect/lag-ownership-replay.py'
       - 'research/sidon-three-defect/cut-capacity-replay.py'
       - '.github/workflows/sidon-cut-capacity.yml'
@@ -11,6 +13,8 @@ on:
     paths:
       - 'research/sidon-three-defect/CutCapacityCount.lean'
       - 'research/sidon-three-defect/LagOwnership.lean'
+      - 'research/sidon-three-defect/RainbowCut.lean'
+      - 'research/sidon-three-defect/rainbow-cut-replay.py'
       - 'research/sidon-three-defect/lag-ownership-replay.py'
       - 'research/sidon-three-defect/cut-capacity-replay.py'
       - '.github/workflows/sidon-cut-capacity.yml'
@@ -33,7 +37,7 @@ jobs:
         run: |
           set -o pipefail
           lean --version
-          for src in research/sidon-three-defect/CutCapacityCount.lean research/sidon-three-defect/LagOwnership.lean; do
+          for src in research/sidon-three-defect/CutCapacityCount.lean research/sidon-three-defect/LagOwnership.lean research/sidon-three-defect/RainbowCut.lean; do
             if grep -nE '\b(sorry|admit|axiom)\b' "$src"; then exit 1; fi
             lean -DwarningAsError=true "$src"
           done | tee /tmp/sidon-axioms.log
@@ -42,7 +46,8 @@ jobs:
           from pathlib import Path
           out = Path('/tmp/sidon-axioms.log').read_text()
           names = ['SidonCutCapacityCount.deletion_count', 'SidonCutCapacityCount.corrected_capacity'] + [
-              'SidonLagOwnership.' + name for name in ('pointwise_ledger', 'inventory_ledger', 'transport_budget', 'twoSteps_head_bound', 'rank_two_budget', 'four_gap_obstruction')]
+              'SidonLagOwnership.' + name for name in ('pointwise_ledger', 'inventory_ledger', 'transport_budget', 'twoSteps_head_bound', 'rank_two_budget', 'four_gap_obstruction')] + [
+              'SidonRainbowCut.' + name for name in ('arrivals_length', 'cover_classes', 'crossing_sublist', 'partition_budget', 'exception_budget')]
           for name in names:
               match = re.search(r"'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", out)
               if match:
@@ -54,3 +59,5 @@ jobs:
         run: python3 research/sidon-three-defect/cut-capacity-replay.py
       - name: Replay rank ownership
         run: python3 research/sidon-three-defect/lag-ownership-replay.py
+      - name: Replay rainbow cuts
+        run: python3 research/sidon-three-defect/rainbow-cut-replay.py
