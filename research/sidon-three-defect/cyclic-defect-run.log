@@ -1,0 +1,332 @@
+trace construction: q=2..13 perfect, fixtures q=2,3,4,5,7,8 matched up to affine image
+(a) counting identity: Sidon exact = 402 ; non-Sidon checked = 94 (equality: 0 , strict >: 94 )
+(b) window variance: matched exact = 112 ; unmatched correction verified = 704
+(c) translation average: sum_t L_t(h) vs h(h+1)/2
+  q=2 v=7 m=3: C=1: h=3 avg=0.857 min_t=0 min_t!=0=0 | C=2: h=6 avg=3.000 min_t=3 min_t!=0=3 | C=3: h=9 avg=6.429 min_t=6 min_t!=0=6
+  q=3 v=13 m=4: C=1: h=4 avg=0.769 min_t=0 min_t!=0=0 | C=2: h=8 avg=2.769 min_t=2 min_t!=0=2 | C=3: h=12 avg=6.000 min_t=6 min_t!=0=6
+  q=4 v=21 m=5: C=1: h=5 avg=0.714 min_t=0 min_t!=0=0 | C=2: h=10 avg=2.619 min_t=1 min_t!=0=1 | C=3: h=15 avg=5.714 min_t=5 min_t!=0=5
+  q=5 v=31 m=6: C=1: h=6 avg=0.677 min_t=0 min_t!=0=0 | C=2: h=12 avg=2.516 min_t=1 min_t!=0=1 | C=3: h=18 avg=5.516 min_t=4 min_t!=0=4
+  q=7 v=57 m=8: C=1: h=8 avg=0.632 min_t=0 min_t!=0=0 | C=2: h=16 avg=2.386 min_t=0 min_t!=0=0 | C=3: h=24 avg=5.263 min_t=2 min_t!=0=2
+  q=8 v=73 m=9: C=1: h=9 avg=0.616 min_t=0 min_t!=0=0 | C=2: h=18 avg=2.342 min_t=0 min_t!=0=0 | C=3: h=27 avg=5.178 min_t=2 min_t!=0=2
+(c) average identity exact in 35/35 cases
+(d)/(3a) endpoint-concentrated search: w=floor(v^(3/4)/4), target combined (sqrt2)*sqrt(m)
+  q=2 v=7 m=3 w=1: best |A|=4 strips L=1 R=1 tot=2 (target 2.45, ratio 1.155 vs sqrt2=1.414; per-strip target 1.22) P=3 Z=0 P/m=0.750 Z/m=0.000
+    A = {0,1,4,6}
+  q=3 v=13 m=4 w=1: best |A|=5 strips L=1 R=1 tot=2 (target 2.83, ratio 1.000 vs sqrt2=1.414; per-strip target 1.41) P=4 Z=0 P/m=0.800 Z/m=0.000
+    A = {0,1,4,10,12}
+  q=4 v=21 m=5 w=2: best |A|=6 strips L=1 R=2 tot=3 (target 3.16, ratio 1.342 vs sqrt2=1.414; per-strip target 1.58) P=5 Z=0 P/m=0.833 Z/m=0.000
+    A = {0,3,13,15,19,20}
+  q=5 v=31 m=6 w=3: best |A|=7 strips L=2 R=2 tot=4 (target 3.46, ratio 1.633 vs sqrt2=1.414; per-strip target 1.73) P=6 Z=0 P/m=0.857 Z/m=0.000
+    A = {0,1,13,19,23,28,30}
+  q=7 v=57 m=8 w=5: best |A|=8 strips L=2 R=3 tot=5 (target 4.00, ratio 1.768 vs sqrt2=1.414; per-strip target 2.00) P=7 Z=7 P/m=0.875 Z/m=0.875
+    A = {0,4,24,38,43,53,54,56}
+(3a) defect-term/(|B| H): concentrated vs Singer core (core = 0)
+  q=2: 
+  q=3: 
+  q=4: H=7: defect/(mH)=0.810 (defect=34) Var/v^2 core=18.67 conc=34.00 | H=9: defect/(mH)=1.000 (defect=54) Var/v^2 core=20.57 conc=41.14 | H=10: defect/(mH)=1.067 (defect=64) Var/v^2 core=20.95 conc=42.57
+  q=5: H=9: defect/(mH)=0.635 (defect=40) Var/v^2 core=31.94 conc=46.97 | H=11: defect/(mH)=0.727 (defect=56) Var/v^2 core=35.48 conc=51.74 | H=13: defect/(mH)=0.813 (defect=74) Var/v^2 core=37.74 conc=53.87
+  q=7: H=11: defect/(mH)=0.545 (defect=48) Var/v^2 core=62.14 conc=110.14 | H=13: defect/(mH)=0.519 (defect=54) Var/v^2 core=70.25 conc=124.25 | H=15: defect/(mH)=0.500 (defect=60) Var/v^2 core=77.37 conc=137.37
+(3b) strict concentration gap: sup_{u,I:|I|=s} |uD cap I| / sqrt(q)
+  q=2 v=7: s=2: sup=2 ratio=1.4142 | s=4: sup=3 ratio=2.1213
+  q=3 v=13: s=3: sup=2 ratio=1.1547 | s=4: sup=3 ratio=1.7321
+  q=4 v=21: s=4: sup=2 ratio=1.0000 | s=5: sup=3 ratio=1.5000
+  q=5 v=31: s=5: sup=3 ratio=1.3416 | s=7: sup=4 ratio=1.7889 | s=6: sup=3 ratio=1.3416
+  q=7 v=57: s=7: sup=3 ratio=1.1339 | s=11: sup=4 ratio=1.5119 | s=9: sup=4 ratio=1.5119
+  q=8 v=73: s=8: sup=4 ratio=1.4142 | s=13: sup=4 ratio=1.4142 | s=10: sup=4 ratio=1.4142
+  q=9 v=91: s=9: sup=4 ratio=1.3333 | s=15: sup=4 ratio=1.3333 | s=12: sup=4 ratio=1.3333
+  q=11 v=133: s=11: sup=4 ratio=1.2060 | s=20: sup=6 ratio=1.8091 | s=15: sup=5 ratio=1.5076
+  q=13 v=183: s=13: sup=4 ratio=1.1094 | s=24: sup=5 ratio=1.3868 | s=18: sup=5 ratio=1.3868
+ALL CHECKS PASSED
+{"aSidon":402,"aNonSidon":94,"aNonSidonEq":0,"aNonSidonStrict":94,"bMatched":112,"bUnmatched":704,"cCases":35,"cAvgExact":35}
+Frobenius: trace q=16 perfect, matches binary fixture up to affine image
+Frobenius symmetry: multiplication by p preserves D for q=2,3,4,5,7,8,9,11,13,16
+Frobenius M_q(s)/sqrt(q) = sup_{u,I:|I|=s} |uD cap I| / sqrt(q)
+  q=2 (p=v=7): s=2: 2 (1.414) | s=4: 3 (2.121)
+  q=4 (p=v=21): s=4: 2 (1.000) | s=5: 3 (1.500) | s=6: 3 (1.500) | s=8: 3 (1.500)
+  q=8 (p=v=73): s=8: 4 (1.414) | s=10: 4 (1.414) | s=13: 4 (1.414) | s=15: 4 (1.414) | s=22: 6 (2.121)
+  q=16 (p=2v=273): s=16: 5 (1.250) | s=23: 5 (1.250) | s=32: 6 (1.500) | s=40: 6 (1.500) | s=64: 8 (2.000)
+  q=3 (p=v=13): s=3: 2 (1.155) | s=4: 3 (1.732) | s=5: 3 (1.732)
+  q=5 (p=v=31): s=5: 3 (1.342) | s=6: 3 (1.342) | s=7: 4 (1.789) | s=8: 4 (1.789) | s=11: 4 (1.789)
+  q=7 (p=v=57): s=7: 3 (1.134) | s=9: 4 (1.512) | s=11: 4 (1.512) | s=13: 4 (1.512) | s=18: 5 (1.890)
+Extension obstruction (exact BigInt): first feasible q per (p, alpha, J); * = H-margin feasible
+  p=2 alpha=11/10 J=2: first raw q=8 (t=2), first H-margin q=256 (t=2)
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {2}
+    q=16: t in {2}
+    q=32: t in {2, 4}
+    q=64: t in {2, 4}
+    q=128: t in {2, 4}
+    q=256: t in {2*, 4, 8}
+  p=2 alpha=11/10 J=3: first raw q=32 (t=2), first H-margin q=32768 (t=4)
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {2}
+    q=64: t in {2}
+    q=128: t in {2}
+    q=256: t in {2}
+  p=2 alpha=11/10 J=4: first raw q=256 (t=2), first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {2}
+  p=2 alpha=8/7 J=2: first raw q=8 (t=2), first H-margin q=4096 (t=4)
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {2}
+    q=16: t in {2}
+    q=32: t in {2}
+    q=64: t in {2, 4}
+    q=128: t in {4}
+    q=256: t in {4}
+  p=2 alpha=8/7 J=3: first raw q=64 (t=2), first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {2}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=8/7 J=4: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=6/5 J=2: first raw q=16 (t=2), first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {2}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {4}
+    q=256: t in {4}
+  p=2 alpha=6/5 J=3: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=6/5 J=4: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=5/4 J=2: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=5/4 J=3: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=5/4 J=4: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=4/3 J=2: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=4/3 J=3: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=2 alpha=4/3 J=4: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=2: t in {none}
+    q=4: t in {none}
+    q=8: t in {none}
+    q=16: t in {none}
+    q=32: t in {none}
+    q=64: t in {none}
+    q=128: t in {none}
+    q=256: t in {none}
+  p=3 alpha=11/10 J=2: first raw q=27 (t=3), first H-margin q=729 (t=3)
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {3}
+    q=81: t in {3}
+    q=243: t in {3, 9}
+    q=729: t in {3*, 9}
+    q=2187: t in {3*, 9}
+    q=6561: t in {3*, 9, 27}
+  p=3 alpha=11/10 J=3: first raw q=243 (t=3), first H-margin q=19683 (t=3)
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {3}
+    q=729: t in {3}
+    q=2187: t in {3}
+    q=6561: t in {3}
+  p=3 alpha=11/10 J=4: first raw q=6561 (t=3), first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {3}
+  p=3 alpha=8/7 J=2: first raw q=27 (t=3), first H-margin q=59049 (t=9)
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {3}
+    q=81: t in {3}
+    q=243: t in {3}
+    q=729: t in {3, 9}
+    q=2187: t in {9}
+    q=6561: t in {9}
+  p=3 alpha=8/7 J=3: first raw q=729 (t=3), first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {3}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=8/7 J=4: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=6/5 J=2: first raw q=81 (t=3), first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {3}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {9}
+    q=6561: t in {9}
+  p=3 alpha=6/5 J=3: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=6/5 J=4: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=5/4 J=2: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=5/4 J=3: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=5/4 J=4: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=4/3 J=2: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=4/3 J=3: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+  p=3 alpha=4/3 J=4: first raw q=none<=2^22, first H-margin q=none<=2^22
+    q=3: t in {none}
+    q=9: t in {none}
+    q=27: t in {none}
+    q=81: t in {none}
+    q=243: t in {none}
+    q=729: t in {none}
+    q=2187: t in {none}
+    q=6561: t in {none}
+(d-addendum) best strip occupancy among Sidon sets with |A| = m exactly
+  q=2 v=7 m=3 w=1: |A|=3 L=1 R=1 tot=2 (ratio 1.155) P=0 Z=0 P/m=0.000 Z/m=0.000 | (no H in (m, m^1.5/2])
+    A = {0,4,6}
+  q=3 v=13 m=4 w=1: |A|=4 L=1 R=1 tot=2 (ratio 1.000) P=0 Z=0 P/m=0.000 Z/m=0.000 | H=5: defect/(mH)=0.000 | H=6: defect/(mH)=0.000
+    A = {0,3,5,12}
+  q=4 v=21 m=5 w=2: |A|=5 L=2 R=1 tot=3 (ratio 1.342) P=3 Z=3 P/m=0.600 Z/m=0.600 | H=7: defect/(mH)=0.629 | H=8: defect/(mH)=0.650
+    A = {0,1,5,17,20}
+  q=5 v=31 m=6 w=3: |A|=6 L=2 R=2 tot=4 (ratio 1.633) P=4 Z=4 P/m=0.667 Z/m=0.667 | H=7: defect/(mH)=0.619 | H=9: defect/(mH)=0.630 | H=10: defect/(mH)=0.667
+    A = {0,2,7,11,29,30}
+  q=7 v=57 m=8 w=5: |A|=8 L=2 R=3 tot=5 (ratio 1.768) P=9 Z=9 P/m=1.125 Z/m=1.125 | H=11: defect/(mH)=0.864 | H=13: defect/(mH)=0.846 | H=15: defect/(mH)=0.833
+    A = {0,2,7,25,39,52,55,56}
