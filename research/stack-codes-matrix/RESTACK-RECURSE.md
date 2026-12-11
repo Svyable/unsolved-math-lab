@@ -56,3 +56,18 @@ Gaps become targets, exact:
 8. Verification ladder unification: asterisk to Palomar trust mapping, asterisk-removal candidates list.
 
 Recursion terminates when matrix rows generate burners and burner locks update matrix same day. Organism, not leaderboard.
+
+## Sven anchor: minimax recursion exemplar
+
+Anchor arms 2989 and 3415 against parent rank 3452. Pay max, not sum:
+max(2989, 3415) = 3415 < 3452, margin 37. Sum 6404 is irrelevant;
+path cost is maximum edge rank, minimax cut is cheapest separating threshold.
+Recursion: each arm becomes subproblem with own stack, certificate composes
+by max, never additive budget. Strict inequality required; equality unpaid.
+
+37 finite wins are not discharges. Finite cases crossed in checked graph
+prove added reach only; discharge requires uniform rule covering whole
+residual class. Next: pinned residual stated exact, then affine family rule
+covering every member, rank-paid strictly below parent for all parameters,
+not sampled instances. Pure orbit joins telescope stride valuations and buy
+zero net asynchrony; rank-paid comparison edge is the non-telescoping move.
