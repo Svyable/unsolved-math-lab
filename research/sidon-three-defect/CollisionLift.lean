@@ -147,16 +147,17 @@ theorem weighted_holes_lower (xs : List (Nat × Nat)) (m : Nat)
   | nil => simp [holes, weightedHoles]
   | cons p xs ih =>
     rcases p with ⟨w,r⟩
-    have hw := h (w,r) (by simp)
+    have hw : m ≤ w := h (w,r) (by simp)
     have ht : ∀ p ∈ xs, m ≤ p.1 := by
       intro p hp
       exact h p (List.mem_cons_of_mem _ hp)
     have hi := ih ht
-    have hm := Nat.mul_le_mul_right (hole r) hw
+    have hm : m * hole r ≤ w * hole r :=
+      Nat.mul_le_mul_right (hole r) hw
     change m * (hole r + holes (xs.map Prod.snd)) ≤
       w*hole r + weightedHoles xs
     rw [Nat.mul_add]
-    omega
+    exact Nat.add_le_add hm hi
 
 theorem weighted_sidon_deficit (xs : List (Nat × Nat))
     (h : ∀ p ∈ xs, p.2 ≤ 1) :
