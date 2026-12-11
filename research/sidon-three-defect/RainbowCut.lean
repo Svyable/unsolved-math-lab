@@ -49,7 +49,7 @@ theorem cover_classes (cls : Nat → Nat) (a : Nat) (bs : List Nat) :
       · exact List.mem_cons_of_mem _ (by simpa [arrivals, h] using hh)
 
 theorem crossing_sublist (cls : Nat → Nat) (a : Nat) (bs : List Nat) :
-    crossing cls a bs <+ steps a bs := by
+    List.Sublist (crossing cls a bs) (steps a bs) := by
   induction bs generalizing a with
   | nil => exact List.Sublist.slnil
   | cons b bs ih =>
@@ -88,6 +88,61 @@ theorem exception_budget (cls : Nat → Nat) (a : Nat)
   · exact Or.inl h
   · exact Or.inr (by simp [List.mem_filter, hd, h])
 
+/-- Crossing colors above the threshold must be paid by actual long
+rank-two distances, not by an abstract exception budget. -/
+theorem partition_tail_budget (cls : Nat → Nat) (a T : Nat)
+    (bs reps allowed : List Nat)
+    (hr : reps.Nodup) (hcover : reps ⊆ (a :: bs).map cls)
+    (hs : (steps a bs).Nodup)
+    (hcheap : ∀ d ∈ crossing cls a bs, d ≤ T → d ∈ allowed) :
+    reps.length ≤ allowed.length +
+      ((steps a bs).filter (fun d => decide (T < d))).length + 1 := by
+  apply partition_budget cls a bs reps allowed _ hr hcover hs
+  intro d hd
+  apply List.mem_append.mpr
+  by_cases h : d ≤ T
+  · exact Or.inl (hcheap d hd h)
+  · have hm := (crossing_sublist cls a bs).subset hd
+    exact Or.inr (by simp [List.mem_filter, hm, show T < d by omega])
+
+/-- Number of actual labels strictly above a threshold. -/
+def tailCount (T : Nat) (ds : List Nat) : Nat :=
+  (ds.filter (fun d => decide (T < d))).length
+
+/-- Positive excess in integer distance units. -/
+def excess (T : Nat) (ds : List Nat) : Nat :=
+  (ds.map (fun d => d - T)).sum
+
+theorem excess_step (T : Nat) (ds : List Nat) :
+    excess T ds = tailCount T ds + excess (T+1) ds := by
+  induction ds with
+  | nil => rfl
+  | cons d ds ih =>
+    by_cases h : T < d
+    · simp [excess, tailCount, h] at *
+      omega
+    · simp [excess, tailCount, h] at *
+      omega
+
+/-- Sum the certified lower bounds at successive thresholds. -/
+def deficitSum (f : Nat → Nat) (T : Nat) : Nat → Nat
+  | 0 => 0
+  | k+1 => f T + deficitSum f (T+1) k
+
+/-- A partition deficit at each threshold consumes a corresponding part
+of the rank-transport excess. The partition may change with threshold. -/
+theorem multithreshold_budget (f : Nat → Nat) (ds : List Nat)
+    (T k : Nat) (h : ∀ t, f t ≤ tailCount t ds) :
+    deficitSum f T k ≤ excess T ds := by
+  induction k generalizing T with
+  | zero => simp [deficitSum]
+  | succ k ih =>
+    have hi := ih (T+1)
+    have he := excess_step T ds
+    have hf := h T
+    simp only [deficitSum]
+    omega
+
 end SidonRainbowCut
 
 #print axioms SidonRainbowCut.arrivals_length
@@ -95,3 +150,6 @@ end SidonRainbowCut
 #print axioms SidonRainbowCut.crossing_sublist
 #print axioms SidonRainbowCut.partition_budget
 #print axioms SidonRainbowCut.exception_budget
+#print axioms SidonRainbowCut.partition_tail_budget
+#print axioms SidonRainbowCut.excess_step
+#print axioms SidonRainbowCut.multithreshold_budget
