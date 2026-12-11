@@ -37,13 +37,13 @@ Meta-test dry run (SIMULATION, 2026-12-10, burner e8fdd1e8 — no real outcomes 
 
 ## Next target: exact fingerprint lemma for live parents
 
-Sven's naming (2026-12-10): the next target is the exact fingerprint lemma for live parents — the missing lemma that would let the Sidon counting theorem cross via the Samotij-to-Collatz container bridge. Prioritized in the probabilistic search: the tests that attack it (container-encoding / fingerprint tests) are weighted at the top of the sampling, ahead of heuristic order. Their prior heuristic scores are low (12–17), so this is a deliberate override of the prior by Sven's naming, not a consequence of the scores. The 19 tests: the Container fingerprint target (C6-0501–C6-0510; ranks 846–851, 940–942) and the Fingerprint encoding method rows (C6-0306 rank 602, C6-0106 rank 744, C6-1006 rank 751, C6-0206 rank 812, C6-0606 rank 822, C6-0406 rank 842, C6-0706 rank 856, C6-0806 rank 863, C6-0906 rank 870). Hypothesis (Container fingerprint): encode unresolved parents as small fingerprints with auditable containers; gate: injective or bounded-fiber encoding, plus explicit container size. Reporting on this target explicitly is a standing item; the fingerprint lemma's status (proved / open) is tracked here. Status: OPEN — no fingerprint lemma exists yet; the container bridge is proposed, not crossed (see Bridges).
+Sven's naming (2026-12-10): the next target is the exact fingerprint lemma for live parents — the missing lemma that would let the Sidon counting theorem cross via the Samotij-to-Collatz container bridge. Prioritized in the probabilistic search: the tests that attack it (container-encoding / fingerprint tests) are weighted at the top of the sampling, ahead of heuristic order. Their prior heuristic scores are low (12–17), so this is a deliberate override of the prior by Sven's naming, not a consequence of the scores. The 19 tests: the Container fingerprint target (C6-0501–C6-0510; ranks 846–851, 940–942) and the Fingerprint encoding method rows (C6-0306 rank 602, C6-0106 rank 744, C6-1006 rank 751, C6-0206 rank 812, C6-0606 rank 822, C6-0406 rank 842, C6-0706 rank 856, C6-0806 rank 863, C6-0906 rank 870). Hypothesis (Container fingerprint): encode unresolved parents as small fingerprints with auditable containers; gate: injective or bounded-fiber encoding, plus explicit container size. Reporting on this target explicitly is a standing item; the fingerprint lemma's status (proved / open) is tracked here. Status: OPEN — all 10 Container fingerprint tests FAIL (computational, 2026-12-10, burner 09dfc1c2). The lemma is falsified for every definition on the table via an exact trichotomy: C1/C2 (local) fail with β_max = 0 (container vacuous, R = N = 269); C3 (funnel) holds with β = 1 but the object is wrong (all 24,531 survivor pairs conflict; uniqueness fails — every pair shares ≥3 meetings, median 6, max 161). No definition is simultaneously local, survivor-independent, and bounded-multiplicity. C6-0509 proves no function of measured features can determine survivor/paid status (2 full-feature collisions with opposite outcomes). Untested: C4 (shared-blocker) was named but never implemented — the concrete next step. The container bridge remains proposed, not crossed (see Bridges).
 
 ## Bridges — a clone inherits the proof plan, never the proof status
 
 Rule: for each bridge, record which hypotheses crossed and which still need proving on the far side.
 - All-child Bellman rule — REAL bridge. Exact transition certificate + lower ranks on every child = proof by induction. Crossed: the induction structure (a certified transition + rank decrease on all children discharges the parent). Still to prove on the far side: the per-case certificates themselves (each transition's exactness and each child's rank decrease) — the bridge is the rule, not the instances.
-- Samotij-to-Collatz container bridge — PROPOSED until the fingerprint lemma exists. Crossed (from Sidon): the container-encoding proof plan (greedy max-degree encoding, Lemma 3.1; dyadic iteration, Lemma 3.2; the counting bound as a product of binomials). Still to prove on the far side: the exact fingerprint lemma for live parents (an injective or bounded-fiber encoding of unresolved parents with an explicit container size) — plus the Collatz replacement for the C4-free/uniqueness step (two parents can meet at many affine points; the container bound R = 2n/(σs) depends on that uniqueness). Until the fingerprint lemma is proved, the container idea is a proposed bridge, not a crossed one.
+- Samotij-to-Collatz container bridge — PROPOSED until the fingerprint lemma exists. Crossed (from Sidon): the container-encoding proof plan (greedy max-degree encoding, Lemma 3.1; dyadic iteration, Lemma 3.2; the counting bound as a product of binomials). Still to prove on the far side: the exact fingerprint lemma for live parents (an injective or bounded-fiber encoding of unresolved parents with an explicit container size) — plus the Collatz replacement for the C4-free/uniqueness step (two parents can meet at many affine points; the container bound R = 2n/(σs) depends on that uniqueness). Until the fingerprint lemma is proved, the container idea is a proposed bridge, not a crossed one. Update (2026-12-10): the 10 Container fingerprint tests ran and all FAIL (computational); the trichotomy above is the precise failure point; C4 (shared-blocker) is the untested next step.
 
 ## Per-target prior / posterior (100 targets)
 
@@ -139,7 +139,7 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | Affine graph fibre product | Collatz | Representations and bridge structures | 14 | 13.5 | 0/10 | — | pending |
 | Proof-complexity separation | Collatz | Representations and bridge structures | 14 | 13.5 | 0/10 | — | pending |
 | Conflict hypergraph degree | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
-| Container fingerprint | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | prioritized — fingerprint target |
+| Container fingerprint | Collatz | Counting, regimes and controls | 14 | 13.4 | 10/10 | 0/10 pass (all fail; trichotomy + C4 next step) | done — lemma OPEN |
 | Conditional model calibration | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
 | Compressed atlas suffix | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
 | Outlier-clock tail | Collatz | Counting, regimes and controls | 14 | 13.4 | 0/10 | — | pending |
@@ -1001,13 +1001,13 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | 843 | C6-0407 | Collatz | Conflict hypergraph degree | Null model stress test | 14 | pending | — | — |
 | 844 | C6-0408 | Collatz | Conflict hypergraph degree | Quantile rather than mean | 14 | pending | — | — |
 | 845 | C6-0409 | Collatz | Conflict hypergraph degree | Adversarial matching | 14 | pending | — | — |
-| 846 | C6-0501 | Collatz | Container fingerprint | Held-out octave fit | 14 | prioritized — fingerprint target | — | — |
-| 847 | C6-0503 | Collatz | Container fingerprint | Worst-block sampling | 14 | prioritized — fingerprint target | — | — |
-| 848 | C6-0505 | Collatz | Container fingerprint | Conflict dual | 14 | prioritized — fingerprint target | — | — |
-| 849 | C6-0506 | Collatz | Container fingerprint | Fingerprint encoding | 14 | prioritized — fingerprint target | — | — |
-| 850 | C6-0507 | Collatz | Container fingerprint | Null model stress test | 14 | prioritized — fingerprint target | — | — |
-| 851 | C6-0508 | Collatz | Container fingerprint | Quantile rather than mean | 14 | prioritized — fingerprint target | — | — |
-| 852 | C6-0509 | Collatz | Container fingerprint | Adversarial matching | 14 | prioritized — fingerprint target | — | — |
+| 846 | C6-0501 | Collatz | Container fingerprint | Held-out octave fit | 14 | FAIL | FAIL — 1/4 held-out octaves pass; density falls every octave from 2^25 | C6-0501-0510/C6-0501-0510-REPORT.md |
+| 847 | C6-0503 | Collatz | Container fingerprint | Worst-block sampling | 14 | FAIL | FAIL — worst prog 1+64t 11/17 vs best 24+32t 37/39; worst octave 2^31 density 6/466033 | C6-0501-0510/C6-0501-0510-REPORT.md |
+| 848 | C6-0505 | Collatz | Container fingerprint | Conflict dual | 14 | FAIL | FAIL — degree/codegree certificates; no usable container bound | C6-0501-0510/C6-0501-0510-REPORT.md |
+| 849 | C6-0506 | Collatz | Container fingerprint | Fingerprint encoding | 14 | FAIL | FAIL — greedy fingerprint best bound equals trivial count in every case | C6-0501-0510/C6-0501-0510-REPORT.md |
+| 850 | C6-0507 | Collatz | Container fingerprint | Null model stress test | 14 | FAIL | FAIL — null reproduces the data; missing transfer hypothesis named | C6-0501-0510/C6-0501-0510-REPORT.md |
+| 851 | C6-0508 | Collatz | Container fingerprint | Quantile rather than mean | 14 | FAIL | FAIL — steps-to-1 median 100 (survivors) / 104 (paid); no monotone change-point | C6-0501-0510/C6-0501-0510-REPORT.md |
+| 852 | C6-0509 | Collatz | Container fingerprint | Adversarial matching | 14 | FAIL | FAIL — 47 matched pairs, 0 unmatched; 2 full-feature collisions with opposite outcomes | C6-0501-0510/C6-0501-0510-REPORT.md |
 | 853 | C6-0701 | Collatz | Conditional model calibration | Held-out octave fit | 14 | pending | — | — |
 | 854 | C6-0703 | Collatz | Conditional model calibration | Worst-block sampling | 14 | pending | — | — |
 | 855 | C6-0705 | Collatz | Conditional model calibration | Conflict dual | 14 | pending | — | — |
@@ -1095,9 +1095,9 @@ Prior = heuristic score (estimated leverage) across the target's 10 methods. Pos
 | 937 | C6-0402 | Collatz | Conflict hypergraph degree | Exact inclusion census | 12 | pending | — | — |
 | 938 | C6-0404 | Collatz | Conflict hypergraph degree | Deletion ledger | 12 | pending | — | — |
 | 939 | C6-0410 | Collatz | Conflict hypergraph degree | Set-union replay | 12 | pending | — | — |
-| 940 | C6-0502 | Collatz | Container fingerprint | Exact inclusion census | 12 | prioritized — fingerprint target | — | — |
-| 941 | C6-0504 | Collatz | Container fingerprint | Deletion ledger | 12 | prioritized — fingerprint target | — | — |
-| 942 | C6-0510 | Collatz | Container fingerprint | Set-union replay | 12 | prioritized — fingerprint target | — | — |
+| 940 | C6-0502 | Collatz | Container fingerprint | Exact inclusion census | 12 | FAIL | FAIL — 4 recounts agree: 269 = 222 + 47 | C6-0501-0510/C6-0501-0510-REPORT.md |
+| 941 | C6-0504 | Collatz | Container fingerprint | Deletion ledger | 12 | FAIL | FAIL — 47/47 paid charged exactly once, by prog and by octave | C6-0501-0510/C6-0501-0510-REPORT.md |
+| 942 | C6-0510 | Collatz | Container fingerprint | Set-union replay | 12 | FAIL | FAIL — 6 counts all 269; aliasing 0 (12 prog classes CRT-disjoint) | C6-0501-0510/C6-0501-0510-REPORT.md |
 | 943 | C6-0702 | Collatz | Conditional model calibration | Exact inclusion census | 12 | pending | — | — |
 | 944 | C6-0704 | Collatz | Conditional model calibration | Deletion ledger | 12 | pending | — | — |
 | 945 | C6-0710 | Collatz | Conditional model calibration | Set-union replay | 12 | pending | — | — |
