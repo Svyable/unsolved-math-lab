@@ -58,3 +58,20 @@ There is a stronger written diagnostic (not Lean-certified): uniformly for integ
 ## Replay
 
 Run python3 research/fang-ownership-stress/replay.py. This checks the exact finite law at m=2 and the caps by exact rational arithmetic for m=2,3,4,8,16; both explicit m=3 witnesses; true-vs-signed weighted slack. Random draws are not needed for the regression. No inference from finite enumeration to an asymptotic Sidon bound.
+
+
+## 6. Lean closure of the finite interfaces; spaced-moment refinement
+
+The earlier standalone FangOwnership.lean module at 3fea433715c79542ddab9073cfe90195bd1be2e6 passed the pinned Lean kernel and all eighteen named axiom checks in GitHub Actions run 48703108214 (https://github.com/Svyable/unsolved-math-lab/actions/runs/48703108214). This certifies the finite witness, block-law enumeration and weighted algebra, not the asymptotic arguments in sections 3–4.
+
+New module FangMomentLadder.lean imports that exact finite multiplicity definition. It strengthens the cutoff bound of PR #68 (COVER-ZERO-ALL-MODULUS-GATE.md, f6176bbe76fb07be7f52cfa14a4c9f216e18087d). Let h_1<...<h_m be positive indices of genuinely missing multiples q*h_i, with q>0. Let R_B count actual global missing positive distances <= B. At most R_B of the indices can have q*h_i <= B. All remaining actual distances start at B+1 or above and are separated by at least q. Thus, putting s=max(0,m-R_B),
+
+    q^2 sum_i h_i^2 >= L(q,B+1,s) := sum_{j=0}^{s-1} (B+1+q*j)^2.
+
+This bound is valid for arbitrary mark lists, not just Sidon sets. The numerator of Fang's normalized moment is q^3 sum_i h_i^2, hence is at least q times L. The rounded first multiple could sharpen the base further; B+1 suffices here. The full ladder dominates the former constant-cost lower bound s*(B+1)^2, strictly when q>0 and s>=2.
+
+Inverse: if q^2 sum_i h_i^2 < L(q,B+1,max(0,m-r)), then R_B>=r+1. For any nonnegative integer weights W on 1..H with B<=H and W(d)>=c throughout 1..B, the genuine globally missing sum is at least (r+1)*c. In particular the unnormalized triangular missing sum is at least (r+1)*(H-B). Dividing by H^2 yields the boxcar autocorrelation defect. This is an exact, all-modulus, finite implication with no strict/global substitution or endpoint profile assumptions.
+
+Proof obligations and boundaries: sixteen new Lean axiom reports, integrated with the eighteen existing reports in pinned v4.35.0-rc2 CI. The new module is a proof candidate until its exact head passes; no local Lean toolchain. The independent Python replay (moment_ladder_replay.py) actually ran: 70,400 bounds, 32,330 strict improvements over constant charging, 45,904 inverse weighted-gap instances, all assertions passed. The replay exhausts all subsets of [1,8], q=1..5, first 1..5 missing multiples and B=0..10, not an asymptotic proof.
+
+Remaining gate: force a small moment in the genuine saturation profile class. For fixed q, m=Theta(N^(1/2)), B=Theta(N^(3/4)), the relative spacing gain over the old cutoff bound is only O(q*m/B)=O(N^(-1/4)); the strengthened finite ladder by itself does not change the leading asymptotic coefficient. Growing moduli could matter, but existence of a sufficiently small moment at such a modulus is unproved. This does not supply a uniform D-gap, nor certify inverse completeness, nor establish a positive epsilon improvement to 2sqrt(2)/3. Do not promote it as any of these.
