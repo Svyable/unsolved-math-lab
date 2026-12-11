@@ -19,3 +19,6 @@ This is the quantitative bridge from the forbidden-configuration work to the col
 
 ## Reproduce
 The dedicated workflow sidon-owner-budget.yml builds both imported modules with Lean 4.33.1, then checks OwnerBudget.lean and audits the 14 named theorems. Initial build 48704325535 failed on Nat.le.trans field syntax and implicitly used hypothesis lints. Repaired source 2de5b2676a38035076d5d1d0665e56f769ed6964, audit workflow 3c8796507dd4d825602a33a62d17c91ded543129, run 48704487424. The separate collision-lift build 48703137163 passed all twelve audits. No changes to Collatz.
+
+## Final certification
+Source commit c202c813edb0aef61ba52432d49b7301569efae8: removed two redundant simp arguments reported by run 48704487424 (all fourteen declarations had already emitted clean axiom reports, but the warning-as-error build failed). Dedicated run https://github.com/Svyable/unsolved-math-lab/actions/runs/48704605534, job 149712482317: compiled both imports and OwnerBudget.lean successfully; all fourteen named declarations audited. multiplicity_zero uses propext only; all other thirteen use propext and Quot.sound only. No sorryAx or nonstandard axioms. Repository CI run 48704605745 also passed. The finite bridge is certified; the asymptotic obstruction is still open.
