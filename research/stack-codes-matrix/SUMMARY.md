@@ -42,4 +42,4 @@ No MSC/arXiv/Erdős/Palomar/fc fields in Tao template; codes only recoverable vi
 
 ## Daily diff
 
-`REFRESH=1 python3 build_matrix.py && python3 daily_diff.py YYYY-MM-DD` — Palomar feed locks, Tao match flag, unmatched titles. Automation target: cron diff Palomar feed + Tao Recent progress + fc formal_proof links; human edits verdict/next-flip only.
+Hardened in `daily_diff.py` + `README.md`: Palomar feed + Tao Recent progress + fc formal_proof (local sparse checkout, no clone/API in script) diffed vs `matrix.csv`/state — new/matched/unmatched locks, prize changes, code stacks, Markdown+JSON. Offline tests in `tests/`; GitHub Actions workflow is manual `workflow_dispatch` only (no schedule without Sven approval). Human edits verdict/next-flip only.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>Palomar registered results</title>
+<item><title>Erdos Problem #30 Sidon bound lock</title>
+<link>https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000099&amp;version=1</link>
+<pubDate>Fri, 11 Dec 2026 10:00:00 +0000</pubDate><description>new</description></item>
+<item><title>Already in matrix lock</title>
+<link>https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000062&amp;version=1</link>
+<pubDate>Fri, 11 Dec 2026 09:00:00 +0000</pubDate><description>known</description></item>
+<item><title>Unrelated theorem lock</title>
+<link>https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-11-000100&amp;version=2</link>
+<pubDate>Fri, 11 Dec 2026 11:00:00 +0000</pubDate><description>other</description></item>
+<item><title>Yesterday lock</title>
+<link>https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-10-000001&amp;version=1</link>
+<pubDate>Thu, 10 Dec 2026 11:00:00 +0000</pubDate><description>old</description></item>
+</channel></rss>

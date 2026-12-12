@@ -1,0 +1,4 @@
+prize_erdos,constant,title,erdos,fc_formal_proof_count,palomar_exact,palomar_via_erdos,match_type,codes_msc_arxiv
+$1000,C5a,A Sidon set constant,30,1,PALOMAR-2026-12-05-000029,,exact-id,11B34;11B83;math.NT
+,C1b,Minimum overlap,36,1,,PALOMAR-2026-12-11-000062,erdos-number,11B30;42A05
+$10000,C4c,Behrend,142,0,,,erdos-only,
