@@ -41,7 +41,7 @@ python3 -O research/erdos-650-half-cut/check.py
 lean -DwarningAsError=true research/erdos-650-half-cut/HalfCut.lean
 ```
 
-Set `LEAN_PATH` to the pinned libraries as in [the workflow](../../.github/workflows/erdos-650-half-cut.yml). It checks the head SHA, compiles in two fresh processes and inspects eleven axiom lists including `Erdos650HalfCut.fScale_three_of_le_twelve`. The independent integer replay exercises strict endpoints, both kinds of maximum stride, equality at the midpoint, deletion of distinct differences, and the relaxed obstruction at thirteen. Computation is not a premise of the theorem.
+Set `LEAN_PATH` to the pinned libraries as in [the workflow](../../.github/workflows/erdos-650-half-cut.yml). It checks the head SHA, compiles in two fresh processes and inspects eleven HalfCut axiom reports and four SharpFour reports, including `Erdos650HalfCut.fScale_three_of_le_twelve`. The independent integer replay exercises strict endpoints, both kinds of maximum stride, equality at the midpoint, deletion of distinct differences, and the relaxed obstruction at thirteen. Computation is not a premise of the theorem.
 
 
 ## Thirteen-point cuts from sparse midpoint collisions
@@ -75,3 +75,29 @@ Parent provenance: the through-twelve source is commit
 This extension requires its own exact-head workflow; the parent's receipt is
 not inherited. Initial commit status: written proof and independent JavaScript
 51→41 profile replay checked; new Lean elaboration pending its own workflow.
+
+## Sharp bound on a four-by-four midpoint grid
+
+The separate SharpFour.lean module proves the exact finite target:
+four points on each outer side and at most four midpoint marks support
+at most ten midpoint triples with pairwise distinct gaps. Ten is attained.
+Its actual-fiber estimate bounds ordered difference collisions by eighteen
+whenever the sixteen-cell grid has at least eleven occupied difference
+fibers. Eleven selected triples would force twenty midpoint collisions,
+and the same opposite-corner injection gives a contradiction.
+
+See [SHARP_FOUR.md](SHARP_FOUR.md) for the complete statement, backward
+proof, exact ten-row witness, twelve-row hypothesis-deletion control,
+prior-art fingerprint and remaining Hall wall.
+
+Applying this cap removes three more scalar profiles from the specified
+41-row relaxation, leaving 38. The c=10 no-loss profile remains, with a
+sharp geometric witness; actual multiple-hit and divisor closure are
+still missing. This does not extend fScale_three_of_le_twelve to thirteen.
+
+Current validation: both independent Python replays passed with
+optimization enabled, including the exact 51→41→38 ledger and all sixteen
+possible occupancy histograms in the critical sixteen-cell case.
+The new SharpFour source awaits its own exact-head Lean/axiom receipt;
+the parent status is not inherited. The workflow runs both modules twice
+and requires fifteen exact named audits with only standard axioms.

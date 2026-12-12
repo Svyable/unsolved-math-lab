@@ -122,3 +122,12 @@ marks = {(u+z)//2 for u,z in pairs}
 check(len(marks)==7 and all((u+z)%2==0 for u,z in pairs),"integer midpoint falsifier")
 check(2*len(pairs)>2*len(marks),"low-density gap deletion")
 print("LOW-DENSITY",len(old13),"to",len(new13),"profiles; exact ten removed")
+
+sharp13 = [row for row in new13 if not (
+    row[2] == row[4] == 4 and row[3]-(row[0]-row[1]) <= 4 and row[7] > 10)]
+sharp_removed = set(new13)-set(sharp13)
+check(sharp_removed == {(13,13,4,4,4,i,4-i,11) for i in (1,2,3)},
+      "exact sharp four-by-four exclusions")
+check(len(sharp13)==38, "sharp thirteen profile ledger")
+check((13,13,4,4,4,2,2,10) in sharp13, "sharp cap must preserve ten-row wall")
+print("SHARP-FOUR",len(new13),"to",len(sharp13),"profiles; exact three removed")
