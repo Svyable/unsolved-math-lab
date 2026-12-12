@@ -1,0 +1,23 @@
+import re
+import subprocess
+from pathlib import Path
+
+for path in sorted(Path(".").glob("*.lean")):
+    src = path.read_text()
+    if re.search(r"\b(sorry|admit|axiom|native_decide|unsafe)\b",src):
+        raise ValueError("non-kernel marker")
+    result = subprocess.run(["lean","-DwarningAsError=true",str(path)],text=True,
+                            stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    print(result.stdout,flush=True)
+    result.check_returncode()
+    names = set(re.findall(r"^#print axioms (\w+)",src,re.M))
+    found = set()
+    for name,dep in re.findall(r"'[\w.]*\.(\w+)' (depends on axioms: \[[^\]]*\]|does not depend on any axioms)",result.stdout):
+        found.add(name)
+        if dep.startswith("depends"):
+            bad = set(dep.split("[")[1][:-1].split(", ")) - {"propext","Classical.choice","Quot.sound"}
+            if bad:
+                raise ValueError(bad)
+    if not names or found != names:
+        raise ValueError((names,found))
+    print("audited",path,sorted(found))

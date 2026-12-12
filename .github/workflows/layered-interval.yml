@@ -1,0 +1,36 @@
+name: Layered interval witness
+on:
+  push:
+    branches: ['research/650-layer-realization']
+    paths:
+      - 'research/650-layer-realization/**'
+      - '.github/workflows/layered-interval.yml'
+  pull_request:
+    paths:
+      - 'research/650-layer-realization/**'
+      - '.github/workflows/layered-interval.yml'
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Replay the two finite windows
+        run: |
+          cd research/650-layer-realization
+          python3 check.py
+          python3 -O check.py
+      - name: Install Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check proof and audit declarations
+        run: |
+          cd research/650-layer-realization
+          lean --version
+          python3 audit.py
