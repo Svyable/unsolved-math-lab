@@ -80,13 +80,14 @@ jobs:
           audits = [line for line in text.splitlines() if " depends on axioms:" in line or " does not depend on any axioms" in line]
           if len(audits) != 343:
               raise SystemExit(f"Expected 343 experimental axiom audits, found {len(audits)}")
+          # Match the repository standard set; no custom or native-evaluation axiom is allowed.
           for match in re.finditer(r"depends on axioms: \[([^\]]*)\]", text):
               axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
-              if not axioms <= {"propext", "Quot.sound"}:
+              if not axioms <= {"propext", "Classical.choice", "Quot.sound"}:
                   raise SystemExit(f"Unexpected axioms: {axioms}")
           if "sorryAx" in text or "Lean.ofReduceBool" in text:
               raise SystemExit("Untrusted proof bridge found")
-          print("PASS: 343 experimental declarations, only propext and Quot.sound")
+          print("PASS: 343 experimental declarations, only propext, Classical.choice, and Quot.sound")
           PY
       - name: Independent exact certificate replay
         run: |

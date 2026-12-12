@@ -72,9 +72,50 @@ theorem prod_selectedList (is : List Nat) (q : Nat → Nat) (x : Nat → Bool) :
 theorem prod_forcedPrimes : prod forcedPrimes = forcedProduct :=
   (prod_eq_foldr forcedPrimes).trans forced_product_checked.symm
 
-/-- This Boolean gate avoids a large finite-Prop decidability construction. -/
+/-- Greedy subsequence recognition; each recursive call removes a large-list entry. -/
+def forcedSubsetScan : List Nat → List Nat → Bool
+  | [], _ => true
+  | _ :: _, [] => false
+  | a :: as, b :: bs =>
+      if a = b then forcedSubsetScan as bs else forcedSubsetScan (a :: as) bs
+
+/-- Successful scanning implies membership inclusion, without any ordering hypothesis. -/
+theorem forcedSubsetScan_sound (large : List Nat) :
+    ∀ small : List Nat, forcedSubsetScan small large = true →
+      ∀ p ∈ small, p ∈ large := by
+  induction large with
+  | nil =>
+    intro small h
+    cases small with
+    | nil =>
+      intro p hp
+      cases hp
+    | cons a as =>
+      change false = true at h
+      cases h
+  | cons b bs ih =>
+    intro small h
+    cases small with
+    | nil =>
+      intro p hp
+      cases hp
+    | cons a as =>
+      by_cases hab : a = b
+      · have ht : forcedSubsetScan as bs = true := by
+          simpa only [forcedSubsetScan, ite_eq_left hab] using h
+        intro p hp
+        rcases List.mem_cons.mp hp with hpa | hpas
+        · exact List.mem_cons.mpr (Or.inl (hpa.trans hab))
+        · exact List.mem_cons.mpr (Or.inr (ih as ht p hpas))
+      · have ht : forcedSubsetScan (a :: as) bs = true := by
+          simpa only [forcedSubsetScan, ite_eq_right hab] using h
+        intro p hp
+        exact List.mem_cons.mpr (Or.inr (ih (a :: as) ht p hp))
+
+/-- Two linear Boolean passes: the minimum modulus and subsequence inclusion. -/
 def forcedSupportGate : Bool :=
-  certificatePrimes.all (fun p => decide (4 ≤ p) && forcedPrimes.contains p)
+  certificatePrimes.all (fun p => decide (4 ≤ p)) &&
+    forcedSubsetScan certificatePrimes forcedPrimes
 
 theorem forced_support_gate_checked : forcedSupportGate = true := by
   decide +kernel
@@ -82,11 +123,13 @@ theorem forced_support_gate_checked : forcedSupportGate = true := by
 theorem certificate_prime_forced (p : Nat) (hp : p ∈ certificatePrimes) :
     4 ≤ p ∧ p ∈ forcedPrimes := by
   have hgate :
-      certificatePrimes.all (fun p => decide (4 ≤ p) && forcedPrimes.contains p) = true :=
+      (certificatePrimes.all (fun p => decide (4 ≤ p)) &&
+        forcedSubsetScan certificatePrimes forcedPrimes) = true :=
     forced_support_gate_checked
-  have hpcheck := List.all_eq_true.mp hgate p hp
-  have hparts := Bool.and_eq_true_iff.mp hpcheck
-  exact ⟨of_decide_eq_true hparts.1, List.contains_iff_mem.mp hparts.2⟩
+  have hparts := Bool.and_eq_true_iff.mp hgate
+  have hmin := List.all_eq_true.mp hparts.1 p hp
+  exact ⟨of_decide_eq_true hmin,
+    forcedSubsetScan_sound forcedPrimes certificatePrimes hparts.2 p hp⟩
 
 /-- Every optional subset in the fixed support window fails the numerator
 identity for every multiplier. No reciprocal-sum localization is assumed. -/
