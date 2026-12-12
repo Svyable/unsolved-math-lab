@@ -140,6 +140,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     refine Finset.card_le_card_of_injOn Subtype.val (fun a _ => a.property) ?_
     exact Subtype.val_injective.injOn
   by_contra! hbad
+  change G.card < s.card at hbad
   obtain ⟨hs10, hm5, hl2, hr2⟩ :=
     Erdos650Ten.unique_deficiency s.card M.card L.card R.card
       (hcard.trans hA) (by omega) (by simpa [Nat.mul_comm] using h₁) (by omega)
@@ -156,7 +157,6 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
         Finset.mem_filter.mpr ⟨memG hsa (by omega) (by omega)
           (dvd_add hd (dvd_refl _)), hr, by omega⟩⟩
     · rw [Finset.card_product, Finset.card_image_of_injective _ (pairinj _), hl2, hm5, hs10]
-      decide
   have sat (u v : ℕ) (hu : u ∈ L) (hv : v ∈ M) :
       ∃ a ∈ s, a.val = v-u ∧ a.val ∣ u ∧ a.val ∣ v := by
     have hp : (u,v) ∈ s.image (pair (k+N)) := by
