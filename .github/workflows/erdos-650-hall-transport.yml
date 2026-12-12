@@ -1,0 +1,58 @@
+name: Erdos 650 exact Hall transport
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-ten/**'
+      - '.github/workflows/erdos-650-hall-transport.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Tactic.lean Mathlib/Data/Finset/Sort.lean Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean
+      - name: Exact-head theorem audit
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          mkdir "$RUNNER_TEMP/650"
+          cd "$RUNNER_TEMP/650"
+          cp "$GITHUB_WORKSPACE/research/erdos-650-ten/"{TenCore.lean,HallTransport.lean,check.py} .
+          export LEAN_PATH="$PWD:$(printf '%s:' "$RUNNER_TEMP/mathlib"/.lake/build/lib/lean "$RUNNER_TEMP/mathlib"/.lake/packages/*/.lake/build/lib/lean)"
+          if grep -En '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(axiom|constant)[[:space:]]' TenCore.lean HallTransport.lean; then exit 1; fi
+          lean -DwarningAsError=true -o TenCore.olean TenCore.lean | tee core.log
+          lean -DwarningAsError=true HallTransport.lean | tee transport.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          names = {"mem_neighbors", "previous_bounds", "hall_ten", "matching_ten", "fScale_three_small", "fScale_three_ten"}
+          for path in ("core.log", "transport.log"):
+              s = Path(path).read_text()
+              rows = re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$", s, re.M)
+              if not rows: raise SystemExit("no audit rows")
+              for name, axs in rows:
+                  if not {a.strip() for a in axs.split(",") if a.strip()} <= allowed:
+                      raise SystemExit("unexpected axiom: " + name)
+              if path == "transport.log" and (len(rows) != len(names) or {name.rsplit(".",1)[1] for name,_ in rows} != names):
+                  raise SystemExit("missing named transport audit")
+          PY
+          python3 check.py
+          python3 -O check.py
