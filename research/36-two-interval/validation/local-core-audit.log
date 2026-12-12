@@ -1,0 +1,13 @@
+Local compiler observation, 2026-12-12
+Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+Source Git blob: a2b6aff64af84e0c33def5f44d7265f58ba5745a
+Command: lean -DwarningAsError=true -o Overlap36.olean Overlap36.lean
+Result: exit 0
+Scope: this source module only; no downstream bridge status is inherited.
+
+'Erdos36.TwoIntervals.six_witness_lower' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.six_witness_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos36.TwoIntervals.six_witness_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos36.TwoIntervals.construction_upper' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.centered_upper' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.optimal_construction' depends on axioms: [propext, Quot.sound]

@@ -26,7 +26,7 @@ def formulaCount (a b x y z t : Int) : Nat :=
   (aPoints a b x y).countP (bInside a b x y z t)
 
 theorem aPoints_nodup (a b x y : Int)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hy : 0 ≤ y) :
+    (ha : 0 ≤ a) (_hb : 0 ≤ b) (hy : 0 ≤ y) :
     (aPoints a b x y).Nodup := by
   unfold aPoints
   apply List.nodup_append.mpr
@@ -37,7 +37,7 @@ theorem aPoints_nodup (a b x y : Int)
   omega
 
 theorem bPoints_nodup (a b x y z : Int)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hx : 0 ≤ x) (hy : 0 ≤ y) (_hz : 0 ≤ z) :
     (bPoints a b x y z).Nodup := by
   unfold bPoints
   apply List.nodup_append.mpr
