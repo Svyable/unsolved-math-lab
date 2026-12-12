@@ -28,12 +28,32 @@ The order hypothesis n<m is weaker than the target's disjointness
 m>=n+7. The correction inequality is an additional explicit hypothesis.
 This is not unconditional exclusion of every ordered pair.
 
+## Finite certificate connected to the actual block LCM
+
+- `seven_correction_table` verifies the recursive correction at all 60 residues.
+- `seven_correction_lookup` extends the table to every natural input using the
+  proved period; no unproved surrogate correction is used.
+- `seven_finite_ratio_cover`, `seven_finite_ratio_realized`, and
+  `seven_ratio_distinct` prove that the increasing ratios are exactly the
+  22 listed values. Realizing a correction ratio is not realizing an LCM collision.
+- `seven_ratio_pair_valid` proves positivity, increasing order, coprimality,
+  and `a*b | 60` for every listed pair.
+- `seven_collision_ratio` and `seven_disjoint_collision_ratio` prove
+  `a*P_7(m)=b*P_7(n)` for a listed pair from an actual collision.
+- The 1,995 cuts, 1,605 survivors, overlapping equality and false shorter
+  periods are kernel theorems. Finite checking uses `decide`, not a native oracle.
+
+These are formalizations of the classical reduction, with its existing
+mathematical priority preserved. The contribution is the checked connection
+from the concrete LCM to the exact finite spectrum.
+
 ## Exact remaining wall
 
 The 60-by-60 residue table has 1,995 nonincreasing-defect pairs,
 which the formal cut excludes, and 1,605 increasing-defect pairs.
-These counts and the following 22 primitive ratios are independently
-replayed in Python; the finite counts themselves are not Lean declarations:
+The table, both counts, and the following 22 primitive ratios are now
+kernel checked in `SevenResidueCertificate.lean`, in addition to the
+independent integer replay:
 
 6/5, 5/4, 4/3, 3/2, 5/3, 2, 12/5, 5/2, 3, 10/3, 15/4, 4,
 5, 6, 20/3, 15/2, 10, 12, 15, 20, 30, 60.
@@ -51,8 +71,8 @@ treated as equal-length collisions.
 
 ## Verification
 
-The dedicated workflow checks out the exact PR head, compiles both core
-modules with Lean 4.36.0 and warnings fatal, requires all seven named
+The dedicated workflow checks out the exact PR head, compiles all three core
+modules with Lean 4.36.0 and warnings fatal, requires all 19 named
 axiom audits to lie in {propext, Classical.choice, Quot.sound}, and runs
 the independent integer replay in ordinary and optimized Python modes.
 
@@ -68,7 +88,8 @@ Reproduction with Lean 4.36.0 on PATH:
 mkdir -p .build/research/erdos-677
 export LEAN_PATH="$PWD/.build"
 lean -DwarningAsError=true -o .build/research/erdos-677/BlockLcm.olean research/erdos-677/BlockLcm.lean
-lean -DwarningAsError=true research/erdos-677/SevenDefect.lean > seven-defect-audit.txt
+lean -DwarningAsError=true -o .build/research/erdos-677/SevenDefect.olean research/erdos-677/SevenDefect.lean > seven-defect-audit.txt
+lean -DwarningAsError=true -o .build/research/erdos-677/SevenResidueCertificate.olean research/erdos-677/SevenResidueCertificate.lean >> seven-defect-audit.txt
 python3 research/erdos-677/audit_seven_defect.py seven-defect-audit.txt
 python3 research/erdos-677/check_seven_defect.py
 python3 -O research/erdos-677/check_seven_defect.py

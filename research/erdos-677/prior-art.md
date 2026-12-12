@@ -126,12 +126,15 @@ The published cutoff is that the $k=5$ (genus-2) / $k=6$ (elliptic) curve
 methods stop at $k=7$ (aiXiv packet above) — do not present "methods stop at 7"
 or the 22-ratio list as original.
 
-**14/5 threshold: NOT verified live.** No source found in this search
-(web/GitHub/Bloom/FC/Danesh–Bianchetti full text) stating a $14/5$ threshold
-for #677. The published thresholds are $m>5k$, $n\ge k$, $m<5n$, $d<2(n+k)$,
-Nagura's $6/5$ prime interval, and $d\ge k^{3/2-o(1)}$. If $14/5$ is an internal
-attack parameter (e.g. a ratio/location cutoff from another piece), it must be
-derived and labelled as such before use; do not cite it as prior art.
+**14/5 threshold: source corrected 2026-12-12.** Julsgaard's
+[aiXiv paper](https://aixiv.online/pdf/2612.03214), Corollary 10.5, explicitly
+gives this threshold: an effective irrationality exponent below 14/5 for
+`(b/a)^(2/7)` would bound collisions for that ratio. Theorem 10.6 states a
+rational-function barrier. This corrects the earlier unsuccessful source
+search. These remain external written claims here: the required effective
+measure has not been supplied or formalized, and a bound would still require
+a certified finite exclusion. The paper's length-seven claim does not close
+any unbounded tail in this Lean branch.
 
 ## 5. What is NOT original (do not re-claim)
 

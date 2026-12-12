@@ -11,6 +11,18 @@ expected = {
     "Erdos677.correction_seven_mod",
     "Erdos677.seven_residue_cut",
     "Erdos677.seven_aligned_cut",
+    "Erdos677.seven_correction_table",
+    "Erdos677.seven_correction_lookup",
+    "Erdos677.seven_ratio_pair_valid",
+    "Erdos677.seven_ratio_distinct",
+    "Erdos677.seven_finite_ratio_cover",
+    "Erdos677.seven_finite_ratio_realized",
+    "Erdos677.seven_residue_cut_count",
+    "Erdos677.seven_residue_survivor_count",
+    "Erdos677.seven_collision_ratio",
+    "Erdos677.seven_disjoint_collision_ratio",
+    "Erdos677.seven_overlap_falsifier",
+    "Erdos677.seven_short_period_falsifier",
 }
 text = Path(sys.argv[1]).read_text()
 allowed = {"propext", "Classical.choice", "Quot.sound"}
@@ -26,7 +38,7 @@ for name in re.findall(r"'([^']+)' does not depend on any axioms", text):
         seen.add(name)
 if seen != expected:
     raise SystemExit(f"Missing named audits: {sorted(expected - seen)}")
-for name in ["BlockLcm.lean", "SevenDefect.lean"]:
+for name in ["BlockLcm.lean", "SevenDefect.lean", "SevenResidueCertificate.lean"]:
     source = (Path("research/erdos-677") / name).read_text()
     if re.search(r"\b(sorry|admit|native_decide)\b|^\s*axiom\b", source, re.M):
         raise SystemExit(f"Unaccepted proof token in {name}")
