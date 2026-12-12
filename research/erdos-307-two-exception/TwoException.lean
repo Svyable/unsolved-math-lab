@@ -70,7 +70,7 @@ theorem slot_loss (s : RankedSlot) (hm : s.p ∈ primePrefix)
           (Nat.le_max_left _ _)
       · exact (rounded_antitone (by decide : 0 < escapeCutoff) hesc).trans
           (Nat.le_max_right _ _)
-    simp only [observed, base, penalty, hb, if_true]
+    simp only [observed, base, penalty, hb, ite_true]
     omega
 
 def observedTotal (xs : List RankedSlot) : Nat := (xs.map observed).sum
@@ -87,7 +87,7 @@ theorem loss_budget (xs : List RankedSlot)
     have ht := ih (fun t ht => h t (by simp [ht]))
     cases hb : s.exceptional <;>
       simp [penalty, hb] at hs <;>
-      simp [observedTotal, baseTotal, exceptionCount, hb, Nat.mul_add, Nat.mul_succ] <;>
+      simp [observedTotal, baseTotal, exceptionCount, hb, Nat.mul_succ] <;>
       unfold observedTotal baseTotal exceptionCount at ht <;> omega
 
 /-- The exact numerical consequence for the next support size.
@@ -104,7 +104,8 @@ theorem two_exceptions_of_budget (xs : List RankedSlot)
   have hb := loss_budget xs (fun s hs => slot_loss s (hmem s hs) (hslots s hs))
   have hbase : baseTotal xs = totalBase primePrefix := by
     have h := congrArg (fun ps : List Nat => (ps.map rounded).sum) halign
-    simpa [baseTotal, totalBase, base, List.map_map, Function.comp_def] using h
+    change (xs.map (fun s => rounded s.p)).sum = (primePrefix.map rounded).sum
+    simpa only [List.map_map, Function.comp_def] using h
   rw [hbase, base_checked] at hb
   unfold targetFloor at hmass
   unfold minimumLoss at hb
@@ -125,8 +126,7 @@ def FactorEquation (A B c x y : Int) : Prop :=
 
 theorem expansion (A B x y : Int) :
     (A*x-B)*(A*y-B) = A*(A*x*y)-A*(B*(x+y))+B*B := by
-  simp only [Int.sub_mul, Int.mul_sub, Int.mul_add,
-    Int.mul_assoc, Int.mul_comm, Int.mul_left_comm]
+  simp only [Int.mul_sub, Int.mul_add, Int.mul_comm, Int.mul_left_comm]
   omega
 
 /-- The two-variable residual is a one-divisor search; no prime
@@ -153,8 +153,10 @@ theorem first_factor_pos {A B c x y : Int} (h : TailEquation A B c x y)
     rw [Int.sub_mul, h, Int.mul_add]
     omega
   have hpos := Int.mul_pos hB hx
-  by_contra! hn
-  have hle := Int.mul_le_mul_of_nonneg_right hn (Int.le_of_lt hy)
+  apply Classical.byContradiction
+  intro hn
+  have hnon : A*x-B ≤ 0 := by omega
+  have hle := Int.mul_le_mul_of_nonneg_right hnon (Int.le_of_lt hy)
   rw [Int.zero_mul] at hle
   omega
 
@@ -175,14 +177,20 @@ theorem factor_search_bound {A B c x y : Int}
   exact Int.mul_le_mul_of_nonneg_left huv (Int.le_of_lt hp)
 
 -- Exact positive two-tail control, including the nonzero defect.
-example : TailEquation 1 2 4 3 10 ∧ FactorEquation 1 2 4 3 10 := by decide
+example : TailEquation 1 2 4 3 10 ∧ FactorEquation 1 2 4 3 10 := by
+  unfold TailEquation FactorEquation
+  decide
 
 -- Falsifier: A=0 makes the factor equation vacuous, so cancellation is essential.
-example : FactorEquation 0 1 4 2 3 ∧ ¬ TailEquation 0 1 4 2 3 := by decide
+example : FactorEquation 0 1 4 2 3 ∧ ¬ TailEquation 0 1 4 2 3 := by
+  unfold TailEquation FactorEquation
+  decide
 
 -- Boundary: the two exceptional coordinates need not be distinct for the
 -- abstract algebra. Coprimality and distinctness are external filters.
-example : TailEquation 2 1 4 2 2 := by decide
+example : TailEquation 2 1 4 2 2 := by
+  unfold TailEquation
+  decide
 
 #print axioms prefix_size
 #print axioms base_checked
