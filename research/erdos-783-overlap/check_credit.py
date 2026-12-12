@@ -42,6 +42,25 @@ def main():
     require(S==9 and c[2,3]==F(14,3) and c[2,5]==F(8,3) and c[3,5]==F(5,3),'exact triple fixture')
     no,_,_,_=replay(8,(1,2,3))
     require(not no,'local premise is not automatic')
+    allocation={2:{(1,2):1},4:{(1,2):1},8:{(1,2):1},
+                3:{(1,3):1},6:{(1,3):1,(2,3):1}}
+    for m,flows in allocation.items():
+        require(all(v>=0 and m%a==m%b==0 for (a,b),v in flows.items()),'allocation support')
+        require(sum(flows.values())<=sum(m%a==0 for a in (1,2,3))-1,'allocation capacity')
+    for a,b in combinations((1,2,3),2):
+        require(sum(f.get((a,b),0) for f in allocation.values())>=F(9,2*a*b),'allocation demand')
+    for N in range(1,41):
+        A=(2,3,5)
+        r=[sum(m%a==0 for a in A) for m in range(1,N+1)]
+        P=[p for p in combinations(A,2) if p[0]*p[1]<=N]
+        local,_,_,_=replay(N,A)
+        if local:
+            for k in range(len(P)+1):
+                for T in combinations(P,k):
+                    demand=sum((F(N+1,2*a*b) for a,b in T),F())
+                    capacity=sum(max(r[m-1]-1,0) for m in range(1,N+1)
+                        if any(m%a==m%b==0 for a,b in T))
+                    require(demand<=capacity,'complete occurrence cut')
     require(replay(11,(2,3))[0] and F(12,6)==2*replay(11,(2,3))[3][2,3],'sharp floor endpoint')
     print('PASS',count,'finite families;',local,'local certificates;',triples,'with triple overlaps')
     print('PASS 30,{2,3,5}: small reciprocal mass 31/30, triple at 30; exact credit and repair')

@@ -32,3 +32,11 @@ status transfers. Global historical novelty is unestablished. Next target:
 characterize all local failures, or replace pairwise feasibility by sparse
 redistribution of credit while preserving the same actual multiplicities.
 No merge or registry submission.
+
+## Second attack: sparse credit redistribution
+
+Inspired by the complete-neighborhood weighted-cut mechanism in Svyable/erdos-460 #205 (d0bc5b4e90a9015f3cab45eeda336490a7eaa192). Instead of uniform shares, define nonnegative flow from each actual integer m to its eligible unordered divisor pairs. Capacity is exactly (r_A(m)-1)_+; pair demand is (N+1)/(2ab) for a conflict pair, zero otherwise. Support and capacity are explicit. Any such flow proves the sharp repair inequality. Uniform local credit implies feasibility, but the converse can fail. At N=8, A={1,2,3}, uniform credit for {2,3} is 2/3<3/4. Allocate one unit to {1,2} at each of 2,4,8; one unit to {1,3} at 3 and 6; one unit to {2,3} at 6. Every actual capacity and pair demand passes. This unit-denominator control concerns the formal variant, not the original problem's a≥2 convention.
+
+Every pair-subfamily weighted cut is necessary, with its complete occurrence neighborhood. The converse is the classical finite max-flow/min-cut principle; rational scaling plus the cross-toolchain #205 Hall adapter remains unformalized here. The new source proves necessity and the repair consequence, not the cut sufficiency. No proof status transfers from #205. This points to an exact finite search for obstructions to repair, rather than a universal reciprocal budget.
+
+Independent exact BigInt rational replay of the threshold recursion and credit identities: 10,240 families (all subsets of {1,...,9} of size at most four, 1≤N≤40), 8,497 local certificates, including 1,934 with triple overlaps. Exhaustive subset optimum matched the recursive choice in every case. The uniform counterexample and N=30 strict extension were also checked separately. Lean kernel and Python workflow status remain pending.

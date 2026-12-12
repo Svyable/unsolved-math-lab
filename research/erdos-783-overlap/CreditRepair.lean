@@ -36,7 +36,7 @@ private theorem choose_two_twice (r : ℕ) :
     cases r with
     | zero => decide
     | succ r =>
-      simp only [Nat.succ_sub_one] at ih
+      simp only [Nat.succ_sub_one, Nat.succ_eq_add_one] at ih ⊢
       nlinarith only [ih]
 
 theorem pointwise_credit (r : ℕ) :
