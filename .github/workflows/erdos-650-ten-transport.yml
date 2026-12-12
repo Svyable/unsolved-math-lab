@@ -3,10 +3,12 @@ on:
   pull_request:
     paths:
       - 'research/erdos-650-ten/TenTransport.lean'
+      - 'research/erdos-650-ten/check_ten_transport.py'
       - '.github/workflows/erdos-650-ten-transport.yml'
   push:
     paths:
       - 'research/erdos-650-ten/TenTransport.lean'
+      - 'research/erdos-650-ten/check_ten_transport.py'
       - '.github/workflows/erdos-650-ten-transport.yml'
 permissions:
   contents: read
@@ -17,6 +19,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Independent exact-rational matching replay
+        run: python3 -O research/erdos-650-ten/check_ten_transport.py
       - name: Install pinned Lean and Mathlib dependencies
         run: |
           set -euo pipefail
@@ -44,7 +48,7 @@ jobs:
           text = open(os.environ['RUNNER_TEMP'] + '/axioms.txt').read()
           rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text)
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
-          expected = {'Erdos650TenTransport.fScale_three_ten'}
+          expected = {'Erdos650TenTransport.integer_matching', 'Erdos650TenTransport.fScale_three_ten'}
           assert len(rows) == len(expected) and {name for name, _ in rows} == expected
           assert all(set(axioms.split(', ')) <= allowed for _, axioms in rows)
           PY

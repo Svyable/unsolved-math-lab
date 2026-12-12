@@ -43,7 +43,7 @@ private theorem unique_deficiency (s m l r : Nat)
       m=6 ∨ m=7 ∨ m=8 ∨ m=9 := by omega
   rcases hm with h|h|h|h|h|h|h|h|h|h <;> subst m <;> omega
 
-private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 10)
+theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 10)
     (ha : ∀ a ∈ A, 1 ≤ a ∧ a ≤ N) :
     ∃ f : (↑A : Set ℕ) → ℕ, Function.Injective f ∧
       ∀ a, k < f a ∧ f a < k+3*N ∧ a.val ∣ f a := by
@@ -373,5 +373,6 @@ theorem fScale_three_ten : fScale 3 10 = 10 := by
   · exact csSup_le ⟨10,hvalid⟩ (fun r hr => hupper r hr)
   · exact le_csSup ⟨10,fun r hr => hupper r hr⟩ hvalid
 
+#print axioms integer_matching
 #print axioms fScale_three_ten
 end Erdos650TenTransport
