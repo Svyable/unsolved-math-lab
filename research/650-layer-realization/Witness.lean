@@ -37,7 +37,7 @@ def Matching (x N : Nat) (A : List Nat) (E : List (Nat × Nat)) : Prop :=
 /-- Checking the previous and the next hit makes this certificate exhaustive
     even when the first excluded multiple lies exactly on the right endpoint. -/
 theorem window {x c d k N : Nat} (hc : 0 < c) (hcd : c ≤ d)
-    (hd : d ≤ N) (hdiv : d ∣ x+c) (hstop : k*N ≤ c + k*d) (z : Nat) :
+    (hd : d ≤ N) (hinside : c < N) (hdiv : d ∣ x+c) (hstop : k*N ≤ c + k*d) (z : Nat) :
     (x < z ∧ z < x + k*N ∧ d ∣ z) ↔ ∃ j < k, z = x+c + j*d := by
   constructor
   · rintro ⟨hlo,hhi,hz⟩
@@ -55,22 +55,23 @@ theorem window {x c d k N : Nat} (hc : 0 < c) (hcd : c ≤ d)
       omega
     exact ⟨j,hjk,by omega⟩
   · rintro ⟨j,hj,rfl⟩
-    have he := Nat.mul_le_mul (show j+1 ≤ k from hj) hd
-    rw [Nat.succ_mul] at he
+    have he' := Nat.mul_le_mul (show j ≤ k-1 by omega) hd
+    have hsplit : k*N = (k-1)*N + N := by
+      conv => lhs; rw [show k = k-1+1 by omega, Nat.succ_mul]
     exact ⟨by omega, by omega, Nat.dvd_add hdiv (Nat.dvd_mul_left _ _)⟩
 
 theorem valid : 0 < origin ∧ moduli.Nodup ∧ moduli.length = 17 ∧
     ∀ d ∈ moduli, 0 < d ∧ d ≤ 337 := by decide
 
 theorem certificate : ∀ d ∈ moduli, ∃ c ∈ offsets,
-    0 < c ∧ c ≤ d ∧ d ≤ 337 ∧ d ∣ origin + c ∧ 3*337 ≤ c + 3*d ∧
+    0 < c ∧ c ≤ d ∧ d ≤ 337 ∧ c < 337 ∧ d ∣ origin + c ∧ 3*337 ≤ c + 3*d ∧
     c+d ∈ offsets ∧ c+2*d ∈ offsets := by decide
 
 theorem cover {d z : Nat} (h : d ∈ moduli)
     (hz : origin < z ∧ z < origin + 3*337 ∧ d ∣ z) :
     z ∈ offsets.map (fun u => origin + u) := by
-  obtain ⟨c,hm,hc,hcd,hd,hdiv,hs,h1,h2⟩ := certificate d h
-  obtain ⟨j,hj,he⟩ := (window hc hcd hd hdiv hs z).mp hz
+  obtain ⟨c,hm,hc,hcd,hd,hinside,hdiv,hs,h1,h2⟩ := certificate d h
+  obtain ⟨j,hj,he⟩ := (window hc hcd hd hinside hdiv hs z).mp hz
   apply List.mem_map.mpr
   have hj' : j = 0 ∨ j = 1 ∨ j = 2 := by omega
   rcases hj' with rfl | rfl | rfl
@@ -102,6 +103,11 @@ theorem seventeen :
   ⟨origin,337,moduli,valid.1,valid.2.1,valid.2.2.1,valid.2.2.2,
     ⟨chosen,lower⟩,upper⟩
 
+/-- If c = d = N = 1, the third predicted hit is the open endpoint. -/
+theorem endpoint_control :
+    1 ∣ 1+1 ∧ 3*1 ≤ 1+3*1 ∧ 4 = 1+1+2*1 ∧ ¬ (4 < 1+3*1) := by decide
+
+#print axioms endpoint_control
 #print axioms window
 #print axioms valid
 #print axioms certificate
