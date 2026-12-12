@@ -39,9 +39,15 @@ theorem hit_small (n d : ℕ) (hd : 0 < d) (h7 : d ≤ 7) :
 
 theorem hitCount_mod (n d : ℕ) (hd : d=2 ∨ d=3 ∨ d=4 ∨ d=5) :
     hitCount n d = hitCount (n%60) d := by
-  rcases hd with rfl | rfl | rfl | rfl <;>
-    unfold hitCount <;> congr 1 <;> ext j <;>
-    simp only [Finset.mem_filter] <;> omega
+  have hd60 : d ∣ 60 := by
+    rcases hd with rfl | rfl | rfl | rfl <;> decide
+  have hmod : (n%60)%d = n%d := Nat.mod_mod_of_dvd n hd60
+  unfold hitCount
+  apply congrArg Finset.card
+  ext j
+  have hval : (n+j+1)%d = (n%60+j+1)%d := by
+    simp only [Nat.add_mod, hmod]
+  simp only [Finset.mem_filter, hval]
 
 theorem occ_mod (n : ℕ) : occ n = occ (n%60) := by
   unfold occ
