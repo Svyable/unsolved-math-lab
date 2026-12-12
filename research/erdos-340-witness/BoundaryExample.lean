@@ -18,7 +18,7 @@ theorem isSidon_A : IsSidon A := by
 
 theorem not_above : ¬ Above A 10 := by
   intro h
-  have h17 := h 17 (by decide)
+  have h17 := h 17 (by unfold A; decide)
   omega
 
 theorem witnesses_exact (a b c : Nat) :
@@ -31,7 +31,7 @@ theorem witnesses_exact (a b c : Nat) :
       rcases hb with rfl | rfl | rfl | rfl <;>
       rcases hc with rfl | rfl | rfl | rfl <;> omega
   · intro hw
-    rcases hw with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> decide
+    rcases hw with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> unfold Witness A <;> decide
 
 theorem witness_list_complete (w : WitnessTriple) :
     w ∈ W ↔ Witness A 10 w.1 w.2.1 w.2.2 := by
@@ -57,16 +57,18 @@ theorem no_single_repair (d : Nat) :
   intro h
   by_cases hd3 : d = 3
   · subst d
-    have he := h 10 (by decide) 8 (by decide) 1 (by decide) 17 (by decide) (by decide)
+    have he := h 10 (by unfold Insert Delete A; decide) 8 (by unfold Insert Delete A; decide)
+      1 (by unfold Insert Delete A; decide) 17 (by unfold Insert Delete A; decide) (by decide)
     rcases he with he | he <;> omega
   · by_cases hd17 : d = 17
     · subst d
-      have he := h 10 (by decide) 1 (by decide) 3 (by decide) 8 (by decide) (by decide)
+      have he := h 10 (by unfold Insert Delete A; decide) 1 (by unfold Insert Delete A; decide)
+        3 (by unfold Insert Delete A; decide) 8 (by unfold Insert Delete A; decide) (by decide)
       rcases he with he | he <;> omega
     · have h3 : Insert (Delete A (fun a => a = d)) 10 3 :=
-        Or.inr ⟨by decide, fun he => hd3 he.symm⟩
+        Or.inr ⟨by unfold A; decide, fun he => hd3 he.symm⟩
       have h17 : Insert (Delete A (fun a => a = d)) 10 17 :=
-        Or.inr ⟨by decide, fun he => hd17 he.symm⟩
+        Or.inr ⟨by unfold A; decide, fun he => hd17 he.symm⟩
       have he := h 10 (Or.inl rfl) 10 (Or.inl rfl) 3 h3 17 h17 (by decide)
       rcases he with he | he <;> omega
 
@@ -93,7 +95,8 @@ theorem every_repair_needs_two (D : List Nat)
     (h : IsSidon (Insert (Delete A (fun a => a ∈ D)) 10)) : 2 ≤ D.length := by
   cases D with
   | nil =>
-    have he := h 10 (by decide) 10 (by decide) 3 (by decide) 17 (by decide) (by decide)
+    have he := h 10 (by unfold Insert Delete A; decide) 10 (by unfold Insert Delete A; decide)
+      3 (by unfold Insert Delete A; decide) 17 (by unfold Insert Delete A; decide) (by decide)
     rcases he with he | he <;> omega
   | cons d D =>
     cases D with
