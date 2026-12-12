@@ -61,8 +61,7 @@ theorem triangular_eq_prefixSum (A : List Nat) (H : Nat) :
   induction H with
   | zero => rfl
   | succ H ih =>
-    rw [triangular_succ, ih]
-    rfl
+    rw [triangular_succ, ih] <;> rfl
 
 /-- Any simultaneously valid prefix lower bounds can be added in the
 layer-cake representation, not as overlapping raw hole counts. -/
