@@ -599,4 +599,84 @@ theorem certificate_unsat :
 #print axioms certificate_rhs_one
 #print axioms certificate_unsat
 
+/-!
+## Computed-character appendix
+
+This appendix was added while the local executor was unavailable. Its status
+is pending a successful full-file CI compile at the exact commit being reviewed.
+The earlier literal matrix theorem remains the previously compiled checkpoint.
+-/
+
+/-- Bounded repeated-squaring evaluation. The exponent bound needed for ordinary
+power is proved separately; twelve binary digits cover every certificate row. -/
+def modPow : Nat → Nat → Nat → Nat → Nat
+  | 0, p, _, _ => 1 % p
+  | fuel + 1, p, a, e =>
+    let z := modPow fuel p a (e / 2)
+    ((z * z) % p * (if e % 2 = 0 then 1 else a % p)) % p
+
+theorem modPow_correct (fuel p a e : Nat) (he : e < 2 ^ fuel) :
+    modPow fuel p a e = a ^ e % p := by
+  induction fuel generalizing e with
+  | zero =>
+    have h : e = 0 := by simpa using he
+    simp [h, modPow]
+  | succ fuel ih =>
+    have hh : e / 2 < 2 ^ fuel := by
+      have hs : 2 ^ (fuel + 1) = 2 ^ fuel * 2 := Nat.pow_succ 2 fuel
+      omega
+    rw [modPow, ih (e / 2) hh]
+    have hm : ((a ^ (e / 2) % p) * (a ^ (e / 2) % p)) % p =
+        (a ^ (e / 2) * a ^ (e / 2)) % p := (Nat.mul_mod _ _ _).symm
+    cases Nat.mod_two_eq_zero_or_one e with
+    | inl hz =>
+      have heq : e = e / 2 + e / 2 := by omega
+      have hp : a ^ e = a ^ (e / 2) * a ^ (e / 2) := by
+        calc
+          a ^ e = a ^ (e / 2 + e / 2) := congrArg (fun n => a ^ n) heq
+          _ = a ^ (e / 2) * a ^ (e / 2) := Nat.pow_add a (e / 2) (e / 2)
+      rw [if_pos hz, Nat.mul_one, Nat.mod_mod, hm]
+      exact congrArg (fun n => n % p) hp.symm
+    | inr ho =>
+      have heq : e = (e / 2 + e / 2) + 1 := by omega
+      have hn : ¬ e % 2 = 0 := by omega
+      have hp : a ^ e = (a ^ (e / 2) * a ^ (e / 2)) * a := by
+        calc
+          a ^ e = a ^ ((e / 2 + e / 2) + 1) := congrArg (fun n => a ^ n) heq
+          _ = a ^ (e / 2 + e / 2) * a := Nat.pow_succ a (e / 2 + e / 2)
+          _ = (a ^ (e / 2) * a ^ (e / 2)) * a :=
+            congrArg (fun n => n * a) (Nat.pow_add a (e / 2) (e / 2))
+      rw [if_neg hn, hm]
+      calc
+        ((a ^ (e / 2) * a ^ (e / 2)) % p * (a % p)) % p =
+            ((a ^ (e / 2) * a ^ (e / 2)) * a) % p :=
+          (Nat.mul_mod _ _ _).symm
+        _ = a ^ e % p := congrArg (fun n => n % p) hp.symm
+
+def characterBit (p q : Nat) : Bool :=
+  modPow 12 p q ((p - 1) / 2) == p - 1
+
+def packBits : List Bool → Nat
+  | [] => 0
+  | b :: bs => b.toNat + 2 * packBits bs
+
+def characterRow (p : Nat) : Row :=
+  ⟨packBits (optionalPrimes.map (characterBit p)),
+    characterBit p (p - 4) ^^ characterBit p (forcedProduct / p)⟩
+
+def characterRows : List Row := certificatePrimes.map characterRow
+
+/-- Every computed coefficient and right-hand side equals the explicit witness.
+This checks modular arithmetic, not merely the witness's aggregate parity. -/
+theorem character_alignment : characterRows = certificateRows := by decide
+
+theorem character_system_unsat :
+    ¬ ∃ x : Nat → Bool, ∀ r ∈ characterRows, Holds 643 x r := by
+  rw [character_alignment]
+  exact certificate_unsat
+
+#print axioms modPow_correct
+#print axioms character_alignment
+#print axioms character_system_unsat
+
 end Erdos307.SupportParity
