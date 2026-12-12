@@ -4,7 +4,7 @@ set_option maxHeartbeats 5000000
 
 def slope (j : Int) := 7*j^6-70*j^4+147*j^2-36
 
-private theorem tangent {x q j : Int} (hj : -3 ≤ j ∧ j ≤ 3) (hd : q ∣ x-j) :
+theorem tangent {x q j : Int} (hj : -3 ≤ j ∧ j ≤ 3) (hd : q ∣ x-j) :
     q^2 ∣ F x - slope j * (x-j) := by
   have h : F j = 0 := by
     have e : j= -3 ∨ j= -2 ∨ j= -1 ∨ j=0 ∨ j=1 ∨ j=2 ∨ j=3 := by omega
@@ -33,5 +33,6 @@ theorem link {x y q i j : Int} (hx : 1200 ≤ x) (hy : x < y) (hu : y ≤ 2*x)
   rcases ej with e|e|e|e <;> rw [e] at hh <;>
     exact Int.le_trans (Int.le_of_dvd (by omega) hh) (by omega)
 
+#print axioms tangent
 #print axioms link
 end Seven.Gap

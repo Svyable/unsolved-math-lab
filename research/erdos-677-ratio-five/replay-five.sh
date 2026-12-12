@@ -6,7 +6,7 @@ trap 'rm -rf "$work"' EXIT
 lean --version | grep -F 'version 4.33.1'
 base=../erdos-677-units/Seven.lean
 echo "3977d2ccf1464571213ab42b9e8345a48e0721dc5079f5998a9f0afb9f3fd45e  $base" | sha256sum -c -
-modules=(Seven FiveAux FiveHeight FiveShape FiveRay FiveGap FiveSpacing FiveRounding FiveDecode FiveTest FiveFilter FiveSmall FiveLink FiveUpper FiveSplit FivePower)
+modules=(Seven FiveAux FiveHeight FiveShape FiveRay FiveGap FiveSpacing FiveRounding FiveDecode FiveTest FiveFilter FiveSmall FiveLink FiveUpper FiveSplit FivePower FiveReverse FiveStrip FiveWidth FiveGrid FiveDual)
 if grep -En '\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b' "$base" Five*.lean; then
   exit 1
 fi
@@ -34,7 +34,10 @@ expected.update('Seven.Gap.' + n for n in (
     'lacunary five_of_products product_gap bracket round root_eq recover reconstruction '
     'unique_denominator hit_iff ratio_five_iff scale_divides test_controls necessary '
     'smallBlocks link cap noLargeLink collisionData exceeds noSingleLink dividesPair '
-    'powerChain split primePowerExcluded remaining splitControls').split())
+    'powerChain split primePowerExcluded remaining splitControls '
+    'tangent factorZ pairParity splitPair dividesReverse concentrate somewhere '
+    'reverseHeight stripError farCenter wide grid cellCap noTwoCells chainCell '
+    'twoChains twoPowers gridRemaining reverseLink reverseCap reverseWide dual dualRemaining gridControls').split())
 count = len(expected)
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
 for line in open(sys.argv[1], encoding='utf-8'):

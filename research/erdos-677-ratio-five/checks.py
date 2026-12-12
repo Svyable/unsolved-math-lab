@@ -91,10 +91,6 @@ def check_blocks():
     print('rounding, overlap, correction-only and mixed-length controls passed')
 
 
-if __name__ == '__main__':
-    check_coefficients()
-    check_blocks()
-
 
 def verify_split():
     # Regenerate every cut without trusting the table.
@@ -116,5 +112,65 @@ def verify_split():
     print('1200 strict brackets, two exact upper bounds and splitting control passed')
 
 
+
+def verify_grid():
+    import re
+    from collections import Counter
+
+    src = Path('FiveReverse.lean').read_text()
+
+    def sparse(name):
+        body = src.split('private def ' + name + ' ', 1)[1].split(':=', 1)[1].split('\n\n', 1)[0]
+        result = Counter()
+        for line in body.strip().splitlines():
+            terms = line.replace(' ', '').split('*')
+            coeff = int(terms[0])
+            powers = dict()
+            for term in terms[1:]:
+                letter, _, exponent = term.partition('^')
+                require(letter in ('x', 'y', 'g'), term)
+                powers[letter] = int(exponent or '1')
+            result[tuple(powers.get(letter, 0) for letter in 'xyg')] += coeff
+        return result
+
+    low = sparse('low')
+    high = sparse('high')
+    require(all(i+j <= 6 and k == 0 for i, j, k in low), 'low support')
+    product = Counter()
+    for (i, j, k), coeff in sparse('multiplier').items():
+        require(k == 0, 'extra variable')
+        for e, v in [(7, 1), (5, -42), (4, -44), (3, 465), (2, 900)]:
+            product[i, j+e, 0] += coeff*v
+            product[i+e, j, 0] -= 25*coeff*v
+    product.subtract(low)
+    for (i, j, k), coeff in high.items():
+        require(i+j == k+13, 'wrong high degree')
+        product[i, j, 0] -= coeff
+    require(not any(product.values()), 'reverse polynomial identity')
+    print('Reverse identity passed coefficient by coefficient')
+
+    win = Path('FiveStrip.lean').read_text()
+    windows = re.findall(r'window hx hy hf ([0-9 ]+) \(by decide', win)
+    last, cells = 1200, 0
+    for row in windows:
+        c, d, r, z, lo, hi, J, K = map(int, row.split())
+        delta = c**7 - 5*d**7
+        require(lo == last and c*r == 1+z*d and hi < K*d and delta > 0, row)
+        require(delta*lo*hi + 70*d**7 <= J*d**6*lo, row)
+        for j in range(J+1):
+            for k in range(K):
+                x = r*j % d + k*d
+                y = (c*x-j)//d
+                cells += 1
+                if x >= 1200:
+                    require(block(y-4)[0] != 5*block(x-4)[0], (x, y))
+        last = hi
+    require(last > 10**8, 'strip coverage')
+    print(f'{len(windows)} windows, {cells} cells, coverage through {last}')
+
+
 if __name__ == '__main__':
+    check_coefficients()
+    check_blocks()
     verify_split()
+    verify_grid()

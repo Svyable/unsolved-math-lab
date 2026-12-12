@@ -25,6 +25,77 @@ both starts of a putative collision by integer roots. The executable
 would settle just one of the 22 length-seven ratios. No finite calculation
 here supplies that missing quantifier.
 
+## Splitting on both sides
+
+Building on [13f4b3d](https://github.com/Svyable/unsolved-math-lab/commit/13f4b3d9300b31e769c41f750c3b24bd74864000),
+let \(X=n+4, Y=m+4, s=X^2-4, t=Y^2-4\), and write
+\(t/s=p/q\) in lowest terms with \(s=gq, t=gp\).
+
+**Theorem.** If the collision exists, neither p nor q is a product of
+two prime powers, even allowing exponent zero. They are coprime.
+In particular at least three distinct primes occur on each side, hence
+at least six overall by ordinary prime factorization. The precise Lean
+result [dual](FiveDual.lean) excludes products of two numbers each of
+whose divisors are totally ordered by divisibility, and proves coprimality.
+[powerChain](FivePower.lean) supplies the prime-power specialization.
+The six-prime count is a mathematical corollary, not a separate Lean declaration.
+
+**Exact remaining question.** By `dualRemaining`, this ratio is excluded
+if and only if `∀ q, Survives q → hit q = false`. This is still unproved.
+A pairwise size bound alone cannot finish the proof. For example 101,
+103 and 107 have LCM equal to their product and even the largest square is
+smaller than that product. This is a control for the abstract inequality
+only. It supplies no candidate collision.
+
+### Fourteen actual cells
+
+For \(i\in\{2,6\}\) and \(1\le j\le7\), form
+\(d_{ij}=\gcd(q,n+i,m+j)\). In [FiveGrid](FiveGrid.lean),
+`grid` proves that their LCM is q by its universal divisibility property.
+For a proof without prime factorization, use the following twice. If
+\(q\mid L=\mathrm{lcm}(a_i)\) and each \(\gcd(a_i,q)\mid w\),
+then every \(a_i\mid w(L/q)\), so \(q\mid w\). First use the later block
+for a fixed row, then the earlier pair. Every chain divisor of q fits
+inside one cell by `chainCell`.
+
+The tangent bound gives \(d_{ij}^2\le3000X\), whereas the new
+\(q>3000X\) means even the **product** of any two cells is too small.
+The reverse direction uses the later pair and the earlier seven positions.
+Its derivative signs differ. Here \(10Y\le13X\) resolves the closest
+case, and each chain divisor of p has square at most \(4000X<p\).
+
+### Why the denominator beats two cells
+
+1. [FiveReverse](FiveReverse.lean) certifies \(g^7\le10^{86}q^6\).
+   To find the witness multiply \(W(t)-25W(s)\) by a polynomial of
+   total degree at most ten, setting every coefficient of degrees seven
+   through twelve to zero. The homogeneous linear system has 63 rows and
+   66 columns. Clearing denominators and basis reduction yielded the
+   multiplier in the file. The resulting low part L has degree at most
+   six, while the high part at \((gq,gp)\) is divisible by \(g^{13}\).
+   The proof checks the full identity and bounds \(0<L\le10^{86}s^6\)
+   using nonnegative monomials in \(2s-t,t-s\) for \(s\ge10^6\).
+   Thus \(g^{13}\le10^{86}(gq)^6\). No hypothesis about polynomial
+   searches or the rank of the linear system enters the proof.
+2. [FiveWidth](FiveWidth.lean) assumes \(q\le3000X\), so
+   \(q\le10^7g\). The reverse estimate yields \(q\le10^{138}\)
+   with slack. A sequence of certified applications of `cap` gives
+   upper bounds \(10^{54},10^{26},10^{16},10^{13},10^{12}\) in turn.
+   Each uses \(q^3\le10^{14}g^2q\le10^{14}\cdot2200d\).
+   The last cap contradicts \(X>10^8\) since
+   \((X^2-4)^2=g^2q^2\le2200\cdot808693981233289\cdot10^{12}\).
+3. [FiveStrip](FiveStrip.lean) proves the needed lower bound on X.
+   For \(1200\le X<Y\) the septic implies \(0<5X^7-Y^7\le70X^5\).
+   On each window \([l,u]\), choose c/d above the seventh root of five.
+   With \(j=cX-dY\), comparison of seventh powers gives
+   \(0<j\le (c^7-5d^7)u/d^6 + 70d/l\).
+   If \(rc=1+zd\) then \(X=(rj\bmod d)+dk\) for \(k=\lfloor X/d\rfloor\).
+   The kernel checks these integer cells including window endpoints.
+   Seventeen overlapping windows use 4,444 cells to cover centers from
+   1,200 through 157,286,400. The earlier strict product brackets cover
+   smaller centers. The finite calculation is a component of the proof,
+   not an extension of the much larger external search.
+
 ## Prime powers excluded at every height
 
 At revision f981188 the unresolved variable was q. The next result is
@@ -36,7 +107,7 @@ For every natural prime p and every natural k, including zero,
 \]
 
 Primality is written as \(1<p\) and every natural divisor of p equals
-1 or p. All proofs use Lean's Init library. The theorem `remaining`
+1 or p. All proofs use Lean's Init library. The earlier theorem `remaining`
 reduces the exact ratio-five question to denominators admitting two
 divisors incomparable under divisibility. The general case remains open.
 

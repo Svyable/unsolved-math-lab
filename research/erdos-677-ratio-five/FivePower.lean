@@ -37,7 +37,7 @@ theorem powerChain (p k : Nat) (hp : 1 < p)
       · rw [dropFactor prime hb eb]; exact Or.inr (Nat.one_dvd _)
     · rw [dropFactor prime ha ea]; exact Or.inl (Nat.one_dvd _)
 
-private theorem concentrate {q a b : Nat} (h : Chain q) (ha : 0 < a) (hb : 0 < b)
+theorem concentrate {q a b : Nat} (h : Chain q) (ha : 0 < a) (hb : 0 < b)
     (hd : q ∣ Nat.lcm a b) : q ∣ a ∨ q ∣ b := by
   obtain ⟨w,hw⟩ := hd
   have hw0 : 0 < w := by
@@ -57,7 +57,7 @@ private theorem concentrate {q a b : Nat} (h : Chain q) (ha : 0 < a) (hb : 0 < b
   · exact Or.inr (Nat.dvd_trans (aux _ e (Nat.dvd_refl _)) (Nat.gcd_dvd_left ..))
   · exact Or.inl (Nat.dvd_trans (aux _ (Nat.dvd_refl _) e) (Nat.gcd_dvd_left ..))
 
-private theorem somewhere {q m : Nat} (h : Chain q) (k : Nat) (hd : q ∣ M m (k+1)) :
+theorem somewhere {q m : Nat} (h : Chain q) (k : Nat) (hd : q ∣ M m (k+1)) :
     ∃ i : Nat, 1 ≤ i ∧ i ≤ k+1 ∧ q ∣ m+i := by
   have pos (r : Nat) : 0 < M m r := by
     induction r with
@@ -127,6 +127,8 @@ theorem splitControls :
   exact (by decide : ¬ ((3:Nat) ∣ 4 ∨ (4:Nat) ∣ 3)) (c 3 4 (by decide) (by decide))
 
 #print axioms powerChain
+#print axioms concentrate
+#print axioms somewhere
 #print axioms split
 #print axioms primePowerExcluded
 #print axioms remaining

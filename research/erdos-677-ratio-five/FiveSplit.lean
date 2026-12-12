@@ -25,7 +25,7 @@ theorem collisionData {n m : Nat} (c : Five n m) :
   have hy : X n + 7 ≤ X m := by have := c.disjoint; unfold X; omega
   exact ⟨hf, by unfold X; omega, by omega, (shape (by unfold X; omega) hy hf).2⟩
 
-private theorem factorZ {n m : Nat} (c : Five n m) :
+theorem factorZ {n m : Nat} (c : Five n m) :
     (scale (denominator n m):Int)*denominator n m = Z (X n) ∧
     (scale (denominator n m):Int)*numerator (denominator n m) = Z (X m) := by
   let g : Int := common n m
@@ -74,11 +74,7 @@ theorem noSingleLink {n m : Nat} (c : Five n m) (i j : Int)
   obtain ⟨hf,hx,hy,hu⟩ := collisionData c
   exact Int.not_le_of_gt (exceeds c) (link hx hy hu hf hi hj a b)
 
-/-- Parity ensures that reducing the symmetric fraction removes the
-entire overlap of its two denominator factors. -/
-theorem dividesPair {n m : Nat} (c : Five n m) :
-    denominator n m ∣ Nat.lcm (n+2) (n+6) := by
-  have parity : n%2=0 → m%2=0 := by
+theorem pairParity {n m : Nat} (c : Five n m) : n%2=0 ↔ m%2=0 := by
     have test : ∀ i : Fin 60, i.val%2=0 ↔ D i.val 7 % 16 ≠ 0 := by decide
     have a := test ⟨n%60, by omega⟩
     have b := test ⟨m%60, by omega⟩
@@ -86,6 +82,9 @@ theorem dividesPair {n m : Nat} (c : Five n m) :
     change (m%60)%2=0 ↔ D (m%60) 7 % 16 ≠ 0 at b
     rw [c.ratio] at b
     omega
+
+theorem splitPair {n m q : Nat} (parity : n%2=0 → m%2=0)
+    (hs : (common n m : Int)*q = Z (X n)) : q ∣ Nat.lcm (n+2) (n+6) := by
   let d := Nat.gcd (n+2) (n+6)
   have h1 : d ∣ n+2 := Nat.gcd_dvd_left ..
   have h2 : d ∣ n+6 := Nat.gcd_dvd_right ..
@@ -109,9 +108,7 @@ theorem dividesPair {n m : Nat} (c : Five n m) :
           have h : d=0 ∨ d=1 ∨ d=2 ∨ d=3 ∨ d=4 := by omega
           rcases h with h|h|h|h|h <;> rw [h] at h1 h4 <;> omega
         rw [this]; exact Int.one_dvd _
-  have hs := (factorZ c).1
-  rw [(reconstruction c).2] at hs
-  have he : common n m * denominator n m = (n+2)*(n+6) := by
+  have he : common n m * q = (n+2)*(n+6) := by
     apply Int.ofNat_inj.mp
     rw [Int.natCast_mul,hs,Int.natCast_mul,Int.natCast_add,Int.natCast_add]
     unfold Z X; grind
@@ -119,7 +116,23 @@ theorem dividesPair {n m : Nat} (c : Five n m) :
   rw [Nat.gcd_mul_lcm, ← he]
   exact Nat.mul_dvd_mul_right hc _
 
+theorem dividesPair {n m : Nat} (c : Five n m) :
+    denominator n m ∣ Nat.lcm (n+2) (n+6) := by
+  have hs := (factorZ c).1
+  rw [(reconstruction c).2] at hs
+  exact splitPair (pairParity c).mp hs
+
+theorem dividesReverse {n m : Nat} (c : Five n m) :
+    numerator (denominator n m) ∣ Nat.lcm (m+2) (m+6) := by
+  have hs := (factorZ c).2
+  rw [(reconstruction c).2, show common n m=common m n by unfold common; rw [Int.gcd_comm]] at hs
+  exact splitPair (pairParity c).mpr hs
+
+#print axioms pairParity
+#print axioms splitPair
+#print axioms dividesReverse
 #print axioms collisionData
+#print axioms factorZ
 #print axioms exceeds
 #print axioms noSingleLink
 #print axioms dividesPair
