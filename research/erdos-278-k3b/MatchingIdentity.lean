@@ -52,7 +52,7 @@ theorem countSum_mul (n a : Nat) (f : Nat → Nat) :
 
 @[simp] theorem countSum_const (n a : Nat) : countSum n (fun _ => a) = n * a := by
   induction n with
-  | zero => rfl
+  | zero => simp [countSum]
   | succ n ih => simp only [countSum_succ, ih, Nat.succ_mul]
 
 theorem countSum_comm (n m : Nat) (f : Nat → Nat → Nat) :
@@ -146,11 +146,13 @@ theorem tripleSum_first_pair (b : Nat) (f : Nat → Nat → Nat) :
   apply countSum_congr
   intro j hj
   by_cases hij : i ≠ j
-  · simp only [hij, true_and, if_true]
-    calc
+  · calc
       _ = countSum b (fun k => if k ≠ i ∧ k ≠ j then f i j else 0) :=
-        countSum_congr (fun k _ => by simp [ne_comm])
-      _ = _ := countSum_avoid_two hi hj hij (f i j)
+        countSum_congr (fun k _ => by
+          have hg : (i ≠ j ∧ i ≠ k ∧ j ≠ k) ↔ (k ≠ i ∧ k ≠ j) := by omega
+          simp only [hg])
+      _ = (b - 2) * f i j := countSum_avoid_two hi hj hij (f i j)
+      _ = _ := by simp [hij]
   · simp [hij]
 
 theorem tripleSum_swap12 (b : Nat) (f : Nat → Nat → Nat → Nat) :
@@ -164,7 +166,7 @@ theorem tripleSum_swap12 (b : Nat) (f : Nat → Nat → Nat → Nat) :
   apply countSum_congr
   intro k _
   congr 1
-  simp [ne_comm, and_left_comm, and_comm]
+  simp [ne_comm, and_comm]
 
 theorem tripleSum_swap23 (b : Nat) (f : Nat → Nat → Nat → Nat) :
     tripleSum b (fun i j k => f i k j) = tripleSum b f := by
@@ -177,7 +179,7 @@ theorem tripleSum_swap23 (b : Nat) (f : Nat → Nat → Nat → Nat) :
   apply countSum_congr
   intro k _
   congr 1
-  simp [ne_comm, and_left_comm, and_comm]
+  simp [ne_comm, and_left_comm]
 
 theorem tripleSum_outer_pair (b : Nat) (f : Nat → Nat → Nat) :
     tripleSum b (fun i _ k => f i k) = (b - 2) * pairSum b f := by
@@ -282,8 +284,7 @@ theorem rowSplit_no_triples (b : Nat) : monoTriples b rowSplit = 0 := by
 theorem rowSplit_pairs (b : Nat) : monoPairs b rowSplit = b * (b - 1) := by
   change pairSum b (fun _ _ => 0) + pairSum b (fun _ _ => 0) +
     pairSum b (fun _ _ => 1) = b * (b - 1)
-  rw [pairSum_const, pairSum_const, pairSum_const]
-  simp
+  simp [pairSum_const]
 
 /-- Lower bound for the pair-minus-triple penalty at reciprocal scale 1/d. -/
 theorem matching_penalty_lower (b d : Nat) (color : Fin 3 → Nat → Bool)
@@ -326,7 +327,8 @@ theorem scaledScore_le (b d : Nat) (color : Fin 3 → Nat → Bool)
   have hp := matching_penalty_lower b d color hb hd
   have hz : Int.ofNat (b * (b - 1) * d + monoTriples b color) ≤
       Int.ofNat (monoPairs b color * d) := Int.ofNat_le.mpr hp
-  rw [Int.ofNat_add] at hz
+  change Int.ofNat (b * (b - 1) * d) + Int.ofNat (monoTriples b color) ≤
+    Int.ofNat (monoPairs b color * d) at hz
   unfold scaledScore
   omega
 
