@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 namespace NovelFreeVariants
 /-- Two equal cube sums with all six positive-window witnesses distinct. -/
 def SixCubeCollision (N H : ℤ) : Prop :=

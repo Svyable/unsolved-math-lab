@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
 namespace NovelFreeVariants
 /-- Sorted triples with equal first three power moments are identical. -/
 theorem three_moments_sorted_unique (a b c d e f : ℤ)

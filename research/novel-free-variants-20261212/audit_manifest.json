@@ -4,13 +4,16 @@
   "modules": [
     "Core",
     "CubicCollision",
+    "ChebyshevDistinct",
     "ChebyshevFamily",
     "MomentFreeze",
     "MomentRigidity",
     "ChebyshevGap",
     "TwoCutSaturation",
     "QuasiSidon",
-    "QuasiSidonCore"
+    "QuasiSidonCore",
+    "QuasiSidonSteps",
+    "QuasiSidonAddresses"
   ],
   "allowed_axioms": [
     "propext",
@@ -25,11 +28,16 @@
     "NovelFreeVariants.three_cube_collision_identity",
     "NovelFreeVariants.cubic_collision_family",
     "NovelFreeVariants.cubic_collisions_above",
+    "NovelFreeVariants.distinct_cubic_width_defect",
+    "NovelFreeVariants.chebyshev_distinct_collision_family",
+    "NovelFreeVariants.chebyshev_distinct_collisions_above",
+    "NovelFreeVariants.distinct_cubic_first_witness",
     "NovelFreeVariants.sharp_cubic_collision_family",
     "NovelFreeVariants.cubic_first_moment_freeze",
     "NovelFreeVariants.interval_square_cube_bounds",
     "NovelFreeVariants.cubic_offset_sum_freeze",
     "NovelFreeVariants.three_moments_sorted_unique",
+    "NovelFreeVariants.cubic_collision_eventual_lower",
     "NovelFreeVariants.chebCubic_bounds",
     "NovelFreeVariants.square_mod_two",
     "NovelFreeVariants.cubic_chebyshev_gap",
@@ -39,6 +47,7 @@
     "Erdos650.TwoCutSaturation.crossing_order",
     "Erdos650.TwoCutSaturation.card_add_row_le",
     "Erdos650.TwoCutSaturation.maximal_stride_row_deficit",
+    "Erdos650.TwoCutSaturation.midpoint_energy_profile_falsifier",
     "Erdos650.TwoCutSaturation.crossing_injective",
     "Erdos650.TwoCutSaturation.crossing_fst_dvd",
     "Erdos650.TwoCutSaturation.positive_multiple_eq_of_le",
@@ -60,6 +69,19 @@
     "NovelVariants.QuasiSidon.sidonOn_union_progressions_bound",
     "NovelVariants.QuasiSidon.sidon_subset_blockSet_card_le",
     "NovelVariants.QuasiSidon.demo_no_large_sidon_core",
-    "NovelVariants.QuasiSidon.demo_complete_finite_mechanism"
+    "NovelVariants.QuasiSidon.demo_complete_finite_mechanism",
+    "NovelVariants.QuasiSidon.factorialSteps_coprime",
+    "NovelVariants.QuasiSidon.factorial_blockSet_count",
+    "NovelVariants.QuasiSidon.factorial_core_cap",
+    "NovelVariants.QuasiSidon.factorial_core_strict_ratio",
+    "NovelVariants.QuasiSidon.factorial_blockSet_mechanism",
+    "NovelVariants.QuasiSidon.parabolaAddresses_sidon",
+    "NovelVariants.QuasiSidon.parabolaAddresses_lt",
+    "NovelVariants.QuasiSidon.primeBlockSet_card",
+    "NovelVariants.QuasiSidon.primeBlockSet_bounds",
+    "NovelVariants.QuasiSidon.primeBlockSet_sumset_lower",
+    "NovelVariants.QuasiSidon.compact_prime_block_mechanism",
+    "NovelVariants.QuasiSidon.sumset_card_upper_bound",
+    "NovelVariants.QuasiSidon.primeBlockSet_sumset_upper"
   ]
 }

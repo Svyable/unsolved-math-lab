@@ -313,6 +313,25 @@ theorem maximal_stride_row_deficit
 #print axioms card_add_row_le
 #print axioms maximal_stride_row_deficit
 
+
+/-- A relaxed Hall profile accepted by the midpoint-inventory and
+opposite-corner inequalities of PR 130 at 2b6d02a1108ce898a26bfc9c0df38b37adc6b898,
+but excluded by the maximal-row deficit. This is not an actual stride set. -/
+theorem midpoint_energy_profile_falsifier :
+    let s : ℕ := 15
+    let l : ℕ := 5
+    let m : ℕ := 3
+    let r : ℕ := 5
+    let i : ℕ := 1
+    let j : ℕ := 2
+    let c : ℕ := 15
+    l + m + r < s ∧ s ≤ l * m ∧ s ≤ m * r ∧ i + j = m ∧
+      2 * s ≤ l * i + j * r + c ∧ s ≤ l * i + c ∧ s ≤ j * r + c ∧
+      c ≤ l * r ∧ 4 * c ≤ min l r * (l * r - c) + 6 * m ∧
+      ¬ (2 * s + m ≤ l * m + r * m + 1) := by decide
+
+#print axioms midpoint_energy_profile_falsifier
+
 -- The strict middle-size guard is necessary: one stride has one middle mark.
 example : crossing 0 1 = (0, 1) ∧ crossing 1 1 = (1, 2) := by decide
 

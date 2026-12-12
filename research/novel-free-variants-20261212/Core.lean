@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
 
 namespace NovelFreeVariants
 

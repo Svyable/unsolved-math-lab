@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 namespace NovelFreeVariants
 /-- Distinct sorted triples in [N,N+H]; repeated entries within a triple are allowed. -/
 def ThreeCubeCollision (N H : ℤ) : Prop :=

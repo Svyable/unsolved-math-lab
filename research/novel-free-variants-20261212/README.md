@@ -1,6 +1,6 @@
 # Novel free variants — 2026-12-12
 
-Status: original research candidates, written proofs and exact finite replay, not kernel-certified and not priority-certified. No parent conjecture is claimed resolved. Do not merge or submit to Palomar on this record. AI-assisted. The repo LICENSE path was not present on the checked base; no new license asserted.
+Status: see [PROGRESS.md](PROGRESS.md) for the current implementation, sharp cube-width variant, explicit prime-indexed quasi-Sidon construction, duplicate kills and exact certification boundaries. The sections below preserve the original scan; their proposed mechanisms are not all kernel-certified or priority-certified. No parent conjecture is claimed resolved. Do not merge or submit to Palomar on this record. AI-assisted. No new licence is asserted.
 
 ## A. #840 compact quasi-Sidon sets without a linear Sidon core
 
@@ -30,7 +30,7 @@ For the matching family divide a,b by gcd(a,b). Then k=a if a,b odd, otherwise k
 
 Nearby: https://www.erdosproblems.com/324 ; Garaev, Garayev, Konyagin, https://doi.org/10.1007/s10476-026-00184-y (2026), pure powers in short intervals. Full article and priority of the coefficient-dependent extension need review. No global polynomial Sidon conclusion.
 
-## D. #322 three-cube collision scale
+## D. #322 three-cube collision scale — superseded by PROGRESS.md
 
 Let H_3(N) be the least H for which two distinct unordered triples in [N,N+H] have equal sums of cubes. Claim 0<liminf H_3(N)/N^(1/3)<infinity. For H=o(sqrt(N)), expanding around N shows that a collision forces equal first offset moment, since 3N^2*|Delta_1| <= 9NH^2+3H^3. Then 3N Delta_2=-Delta_3. If Delta_2=0 then all three moments agree and Newton identities give identical multisets. Otherwise Delta_2 is nonzero even, so H^3>=2N. For H not o(sqrt(N)), the same positive liminf bound follows by restricting to any hypothetical bounded H/N^(1/3) subsequence.
 

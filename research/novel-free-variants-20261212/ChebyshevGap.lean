@@ -104,6 +104,35 @@ theorem cubic_collision_width_dichotomy (N H : ℤ) (hN : 0 ≤ N)
     convert hcollision using 1 <;> ring
   · exact Or.inl (by omega)
 
+/-- An explicit eventual lower bound, with no asymptotic or moment premise. -/
+theorem cubic_collision_eventual_lower (N H : ℤ) (hN : 27680 ≤ N)
+    (h : ThreeCubeCollision N H) : 32*N ≤ H^3 := by
+  have hH : 0 ≤ H := by
+    obtain ⟨a,b,c,d,e,f,ha,hab,hbc,hc,hd,hde,hef,hf,hne,hcollision⟩ := h
+    omega
+  have hN0 : 0 ≤ N := by omega
+  rcases cubic_collision_width_dichotomy N H hN0 h with hlarge | hgap
+  · by_contra hn
+    have hcube : H^3 < 32*N := by omega
+    have hNlt : N < 3*H^2+32 := by
+      by_contra hnot
+      have hm : 0 ≤ N*(N-(3*H^2+32)) := mul_nonneg hN0 (by omega)
+      nlinarith only [hlarge, hcube, hm]
+    have hbound : H^3 < 96*H^2+1024 := by
+      linarith only [hcube, hNlt]
+    by_cases hsmall : H ≤ 96
+    · have hm : 0 ≤ (96-H)*(96+H) := mul_nonneg (by omega) (by omega)
+      have hsq : H^2 ≤ 9216 := by nlinarith only [hm]
+      nlinarith only [hNlt, hsq, hN]
+    · have h97 : 97 ≤ H := by omega
+      have hm : 0 ≤ (H-97)*(H+97) := mul_nonneg (by omega) (by omega)
+      have hsq : 9409 ≤ H^2 := by nlinarith only [hm]
+      have hm3 : 0 ≤ H^2*(H-97) := mul_nonneg (sq_nonneg H) (by omega)
+      nlinarith only [hbound, hsq, hm3]
+  · nlinarith only [hgap, hH]
+
+#print axioms cubic_collision_eventual_lower
+
 /-- A valid collision refutes replacing +16H by +24H in the universal bound. -/
 theorem stronger_linear_term_falsifier :
     ThreeCubeCollision 1 5 ∧ ¬ (32*(1:ℤ)+24*5 ≤ 5^3) := by

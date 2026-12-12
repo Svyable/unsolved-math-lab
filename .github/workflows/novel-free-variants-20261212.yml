@@ -5,6 +5,9 @@ on:
       - 'research/novel-free-variants-20261212/**'
       - '.github/workflows/novel-free-variants-20261212.yml'
   workflow_dispatch:
+concurrency:
+  group: novel-variants-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -21,6 +24,10 @@ jobs:
           git rev-parse HEAD
           python3 research/novel-free-variants-20261212/check.py
           python3 -O research/novel-free-variants-20261212/check.py
+          python3 research/novel-free-variants-20261212/check_quasi_sidon.py
+          python3 -O research/novel-free-variants-20261212/check_quasi_sidon.py
+          python3 research/novel-free-variants-20261212/check_two_cut.py
+          python3 -O research/novel-free-variants-20261212/check_two_cut.py
       - name: Install pinned Lean
         run: |
           set -euo pipefail
@@ -31,7 +38,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/mathlib
-          key: novel-variants-mathlib-0df444a360eaa60ab8c11dca51a86af692955474-v1
+          key: novel-variants-mathlib-0df444a360eaa60ab8c11dca51a86af692955474-targeted-v2
       - name: Prepare pinned Mathlib
         run: |
           set -euo pipefail
@@ -42,23 +49,26 @@ jobs:
           git checkout 0df444a360eaa60ab8c11dca51a86af692955474
           test "$(git rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
           lean --version
-          lake exe cache get
+          lake exe cache get Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Algebra/Field/ZMod.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Finset/Prod.lean Mathlib/Data/Fintype/Card.lean Mathlib/Data/Fintype/Prod.lean Mathlib/Data/Int/Basic.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/Data/Nat/GCD/Basic.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/LinearCombination.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Ring.lean
       - name: Save pinned Mathlib cache
         if: steps.mathlib-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/mathlib
-          key: novel-variants-mathlib-0df444a360eaa60ab8c11dca51a86af692955474-v1
+          key: novel-variants-mathlib-0df444a360eaa60ab8c11dca51a86af692955474-targeted-v2
       - name: Build finite mechanisms and audit exact declarations
         run: |
           set -euo pipefail
           source_dir="$GITHUB_WORKSPACE/research/novel-free-variants-20261212"
-          export LEAN_PATH="$source_dir:${LEAN_PATH:-}"
+          export LEAN_PATH="$source_dir:$RUNNER_TEMP/mathlib/.lake/build/lib/lean"
+          for package_dir in "$RUNNER_TEMP/mathlib/.lake/packages/"*; do
+            export LEAN_PATH="$LEAN_PATH:$package_dir/.lake/build/lib/lean"
+          done
           cd "$RUNNER_TEMP/mathlib"
           : > "$RUNNER_TEMP/axioms.log"
           build_status=0
-          for module in Core CubicCollision ChebyshevFamily MomentFreeze MomentRigidity ChebyshevGap TwoCutSaturation QuasiSidon QuasiSidonCore; do
-            if ! lake env lean -DwarningAsError=true -R "$source_dir" -o "$source_dir/$module.olean" "$source_dir/$module.lean" 2>&1 | tee -a "$RUNNER_TEMP/axioms.log"; then
+          for module in Core CubicCollision ChebyshevDistinct ChebyshevFamily MomentFreeze MomentRigidity ChebyshevGap TwoCutSaturation QuasiSidon QuasiSidonCore QuasiSidonSteps QuasiSidonAddresses; do
+            if ! lean -j2 -M4096 -DwarningAsError=true -R "$source_dir" -o "$source_dir/$module.olean" "$source_dir/$module.lean" 2>&1 | tee -a "$RUNNER_TEMP/axioms.log"; then
               build_status=1
             fi
           done

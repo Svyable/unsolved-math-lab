@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
 namespace NovelFreeVariants
 theorem cubic_first_moment_freeze (N H d₁ d₂ d₃ : ℤ)
     (hN : 0 ≤ N)
