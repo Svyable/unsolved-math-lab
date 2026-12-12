@@ -26,7 +26,7 @@ for _ in range(2):
         shutil.copyfile(SOURCE, path)
         result = subprocess.run(
             [os.environ.get("LEAN", "lean"), "-DwarningAsError=true", str(path)],
-            text=True, capture_output=True, check=False)
+            cwd=directory, text=True, capture_output=True, check=False)
         print(result.stdout, end="")
         if result.stderr:
             print(result.stderr, file=sys.stderr, end="")
