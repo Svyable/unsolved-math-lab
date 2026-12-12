@@ -68,3 +68,36 @@ audit. It does not yet formalize the CRT, matching or asymptotic wrappers.
 Related: [van Doorn–Li–Tang](https://arxiv.org/abs/2603.28636) solve the original
 2N problem and note the threshold at 3N; [Chen](https://arxiv.org/abs/2607.26450)
 uses sum–difference theory for a distinct full-moduli interval-length problem.
+
+## General real stretches: checked realization direction
+
+`StretchRealization.lean` proves `Erdos650Stretch.realize_open_stretch`:
+given finitely many integer progressions (translate the starts to be
+nonnegative), with distinct steps at most D, and any real k ≤ c < k+1, there
+is an actual open cN window whose hits are exactly the prescribed layers,
+up to a common affine transformation in each layer. In particular, the sum
+of the layer sizes bounds the union of available multiples. The theorem
+includes strict endpoints, a positive origin, and valid strides at most N.
+It does not rely on a theorem about prime progressions. Green–Ruzsa,
+[§4, Proposition 4.1](https://link.springer.com/article/10.1007/s10998-018-0270-z#Sec4),
+is the prime-union antecedent. The six-pair example above is the classical
+three-projection seed, not a priority claim.
+
+The construction first chooses a rational phase P/Q between c−k and 1.
+With H=D!, use strides H(Qt+d)+1 and starting offsets H(Pt+a).
+Distinct strides are pairwise coprime and all four endpoint inequalities
+hold for a common sufficiently large t. CRT chooses a single origin.
+Each hit has the form x+HPt+j(HQt+1)+H(a+jd): the dependence on the
+original row is exactly through its j-th projection.
+
+The module also checks a reserved-congruence CRT lemma and bidirectional
+preservation of every old row under an allowed translation. These support
+a future graph-preserving splice, but do not certify the splice, Hall
+comparison, or exponent limit. The real-stretch reverse Hall direction
+must discard at most the maximal stride at an integer stretch; otherwise
+every stride has k consecutive hits. The original length-2N problem
+is not a claim of this branch.
+
+Run `python3 research/erdos-650-projection/stretch_replay.py` (also with
+`-O`). The controls reconstruct 30 actual CRT windows for integer and
+noninteger stretches and check both aligned endpoints explicitly.
