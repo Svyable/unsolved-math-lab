@@ -1,4 +1,4 @@
-name: Erdős 650 through twelve
+name: Erdős 650 through twelve and thirteen cuts
 on:
   pull_request:
     paths:
@@ -53,7 +53,9 @@ jobs:
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
           expected = {'Erdos650HalfCut.' + name for name in (
               'profile', 'opposite_corners', 'twelve_profile', 'fScale_three_of_le_twelve',
-              'fScale_three_ten', 'fScale_three_eleven', 'fScale_three_twelve')}
+              'fScale_three_ten', 'fScale_three_eleven', 'fScale_three_twelve',
+              'opposite_corners_two_bounds', 'thirteen_three_six_three_no_loss',
+              'thirteen_three_six_three_loss', 'thirteen_four_six_two_loss')}
           assert len(rows) == len(expected) and {name for name, _ in rows} == expected
           assert all(set(axioms.split(', ')) <= allowed for _, axioms in rows)
           PY

@@ -109,6 +109,22 @@ private theorem low_clashes {α : Type} [DecidableEq α] (S : Finset α)
     ← clash_count S f B h, Finset.sum_const, Nat.nsmul_eq_mul, Nat.mul_comm B.card] at hsum
   omega
 
+private theorem low_clashes_one {α : Type} [DecidableEq α] (S : Finset α)
+    (f : α → ℕ) (B : Finset ℕ) (h : ∀ x ∈ S, f x ∈ B) :
+    2*S.card ≤ (clashes S f).card + 2*B.card := by
+  have small (c : ℕ) : 3*c ≤ c^2 + 2 := by
+    cases c with
+    | zero => decide
+    | succ d => nlinarith [Nat.le_mul_self d]
+  have hsum := Finset.sum_le_sum (s := B) (fun y _ =>
+    small (S.filter (fun x => f x = y)).card)
+  have sz : S.card = ∑ y ∈ B, (S.filter (fun x => f x = y)).card :=
+    card_eq_sum_card_fiberwise (f := f) (s := S) (t := B) h
+  rw [← Finset.mul_sum, ← sz, Finset.sum_add_distrib,
+    ← clash_count S f B h, Finset.sum_const, Nat.nsmul_eq_mul,
+    Nat.mul_comm B.card] at hsum
+  omega
+
 private theorem high_clashes {α : Type} [DecidableEq α] (S : Finset α)
     (f : α → ℕ) (k t : ℕ) (ht : t ≤ (S.image f).card)
     (hcap : ∀ y, (S.filter (fun x => f x = y)).card ≤ k) :
@@ -132,13 +148,14 @@ private theorem high_clashes {α : Type} [DecidableEq α] (S : Finset α)
 
 /-- Repeated midpoints force equal differences in the opposite corners
 of the same outer grid. The grid must still carry all the distinct strides. -/
-theorem opposite_corners {α : Type} [DecidableEq α] (S : Finset α)
+theorem opposite_corners_two_bounds {α : Type} [DecidableEq α] (S : Finset α)
     (L R B : Finset ℕ) (u v z : α → ℕ)
     (hu : ∀ a ∈ S, u a ∈ L) (hz : ∀ a ∈ S, z a ∈ R)
     (hv : ∀ a ∈ S, v a ∈ B) (he : ∀ a ∈ S, u a + z a = 2*v a)
     (hlt : ∀ x ∈ L, ∀ y ∈ R, x < y)
     (hi : Set.InjOn (fun a => z a - u a) (S : Set α)) :
-    4*S.card ≤ min L.card R.card * (L.card*R.card-S.card) + 6*B.card := by
+    (2*S.card ≤ min L.card R.card * (L.card*R.card-S.card) + 2*B.card) ∧
+    (4*S.card ≤ min L.card R.card * (L.card*R.card-S.card) + 6*B.card) := by
   let H := L ×ˢ R
   let d (p : ℕ × ℕ) := p.2-p.1
   have hd : S.card ≤ (H.image d).card := by
@@ -192,12 +209,22 @@ theorem opposite_corners {α : Type} [DecidableEq α] (S : Finset α)
       have z2 : z p.2 = z q.2 := congrArg Prod.snd (congrArg Prod.fst eq)
       exact Prod.ext (hi hp1 hq1 (congrArg₂ (fun a b : ℕ => a-b) z1 u1))
         (hi hp2 hq2 (congrArg₂ (fun a b : ℕ => a-b) z2 u2))
+  have hlo_one := low_clashes_one S v B hv
   have hlo := low_clashes S v B hv
   have hhi := high_clashes H d _ _ hd cap
   have hsize : H.card = L.card * R.card := by unfold H; rw [card_product]
   rw [hsize] at hhi
-  rw [Nat.mul_sub]
-  omega
+  constructor <;> rw [Nat.mul_sub] <;> omega
+
+/-- The original opposite-corner bound, preserved for existing callers. -/
+theorem opposite_corners {α : Type} [DecidableEq α] (S : Finset α)
+    (L R B : Finset ℕ) (u v z : α → ℕ)
+    (hu : ∀ a ∈ S, u a ∈ L) (hz : ∀ a ∈ S, z a ∈ R)
+    (hv : ∀ a ∈ S, v a ∈ B) (he : ∀ a ∈ S, u a + z a = 2*v a)
+    (hlt : ∀ x ∈ L, ∀ y ∈ R, x < y)
+    (hi : Set.InjOn (fun a => z a - u a) (S : Set α)) :
+    4*S.card ≤ min L.card R.card * (L.card*R.card-S.card) + 6*B.card :=
+  (opposite_corners_two_bounds S L R B u v z hu hz hv he hlt hi).2
 
 
 /-- The extra input at twelve is an upper bound on repeated differences
@@ -228,6 +255,25 @@ theorem twelve_profile (s t l m r i j c b : ℕ)
     ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ |
     ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ <;>
     norm_num at hcost <;> omega
+
+/-- No-loss thirteen-point profile with outer counts three and middle six. -/
+theorem thirteen_three_six_three_no_loss (c i j : ℕ)
+    (hc : c ≤ 9) (hsplit : i+j = 6)
+    (hdouble : 26 ≤ 3*i+3*j+c)
+    (hlow : 2*c ≤ 3*(9-c)+12) : False := by
+  omega
+
+/-- The loss case in the same outer grid cannot have eight single hits. -/
+theorem thirteen_three_six_three_loss (c : ℕ)
+    (hc : 8 ≤ c) (hcap : c ≤ 9)
+    (hlow : 2*c ≤ 3*(9-c)+10) : False := by
+  omega
+
+/-- A four-by-two outer grid cannot carry seven single hits at five marks. -/
+theorem thirteen_four_six_two_loss (c : ℕ)
+    (hc : 7 ≤ c) (hcap : c ≤ 8)
+    (hlow : 2*c ≤ 2*(8-c)+10) : False := by
+  omega
 
 private theorem next_gap {a b c : ℕ} (hb : a ∣ b) (hc : a ∣ c) (hlt : b < c) :
     b+a ≤ c := by
@@ -553,6 +599,10 @@ theorem fScale_three_twelve : fScale 3 12 = 12 := fScale_three_of_le_twelve 12 (
 
 #print axioms profile
 #print axioms opposite_corners
+#print axioms opposite_corners_two_bounds
+#print axioms thirteen_three_six_three_no_loss
+#print axioms thirteen_three_six_three_loss
+#print axioms thirteen_four_six_two_loss
 #print axioms twelve_profile
 #print axioms fScale_three_of_le_twelve
 #print axioms fScale_three_ten
