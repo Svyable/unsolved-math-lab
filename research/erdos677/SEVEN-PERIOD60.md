@@ -1,6 +1,6 @@
 # Erdős 677: length seven — period-60 and the modular wall
 
-Status: Lean proof candidates committed with a dedicated exact-head audit. No successful build is claimed until that audit passes. No new length-seven collision exclusion is claimed.
+Status: the period certificates and exact LCM bridge passed a local Lean 4.36.0 replay (18 named axiom reports). The isolated actual-collision ratio transfer is pending replay. Dedicated exact-head GitHub CI remains queued. No new length-seven collision exclusion is claimed.
 
 Write P(n)=∏_{i=1}^7(n+i), L(n)=lcm(n+1,...,n+7), n≥0. For each prime p the p-adic valuation of P/L is the sum over k≥1 of (number of multiples of p^k in the block minus its indicator of being positive). A prime power >6 contributes zero. Thus, with c_d(n)=floor((n+7)/d)-floor(n/d),
 
@@ -8,7 +8,7 @@ D(n)=P(n)/L(n)=2^(c_2+c_4-2) 3^(c_3-1) 5^(c_5-1).
 
 All counts repeat modulo 60; the 12 possible defects and 22 ratios >1 are in SevenPeriod60.lean. These reproduce the published length-seven reduction, not a novelty claim. For m≥n+7 equality of LCMs requires D(m)/D(n)=P(m)/P(n)>1.
 
-## Exact LCM transport (candidate, pending compiler audit)
+## Exact LCM transport (local replay passed; exact-head CI pending)
 
 SevenLcmBridge.lean imports Lean core only. It defines the actual interval product and recursive Nat.lcm, with a divisibility specification for the entire interval.
 
@@ -22,9 +22,21 @@ The proof proceeds without assuming the prime-power formula:
 
 Named endpoint: product_eq_defect_mul_lcm, with the exact collision equivalence collision_iff and the semantic twelve-value certificate defect_mem_values. Controls include n=0 (P=5040, L=420, D=12), failure of period 30, and failure of cloning the length-seven correction to length eight.
 
-The workflow checks the PR head explicitly with Lean 4.36.0, warningAsError, no unproved placeholders or native computation shortcuts, and eighteen named standard-axiom reports. The local environment disconnected during the first attempted replay; the GitHub audit is the verification gate.
+The corrected period and bridge modules returned exit 0 locally with Lean 4.36.0 and warningAsError. Their 18 named axiom reports contain only propext, Classical.choice, and Quot.sound; the principal product identity and collision equivalence use only propext and Quot.sound. The finite period comparison and three controls are axiom-free. The corrected core source was committed at 98901616c5bca0487d21fc9cdb48f81e008f0c1a.
 
-This closes the *specification* gap between the correction expression and actual LCMs only if the named proofs compile. It does not eliminate any of the twenty-two nontrivial ratio classes.
+SevenCollisionRatios.lean is isolated from that checked bridge. It adds monotonicity of the actual interval product, strict growth of the defect at any collision, exclusion when defects agree, and disjoint_collision_ratio. That final declaration takes m>=n+7 and an actual LCM equality and returns a member (a,b) of the listed 22 ratios with both a D(m)=b D(n) and a P(m)=b P(n). This extension is pending compiler replay; the shared local environment went offline again before its final run returned.
+
+The workflow checks the PR head explicitly with Lean 4.36.0, warningAsError, no unproved placeholders or native computation shortcuts, and 22 named standard-axiom reports across all three modules. A local pass is not represented as an exact-head GitHub pass.
+
+The locally checked bridge closes the specification gap between the correction expression and actual LCMs. The final ratio transfer still needs its named compiler receipt. Neither result eliminates any of the twenty-two nontrivial ratio classes.
+
+## Exact remaining arithmetic target
+
+Put X=n+4, Y=m+4 and F(X)=X(X^2-1)(X^2-4)(X^2-9)=X^7-14X^5+49X^3-36X. For each listed coprime pair (a,b), a disjoint collision requires
+
+    a F(Y) = b F(X),  X>=4,  Y>=X+7,
+
+with the same period-60 residues enforcing a D(m)=b D(n). The unresolved step is to exclude those admissible integer points for every one of the 22 pairs. The current work certifies the reduction to that problem; it supplies no new bound on X.
 
 ## Why ordinary modular pruning fails (written proof)
 
@@ -34,4 +46,4 @@ Consequently the congruence D(n) P(m) ≡ D(m) P(n) (mod M) always has solutions
 
 Next flip: control normalized p-adic units or rational approximations to (D(m)/D(n))^(1/7) with the correct nonzero error and uniform exponent. Avoid counting trivial modular zero roots as progress.
 
-Reference: Thomas Julsgård, arXiv:2612.03214 (2026), outside claim for lengths five/six and length-seven finite cutoff; not treated as a peer-reviewed resolution. No outside code copied. Local independent exact arithmetic enumeration recovered the ratio list. The new exact-LCM transport is a proof candidate pending its named compiler audit; the generalized CRT obstruction remains a written proof.
+Reference: Thomas Julsgård, arXiv:2612.03214 (2026), outside claim for lengths five/six and length-seven finite cutoff; not treated as a peer-reviewed resolution. No outside code copied. Local independent exact arithmetic enumeration recovered the ratio list. The exact-LCM transport has a local compiler receipt, the isolated ratio transfer is pending replay, and exact-head CI is pending. The generalized CRT obstruction remains a written proof.
