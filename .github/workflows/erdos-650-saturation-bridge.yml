@@ -1,0 +1,69 @@
+name: Erdős 650 saturation bridge
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-balanced-singles/SaturationBridge.lean'
+      - '.github/workflows/erdos-650-saturation-bridge.yml'
+  push:
+    paths:
+      - 'research/erdos-650-balanced-singles/SaturationBridge.lean'
+      - '.github/workflows/erdos-650-saturation-bridge.yml'
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Independent exact controls
+        run: |
+          python3 research/erdos-650-balanced-singles/check_saturation.py
+          python3 -O research/erdos-650-balanced-singles/check_saturation.py
+      - name: Install Lean and pinned Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Data/Finset/Prod.lean Mathlib/Data/Finset/Card.lean Mathlib/Tactic.lean
+      - name: Compile and audit exact sources twice
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          cd "$RUNNER_TEMP/mathlib"
+          src="$GITHUB_WORKSPACE/research/erdos-650-balanced-singles"
+          for pass in one two; do
+            out="$RUNNER_TEMP/$pass"
+            mkdir "$out"
+            export LEAN_PATH="$out:$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+            for file in MultiCorner SaturationBridge; do
+              if grep -En '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(axiom|constant)[[:space:]]' "$src/$file.lean"; then exit 1; fi
+              cp "$src/$file.lean" "$out/$file.lean"
+              (cd "$out"; lean -DwarningAsError=true -o "$file.olean" "$file.lean") > "$out/$file.log"
+            done
+          done
+          diff -u "$RUNNER_TEMP/one/SaturationBridge.log" "$RUNNER_TEMP/two/SaturationBridge.log"
+          cat "$RUNNER_TEMP/one/SaturationBridge.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'one'
+          expected={'Erdos650SaturationBridge.'+s for s in 'saturated_counts rectangle_full actual_partition full_crossings low_witness high_witness forbidden_left forbidden_right multi_exact principal_three_corners three_cells principal_of_two_hits actual_three_hit_impossible'.split()}
+          allowed={'propext','Classical.choice','Quot.sound'}
+          seen=[]
+          for f in root.glob('*.log'):
+              t=f.read_text()
+              if 'sorryAx' in t: raise RuntimeError(f)
+              for name,ax in re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",t,re.M):
+                  if set(filter(None,(a.strip() for a in ax.split(','))))-allowed: raise RuntimeError((name,ax))
+                  if name.startswith('Erdos650SaturationBridge.'): seen.append(name)
+          if len(seen)!=len(expected) or set(seen)!=expected: raise RuntimeError(seen)
+          PY
