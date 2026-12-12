@@ -406,6 +406,24 @@ theorem nineteen_profile_impossible (a b c d i j e : ℕ)
     ⟨rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl⟩ <;>
     norm_num at hcost <;> omega
 
+
+/-- Adapter for four-block Hall transport with the deficiency bound normalized. -/
+theorem nineteen_shifted_impossible (a b c d : ℕ)
+    (h1 : 19 ≤ a*b) (h2 : 19 ≤ b*c) (h3 : 18 ≤ c*d)
+    (hg : a+b+c+d ≤ 18) (hshift : 18 ≤ (a-1)*b) : False := by
+  exact nineteen_no_loss a b c d (by omega) h1 h2 h3 hshift
+
+/-- Adapter exposing the midpoint witnesses to the final four-block transport. -/
+theorem nineteen_closed_impossible (a b c d : ℕ)
+    (h1 : 19 ≤ a*b) (h2 : 19 ≤ b*c) (h3 : 19 ≤ c*d)
+    (hg : a+b+c+d ≤ 18)
+    (i j e : ℕ) (hij : i+j=b) (he : e ≤ a*c)
+    (hcover : 38 ≤ a*i+j*c+e)
+    (hleft : 19 ≤ a*i+e) (hright : 19 ≤ j*c+e)
+    (hcorners : 4*e ≤ min a c * (a*c-e)+6*b) : False := by
+  exact nineteen_profile_impossible a b c d i j e (by omega)
+    h1 h2 h3 hij he hcover hleft hright hcorners
+
 /-- The first three-block midpoint relaxation is still feasible at twenty.
 This is a count profile, not an arithmetic counterexample. -/
 theorem twenty_inventory_wall :
@@ -421,6 +439,8 @@ theorem twenty_inventory_wall :
 #print axioms nineteen_profiles
 #print axioms nineteen_no_loss
 #print axioms nineteen_profile_impossible
+#print axioms nineteen_shifted_impossible
+#print axioms nineteen_closed_impossible
 #print axioms twenty_inventory_wall
 
 end Erdos650ClosedTriple
