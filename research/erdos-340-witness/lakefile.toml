@@ -1,0 +1,23 @@
+name = "Erdos340Witness"
+version = "0.1.0"
+defaultTargets = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "Core"
+[[lean_lib]]
+name = "Matching"
+[[lean_lib]]
+name = "SidonMatching"
+[[lean_lib]]
+name = "JointInsertion"
+[[lean_lib]]
+name = "Reflection"
+[[lean_lib]]
+name = "Forest"
+
+[[lean_lib]]
+name = "Enumeration"

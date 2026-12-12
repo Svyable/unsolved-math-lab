@@ -1,0 +1,43 @@
+name: Erdős 340 witness bridge
+on:
+  push:
+    paths:
+      - 'research/erdos-340-witness/**'
+      - '.github/workflows/erdos340-witness.yml'
+  pull_request:
+    paths:
+      - 'research/erdos-340-witness/**'
+      - '.github/workflows/erdos340-witness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: erdos340-witness-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/leanprover/elan/releases/download/v4.0.0/elan-x86_64-unknown-linux-gnu.tar.gz -o /tmp/elan.tar.gz
+          tar -xzf /tmp/elan.tar.gz -C /tmp
+          /tmp/elan-init -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build, audit, replay and falsify
+        working-directory: research/erdos-340-witness
+        run: python3 verify.py
+      - name: Preserve exact-commit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erdos340-witness-${{ github.event.pull_request.head.sha || github.sha }}
+          path: research/erdos-340-witness/artifacts/
+          if-no-files-found: warn

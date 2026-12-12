@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Independent exhaustive arithmetic tests; these are not unrestricted proofs."""
+from functools import lru_cache
+from itertools import combinations, combinations_with_replacement
+import json
+
+def check(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+def sidon(A):
+    sums = [a+b for a,b in combinations_with_replacement(sorted(A),2)]
+    return len(sums) == len(set(sums))
+
+def witnesses(A, x):
+    A = tuple(sorted(A))
+    return [(a,b,c) for a in A for b,c in combinations_with_replacement(A,2)
+            if x+a == b+c]
+
+def edges(W):
+    return [(i,j) for i,j in combinations(range(len(W)),2)
+            if set(W[i]) & set(W[j])]
+
+def matching(W):
+    E = edges(W)
+    @lru_cache(None)
+    def solve(mask):
+        if not mask:
+            return 0
+        i = (mask & -mask).bit_length()-1
+        rest = mask ^ (1<<i)
+        best = solve(rest)
+        for a,b in E:
+            j = b if a == i else a if b == i else -1
+            if j >= 0 and rest & (1<<j):
+                best = max(best, 1 + solve(rest ^ (1<<j)))
+        return best
+    return solve((1<<len(W))-1)
+
+def repair(A, candidates):
+    A = tuple(A)
+    for k in range(len(A)+1):
+        for D in combinations(A,k):
+            if sidon((set(A)-set(D)) | set(candidates)):
+                return k, D
+    raise RuntimeError("no repair")
+
+def is_forest(W):
+    parent = list(range(len(W)))
+    def root(i):
+        while parent[i] != i:
+            i = parent[i]
+        return i
+    for i,j in edges(W):
+        a,b = root(i),root(j)
+        if a == b:
+            return False
+        parent[a] = b
+    return True
+
+def joint_criterion(A, x, y, D):
+    D = set(D)
+    individual = all(set(w) & D for w in witnesses(A,x)+witnesses(A,y))
+    cross = all(a in D or b in D for a in A for b in A if x+a == y+b)
+    diagonal = all(a in D for a in A if 2*x == y+a)
+    return individual and cross and diagonal
+
+def powerset(A):
+    for k in range(len(A)+1):
+        yield from combinations(A,k)
+
+def main():
+    single_sets = single_cases = 0
+    for A in powerset(tuple(range(1,15))):
+        if not sidon(A):
+            continue
+        single_sets += 1
+        M = max(A, default=0)
+        for x in range(M+1,2*M+2):
+            W = witnesses(A,x)
+            check(is_forest(W), ("cycle",A,x,W))
+            check(all(sum(d in set(w) for w in W) <= 2 for d in A), ("degree",A,x))
+            cost,_ = repair(A,(x,))
+            check(cost == len(W)-matching(W), ("single optimum",A,x,cost,W))
+            single_cases += 1
+    joint_sets = joint_cases = 0
+    for A in powerset(tuple(range(0,8))):
+        if not sidon(A):
+            continue
+        joint_sets += 1
+        M = max(A,default=-1)
+        for x,y in combinations(range(M+1,M+6),2):
+            for D in powerset(A):
+                actual = sidon((set(A)-set(D)) | {x,y})
+                expected = joint_criterion(A,x,y,D)
+                check(actual == expected, ("joint criterion",A,x,y,D))
+                B = set(A)-set(D)
+                R = {x-a for a in B}
+                gap = y-x
+                patterns = (
+                    all(d != e+g for d in R for e in R for g in R)
+                    and all(d != e+g+gap for d in R for e in R for g in R)
+                    and all(d != e+gap for d in R for e in R)
+                    and gap not in R
+                )
+                check(actual == patterns, ("reflected criterion",A,x,y,D))
+                joint_cases += 1
+    A = (1,2,4,8,13)
+    W = witnesses(A,14)
+    check(W == [(1,2,13),(2,8,8)], "greedy witnesses")
+    check(repair(A,(14,))[0] == 1, "two witnesses one deletion")
+    check(sidon({1,4,8,13,14}), "explicit repair")
+    for A,x,y in [((1,2),4,5),((1,),2,3)]:
+        check(sidon(set(A)|{x}) and sidon(set(A)|{y}), "individual admissions")
+        check(not sidon(set(A)|{x,y}), "joint falsifier")
+    A,x,y = (1,5,7,8),9,11
+    W = witnesses(A,x)+witnesses(A,y)
+    check(len(W) == 5 and matching(W) == 2, "joint matching counterexample")
+    check(repair(A,(x,y))[0] == 2, "joint deletion counterexample")
+    check(sidon({1,8,9,11}), "joint explicit repair")
+    A = (1,2,14,41,95,110,113,119,121)
+    W = witnesses(A,122)
+    check(sidon(A) and len(W)==4 and len(edges(W))==3, "star example")
+    check(max(sum(i in e for e in edges(W)) for i in range(4))==3, "not paths")
+    check(repair(A,(122,))[0]==3, "star deletion optimum")
+    check(not sidon({1,2,3}), "repeated summands definition")
+    check(sidon(set()) and repair((),(0,1))[0]==0, "empty boundary")
+    print(json.dumps({
+        "single_universe":"1..14", "single_sidon_sets":single_sets,
+        "single_candidate_cases":single_cases,
+        "joint_universe":"0..7", "joint_sidon_sets":joint_sets,
+        "joint_deletion_cases":joint_cases,
+        "falsifiers":["witness count is not deletion count","cross collision",
+                     "diagonal collision","two-candidate matching transfer",
+                     "forests need not be paths","repeated summands matter"],
+        "status":"PASS"},sort_keys=True))
+
+if __name__ == "__main__":
+    main()
