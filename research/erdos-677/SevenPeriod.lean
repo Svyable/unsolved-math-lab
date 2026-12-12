@@ -33,7 +33,7 @@ theorem blockLcm_positive (k n : Nat) : 0 < blockLcm k n := by
 
 theorem blockCorrection_positive (k n : Nat) : 0 < blockCorrection k n := by
   induction k with
-  | zero => decide
+  | zero => exact Nat.zero_lt_one
   | succ k ih =>
     exact Nat.mul_pos ih (Nat.gcd_pos_of_pos_right _ (by omega))
 
@@ -70,9 +70,16 @@ theorem pair_gcd_mod_sixty (n i j : Nat) (hij : i < j) (hj : j ≤ 6) :
   rw [hsub, hsub', Nat.gcd_add_self_right, Nat.gcd_add_self_right]
   have hd : j - i ∣ 60 := small_dvd_sixty _ (by omega) (by omega)
   have hm : (n + 1 + i) % (j - i) = (n % 60 + 1 + i) % (j - i) := by
-    simp only [Nat.add_mod, Nat.mod_mod_of_dvd _ hd]
-  rw [Nat.gcd_comm (n + 1 + i), Nat.gcd_rec,
-    Nat.gcd_comm (n % 60 + 1 + i), Nat.gcd_rec, hm]
+    rw [Nat.add_mod (n + 1) i (j - i), Nat.add_mod (n % 60 + 1) i (j - i),
+      Nat.add_mod n 1 (j - i), Nat.add_mod (n % 60) 1 (j - i),
+      Nat.mod_mod_of_dvd n hd]
+  calc
+    Nat.gcd (n + 1 + i) (j - i) = Nat.gcd (j - i) (n + 1 + i) := Nat.gcd_comm _ _
+    _ = Nat.gcd ((n + 1 + i) % (j - i)) (j - i) := Nat.gcd_rec _ _
+    _ = Nat.gcd ((n % 60 + 1 + i) % (j - i)) (j - i) :=
+      congrArg (fun x => Nat.gcd x (j - i)) hm
+    _ = Nat.gcd (j - i) (n % 60 + 1 + i) := (Nat.gcd_rec _ _).symm
+    _ = Nat.gcd (n % 60 + 1 + i) (j - i) := Nat.gcd_comm _ _
 
 private theorem prefix_gcd_mod_sixty (n k j : Nat) (hk : k ≤ j) (hj : j ≤ 6) :
     Nat.gcd (blockLcm k n) (n + 1 + j) =
@@ -116,7 +123,7 @@ theorem correction_seven_table_all (n : Nat) :
 
 theorem blockProduct_positive (k n : Nat) : 0 < blockProduct k n := by
   induction k with
-  | zero => decide
+  | zero => exact Nat.zero_lt_one
   | succ k ih => exact Nat.mul_pos ih (by omega)
 
 private theorem blockProduct_succ_strict (k n m : Nat) (hnm : n < m) :
@@ -254,7 +261,7 @@ theorem collision_twenty_two_reduction (n m : Nat) (hnm : n < m)
     collision_reduced_product_equation 7 n m heq⟩
 
 theorem length_one_control (n : Nat) : blockLcm 1 n = n + 1 := by
-  simp [blockLcm_succ, blockLcm]
+  simp [blockLcm]
 
 theorem wrong_period_control : blockCorrection 7 0 ≠ blockCorrection 7 7 := by decide
 theorem overlapping_seven_control : blockLcm 7 27 = blockLcm 7 28 := by decide
