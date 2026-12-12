@@ -1,0 +1,6 @@
+'ErdosTriple.divisor_eq_of_lt_twice' depends on axioms: [propext, Quot.sound]
+'ErdosTriple.snug_implies_divisibility_antichain' depends on axioms: [propext, Quot.sound]
+'ErdosTriple.boundary_not_antichain' depends on axioms: [propext, Quot.sound]
+'Erdos650ScaleThree.hall_pair_nine_at_least_eight' depends on axioms: [propext, Quot.sound]
+'Erdos1005WXZ.expected_sample' does not depend on any axioms
+'ErdosTriple.snug_at_most_one_antichain' depends on axioms: [propext, Quot.sound]
