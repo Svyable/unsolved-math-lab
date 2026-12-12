@@ -18,3 +18,9 @@
 'Erdos1005WXZ.mem_farey_iff' depends on axioms: [propext, Quot.sound]
 'Erdos1005WXZ.farey_eleven_exact' depends on axioms: [propext]
 'Erdos1005WXZ.farey_twelve_exact' depends on axioms: [propext]
+'_private.research.«erdos-triple».ErdosTripleCore.0.Erdos1005WXZ.fareyBlock_mem_den' depends on axioms: [propext,
+ Quot.sound]
+'_private.research.«erdos-triple».ErdosTripleCore.0.Erdos1005WXZ.fareyBlock_nodup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos1005WXZ.farey_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]

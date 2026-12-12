@@ -17,8 +17,18 @@ decide, not native_decide, no custom axioms, and #print axioms.
 The complete formula for all n >= 4 is NOT certified here.
 Additional obligations: all-n number theory and formal
 connection to Mathlib Erdos1005.f using rational ncard.
-List uniqueness is not independently certified in this module
-(although enumeration uses each pair once by construction).
+List uniqueness is now proved for every n by farey_nodup,
+using explicit no-duplicate filtered blocks and distinct denominators.
 
 Run:
   ~/.elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -DwarningAsError=true research/erdos-triple/ErdosTripleCore.lean
+
+
+## Stronger universal structural certificate
+
+farey_nodup proves that (farey n).Nodup for every n, not just
+the nine finite sample orders. Combined with mem_farey_iff,
+the list contains each permitted reduced pair exactly once.
+Therefore between really counts distinct reduced pairs.
+The remaining original-statement bridge is the canonical rational
+representation and its Set.ncard, not a list multiplicity concern.

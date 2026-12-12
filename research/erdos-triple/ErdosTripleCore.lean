@@ -322,3 +322,91 @@ theorem farey_twelve_exact : fareyMinimum 12 = expected 12 := by decide
 #print axioms farey_twelve_exact
 
 end Erdos1005WXZ
+
+namespace Erdos1005WXZ
+
+private theorem filterMap_nodup_of_injective_some
+    {α β : Type} [DecidableEq α] [DecidableEq β]
+    (xs : List α) (f : α → Option β)
+    (hxs : xs.Nodup)
+    (hinj : ∀ a b c, f a = some c → f b = some c → a = b) :
+    (xs.filterMap f).Nodup := by
+  induction xs with
+  | nil => simp
+  | cons a xs ih =>
+    obtain ⟨hnot, htail⟩ := List.nodup_cons.mp hxs
+    have htail' := ih htail
+    cases hfa : f a with
+    | none =>
+      simpa [List.filterMap_cons, hfa] using htail'
+    | some b =>
+      rw [List.filterMap_cons, hfa]
+      apply List.nodup_cons.mpr
+      constructor
+      · intro hmem
+        obtain ⟨z, hz, hzval⟩ := List.mem_filterMap.mp hmem
+        have haz : a = z := hinj a z b hfa hzval
+        exact hnot (haz ▸ hz)
+      · exact htail'
+
+private def fareyBlock (d : Nat) : List (Nat × Nat) :=
+  (List.range (d+1)).filterMap fun a =>
+    if 0 < d && Nat.Coprime a d then some (a,d) else none
+
+private theorem fareyBlock_mem_den (d : Nat) (x : Nat × Nat)
+    (hx : x ∈ fareyBlock d) : x.2 = d := by
+  simp only [fareyBlock, List.mem_filterMap] at hx
+  obtain ⟨a, _, ha⟩ := hx
+  split at ha
+  · cases ha
+    rfl
+  · contradiction
+
+private theorem fareyBlock_nodup (d : Nat) :
+    (fareyBlock d).Nodup := by
+  unfold fareyBlock
+  apply filterMap_nodup_of_injective_some
+    (List.range (d+1)) _ List.nodup_range
+  intro a b c ha hb
+  split at ha
+  · split at hb
+    · have hca : (a,d) = c := Option.some.inj ha
+      have hcb : (b,d) = c := Option.some.inj hb
+      exact congrArg Prod.fst (hca.trans hcb.symm)
+    · contradiction
+  · contradiction
+
+#print axioms fareyBlock_mem_den
+#print axioms fareyBlock_nodup
+end Erdos1005WXZ
+
+namespace Erdos1005WXZ
+
+private theorem fareyBlocks_nodup (ds : List Nat)
+    (h : ds.Nodup) : (ds.flatMap fareyBlock).Nodup := by
+  induction ds with
+  | nil => simp
+  | cons d ds ih =>
+    obtain ⟨hnot, htail⟩ := List.nodup_cons.mp h
+    simp only [List.flatMap_cons]
+    apply List.nodup_append.mpr
+    refine ⟨fareyBlock_nodup d, ih htail, ?_⟩
+    intro x hx y hy hxy
+    have xden : x.2 = d := fareyBlock_mem_den d x hx
+    obtain ⟨e,he,hye⟩ := List.mem_flatMap.mp hy
+    have yden : y.2 = e := fareyBlock_mem_den e y hye
+    have hed : e = d := by
+      calc
+        e = y.2 := yden.symm
+        _ = x.2 := congrArg Prod.snd hxy.symm
+        _ = d := xden
+    exact hnot (hed ▸ he)
+
+/-- Each reduced Farey fraction occurs exactly once in the
+executable enumerator, for EVERY order n. -/
+theorem farey_nodup (n : Nat) : (farey n).Nodup := by
+  change ((List.range (n+1)).flatMap fareyBlock).Nodup
+  exact fareyBlocks_nodup _ List.nodup_range
+
+#print axioms farey_nodup
+end Erdos1005WXZ
