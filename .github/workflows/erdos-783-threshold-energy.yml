@@ -1,0 +1,56 @@
+name: Erdős 783 weighted threshold energy
+on:
+  pull_request:
+    paths: ['research/erdos-783-overlap/ThresholdEnergy.lean', 'research/erdos-783-overlap/threshold_energy.mjs', '.github/workflows/erdos-783-threshold-energy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib and restore cache
+        working-directory: research/erdos-783-overlap
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+          cd .lake/packages/mathlib
+          lake exe cache get Mathlib/Tactic.lean Mathlib/Data/Real/Basic.lean Mathlib/Data/Finset/Powerset.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Order/BigOperators/GroupWithZero/Finset.lean
+      - name: Rebuild exact imports and audit new declarations
+        working-directory: research/erdos-783-overlap
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          lean --version | grep -F 'version 4.33.1,'
+          proof=$(mktemp -d)
+          export LEAN_PATH="$proof:$(lake env printenv LEAN_PATH)"
+          for m in Incidence RepairGeometry SharpBridges; do
+            lean -DwarningAsError=true -o "$proof/$m.olean" "$m.lean"
+          done
+          lean -DwarningAsError=true -o "$proof/ThresholdEnergy.olean" ThresholdEnergy.lean | tee audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('audit.log').read_text()
+          names=set('edgeCost_comm energy_insert isolated_energy dominating_energy weighted_threshold_repair reciprocal_threshold_repair orderedHits_eq_degree energy_le_twice_orderedHits orderedHits_le_cap repair_of_multiplicity_cap sharp_repair_no_triple'.split())
+          rows=re.findall(r"'Erdos783\.ThresholdEnergy\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s)
+          if len(rows)!=len(names) or {k for k,_ in rows}!=names: raise SystemExit('missing named reports')
+          if any(set(filter(None,a.split(', ')))-{'propext','Classical.choice','Quot.sound'} for _,a in rows): raise SystemExit('nonstandard axioms')
+          if re.search(r'\b(?:sorry|admit|native_decide|axiom|unsafe)\b',Path('ThresholdEnergy.lean').read_text()): raise SystemExit('forbidden proof token')
+          PY
+      - name: Independent exact weighted and arithmetic replay
+        run: node research/erdos-783-overlap/threshold_energy.mjs
