@@ -1,6 +1,9 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Linarith
+module
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # Finite independent signed-sum moments
@@ -94,7 +97,7 @@ theorem independent_signed_second
     (u : Finset γ) (r h : γ → ℚ)
     (hs : ∑ a ∈ s, w a = 1) (ht : ∑ b ∈ t, v b = 1)
     (hu : ∑ c ∈ u, r c = 1)
-    (hf : expect s w f = 0) (hg : expect t v g = 0) (hh : expect u r h = 0) :
+    (_hf : expect s w f = 0) (hg : expect t v g = 0) (hh : expect u r h = 0) :
     tripleExpect s w t v u r (fun a b c ↦ (f a + g b - h c) ^ 2) =
       expect s w (fun a ↦ f a ^ 2) + expect t v (fun b ↦ g b ^ 2) +
         expect u r (fun c ↦ h c ^ 2) := by
@@ -104,8 +107,8 @@ theorem independent_signed_second
     funext a b c
     ring
   rw [he]
-  simp [tripleExpect, expect_add, expect_sub, expect_const_mul, expect_mul_const,
-    expect_const s w hs, expect_const t v ht, expect_const u r hu, hf, hg, hh]
+  simp [tripleExpect, expect_add, expect_sub, expect_const_mul,
+    expect_const s w hs, expect_const t v ht, expect_const u r hu, hg, hh]
 
 theorem independent_signed_fourth
     (s : Finset α) (w f : α → ℚ) (t : Finset β) (v g : β → ℚ)
@@ -134,7 +137,7 @@ theorem independent_signed_fourth
   rw [he]
   simp only [tripleExpect, expect_add, expect_sub, expect_const_mul, expect_mul_const,
     expect_const s w hs, expect_const t v ht, expect_const u r hu, hf, hg, hh,
-    mul_zero, zero_mul, add_zero, sub_zero, zero_add]
+    mul_zero, zero_mul, add_zero, sub_zero]
   ring
 
 /-- Without equal variances, the exact penalty is the sum of squared variances. -/

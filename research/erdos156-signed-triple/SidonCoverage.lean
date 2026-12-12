@@ -1,7 +1,10 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Int.Interval
-import Lean.Elab.Tactic.Omega
+module
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Int.Interval
+public import Lean.Elab.Tactic.Omega
+
+@[expose] public section
 
 /-!
 # Maximal strong Sidon sets force double signed-triple coverage
@@ -148,5 +151,62 @@ theorem two_le_card_representationTriples {N x : ℤ} {A : Finset ℤ}
     intro heq
     exact hbc (congrArg Prod.fst heq)
   exact Finset.one_lt_card.mpr ⟨_, h1, _, h2, hne⟩
+
+
+instance decidableStrongSidon (A : Finset ℤ) : Decidable (StrongSidon A) := by
+  unfold StrongSidon
+  infer_instance
+
+instance decidableMaximalStrongSidon (N : ℤ) (A : Finset ℤ) :
+    Decidable (MaximalStrongSidon N A) := by
+  unfold MaximalStrongSidon
+  infer_instance
+
+theorem singletonStrongSidon (a : ℤ) : StrongSidon {a} := by
+  simp [StrongSidon]
+
+theorem maximalStrongSidon_nonempty {N : ℤ} {A : Finset ℤ}
+    (hN : 1 ≤ N) (hA : MaximalStrongSidon N A) : A.Nonempty := by
+  apply Finset.nonempty_iff_ne_empty.mpr
+  intro hE
+  subst A
+  have hbad := hA.2.2 1 (Finset.mem_Icc.mpr ⟨le_rfl, hN⟩) (by simp)
+  exact hbad (by simpa using singletonStrongSidon 1)
+
+/-- No truncated subtraction: every test set is good apart from at most 2m² points. -/
+theorem card_sdiff_coverage (S A : Finset ℤ) :
+    S.card ≤ (S \ coverageExceptions A).card + 2 * A.card ^ 2 := by
+  have hsub : S ⊆ (S \ coverageExceptions A) ∪ coverageExceptions A := by
+    intro x hx
+    by_cases hE : x ∈ coverageExceptions A
+    · exact Finset.mem_union_right _ hE
+    · exact Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨hx, hE⟩)
+  calc
+    S.card ≤ ((S \ coverageExceptions A) ∪ coverageExceptions A).card :=
+      Finset.card_le_card hsub
+    _ ≤ (S \ coverageExceptions A).card + (coverageExceptions A).card :=
+      Finset.card_union_le _ _
+    _ ≤ (S \ coverageExceptions A).card + 2 * A.card ^ 2 :=
+      Nat.add_le_add_left (card_coverageExceptions_le A) _
+
+theorem midpointCoverageControl :
+    MaximalStrongSidon 3 {1, 3} ∧
+    2 ∉ diagonalExceptions {1, 3} ∧
+    2 ∈ midpointExceptions {1, 3} ∧
+    (representationTriples {1, 3} 2).card = 0 := by
+  decide
+
+theorem diagonalCoverageControl :
+    MaximalStrongSidon 3 {1, 2} ∧
+    3 ∈ diagonalExceptions {1, 2} ∧
+    3 ∉ midpointExceptions {1, 2} ∧
+    (representationTriples {1, 2} 3).card = 1 := by
+  decide
+
+theorem doubleCoverageControl :
+    MaximalStrongSidon 5 {1, 2, 4} ∧
+    5 ∉ coverageExceptions {1, 2, 4} ∧
+    (representationTriples {1, 2, 4} 5).card = 2 := by
+  decide
 
 end Erdos156MomentDeficit

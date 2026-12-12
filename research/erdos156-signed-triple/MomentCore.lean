@@ -1,5 +1,8 @@
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
+module
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-!
 # Candidate finite rational core of the signed-triple moment obstruction

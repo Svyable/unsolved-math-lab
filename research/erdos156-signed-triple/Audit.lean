@@ -1,6 +1,9 @@
-import MomentCore
-import FiniteMoments
-import SidonCoverage
+module
+public import MomentCore
+public import FiniteMoments
+public import SidonCoverage
+public import FiniteTV
+public import MomentPolynomial
 
 #print axioms Erdos156MomentDeficit.rationalMomentGap
 #print axioms Erdos156MomentDeficit.rationalMomentSeparation
@@ -19,3 +22,26 @@ import SidonCoverage
 #print axioms Erdos156MomentDeficit.distinctTriple_of_maximal
 #print axioms Erdos156MomentDeficit.mem_representationTriples
 #print axioms Erdos156MomentDeficit.two_le_card_representationTriples
+#print axioms Erdos156MomentDeficit.singletonStrongSidon
+#print axioms Erdos156MomentDeficit.maximalStrongSidon_nonempty
+#print axioms Erdos156MomentDeficit.card_sdiff_coverage
+#print axioms Erdos156MomentDeficit.midpointCoverageControl
+#print axioms Erdos156MomentDeficit.diagonalCoverageControl
+#print axioms Erdos156MomentDeficit.doubleCoverageControl
+#print axioms Erdos156MomentDeficit.tv_nonneg
+#print axioms Erdos156MomentDeficit.tv_comm
+#print axioms Erdos156MomentDeficit.expect_sub_le_osc_mul_tv
+#print axioms Erdos156MomentDeficit.abs_expect_sub_le_osc_mul_tv
+#print axioms Erdos156MomentDeficit.tv_eq_one_sub_overlap
+#print axioms Erdos156MomentDeficit.overlap_ge_card_mul_min
+#print axioms Erdos156MomentDeficit.tv_le_one_sub_card_mul_min
+#print axioms Erdos156MomentDeficit.quartic_scalar_nonneg
+#print axioms Erdos156MomentDeficit.expect_quartic
+#print axioms Erdos156MomentDeficit.expect_quartic_nonneg
+#print axioms Erdos156MomentDeficit.iid_quartic_nonneg
+#print axioms Erdos156MomentDeficit.quartic_lower
+#print axioms Erdos156MomentDeficit.quartic_range
+#print axioms Erdos156MomentDeficit.quartic_rational_margin
+#print axioms Erdos156MomentDeficit.expect_quartic_shift
+#print axioms Erdos156MomentDeficit.expect_quartic_shift_upper
+#print axioms Erdos156MomentDeficit.finiteMomentSeparation

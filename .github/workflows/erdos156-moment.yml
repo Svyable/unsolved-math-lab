@@ -13,7 +13,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: erdos156-${{ github.event.pull_request.number || github.ref }}
+  group: erdos156-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 jobs:
   verify:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
-          lake exe cache get Mathlib.Tactic.NormNum Mathlib.Tactic.Linarith Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Data.Rat.Cast.Order Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Int.Interval
+          lake exe cache get Mathlib.Tactic.NormNum Mathlib.Tactic.Linarith Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Data.Rat.Cast.Order Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Int.Interval Mathlib.Tactic.Ring
       - name: Build exact checkout
         run: |
           set -euo pipefail
@@ -55,3 +55,5 @@ jobs:
           set -euo pipefail
           python3 check156.py
           python3 -O check156.py
+          python3 check_bridges.py
+          python3 -O check_bridges.py
