@@ -4,7 +4,7 @@ import ClosedTriple
 /-!
 The next four-block case uses genuine consecutive-multiple closure.
 The first/second cuts and final open boundary are kept on the same N,k,S.
-This is a candidate until its exact-commit build and transitive axiom audit pass.
+This is a candidate until its exact-commit build and transitive dependency audit pass.
 -/
 
 set_option autoImplicit false
@@ -49,7 +49,7 @@ theorem hall_nineteen (S : Finset ℕ) (N k : ℕ)
       intro a b h
       exact hi (congrArg Subtype.val h)
     have hc := Fintype.card_le_of_injective g hg
-    simpa only [Fintype.card_coe] using hc
+    simpa [G] using hc
   have hs19 : S.card = 19 := by omega
   have hN : 0 < N := by
     obtain ⟨a,ha⟩ := Finset.card_pos.mp (show 0 < S.card by omega)
@@ -218,7 +218,9 @@ theorem hall_nineteen (S : Finset ℕ) (N k : ℕ)
             exact ⟨hae ▸ ha,hk⟩
           have hne : prev (k+3*N) a ≠ k+3*N := by
             intro he
-            have hdiv : N ∣ k+3*N := by simpa [he,hae] using hd
+            have hdiv : N ∣ k+3*N := by
+              rw [he] at hd
+              simpa only [hae] using hd
             have hkmod : k % N = 0 := by
               simpa [Nat.add_mod,Nat.mul_mod] using Nat.mod_eq_zero_of_dvd hdiv
             exact hknot (Nat.dvd_of_mod_eq_zero hkmod)
