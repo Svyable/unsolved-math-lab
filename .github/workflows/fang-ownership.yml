@@ -24,6 +24,7 @@ jobs:
         run: |
           python3 research/fang-ownership-stress/replay.py
           python3 research/fang-ownership-stress/moment_ladder_replay.py
+          python3 research/fang-ownership-stress/multiscale_replay.py
       - name: Install pinned Lean via elan
         run: |
           curl --fail --location --retry 3 https://raw.githubusercontent.com/leanprover/elan/v4.1.2/elan-init.sh -o /tmp/elan-init.sh
@@ -33,19 +34,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sources=(research/fang-ownership-stress/FangOwnership.lean research/fang-ownership-stress/FangMomentLadder.lean)
+          sources=(research/fang-ownership-stress/FangOwnership.lean research/fang-ownership-stress/FangMomentLadder.lean research/fang-ownership-stress/FangMultiscale.lean)
           if grep -En '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "${sources[@]}"; then exit 1; fi
           elan toolchain install leanprover/lean4:v4.35.0-rc2
           tmp=$(mktemp -d)
           lean +leanprover/lean4:v4.35.0-rc2 -o "$tmp/FangOwnership.olean" "${sources[0]}" 2>&1 | tee /tmp/fang-axioms.log
-          LEAN_PATH="$tmp" lean +leanprover/lean4:v4.35.0-rc2 "${sources[1]}" 2>&1 | tee -a /tmp/fang-axioms.log
+          LEAN_PATH="$tmp" lean +leanprover/lean4:v4.35.0-rc2 -o "$tmp/FangMomentLadder.olean" "${sources[1]}" 2>&1 | tee -a /tmp/fang-axioms.log
+          LEAN_PATH="$tmp" lean +leanprover/lean4:v4.35.0-rc2 "${sources[2]}" 2>&1 | tee -a /tmp/fang-axioms.log
           python3 - <<'PY'
           import re
           from pathlib import Path
-          source = '\n'.join(Path(p).read_text() for p in ['research/fang-ownership-stress/FangOwnership.lean', 'research/fang-ownership-stress/FangMomentLadder.lean'])
+          source = '\n'.join(Path(p).read_text() for p in ['research/fang-ownership-stress/FangOwnership.lean', 'research/fang-ownership-stress/FangMomentLadder.lean', 'research/fang-ownership-stress/FangMultiscale.lean'])
           log = Path('/tmp/fang-axioms.log').read_text()
-          names = re.findall(r'^#print axioms ((?:FangOwnership|FangMomentLadder)\.\w+)', source, re.M)
-          assert len(names) == 34
+          names = re.findall(r'^#print axioms ((?:FangOwnership|FangMomentLadder|FangMultiscale)\.\w+)', source, re.M)
+          assert len(names) == 50
           for name in names:
               prefix = re.escape("'" + name + "'")
               match = re.search(prefix + r" depends on axioms: \[([^\]]*)\]", log)
@@ -54,5 +56,5 @@ jobs:
                   assert found <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, found)
               else:
                   assert re.search(prefix + r" does not depend on any axioms", log), name
-          print('34 declarations audited')
+          print('50 declarations audited')
           PY
