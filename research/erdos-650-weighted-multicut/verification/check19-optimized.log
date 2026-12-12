@@ -1,0 +1,84 @@
+{
+  "arithmetic": {
+    "N_range": [
+      0,
+      10
+    ],
+    "all_stride_subsets": true,
+    "empty_instances": 526,
+    "exceptional_endpoint_instances": 10915,
+    "inventory_instances": 190331,
+    "k_range": "0 <= k < min(lcm(1..N), 96)"
+  },
+  "negative_control": {
+    "N": 1,
+    "k": 0,
+    "right_closed_witness": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "strides": [
+      1
+    ],
+    "wrong_open_3N_detected": true,
+    "wrong_open_witness": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "proof_status": "finite replay is not an unbounded proof or Lean certification",
+  "scalar": {
+    "closed_inventory_survivors": [],
+    "nineteen_profiles": [
+      [
+        4,
+        5,
+        4,
+        5
+      ],
+      [
+        4,
+        5,
+        5,
+        4
+      ],
+      [
+        4,
+        5,
+        6,
+        3
+      ],
+      [
+        5,
+        4,
+        5,
+        4
+      ],
+      [
+        5,
+        4,
+        6,
+        3
+      ]
+    ],
+    "shifted_survivors": [],
+    "twenty_count_wall": [
+      4,
+      5,
+      6,
+      4,
+      2,
+      3,
+      14
+    ]
+  },
+  "status": "all finite falsification controls passed"
+}

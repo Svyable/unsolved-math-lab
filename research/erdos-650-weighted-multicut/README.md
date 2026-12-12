@@ -1,6 +1,6 @@
 # Erdős 650: four-block matching through nineteen
 
-Status: **all four modules have passed local Lean kernel compilation with standard axioms** at the pins below. The combined exact-commit replay and CI receipt are recorded separately; a queued CI run is not a passing run. No proof status is inherited from another approach. Priority is not established. AI-assisted.
+Status: **all four modules have passed local Lean kernel compilation with standard axioms** at the pins below. A fresh isolated replay of source commit `81f5439f21ba464d815cb4290de81cc96d9e1de4` passed all four Lean builds, four Python runs, the exact 25-name axiom audit, and the source guard. The proof files and workflow are unchanged by the receipt-only documentation commit. Hosted CI is recorded separately; a queued CI run is not a passing run. No proof status is inherited from another approach. Priority is not established. AI-assisted.
 
 ## Exact target
 
@@ -19,7 +19,7 @@ This is a finite-cardinality, uniform in $N,x$, unconditional variant. The origi
 Work first in the integer window ($k,k+4N$). For each Hall subset $S\subseteq A$, let $s=|S|$ and let $G$ be all its multiples in this window. Split $G$ at $k+N,k+2N,k+3N$, with cardinalities $a,b,c,d$. The first three blocks are right-closed; the last excludes $k+4N$.
 
 1. **Cut injection.** The consecutive multiples bracketing a cut determine their stride by subtraction. Hence $s\le ab$, $s\le bc$, and $s-1\le cd$. Only stride $N$ can lose the last witness. Integer pair-sum bounds establish Hall for all $s\le18$. FourHall.lean includes the complete finite-set and real-window transport for that range.
-2. **Nineteen deficient profiles.** If $s=19$ and $|G|\le18$, the adjacent inequalities leave exactly ($4,5,4,5$,$4,5,5,4$,$4,5,6,3$,$5,4,5,4$,$5,4,6,3$).
+2. **Nineteen deficient profiles.** If $s=19$ and $|G|\le18$, the adjacent inequalities leave exactly ($(4,5,4,5)$,$(4,5,5,4)$,$(4,5,6,3)$,$(5,4,5,4)$,$(5,4,6,3)$).
 3. **Recover the boundary loss.** A lost last witness requires $N\in S$ and $N\mid k$. Shift the first cut left by one. Its two block counts are $a-1,b$, and the other eighteen strides inject into their product. The inequality $18\le(a-1)b$ contradicts every listed profile. Thus the final cut actually carries all nineteen strides; only the first, second and fourth profiles remain.
 4. **Use the arithmetic progression.** The closed prefix ((k,k+3N]) lies inside the open $4N$ window. Split its middle block at the midpoint into counts $i+j=b$, and let $e$ count strides with just one middle hit. Consecutive multiples give
    $$
@@ -48,6 +48,23 @@ The opposite-corner mechanism is a donor from PR #130, exact source commit `2b6d
 The workflow pins Lean `v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. It builds all four files in dependency order with warnings as errors, rejects proof escapes, and checks exactly 25 transitive axiom receipts against `propext, Classical.choice, Quot.sound`. It runs both Python controls normally and under `-O`, and preserves logs with a source-hash manifest. The local checks compiled the exact proof bytes with all 25 requested receipts. Read the run attached to the current commit for hosted CI status; no hosted pass is claimed while that run is queued.
 
 The deterministic nineteen replay has also passed independently in V8 and in Python `-O`. Finite replay is a falsification control, not the unbounded theorem. A wrong open-$3N$ truncation at $N=1,k=0,S=\{1\}$ is intentionally rejected.
+
+## Reproducible local receipt
+
+The exact source replay used Lean 4.33.1, mathlib and all eight package heads at the recorded pins, and a new proof directory with no earlier proof-module build products. All eight commands exited 0. The transitive audit found only subsets of `propext`, `Classical.choice`, and `Quot.sound`; two numerical witnesses require no axioms.
+
+- [Source, dependency, command and axiom manifest](verification/local-manifest.json)
+- [All 25 raw axiom receipts](verification/audit.log)
+- [Original finite controls](verification/check.log) and [optimized replay](verification/check-optimized.log)
+- [Nineteen-point controls](verification/check19.log) and [optimized replay](verification/check19-optimized.log)
+
+The ordinary and optimized outputs have identical hashes. These files certify the local source replay at `81f5439f21ba464d815cb4290de81cc96d9e1de4`; they do not assert that GitHub Actions has completed.
+
+## Bounded duplicate audit
+
+The live arXiv record for 2603.28636 displayed only v1 (30 March 2026). Its exact interval extension is 2 <= c < 3. The current author source [Woett/Lean-files at 64f0ff5](https://github.com/Woett/Lean-files/blob/64f0ff5a89f7e1deaff80f2af07d42e1649cd569/ErdosProblem650.lean) and [Tang's notes at 2765a99](https://github.com/QuanyuTang/erdos-problem-650/tree/2765a99b062e446f0f316dcf62ed01c207cb0c31) yielded no exact duplicate in the inspected statements. PR130 supplies the same-repository 3N result through twelve and is a credited donor here.
+
+Related later leads [arXiv:2607.10431](https://arxiv.org/abs/2607.10431) and [arXiv:2607.26450](https://arxiv.org/abs/2607.26450) surfaced during the audit. Their complete primary texts could not be retrieved in this turn, so they remain uncleared for exact-result and method overlap. This is a newly checked extension in this repository, not a claim of established global priority. No external proof implementation was copied.
 
 ## Exact remaining wall
 
