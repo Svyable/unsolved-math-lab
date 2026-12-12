@@ -1,0 +1,42 @@
+name: Sidon role-cut audit
+on:
+  push:
+    paths:
+      - 'research/sidon-three-defect/RoleCut.lean'
+      - 'research/sidon-three-defect/role_cut_replay.py'
+      - '.github/workflows/sidon-role-cut.yml'
+  pull_request:
+    paths:
+      - 'research/sidon-three-defect/RoleCut.lean'
+      - 'research/sidon-three-defect/role_cut_replay.py'
+      - '.github/workflows/sidon-role-cut.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install exact core toolchain
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Kernel and transitive axiom audit
+        run: |
+          set -euo pipefail
+          src=research/sidon-three-defect/RoleCut.lean
+          test -z "$(grep -nE '(^|[^[:alnum:]_])(sorry|admit|axiom|unsafe)([^[:alnum:]_]|$)' "$src" | grep -v '^.*#print axioms' || true)"
+          lean +leanprover/lean4:v4.36.0 -DwarningAsError=true "$src" | tee "$RUNNER_TEMP/role-cut.log"
+          python3 - "$RUNNER_TEMP/role-cut.log" <<'PY'
+          import re,sys
+          s=open(sys.argv[1]).read()
+          rows=re.findall(r"'SidonRoleCut\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s)
+          expected={'same_parent','same_child','overlap_cross','mutual_overlap_reflected','role_cut_lower','parent_cover','cross_role_saves','full_cost_iff_role_separated','regional_cut','repair_hits','reflected_unique','repair_iff','localized_repair_lower','triangle_sidon','triangle_valid','triangle_no_reflection','triangle_edges'}
+          assert len(rows)==len(expected) and {k for k,_ in rows}==expected
+          assert all(set(filter(None,a.split(', '))) <= {'propext','Classical.choice','Quot.sound'} for _,a in rows)
+          PY
+      - name: Independent integer replay
+        run: |
+          python3 research/sidon-three-defect/role_cut_replay.py
+          python3 -O research/sidon-three-defect/role_cut_replay.py
