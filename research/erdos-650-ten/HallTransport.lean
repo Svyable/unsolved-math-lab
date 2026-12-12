@@ -1,15 +1,19 @@
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Finset.Sort
 import Mathlib.Combinatorics.Hall.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 import TenCore
 
 set_option autoImplicit false
+set_option warningAsError true
 set_option maxHeartbeats 4000000
 
 namespace Erdos650Ten.Transport
 
-/-! Candidate transport of #102/#109 to actual real windows.
+/-! Complete transport of #102/#109 to actual real windows.
 No certification is inherited from either #109 or FC #39.
 The exact statement is a full matching for every A of size at most ten. -/
 
@@ -53,9 +57,9 @@ theorem hall_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
     S.card ≤ (S.biUnion (neighbors N x)).card := by
   classical
   let G := S.biUnion (neighbors N x)
-  let L := G.filter (fun z => (z : ℝ) ≤ x+N)
-  let M := G.filter (fun z => x+N < (z : ℝ) ∧ (z : ℝ) ≤ x+2*N)
-  let R := G.filter (fun z => x+2*N < (z : ℝ))
+  let L := G.filter (fun z : ℕ => (z : ℝ) ≤ x+N)
+  let M := G.filter (fun z : ℕ => x+N < (z : ℝ) ∧ (z : ℝ) ≤ x+2*N)
+  let R := G.filter (fun z : ℕ => x+2*N < (z : ℝ))
   let T := S.filter (fun a => a < N)
   let U := S.filter (fun a => ¬ a < N)
   let F (a : ℕ) : ℕ × ℕ := (previous (x+N) a, previous (x+N) a+a)
@@ -78,8 +82,8 @@ theorem hall_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
       exact ⟨hGmem a _ ha (by linarith) (by linarith) hd,h₁⟩
     · apply Finset.mem_filter.mpr
       refine ⟨hGmem a _ ha ?_ ?_ (dvd_add hd (dvd_refl a)),?_⟩
-      · push_cast; linarith
-      · push_cast; linarith
+      · dsimp only [F]; push_cast; linarith
+      · dsimp only [F]; push_cast; linarith
       · change x+N < ((previous (x+N) a+a : ℕ) : ℝ) ∧
           ((previous (x+N) a+a : ℕ) : ℝ) ≤ x+2*N
         push_cast
@@ -97,8 +101,8 @@ theorem hall_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
         ⟨hGmem a _ haS (by linarith) (by linarith) hd,⟨by linarith,h₁⟩⟩
     · apply Finset.mem_filter.mpr
       refine ⟨hGmem a _ haS ?_ ?_ (dvd_add hd (dvd_refl a)),?_⟩
-      · push_cast; linarith
-      · push_cast; linarith
+      · dsimp only [H]; push_cast; linarith
+      · dsimp only [H]; push_cast; linarith
       · change x+2*N < ((previous (x+2*N) a+a : ℕ) : ℝ)
         push_cast
         exact h₂
@@ -169,7 +173,6 @@ theorem hall_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
   have hsurj : S.image F = L ×ˢ M := by
     apply Finset.eq_of_subset_of_card_le hFsub
     rw [Finset.card_product,Finset.card_image_of_injective _ hFi,hsc,hl,hm]
-    <;> decide
   let le := L.orderEmbOfFin hl
   let me := M.orderEmbOfFin hm
   let re := R.orderEmbOfFin hr
@@ -297,7 +300,7 @@ theorem hall_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
       (show 0 < N by have := (hbounds a ha).2; omega)
     apply hGmem a _ ha (by linarith) (by linarith)
     rw [show t₁-v = a by omega]
-    exact dvd_add hd (by simpa [Nat.mul_comm] using Nat.dvd_mul_right a 3)
+    exact dvd_add hd (dvd_mul_left a 3)
   exact Erdos650Ten.saturated_impossible u v t₁ t₂ t₃ t₄ t₅ p q
     huv hv1 ht12 ht23 ht34 ht45 ht5p hpq htop
     (hNine _ (hsucc v t₁ hv (ht 0))) (hNine _ (hsucc v t₂ hv (ht 1)))
@@ -399,3 +402,4 @@ theorem fScale_three_ten : fScale 3 10 = 10 := fScale_three_small 10 (by decide)
 #print axioms fScale_three_ten
 
 end Erdos650
+

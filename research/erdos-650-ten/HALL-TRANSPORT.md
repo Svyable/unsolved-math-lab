@@ -2,9 +2,11 @@
 
 This lane continues #109 at `0cb0945ed538bfffbc2b3cc6662be0b7b6958eb7`.
 The source is in `HallTransport.lean`; the arithmetic core is imported from
-`TenCore.lean`. The exact-head workflow must compile the complete transport
-and audit the named declarations before it is treated as Lean-certified.
-The old core-only green receipt does not certify this file.
+`TenCore.lean`. The complete transport and equality wrapper have passed a local Lean 4.33.1
+replay with warnings treated as errors and all six named declarations using
+only standard axioms. The source hash and exact output are recorded below.
+Remote CI is a separate exact-head check; the old core-only green receipt
+does not certify this file.
 
 ## Exact statements
 
@@ -65,3 +67,22 @@ The target above is complete only when its exact-head compiler and axiom
 audit pass. The profile claims for 11--13 in #103 remain a separate lane:
 UNSAT reports without a trusted derivation and transport do not cross
 this proof boundary.
+
+## Local replay receipt
+
+- Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`.
+- `lean -DwarningAsError=true -o HallTransport.olean HallTransport.lean`: exit 0.
+- Exact HallTransport source SHA-256: `f427affff8f8a87e94d87499e92e97b8336a4f308ef9249d22c6450900dc6ede`.
+- Imported TenCore source matches Git blob `04d3e0ab55d0a7b86d0d12927acaf94419cffcaf`.
+- Six named reports are in `hall-replay-4.33.1.log`; every transitive
+  axiom set is contained in {propext, Classical.choice, Quot.sound}.
+- Actual compiler repairs: natural-number binders on the three carrier
+  filters; unfold the crossing pair projection before cast arithmetic;
+  remove an already-solved tactic and an unnecessary simplification.
+  The theorem statements and mathematical hypotheses were unchanged.
+- Aggregate tactic imports were replaced by the four tactics used by
+  this proof. The workflow uses the same pinned libraries and import set.
+
+Independent mathematical review checked the open endpoints, the possible
+N-stride omission, all Hall subsets, and the empty-set boundary. It found
+no mathematical gap. This review is distinct from the compiler receipt.
