@@ -1,0 +1,66 @@
+name: Erdős 650 integer tangent audit
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-tangent/**'
+      - '.github/workflows/erdos-650-tangent.yml'
+  push:
+    paths:
+      - 'research/erdos-650-tangent/**'
+      - '.github/workflows/erdos-650-tangent.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact head and independent controls
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python3 -O research/erdos-650-tangent/check.py
+          python3 - <<'PY'
+          import pathlib, re
+          source = pathlib.Path("research/erdos-650-tangent/Tangent.lean").read_text()
+          if re.search(r"\b(sorry|admit|axiom|native_decide)\b", source):
+              raise SystemExit("Unapproved proof escape in source")
+          PY
+      - name: Install pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Data/Finset/Card.lean Mathlib/Data/Finset/Prod.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/NormNum.lean
+      - name: Two fresh kernel builds and exact axiom audit
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/mathlib"
+          export LEAN_PATH="$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          lean -DwarningAsError=true "$GITHUB_WORKSPACE/research/erdos-650-tangent/Tangent.lean" | tee "$RUNNER_TEMP/tangent-axioms.txt"
+          lean -DwarningAsError=true "$GITHUB_WORKSPACE/research/erdos-650-tangent/Tangent.lean" > "$RUNNER_TEMP/tangent-replay.txt"
+          diff -u "$RUNNER_TEMP/tangent-axioms.txt" "$RUNNER_TEMP/tangent-replay.txt"
+          python3 - <<'PY'
+          import os, re
+          text = open(os.environ["RUNNER_TEMP"] + "/tangent-axioms.txt").read()
+          rows = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", text)
+          expected = {"Erdos650Tangent." + name for name in (
+              "opposite_corners_tangent", "three_by_three_at_most_seven",
+              "q_two_admits_removed_profile", "q_one_q_two_admit_q_three_obstruction",
+              "thirteen_profile_survives_all_tangents")}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          if len(rows) != len(expected) or {name for name, _ in rows} != expected:
+              raise SystemExit("Missing, repeated, or unexpected audited declaration")
+          if any(set(filter(None, axioms.split(", "))) - allowed for _, axioms in rows):
+              raise SystemExit("Unapproved transitive axiom")
+          PY
