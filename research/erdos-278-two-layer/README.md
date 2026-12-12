@@ -14,7 +14,7 @@ The proof first establishes the binary triple identity (one monochromatic pair, 
 
 TwoLayer.lean is byte-for-byte the source whose local replay on Lean 4.36.0 returned exit 0 before the workspace disconnected on 12 December 2026. The named theorem matching_identity used exactly propext, Classical.choice and Quot.sound. It contains no proof placeholders or extra axioms. It imports Lean only.
 
-The dedicated workflow is configured to replay the committed source, audit four named declarations transitively, reject placeholders and nonstandard axioms, and run independent positive/negative Python controls in normal and optimized modes. Remote status must be checked at the resulting commit; this note does not claim a green run.
+The dedicated workflow is configured to replay the committed source, audit the named declarations transitively, reject placeholders and nonstandard axioms, and run independent positive/negative Python controls in normal and optimized modes. Remote status must be checked at the resulting commit; this note does not claim a green run.
 
 Run with Lean 4.36.0 available on PATH:
 
@@ -24,7 +24,7 @@ Run with Lean 4.36.0 available on PATH:
 
 Set LEAN to an absolute compiler path when needed.
 
-## Written consequence, not yet part of this Lean file
+## Exact matching-polynomial extension
 
 When b≥3 the identity gives
 
@@ -37,7 +37,17 @@ For a proper uniform cylinder system with q=1/(dL dR), dL≥b and dR≥3, the su
 
 The coefficient is positive. One row of one color and two rows of the other color attain m₃=0. This yields the written matching-polynomial optimum 3bq−b(b−1)q².
 
-This checkpoint certifies the all-b combinatorial identity. It does not certify endpoint-label refinement, inclusion-exclusion for arbitrary cylinders, CRT transport to residue classes, density existence, or the full Erdős #278 conjecture. The independent Python controls for b=3 and b=4 check the written polynomial consequence but are not substitutes for those transports.
+Cost.lean adds a proposed kernel proof of the exact scaled optimum using the actual counts. For b≥3 and b−2≤2D it states, for every binary coloring,
+
+    b(b−1)D + m₃ ≤ D m₂,
+
+with equality in the corresponding minimum D m₂−m₃ attained by the row split. It also states the exact maximum of the signed integer numerator 3bD²−D m₂+m₃. The more general inequality allows k m₃ whenever k(b−2)≤2D.
+
+The sign condition is b−2≤2D. The superficially similar D(b−2)≥2 is false: b=5,D=1 and a monochromatic coloring give m₂=m₃=60 and cost zero, below the alleged minimum20. A separate kernel negative control records this.
+
+**Status boundary:** TwoLayer.lean has the recorded successful local replay. Cost.lean was prepared after the workspace disconnected and is a candidate until its exact-commit CI succeeds. The verifier now builds both modules freshly and audits nine named declarations. No success is inherited from the counting checkpoint.
+
+Neither source certifies endpoint-label refinement, inclusion-exclusion for arbitrary cylinders, CRT transport to residue classes, density existence, or the full Erdős #278 conjecture. The independent Python controls for b=3 and b=4 check the polynomial consequence but are not substitutes for those transports.
 
 ## Falsifiers and boundaries
 

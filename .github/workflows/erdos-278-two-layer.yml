@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          sha256sum research/erdos-278-two-layer/TwoLayer.lean
+          sha256sum research/erdos-278-two-layer/TwoLayer.lean research/erdos-278-two-layer/Cost.lean
       - name: Independent positive and negative controls
         run: |
           set -euo pipefail
