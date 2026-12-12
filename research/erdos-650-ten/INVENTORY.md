@@ -141,3 +141,7 @@ priority or a complete absence of equivalent results. This work makes no
 historical novelty or priority claim. The original 2N port is not imported.
 No merge, registry submission, Palomar action, or change to upstream research
 status is part of this draft. AI-assisted.
+
+## Classical exponent route outside this certificate
+
+Katz--Tao, [Theorem 1.1](https://arxiv.org/html/math/9906097v3), bounds the difference projection by N^(11/6) when both coordinate projections and the sum projection have size at most N. A separately reviewed written application of three consecutive multiples and a minimum vertex cover gives **f3(m)^11 >= (m-1)^6**, with truncated natural subtraction. This stronger asymptotic exponent is not formalized here, enters no assumption, and is outside all 31 audits. The present coefficient-three bound is not claimed asymptotically optimal.

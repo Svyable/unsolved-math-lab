@@ -343,7 +343,9 @@ theorem partial_hall {α : Type*} [Fintype α] (t : α → Finset ℕ) (r : ℕ)
         ext z
         rcases z with b | b
         · simp [t', Finset.mem_biUnion]
-        · simp [t', Finset.mem_biUnion, hs]
+        · simp only [t', Finset.mem_biUnion, Finset.inr_mem_disjSum,
+            Finset.mem_univ, and_true, iff_true]
+          exact hs
       rw [he, Finset.card_disjSum, Finset.card_univ, Fintype.card_fin]
       have hsle : s.card ≤ Fintype.card α := Finset.card_le_univ s
       have hp := h s
@@ -388,11 +390,15 @@ theorem matching_of_square_large (m r : ℕ) (hr : r ≤ m) (hr10 : 10 ≤ r)
       r ≤ Fintype.card (↑A : Set ℕ)-s.card+(s.biUnion t).card := by
     intro s
     rw [hm]
-    have hs : s.card ≤ m := by simpa [hm] using Finset.card_le_univ s
+    have hs : s.card ≤ m := calc
+      s.card ≤ Fintype.card (↑A : Set ℕ) := Finset.card_le_univ s
+      _ = m := hm
     exact deficiency_payment m s.card (s.biUnion t).card r hs hr hr10 hstrict
       (real_neighborhood_bound A N x hx
         (fun a ha => Finset.mem_Icc.mp (hA ha)) s)
-  obtain ⟨a,b,hai,hbi,hb⟩ := partial_hall t r (by simpa [hm] using hr) hall
+  obtain ⟨a,b,hai,hbi,hb⟩ := partial_hall t r
+    (calc r ≤ m := hr
+          _ = Fintype.card (↑A : Set ℕ) := hm.symm) hall
   refine ⟨fun i => (a i).val,b,Subtype.val_injective.comp hai,hbi,
     fun i => (a i).property,?_,?_⟩
   · intro i
@@ -408,7 +414,7 @@ theorem good_mono {m r s : ℕ} (h : Erdos650Three.Good m r) (hs : s ≤ r) :
   let e (i : Fin s) : Fin r := ⟨i.val,lt_of_lt_of_le i.isLt hs⟩
   have hei : Function.Injective e := by
     intro i j hij
-    exact Fin.ext (congrArg Fin.val hij)
+    exact Fin.ext (congrArg (fun z : Fin r => z.val) hij)
   exact ⟨a ∘ e,b ∘ e,hai.comp hei,hbi.comp hei,
     fun i => ha (e i),fun i => hb (e i),fun i => hab (e i)⟩
 
