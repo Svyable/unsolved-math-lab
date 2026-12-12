@@ -146,6 +146,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     refine Finset.card_le_card_of_injOn Subtype.val (fun a _ => a.property) ?_
     exact Subtype.val_injective.injOn
   by_contra! hbad
+  change G.card < s.card at hbad
   obtain ⟨hs10,hm5,hl2,hr2⟩ := unique_deficiency s.card M.card L.card R.card
     (hcard.trans hA) (by omega) (by rw [Nat.mul_comm]; exact h₁) (by omega)
   have hg9 : G.card = 9 := by omega
@@ -164,7 +165,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     obtain ⟨a,ha,he⟩ := Finset.mem_image.mp hh
     have e1 := congrArg Prod.fst he
     have e2 := congrArg Prod.snd he
-    simp only [pair, Prod.fst, Prod.snd] at e1 e2
+    simp only [pair] at e1 e2
     refine ⟨a,ha,by omega,?_⟩
     rw [← e1]
     exact lastMultiple_dvd _ _
