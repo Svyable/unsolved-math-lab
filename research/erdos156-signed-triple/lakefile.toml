@@ -1,6 +1,6 @@
 name = "erdos156MomentDeficit"
 version = "0.1.0"
-defaultTargets = ["MomentCore", "FiniteMoments", "SidonCoverage", "FiniteTV", "MomentPolynomial"]
+defaultTargets = ["MomentCore", "FiniteMoments", "SidonCoverage", "FiniteTV", "MomentPolynomial", "ProductLaw"]
 moreLeanArgs = ["-DwarningAsError=true"]
 
 [[require]]
@@ -22,3 +22,6 @@ name = "FiniteTV"
 
 [[lean_lib]]
 name = "MomentPolynomial"
+
+[[lean_lib]]
+name = "ProductLaw"

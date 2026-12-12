@@ -4,6 +4,7 @@ public import FiniteMoments
 public import SidonCoverage
 public import FiniteTV
 public import MomentPolynomial
+public import ProductLaw
 
 #print axioms Erdos156MomentDeficit.rationalMomentGap
 #print axioms Erdos156MomentDeficit.rationalMomentSeparation
@@ -45,3 +46,15 @@ public import MomentPolynomial
 #print axioms Erdos156MomentDeficit.expect_quartic_shift
 #print axioms Erdos156MomentDeficit.expect_quartic_shift_upper
 #print axioms Erdos156MomentDeficit.finiteMomentSeparation
+#print axioms Erdos156MomentDeficit.product_expect_eq
+#print axioms Erdos156MomentDeficit.jointWeight_nonneg
+#print axioms Erdos156MomentDeficit.jointWeight_mass
+#print axioms Erdos156MomentDeficit.pushWeight_nonneg
+#print axioms Erdos156MomentDeficit.pushWeight_mass_of_maps_to
+#print axioms Erdos156MomentDeficit.pushWeight_expect_of_maps_to
+#print axioms Erdos156MomentDeficit.signedWeight_mass_on
+#print axioms Erdos156MomentDeficit.signedLaw_expect_on
+#print axioms Erdos156MomentDeficit.signedLaw_central_kurtosis_on
+#print axioms Erdos156MomentDeficit.signedSupport_bounds
+#print axioms Erdos156MomentDeficit.uniformWeight_mass
+#print axioms Erdos156MomentDeficit.uniform_signedWeight_eq_count

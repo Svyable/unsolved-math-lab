@@ -42,7 +42,7 @@ estimate; their normalized masses make the centered constant cancel. -/
 theorem expect_sub_le_osc_mul_tv
     (s : Finset α) (p q f : α → ℚ) (lo hi : ℚ)
     (hp : ∑ a ∈ s, p a = 1) (hq : ∑ a ∈ s, q a = 1)
-    (hlohi : lo ≤ hi)
+    (_hlohi : lo ≤ hi)
     (hf : ∀ a ∈ s, lo ≤ f a ∧ f a ≤ hi) :
     expect s p f - expect s q f ≤ (hi - lo) * totalVariation s p q := by
   let c : ℚ := (lo + hi) / 2
@@ -62,7 +62,7 @@ theorem expect_sub_le_osc_mul_tv
       have hfc : |f a - c| ≤ R := by
         apply abs_le.mpr
         dsimp [c, R]
-        constructor <;> linarith [(hf a ha).1, (hf a ha).2, hlohi]
+        constructor <;> linarith [(hf a ha).1, (hf a ha).2]
       calc
         (p a - q a) * (f a - c)
             ≤ |(p a - q a) * (f a - c)| := le_abs_self _

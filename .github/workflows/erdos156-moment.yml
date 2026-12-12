@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
-          lake exe cache get Mathlib.Tactic.NormNum Mathlib.Tactic.Linarith Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Data.Rat.Cast.Order Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Int.Interval Mathlib.Tactic.Ring
+          lake exe cache get Mathlib.Tactic.NormNum Mathlib.Tactic.Linarith Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Data.Rat.Cast.Order Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Int.Interval Mathlib.Tactic.Ring Mathlib.Algebra.BigOperators.Group.Finset.Sigma
       - name: Build exact checkout
         run: |
           set -euo pipefail
