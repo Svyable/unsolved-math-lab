@@ -1,0 +1,46 @@
+name: Erdős 650 high-stride overlap matching
+on:
+  pull_request:
+    paths: ['research/erdos-650-minimal-dual/HighOverlap.lean', 'research/erdos-650-minimal-dual/high_overlap.mjs', '.github/workflows/erdos-650-high-overlap.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/erdos-650-minimal-dual
+          build: false
+          test: false
+      - name: Rebuild exact parent and new module
+        working-directory: research/erdos-650-minimal-dual
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 065356127b1dc0016f66b7283ce0ce2c4055aa55
+          lake env lean --version | grep -F 'version 4.35.0-rc2,'
+          dir=$(mktemp -d)
+          export LEAN_PATH="$dir:$(lake env printenv LEAN_PATH)"
+          lean -DwarningAsError=true -o "$dir/MinimalDual.olean" MinimalDual.lean
+          lean -DwarningAsError=true -o "$dir/HighOverlap.olean" HighOverlap.lean | tee audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('audit.log').read_text()
+          names=set('high_common_gap actual_common_gap doubleOverlap_ratio doubleOverlap_matching double_common_extremes no_three_common central_common_unique circuit_central_pair genuine_edge threshold_falsifier half_band_fork'.split())
+          rows=re.findall(r"'Erdos650\.HighOverlap\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s)
+          if len(rows)!=len(names) or {n for n,_ in rows}!=names: raise SystemExit('missing audits')
+          if any(set(filter(None,a.split(', ')))-{'propext','Classical.choice','Quot.sound'} for _,a in rows): raise SystemExit('nonstandard axioms')
+          if re.search(r'\b(?:sorry|admit|native_decide|axiom|unsafe)\b',Path('HighOverlap.lean').read_text()): raise SystemExit('forbidden proof token')
+          PY
+      - name: Independent actual-divisibility replay
+        run: node research/erdos-650-minimal-dual/high_overlap.mjs
