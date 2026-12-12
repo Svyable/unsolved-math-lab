@@ -5,6 +5,7 @@ import Mathlib.Combinatorics.Hall.Basic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Finset.Interval
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -23,21 +24,48 @@ noncomputable def fScale (c : ℝ) (m : ℕ) : ℕ :=
   sSup {r : ℕ | ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
     (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (c * (N : ℝ)) r}
 
-private def lastMultiple (k a : ℕ) : ℕ := k - k % a
+private def baseMultiple (k a : ℕ) : ℕ := k - k % a
 
-private lemma lastMultiple_dvd (k a : ℕ) : a ∣ lastMultiple k a := by
+private lemma baseMultiple_dvd (k a : ℕ) : a ∣ baseMultiple k a := by
   refine ⟨k/a, ?_⟩
   have h := Nat.mod_add_div k a
-  unfold lastMultiple
+  unfold baseMultiple
   omega
 
-private lemma lastMultiple_bounds (k a : ℕ) (ha : 0 < a) :
-    lastMultiple k a ≤ k ∧ k < lastMultiple k a + a := by
+private lemma baseMultiple_bounds (k a : ℕ) (ha : 0 < a) :
+    baseMultiple k a ≤ k ∧ k < baseMultiple k a + a := by
   have h := Nat.mod_lt k ha
   have h' := Nat.mod_le k a
+  unfold baseMultiple
+  omega
+
+
+/-- The greatest hit of the class `a ∣ b + phase a` at or below `k`.
+The calls below are at cuts at least as large as the stride, so subtraction
+cannot truncate the hit even when the phase exceeds the cut. -/
+private def lastMultiple (phase : ℕ → ℕ) (k a : ℕ) : ℕ :=
+  baseMultiple (k + phase a) a - phase a
+
+private lemma lastMultiple_dvd (phase : ℕ → ℕ) (k a : ℕ)
+    (ha : 0 < a) (hk : a ≤ k) : a ∣ lastMultiple phase k a + phase a := by
+  have hb := baseMultiple_bounds (k + phase a) a ha
+  have hd := baseMultiple_dvd (k + phase a) a
+  have he : lastMultiple phase k a + phase a = baseMultiple (k + phase a) a := by
+    unfold lastMultiple
+    omega
+  rw [he]
+  exact hd
+
+private lemma lastMultiple_bounds (phase : ℕ → ℕ) (k a : ℕ)
+    (ha : 0 < a) (hk : a ≤ k) :
+    lastMultiple phase k a ≤ k ∧ k < lastMultiple phase k a + a := by
+  have hb := baseMultiple_bounds (k + phase a) a ha
   unfold lastMultiple
   omega
 
+private lemma phase_add {a b r : ℕ} (h : a ∣ b + r) : a ∣ b + a + r := by
+  simpa only [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+    dvd_add h (dvd_refl a)
 
 /-- The three capacities on the same subset rule out every small Hall failure. -/
 theorem profile (s t l m r i j : ℕ)
@@ -234,12 +262,12 @@ private theorem next_gap {a b c : ℕ} (hb : a ∣ b) (hc : a ∣ c) (hlt : b < 
   have := Nat.le_of_dvd (show 0 < c-b by omega) (Nat.dvd_sub hc hb)
   omega
 
-private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 12)
+private theorem integer_matching (phase : ℕ → ℕ) (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 12)
     (ha : ∀ a ∈ A, 1 ≤ a ∧ a ≤ N) :
     ∃ f : (↑A : Set ℕ) → ℕ, Function.Injective f ∧
-      ∀ a, k < f a ∧ f a < k+3*N ∧ a.val ∣ f a := by
+      ∀ a, k < f a ∧ f a < k+3*N ∧ a.val ∣ f a + phase a.val := by
   classical
-  let t (a : (↑A : Set ℕ)) : Finset ℕ := (Finset.Ioo k (k+3*N)).filter (fun b => a.val ∣ b)
+  let t (a : (↑A : Set ℕ)) : Finset ℕ := (Finset.Ioo k (k+3*N)).filter (fun b => a.val ∣ b + phase a.val)
   suffices hm : ∀ s : Finset (↑A : Set ℕ), s.card ≤ (s.biUnion t).card by
     obtain ⟨f, hi, hf⟩ := (Finset.all_card_le_biUnion_card_iff_exists_injective t).mp hm
     refine ⟨f, hi, fun a => ?_⟩
@@ -269,10 +297,10 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     rw [← Finset.card_union_of_disjoint hLM, ← Finset.card_union_of_disjoint hMR, heq]
   have hN (a : (↑A : Set ℕ)) : 1 ≤ a.val ∧ a.val ≤ N := ha a.val a.property
   have memG {a : (↑A : Set ℕ)} {b : ℕ} (hs : a ∈ s) (hb : k < b)
-      (hb' : b < k+3*N) (hd : a.val ∣ b) : b ∈ G := by
+      (hb' : b < k+3*N) (hd : a.val ∣ b + phase a.val) : b ∈ G := by
     exact Finset.mem_biUnion.mpr ⟨a, hs, Finset.mem_filter.mpr ⟨Finset.mem_Ioo.mpr ⟨hb,hb'⟩,hd⟩⟩
   let pair (c : ℕ) (a : (↑A : Set ℕ)) : ℕ × ℕ :=
-    (lastMultiple c a.val, lastMultiple c a.val + a.val)
+    (lastMultiple phase c a.val, lastMultiple phase c a.val + a.val)
   have pairinj (c : ℕ) : Function.Injective (pair c) := by
     intro a b h
     have h1 := congrArg Prod.fst h
@@ -284,29 +312,30 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     intro a hsa
     change a ∈ s at hsa
     have ⟨ha0, han⟩ := hN a
-    have ⟨hl, hr⟩ := lastMultiple_bounds (k+N) a.val (by omega)
-    have hd := lastMultiple_dvd (k+N) a.val
+    have ⟨hl, hr⟩ := lastMultiple_bounds phase (k+N) a.val (by omega) (by omega)
+    have hd := lastMultiple_dvd phase (k+N) a.val (by omega) (by omega)
     change pair (k+N) a ∈ L ×ˢ M
     rw [Finset.mem_product]
     dsimp only [pair]
     exact ⟨Finset.mem_filter.mpr ⟨memG hsa (by omega) (by omega) hd, hl⟩,
-      Finset.mem_filter.mpr ⟨memG hsa (by omega) (by omega) (dvd_add hd (dvd_refl _)),
+      Finset.mem_filter.mpr ⟨memG hsa (by omega) (by omega) (phase_add hd),
          hr, by omega⟩⟩
   have h₁ : s.card ≤ L.card*M.card := by
     rw [← Finset.card_product]
     exact Finset.card_le_card_of_injOn (pair (k+N)) hpair (pairinj _).injOn
-  let u (a : (↑A : Set ℕ)) := lastMultiple (k+N) a.val
+  let u (a : (↑A : Set ℕ)) := lastMultiple phase (k+N) a.val
   let v (a : (↑A : Set ℕ)) := u a + a.val
-  let w (a : (↑A : Set ℕ)) := lastMultiple (k+2*N) a.val
+  let w (a : (↑A : Set ℕ)) := lastMultiple phase (k+2*N) a.val
   let z (a : (↑A : Set ℕ)) := w a + a.val
   let T := s.filter (fun a => z a < k+3*N)
   have v_eq (a : (↑A : Set ℕ)) : v a = u a + a.val := rfl
   have z_eq (a : (↑A : Set ℕ)) : z a = w a + a.val := rfl
   have ub (a : (↑A : Set ℕ)) : u a ≤ k+N ∧ k+N < v a :=
-    lastMultiple_bounds (k+N) a.val (hN a).1
+    lastMultiple_bounds phase (k+N) a.val (hN a).1 (by have := (hN a).2; omega)
   have wb (a : (↑A : Set ℕ)) : w a ≤ k+2*N ∧ k+2*N < z a :=
-    lastMultiple_bounds (k+2*N) a.val (hN a).1
-  have wd (a : (↑A : Set ℕ)) : a.val ∣ w a := lastMultiple_dvd _ _
+    lastMultiple_bounds phase (k+2*N) a.val (hN a).1 (by have := (hN a).2; omega)
+  have wd (a : (↑A : Set ℕ)) : a.val ∣ w a + phase a.val :=
+    lastMultiple_dvd phase _ _ (hN a).1 (by have := (hN a).2; omega)
   have leftPair (a : (↑A : Set ℕ)) (haT : a ∈ T) : u a ∈ L ∧ v a ∈ M :=
     Finset.mem_product.mp (hpair a (Finset.mem_filter.mp haT).1)
   have rightPair (a : (↑A : Set ℕ)) (haT : a ∈ T) : w a ∈ M ∧ z a ∈ R := by
@@ -315,7 +344,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     have hw := wb a
     have hza := z_eq a
     exact ⟨Finset.mem_filter.mpr ⟨memG has (by omega) (by omega) (wd a), by omega, hw.1⟩,
-      Finset.mem_filter.mpr ⟨memG has (by omega) hz (dvd_add (wd a) (dvd_refl _)),hw.2⟩⟩
+      Finset.mem_filter.mpr ⟨memG has (by omega) hz (phase_add (wd a)),hw.2⟩⟩
   have h₂ : T.card ≤ M.card*R.card := by
     rw [← Finset.card_product]
     refine Finset.card_le_card_of_injOn (pair (k+2*N)) ?_ (pairinj _).injOn
@@ -332,9 +361,9 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
       have hzz := z_eq a
       have haN : a.val = N := by omega
       have hw2 : w a = k+2*N := by omega
-      have hd2 : a.val ∣ k+2*N := by rw [← hw2]; exact wd a
-      have hd1 : a.val ∣ k+N := by
-        rw [show k+N = k+2*N-a.val by omega]
+      have hd2 : a.val ∣ k+2*N + phase a.val := by rw [← hw2]; exact wd a
+      have hd1 : a.val ∣ k+N + phase a.val := by
+        rw [show k+N + phase a.val = k+2*N + phase a.val - a.val by omega]
         exact Nat.dvd_sub hd2 (dvd_refl _)
       have hL : k+N ∈ L := Finset.mem_filter.mpr
         ⟨memG has (by omega) (by omega) hd1, le_rfl⟩
@@ -368,18 +397,18 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
         have hne := (Finset.mem_erase.mp hb').1
         have hval : b.val ≠ a.val := fun heq => hne (Subtype.ext heq)
         have hnb := hN b
-        have hbd := lastMultiple_bounds (k+N-1) b.val hnb.1
-        have hdd := lastMultiple_dvd (k+N-1) b.val
+        have hbd := lastMultiple_bounds phase (k+N-1) b.val hnb.1 (by omega)
+        have hdd := lastMultiple_dvd phase (k+N-1) b.val hnb.1 (by omega)
         change pair (k+N-1) b ∈ L' ×ˢ M'
         rw [Finset.mem_product]
         dsimp only [pair]
         refine ⟨Finset.mem_erase.mpr ⟨by omega, Finset.mem_filter.mpr
           ⟨memG hbs (by omega) (by omega) hdd, by omega⟩⟩, ?_⟩
         apply Finset.mem_insert.mpr
-        by_cases eq : lastMultiple (k+N-1) b.val + b.val = k+N
+        by_cases eq : lastMultiple phase (k+N-1) b.val + b.val = k+N
         · exact Or.inl eq
         · exact Or.inr (Finset.mem_erase.mpr ⟨by omega,Finset.mem_filter.mpr
-            ⟨memG hbs (by omega) (by omega) (dvd_add hdd (dvd_refl _)),by omega,by omega⟩⟩)
+            ⟨memG hbs (by omega) (by omega) (phase_add hdd),by omega,by omega⟩⟩)
       rw [hL'] at hbound
       exact hbound.trans (Nat.mul_le_mul_left _ hM')
     · have he : T = s := by
@@ -434,16 +463,17 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     have hw := wb a
     have hv := v_eq a
     have hz := z_eq a
-    have hd : a.val ∣ v a := dvd_add (lastMultiple_dvd (k+N) a.val) (dvd_refl _)
+    have hd : a.val ∣ v a + phase a.val :=
+      phase_add (lastMultiple_dvd phase (k+N) a.val (hN a).1 (by have := (hN a).2; omega))
     rcases lt_trichotomy (v a) (w a) with h|h|h
-    · have hgap := next_gap hd (wd a) h
+    · have hgap := next_gap hd (wd a) (show v a + phase a.val < w a + phase a.val by omega)
       exact Or.inl ⟨Finset.mem_filter.mpr ⟨haT,by omega⟩,
         Finset.mem_filter.mpr ⟨haT,by omega⟩⟩
     · refine Or.inr ⟨Finset.mem_filter.mpr ⟨haT,h⟩,?_⟩
       by_cases hlow : 2*v a ≤ 2*k+3*N
       · exact Or.inl (Finset.mem_filter.mpr ⟨haT,hlow⟩)
       · exact Or.inr (Finset.mem_filter.mpr ⟨haT,by omega⟩)
-    · have hgap := next_gap (wd a) hd h
+    · have hgap := next_gap (wd a) hd (show w a + phase a.val < v a + phase a.val by omega)
       have hn := hN a
       omega
   have sub₁ : T ⊆ P ∪ Q := by
@@ -508,17 +538,83 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     (M.erase (k+2*N)).card (hcard.trans hA) (by omega) h₁ h₂ loss.1 loss.2
     hsplit hrem hc (by omega) (by omega) (by omega) energy
 
+/-- Independent phase classes: no simultaneous compatibility or common
+translation of the residue assignments is assumed. -/
+theorem phase_matching_le_twelve (phase : ℕ → ℕ)
+    (N : ℕ) (A : Finset ℕ) (hA : A.card ≤ 12)
+    (hb : ∀ a ∈ A, 1 ≤ a ∧ a ≤ N) (x : ℝ) (hx : 1 ≤ x) :
+    ∃ f : (↑A : Set ℕ) → ℕ, Function.Injective f ∧
+      ∀ a, x < (f a : ℝ) ∧ (f a : ℝ) < x + 3*(N : ℝ) ∧
+        a.val ∣ f a + phase a.val := by
+  classical
+  let k := ⌊x⌋₊
+  obtain ⟨f,hfi,hf⟩ := integer_matching phase A N k hA hb
+  refine ⟨f,hfi,fun a => ?_⟩
+  have hzero : 0 ≤ x := by linarith
+  have hk : (k : ℝ) ≤ x := Nat.floor_le hzero
+  have hlt : x < (k : ℝ)+1 := Nat.lt_floor_add_one x
+  obtain ⟨hlo,hhi,hd⟩ := hf a
+  refine ⟨?_,?_,hd⟩
+  · have hh : ((k+1 : ℕ) : ℝ) ≤ (f a : ℝ) := by exact_mod_cast hlo
+    push_cast at hh
+    exact hlt.trans_le hh
+  · have hh : (f a : ℝ) < ((k+3*N : ℕ) : ℝ) := by exact_mod_cast hhi
+    push_cast at hh
+    linarith
+
+/-- Prescribe a residue independently for every distinct stride.
+The representative for a stride has exactly that residue modulo it. -/
+theorem residue_matching_le_twelve (residue : ℕ → ℕ)
+    (N : ℕ) (A : Finset ℕ) (hA : A.card ≤ 12)
+    (hb : ∀ a ∈ A, 1 ≤ a ∧ a ≤ N) (x : ℝ) (hx : 1 ≤ x) :
+    ∃ f : (↑A : Set ℕ) → ℕ, Function.Injective f ∧
+      ∀ a, x < (f a : ℝ) ∧ (f a : ℝ) < x + 3*(N : ℝ) ∧
+        Nat.ModEq a.val (f a) (residue a.val) := by
+  let phase (a : ℕ) := a - residue a % a
+  obtain ⟨f,hi,hf⟩ := phase_matching_le_twelve phase N A hA hb x hx
+  refine ⟨f,hi,fun a => ⟨(hf a).1,(hf a).2.1,?_⟩⟩
+  have ha : 0 < a.val := (hb a.val a.property).1
+  have hr := Nat.mod_lt (residue a.val) ha
+  have he : residue a.val % a.val + phase a.val = a.val := by
+    dsimp [phase]
+    omega
+  have hz : Nat.ModEq a.val (residue a.val % a.val + phase a.val) 0 := by
+    rw [he]
+    exact Nat.modulus_modEq_zero
+  have hd : Nat.ModEq a.val (f a + phase a.val) 0 :=
+    Nat.modEq_zero_iff_dvd.mpr (hf a).2.2
+  exact (Nat.ModEq.add_right_cancel' (phase a.val) (hd.trans hz.symm)).trans
+    (Nat.mod_modEq (residue a.val) a.val)
+
+/-- A very large phase does not truncate the selected predecessor. -/
+theorem large_phase_control :
+    lastMultiple (fun _ => 1000001) 20 10 = 19 ∧
+    lastMultiple (fun _ => 1000001) 30 10 + 10 = 39 ∧
+    lastMultiple (fun _ => 1000000) 30 10 + 10 = 40 := by
+  unfold lastMultiple baseMultiple
+  decide
+
+/-- These two prescribed classes cannot be obtained from one common
+translation of the zero classes. The matching theorem still covers them. -/
+theorem incompatible_phases_control :
+    ¬ ∃ q : ℕ, Nat.ModEq 2 q 0 ∧ Nat.ModEq 4 q 1 := by
+  rintro ⟨q,h₂,h₄⟩
+  have hmod := h₄.of_dvd (by decide : 2 ∣ 4)
+  have he : Nat.ModEq 2 0 1 := h₂.symm.trans hmod
+  change 0 % 2 = 1 % 2 at he
+  norm_num at he
+
 theorem fScale_three_of_le_twelve (m : ℕ) (hm : m ≤ 12) : fScale 3 m = m := by
   have hvalid : ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
       (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (3 * (N : ℝ)) m := by
     intro N A hA hb x hx
     classical
     let k := ⌊x⌋₊
-    obtain ⟨f, hfi, hf⟩ := integer_matching A N k (hA.le.trans hm) hb
+    obtain ⟨f, hfi, hf⟩ := integer_matching (fun _ => 0) A N k (hA.le.trans hm) hb
     let e : Fin m ≃ (↑A : Set ℕ) :=
       (Fintype.equivFinOfCardEq (by simpa using hA)).symm
     refine ⟨fun i => (e i).val, f ∘ e, Subtype.val_injective.comp e.injective,
-      hfi.comp e.injective, fun i => (e i).property, ?_, fun i => (hf (e i)).2.2⟩
+      hfi.comp e.injective, fun i => (e i).property, ?_, fun i => by simpa using (hf (e i)).2.2⟩
     intro i
     have hzero : 0 ≤ x := by linarith
     have hk : (k : ℝ) ≤ x := Nat.floor_le hzero
@@ -551,6 +647,10 @@ theorem fScale_three_ten : fScale 3 10 = 10 := fScale_three_of_le_twelve 10 (by 
 theorem fScale_three_eleven : fScale 3 11 = 11 := fScale_three_of_le_twelve 11 (by decide)
 theorem fScale_three_twelve : fScale 3 12 = 12 := fScale_three_of_le_twelve 12 (by decide)
 
+#print axioms phase_matching_le_twelve
+#print axioms residue_matching_le_twelve
+#print axioms large_phase_control
+#print axioms incompatible_phases_control
 #print axioms profile
 #print axioms opposite_corners
 #print axioms twelve_profile
