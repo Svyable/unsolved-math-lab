@@ -26,10 +26,12 @@ for _ in range(2):
         shutil.copyfile(SOURCE, path)
         result = subprocess.run(
             [os.environ.get("LEAN", "lean"), "-DwarningAsError=true", str(path)],
-            text=True, capture_output=True, check=True)
+            text=True, capture_output=True, check=False)
         print(result.stdout, end="")
         if result.stderr:
             print(result.stderr, file=sys.stderr, end="")
+        if result.returncode:
+            raise SystemExit(result.returncode)
         rows = re.findall(
             r"^'Erdos650\.WeightedMulticut\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",
             result.stdout, re.M)

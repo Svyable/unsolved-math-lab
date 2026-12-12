@@ -29,7 +29,7 @@ jobs:
           git remote add origin https://github.com/leanprover-community/mathlib4.git
           git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
           git checkout --detach FETCH_HEAD
-          lake exe cache get Mathlib/Tactic.lean Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/IntervalCases.lean Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean
       - name: Exact-head replay and axiom audit
         run: |
           set -euo pipefail

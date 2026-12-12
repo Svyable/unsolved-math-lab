@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Lean.Elab.Tactic.Omega
 
 namespace Erdos650.WeightedMulticut
 
