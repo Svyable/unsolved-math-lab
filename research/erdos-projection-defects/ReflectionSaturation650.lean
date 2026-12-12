@@ -230,4 +230,3 @@ theorem saturation_obstruction
 #print axioms saturation_obstruction
 
 end Erdos650ReflectionSaturation
-

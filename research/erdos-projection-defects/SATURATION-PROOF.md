@@ -206,4 +206,3 @@ Ten outer pairs have distinct half-gaps at most \(N\), with five midpoint pairs 
 The reflection argument above was derived in this session, after auditing the existing half-cut work and rejecting a false unrestricted projection improvement. No external proof code is used. This is not a historical-priority claim.
 
 An exploratory real-linear solver and finite affine-shape enumeration helped locate the obstruction. Neither is used as a premise of the written proof or of the intended Lean certificate. The large enumeration candidate is separate from the compact proof.
-

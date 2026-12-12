@@ -88,4 +88,3 @@ theorem spans_of_bounded_strides
 #print axioms spans_of_bounded_strides
 
 end Erdos650ReflectionCuts
-
