@@ -1,0 +1,60 @@
+# Unmatched 116 Tao constants — classification
+
+Date: 11 Dec 2026. Exact labels: written classification + exact counts.
+No theorem claimed. Stack codes are **assigned** (arXiv primary;secondary ×
+MSC2020 primary), not recovered from Tao schema. Candidate scan: Tao prose,
+fc sparse clone (`ErdosProblems` + `OptimizationConstants`, 5 files), Palomar
+title/theorem-name scan over 2,562 entries refetched 11 Dec 2026 (matrix
+snapshot had 2,559). `exact` = fc OptimizationConstants file for that
+constant; `prose` = title/keyword candidate, statement equivalence **not**
+verified; `none` = no candidate found by that scan. Full rows:
+`classification-116.csv` (generator `classify_unmatched.py`, asserts 116).
+
+## Counts
+
+| Axis | Counts |
+|---|---|
+| Candidate | exact 3 (C6a, C7a, C14a) · prose 46 · none 67 |
+| Tier (leverage) | A 15 · B 49 · C 47 · D 5 |
+| arXiv primary | math.CO 24 · math.NT 24 · math.MG 14 · math.CA 11 · math.PR 10 · math.CV 7 · math.FA 6 · cs.CC 6 · cs.DS 3 · math.GT 3 · math.AG 2 · math.LO/math.OC/math.AP/cs.IT/math.GR/quant-ph 1 each |
+| Prize | `prize_erdos` blank for all 116 in matrix; only candidate prize is C90a via Erdős 2 ($1,000, yaml status disproved) |
+| Matrix flags | Lean mention 55/116 · cert SHA present 30/116 |
+
+Headline correction to "unmatched": 49/116 (42%) already have an exact fc
+statement (3) or a prose Palomar/fc candidate (46). The join gap is mostly
+**statement-equivalence audit**, not absence of formalization. Strongest
+prose candidates (theorem name or title names the constant): C11a
+PALOMAR-2026-12-03-000034 (`C11a_eq`), C85a PALOMAR-2026-11-28-000109
+(`c85a_le_three`), C20c PALOMAR-2026-11-28-000105, C10c
+PALOMAR-2026-11-29-000042, C49a PALOMAR-2026-10-22-000016, C75a
+PALOMAR-2026-09-26-000005, C6a PALOMAR-2026-11-29-000025 (plus exact fc).
+False-friend warnings: fc Erdős 504 is minimax angle, **not** Sendov C69a;
+fc Erdős 742 (diameter-critical) is only adjacent to Caccetta–Häggkvist C96a;
+C15a title is bare "15a" in the snapshot — definition pin before any work.
+
+## Tier definitions (one lemma flips outcome)
+
+- **A (15):** certificate / finite / classical-bound formalization or a
+  statement-equivalence audit flips lock status. Top queue by rank:
+  C10c, C1c, C1d, C85a, C90a, C93a, C97a, C14a, C49a, C53a, C11a, C23a,
+  C6a, C75a, C29a.
+- **B (49):** statement-layer or known-theorem formalization, substantial
+  infra (e.g. C27a via fc 508, C28a via fc 505, C89a/b/d flag algebras,
+  C63a/C64a exponent extraction from PALOMAR-2026-12-05-000072).
+- **C (47):** deep open bound research (cap set C4a, PFR C18a, KLS-adjacent
+  C20a/b, Falconer C34a, prime gaps C88a/b).
+- **D (5):** foundational/millennium-scale or definition open: C15a, C56a,
+  C61a, C62a, C66a.
+
+Rank in CSV: tier, then cert SHA present, Lean mention, AI mention — a
+leverage proxy, not a difficulty proof. Each row names its flip lemma.
+
+## Residual queue
+
+1. Audit the 7 strongest prose candidates for statement equivalence
+   (C11a, C85a, C20c, C10c, C49a, C75a, C6a) — cheapest matrix flips.
+2. fc OptimizationConstants statements for tier-A `none` rows (C93a, C97a)
+   then certificate formalization.
+3. Pin C15a definition; re-scan Palomar daily (registry grew 2,559 → 2,562
+   during this classification; Ramsey lock landed same day, see
+   BEHREND-RAMSEY.md).
