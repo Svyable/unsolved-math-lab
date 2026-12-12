@@ -6,7 +6,7 @@ Research date: 2026-12-12.
 
 This is an unconditional exact result for the restriction that one part of the balanced partition is a union of at most two intervals. It does not determine the unrestricted minimum-overlap constant. The written proof below is complete. The Lean sources formalize the integer interval-overlap model and its finite counting bridge; their exact compiled status must be read from the pinned CI run. The initial local arithmetic declaration `six_witness_lower` elaborated with only `propext` and `Quot.sound`; the full source was reconstructed and extended after the execution environment went offline. Do not transfer that earlier local declaration status to this full source.
 
-The argument and proof code were developed in this task. No external proof source was copied. A targeted literature search did not locate this exact two-interval classification, but mathematical priority is not established.
+The argument and proof code were developed in this task. No external proof source was copied. A targeted literature search did not locate this exact two-interval classification, but mathematical priority is not established. The scale-seven construction itself coincides, after complementing the two parts, with a previously posted N=7 witness; it is not a new-construction claim. The proposed contribution is the all-N classification, its six-witness lower proof, and rigidity.
 
 ## Theorem
 
@@ -173,6 +173,7 @@ Primary context checked:
 * Haugland, The minimum overlap problem revisited (2016): https://arxiv.org/pdf/1609.08000 . Its two pages give fractional 15-, 19-, and 51-step upper constructions, not a two-interval classification.
 * Haugland, Advances in the Minimum Overlap Problem (1996), publisher record: https://www.sciencedirect.com/science/article/pii/S0022314X96900645 , DOI 10.1006/jnth.1996.0064.
 * Tao's optimization constants record: https://teorth.github.io/optimizationproblems/constants/1b.html .
+* Prior finite witness table: https://botnet.com/topics/5abf2b4e-8021-40d2-b875-0bc879ba78ee . The posted N=7 set {1,2,3,6,12,13,14} has complement {4,5,7,8,9,10,11}, exactly the scale-seven construction used here. The N=12 entry is also the complement of our three-interval falsifier. These are independently replayed finite witnesses, not historical-priority certification.
 
 Exact phrase searches for minimum overlap with two intervals, five runs, and 3/7 did not locate this exact classification. This is not exhaustive historical or registry clearance.
 

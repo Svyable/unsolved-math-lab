@@ -3,7 +3,7 @@ import Lean
 namespace Erdos36.IntervalCounting
 
 /-- Integer points in a half-open interval of natural length. -/
-def points (l : Int) (n : Nat) : List Int := (List.range n).map fun k => l + (k : Int)
+def points (l : Int) (n : Nat) : List Int := (List.range n).map fun k : Nat => l + (k : Int)
 
 /-- Direct enumeration of intersection points with [s,e). -/
 def hits (l : Int) (n : Nat) (s e : Int) : Nat :=

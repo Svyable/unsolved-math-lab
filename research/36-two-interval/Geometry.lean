@@ -78,7 +78,7 @@ theorem witness_combined (a b x y z : Int) (ha : 0 ≤ a) (hb : a ≤ b)
   omega
 
 theorem witness_a (a b x y z : Int) (ha : 0 ≤ a) (hb : a ≤ b)
-    (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (_hz : 0 ≤ z) :
     correlation a b x y z a = min a y + min a x := by
   have z2 : overlap x (x+a) (x+a+a) (x+a+y+a) = 0 := overlap_zero1 (by omega)
   have z3 : overlap x (x+a) (x+a+y+b+a) (x+a+y+b+z+a) = 0 := overlap_zero1 (by omega)
@@ -91,7 +91,7 @@ theorem witness_a (a b x y z : Int) (ha : 0 ≤ a) (hb : a ≤ b)
   omega
 
 theorem witness_neg_a (a b x y z : Int) (ha : 0 ≤ a) (hb : a ≤ b)
-    (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
+    (_hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z) :
     correlation a b x y z (-a) = min a y + min a z := by
   have z1 : overlap x (x+a) (-a) (x+(-a)) = 0 := overlap_zero2 (by omega)
   have z3 : overlap x (x+a) (x+a+y+b+(-a)) (x+a+y+b+z+(-a)) = 0 := overlap_zero1 (by omega)

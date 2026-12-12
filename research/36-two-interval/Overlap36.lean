@@ -173,7 +173,7 @@ theorem construction_upper (m y t : Int) (hy : 0 ≤ y) (hmy : 3*y ≤ m) :
   · exact construction_neg m y t hy hmy (by omega)
 
 theorem centered_upper (n x z m t : Int)
-    (hn : 0 ≤ n) (hx : 0 ≤ x) (hz : 0 ≤ z)
+    (_hn : 0 ≤ n) (hx : 0 ≤ x) (hz : 0 ≤ z)
     (hxm : x ≤ m) (hzm : z ≤ m) :
     correlation 0 n x 0 z t ≤ m := by
   have z1 : overlap x (x+0) t (x+t) = 0 := by
