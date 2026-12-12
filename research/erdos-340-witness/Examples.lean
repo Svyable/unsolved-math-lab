@@ -76,8 +76,14 @@ theorem repeated_summands_are_essential :
       ¬ IsSidon (OfList [1, 2, 3]) ∧
       Witness (OfList [1, 2, 3]) 4 1 2 3 ∧
       Witness (OfList [1, 2, 3]) 4 2 3 3 := by
-  unfold IsSidon Witness OfList
-  decide
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · unfold IsSidon OfList
+    decide
+  · unfold Witness OfList
+    decide
+  · unfold Witness OfList
+    decide
 
 /-- All normalized witnesses for candidates 9 and 11. -/
 def jointWitnesses : List WitnessTriple :=
