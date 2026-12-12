@@ -27,11 +27,12 @@ jobs:
           lean --version
           mkdir "$RUNNER_TEMP/677"
           cd "$RUNNER_TEMP/677"
-          cp "$GITHUB_WORKSPACE/research/erdos677/"{SevenPeriod60.lean,SevenLcmBridge.lean} .
+          cp "$GITHUB_WORKSPACE/research/erdos677/"{SevenPeriod60.lean,SevenLcmBridge.lean,SevenCollisionRatios.lean} .
           export LEAN_PATH="$PWD"
-          if grep -En '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(axiom|constant)[[:space:]]' SevenPeriod60.lean SevenLcmBridge.lean; then exit 1; fi
+          if grep -En '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(axiom|constant)[[:space:]]' SevenPeriod60.lean SevenLcmBridge.lean SevenCollisionRatios.lean; then exit 1; fi
           lean -DwarningAsError=true -o SevenPeriod60.olean SevenPeriod60.lean | tee SevenPeriod60.log
-          lean -DwarningAsError=true SevenLcmBridge.lean | tee SevenLcmBridge.log
+          lean -DwarningAsError=true -o SevenLcmBridge.olean SevenLcmBridge.lean | tee SevenLcmBridge.log
+          lean -DwarningAsError=true SevenCollisionRatios.lean | tee SevenCollisionRatios.log
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -45,6 +46,10 @@ jobs:
               "collision_iff", "defect_mem_values", "nonvacuous_boundary",
               "period_thirty_falsifier", "length_eight_falsifier"
             },
+            "SevenCollisionRatios": {
+              "blockProduct_strict", "collision_defect_strict",
+              "same_defect_no_collision", "disjoint_collision_ratio"
+            },
           }
           for module, names in expected.items():
               s = Path(module + ".log").read_text()
@@ -55,5 +60,5 @@ jobs:
                   used = {a.strip() for a in axioms.split(",") if a.strip()}
                   if not used <= allowed:
                       raise SystemExit("unexpected axiom: " + name + " " + repr(used))
-          print("PASS: exact-head seven-term LCM correction, 18 named axiom reports")
+          print("PASS: exact-head seven-term LCM correction, 22 named axiom reports")
           PY
