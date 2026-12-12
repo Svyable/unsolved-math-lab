@@ -1,0 +1,96 @@
+"""Independent integer controls. All proofs live in the Lean modules."""
+import ast
+import math
+from pathlib import Path
+
+
+def require(ok, info):
+    if not ok:
+        raise ArithmeticError(info)
+
+
+def block(n):
+    vals = range(n + 1, n + 8)
+    product = math.prod(vals)
+    multiple = math.lcm(*vals)
+    return product, multiple, product // multiple
+
+
+def check_coefficients():
+    # Use just the 33 coefficients. Reduce T^6 L first by the monic septic
+    # in y, then by (x^2-4)^6. This does not use the Lean witnesses H or J.
+    src = Path('FiveAux.lean').read_text()
+    rows = ast.literal_eval(src.split('def terms :', 1)[1].split(':=', 1)[1].split('def H', 1)[0].strip())
+    require(len(rows) == 33 and all(i+j <= 11 for _, i, j in rows), 'degree')
+    require(64*sum(abs(c)*2**j for c, i, j in rows) <= 10**22, 'weight')
+
+    def value(x, y):
+        return sum(c*x**i*y**j for c, i, j in rows)
+
+    for x in (0, 1, 4):
+        for y in (2, 3):
+            require(value(x, y) % 5 != 0, (x, y))
+    require(value(2, 1) == 0, 'residue perturbation')
+    z6 = {2*i: math.comb(6, i)*(-4)**(6-i) for i in range(7)}
+    f = {7: 1, 5: -14, 3: 49, 1: -36}
+    poly = {}
+
+    def add(i, j, c):
+        poly[i, j] = poly.get((i, j), 0) + c
+
+    for c, i, j in rows:
+        for e, v in z6.items():
+            add(i, j+e, c*v)
+    for j in range(18, 6, -1):
+        for (i, d), c in list(poly.items()):
+            if d == j and c:
+                for e, v in f.items():
+                    add(i, j-7+e, -c*v)
+                    add(i+e, j-7, 5*c*v)
+    for i in range(max(x for x, _ in poly), 11, -1):
+        for j in range(7):
+            c = poly.get((i, j), 0)
+            if c:
+                for e, v in z6.items():
+                    add(i-12+e, j, -c*v)
+    require(not any(poly.values()), 'nonzero remainder')
+    print('33 coefficients, zero bivariate remainder, all six mod-5 tests passed')
+
+
+def decode(q):
+    # Start near the root and correct the seventh power exactly.
+    p = 15838196*q // 10**7
+    while p**7 > 25*q**7:
+        p -= 1
+    while (p+1)**7 <= 25*q**7:
+        p += 1
+    g = 1 + math.isqrt(42*(25*q**5-p**5)//(25*q**7-p**7))
+    return p, g, max(0, math.isqrt(g*q+4)-4), max(0, math.isqrt(g*p+4)-4)
+
+
+def check_blocks():
+    count = 0
+    for n in range(60):
+        a, b, c = block(n)
+        for r in range(60):
+            m = r if r >= n+7 else r+120
+            d, e, f = block(m)
+            require(f == block(r)[2], (n, r, m))
+            require((e == b) == (d*c == a*f), (n, m))
+            if f == 5*c:
+                count += 1
+                require((n+4) % 5 in (0, 1, 4) and (m+4) % 5 in (2, 3), (n, m))
+    require(count == 180, count)
+    print('3600 residue pairs including 180 ratio-five pairs')
+    require(decode(12) == (19, 10, 7, 9), 'scale rounding')
+    require(decode(140) == (221, 1, 8, 11), 'square trap')
+    require(140+4 == 12**2 and 221+4 == 15**2 and 11 < 8+7, 'overlap')
+    require(block(5)[2]*5 == block(23)[2] and block(5)[1] != block(23)[1], 'ratio alone')
+    require(math.lcm(5, 6, 7) == math.lcm(14, 15) == 210, 'mixed 210')
+    require(math.lcm(4, 5, 6, 7) == math.lcm(20, 21) == 420, 'mixed 420')
+    print('rounding, overlap, correction-only and mixed-length controls passed')
+
+
+if __name__ == '__main__':
+    check_coefficients()
+    check_blocks()
