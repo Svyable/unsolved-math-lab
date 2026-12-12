@@ -1,0 +1,57 @@
+name: Erdos 949 anchor wall Lean
+on:
+  pull_request:
+    paths:
+      - 'research/free-variants/erdos-949-anchor/**'
+      - '.github/workflows/erdos-949-anchor.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'research/free-variants/erdos-949-anchor/**'
+      - '.github/workflows/erdos-949-anchor.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/free-variants/erdos-949-anchor
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean release
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.35.0-rc2/lean-4.35.0-rc2-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+      - name: Build and exact axiom audit
+        run: |
+          set -o pipefail
+          lean --version
+          lake build
+          lake env lean -DwarningAsError=true Erdos949Anchor.lean 2>&1 | tee "$RUNNER_TEMP/anchor.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          src=Path("Erdos949Anchor.lean").read_text()
+          assert not re.search(r'\b(?:sorry|admit|axiom|native_decide)\b',src)
+          log=Path(os.environ["RUNNER_TEMP"],"anchor.log").read_text()
+          allowed={"propext","Classical.choice","Quot.sound"}
+          for short in ("translate_criterion","unit_neighbor_wall","sharp_radius","all_anchors_fail","central_interval_works","open_band_contained","anchor_variant_false"):
+              name="Erdos949Anchor."+short
+              m=re.search(re.escape("'"+name+"'")+r" depends on axioms: \[([^\]]*)\]",log)
+              if m:
+                  actual={a.strip() for a in m.group(1).split(",") if a.strip()}
+              elif "'"+name+"' does not depend on any axioms" in log:
+                  actual=set()
+              else:
+                  raise SystemExit("Missing axiom report: "+name)
+              assert actual<=allowed,(name,actual)
+              print(name,sorted(actual))
+          PY
+      - run: python3 controls.py
