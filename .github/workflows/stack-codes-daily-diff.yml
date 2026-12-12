@@ -1,0 +1,65 @@
+name: Stack-codes daily diff
+
+# Manual dispatch ONLY. No schedule/cron: enabling one requires Sven's
+# explicit approval. Do not add a schedule trigger without it.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Target date YYYY-MM-DD (blank = today UTC)"
+        required: false
+        type: string
+      window_days:
+        description: "Days ending on target date to include"
+        required: false
+        default: "1"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  daily-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Offline tests (fixtures, no network)
+        run: python3 -m unittest discover -s research/stack-codes-matrix/tests -v
+
+      # Sparse, shallow, read-only: only the ErdosProblems statements are
+      # needed for the formal_proof link scan. No full clone, no API token.
+      - name: Sparse checkout Formal Conjectures (ErdosProblems only)
+        uses: actions/checkout@v4
+        with:
+          repository: google-deepmind/formal-conjectures
+          path: fc
+          sparse-checkout: FormalConjectures/ErdosProblems
+          persist-credentials: false
+
+      - name: Run daily diff (Palomar feed + Tao recent + fc formal_proof)
+        env:
+          INPUT_DATE: ${{ inputs.date }}
+          INPUT_WINDOW: ${{ inputs.window_days }}
+        run: |
+          args=(--window-days "${INPUT_WINDOW:-1}" --fc-dir fc
+                --out-md diff.md --out-json diff.json --write-state state.json)
+          if [ -n "$INPUT_DATE" ]; then args+=(--date "$INPUT_DATE"); fi
+          python3 research/stack-codes-matrix/daily_diff.py "${args[@]}"
+          cat diff.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload diff report
+        uses: actions/upload-artifact@v4
+        with:
+          name: stack-codes-daily-diff
+          path: |
+            diff.md
+            diff.json
+            state.json
+          if-no-files-found: error

@@ -1,0 +1,140 @@
+prize_erdos,prize_source,prize_conjectures_io,constant,title,erdos,fc_theorems,fc_formal_proof_count,palomar_exact,palomar_via_erdos,match_type,codes_msc_arxiv,authors,lock_dates,asterisked,lean_mention,ai_mention,cert_sha
+,,,C100a,Density of planar sets avoiding a unit equilateral triangle,,,0,,,unmatched,,,,True,True,True,4b2f81bd75389779a8c82740773bad2cf6dce2ef678066df6f7e2db5a9f651a5;d233ba0d20f8b8b236ba8cf73fcaa2bc92cc7dd9ee57beacdd8a260365626af5;f89c9f596978d00f0b37ea26137653d92fc1b477bb7c02bb6dab8ce6cc95f68a
+,,"dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C101a,Cutoff for the Erdős–Gyárfás balanced-coloring conjecture,617,erdos_617;erdos_617;erdos_617;erdos_617,2,,PALOMAR-2026-11-26-000042,erdos-number,05C15;05C35;05C55;math.CO,Cristian George Anuta,2026-11-26,True,True,True,
+,,,C10a,The real Grothendieck constant,,,0,,,unmatched,,,,True,False,False,
+,,,C10b,The complex Grothendieck constant,,,0,,,unmatched,,,,True,False,False,
+,,,C10c,Spencer discrepancy constant (“six standard deviations suffice”),,,0,,,unmatched,,,,True,True,True,a63ef6d2;c9a6a99c
+,,,C11a,The $L^1$ Poincaré constant on the Hamming cube,,,0,,,unmatched,,,,True,True,False,
+,,,C11b,The critical exponent for isoperimetric inequality on the hamming cube,,,0,,,unmatched,,,,True,False,False,
+,,,C12a,The Beardwood–Halton–Hammersley constant,,,0,,,unmatched,,,,True,True,False,
+,,,C13a,Moser's convex worm cover constant,,,0,,,unmatched,,,,True,True,False,
+,,,C13b,Lebesgue universal covering constant,,,0,,,unmatched,,,,True,True,False,dd89178090acc6d68d1d6ecf4249ae3b8d398507964869f2c70de35e826baf73
+,,,C14a,Smallest $n$ for which the value of $BB(n)$ is undecidable,,,0,,,unmatched,,,,False,True,True,
+,,,C15a,15a,,,0,,,unmatched,,,,True,True,True,
+,,,C15b,Dual matrix multiplication exponent,,,0,,,unmatched,,,,True,False,True,8a81020f
+,,,C16a,Brezis–Gallouet–Wainger remainder constant on the 2D torus,,,0,,,unmatched,,,,True,False,True,
+$250,"Combinatorics Foundation (Erdos prize, peer-reviewed publication + community acceptance)","dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C17a,Exponential growth constant for diagonal Ramsey numbers,77,erdos_77,0,,,erdos-only,,,,True,True,False,
+$250,"Combinatorics Foundation (Erdos prize, peer-reviewed publication + community acceptance)","dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C17b,"Asymptotic constant for the off-diagonal Ramsey numbers $R(3,k)$",165,erdos_165;erdos_165;erdos_165;erdos_165,0,,,erdos-only,,,,False,False,True,
+,,,C18a,Marton's conjecture (Polynomial Freiman-Ruzsa) constant,,,0,,,unmatched,,,,True,True,False,1adf77f73f511947ccb8cbdfa4c6196dad04c3e2e5de65702a356b3f8f703fa9
+,,,C19a,The Berry–Esseen constant,,,0,,,unmatched,,,,True,True,False,5acc0196
+,,,C1a,An autocorrelation constant related to Sidon sets,,,0,PALOMAR-2026-11-27-000088;PALOMAR-2026-11-30-000003,,exact-id,05B10;11B30;26D15;42A85;math.CA;math.CO;math.NT,Pavel Akhtyamov;Will Kirschenman,2026-11-30;2026-12-10,True,True,True,11736b4c0cc3ccea18882b64dc39bfa67a0db722193323d8a4df0ba6edab1133;1848a92032f5;2229e98a1712a955116ce1c98726f0218c1e10001e994167d838e3b40e5bac64
+,,"dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C1b,Erdős minimum overlap constant,36,M_one;M_two;M_three;M_four,4,PALOMAR-2026-12-05-000043;PALOMAR-2026-12-07-000006;PALOMAR-2026-12-09-000001,PALOMAR-2026-12-11-000062,exact-id,05D99;11B30;11B75;42A05;math.CO;math.NT,J. P. Samar;Nakamoto Umaru,2026-12-05;2026-12-07;2026-12-09;2026-12-11,True,True,True,1137e8c1d1458bd2df97095981da4965f1729b28fb4bc536e869e5c61369b445;1841597176a99e402b6bd80bbdc05ef0813a52e9e7b3bdfd51bcd719e3d94012;1f111c6c11e6
+,,,C1c,Barnard–Steinerberger autocorrelation constant,,,0,,,unmatched,,,,True,True,True,3fcd6581;3fcd6581f2c1;58dacf40
+,,,C1d,The signed third autocorrelation constant,,,0,,,unmatched,,,,True,True,True,04c9c75909b70c215c312e85ef14679d90bc7f98257749c75f422d33048f7237;18c3ccdc784a50c8a225a846208b6fc574e220079a82e0206afa80543a3245a2;1a290ad1074c10a871adaf2bd44402af56be8cf151f1f775a8fc37c7bdff54b2
+,,,C20a,The thin shell conjecture (variance of $|X|^2$),,,0,,,unmatched,,,,True,False,True,
+,,,C20b,The isotropic constant of a log-concave probability measure,,,0,,,unmatched,,,,True,False,False,
+,,,C20c,The KLS (Kannan–Lovász–Simonovits) constant for log-concave measures,,,0,,,unmatched,,,,True,True,True,77c1cc18e69ad096a481e57c6972b06f90d2604293f7e39a86b99c38b1e24996;7824f856017e646ddd728a3f6693c84ce3603392ded2cedcf457871a4429b42f
+,,,C21a,de Bruijn–Newman constant,,,0,,,unmatched,,,,True,True,False,
+,,,C21b,de Bruijn–Newman constant of the principal Epstein zeta function of discriminant −15,,,0,,,unmatched,,,,True,False,False,
+,,,C21c,de Bruijn–Newman constant of the Davenport–Heilbronn function,,,0,,,unmatched,,,,True,False,False,
+,,,C22a,Tight knot constant,,,0,,,unmatched,,,,True,False,False,00c6f8b393520ce63fcf4ae9e474dd26bc5d463a3ff27912847207d3505da4ac;2e0f92f29a3227ff8d3c225c2caa1f1f17d66a5d98c17c41b110541e0d190a6b;38a66b45df3927a02b0cfe8b2f5ea79ba342253a9d1043bb506175974bcf0943
+,,,C22b,Tight alternating knot constant,,,0,,,unmatched,,,,True,False,True,23bbb4fac06d0ead56ea23b4fc0e1a013811f7b235c3db8e6dfd2658043547d8;41e5f626aac87323d8036a821d8801fee3680c8a4ecfef04b3af49c8e4505df5;58241c3f2e21ac37a98a5c4710cb1063c3fedab1597ec1d1c38e658c5a5bf24e
+,,,C22c,Minimum Length of Nontrivial Knots,,,0,,,unmatched,,,,True,False,False,434e2dffde2305a77ba27bfb92f66f8bb20a9740bac396d3bf39b65c8e2d1f10;a6abd143819f2d1e4586a4835402b0491eab5b54755a02ecc1bbbfc045fa4b3f;a932495ec8854bb79aa4039f22afba8265c32c0bb538c36db557856b4ee453cd
+,,,C23a,Smallest unsolved instance of the Hadamard conjecture,,,0,,,unmatched,,,,True,False,True,
+,,,C23b,Rate at which $\kappa(n)$ approaches $1$,,,0,,,unmatched,,,,False,False,True,
+,,,C23c,Asymptotic counting exponent for partial Hadamard matrices,,,0,,,unmatched,,,,True,True,True,
+,,,C24a,Komlós discrepancy constant,,,0,PALOMAR-2026-09-18-000003,,exact-id,05C65;05D40;11K38;68R05;cs.DM;math.CO,Gabriel Dahia,2026-09-18,True,True,True,
+,,,C25a,Mahler volume product constant,,,0,,,unmatched,,,,True,True,True,
+,,,C26a,Bohnenblust--Hille constant on the Boolean cube,,,0,,,unmatched,,,,True,False,True,
+,,,C26b,Multilinear Bohnenblust--Hille constant (real),,,0,,,unmatched,,,,False,False,False,
+,,,C27a,Chromatic number of the plane,,,0,,,unmatched,,,,True,True,True,
+,,,C27b,Maximum Chromatic Number of Biplanar Graphs,,,0,,,unmatched,,,,False,False,False,
+,,,C28a,Smallest dimension in which Borsuk’s conjecture fails,,,0,,,unmatched,,,,True,True,False,
+,,,C29a,Kissing number in dimension 5,,,0,,,unmatched,,,,True,False,False,
+,,,C2a,The Crouzeix constant,,,0,,,unmatched,,,,True,False,True,
+,,,C30a,Stanley–Wilf limit for the permutation pattern 1324,,,0,,,unmatched,,,,True,True,True,
+,,,C31a,Chvátal–Sankoff constant for a binary alphabet,,,0,,,unmatched,,,,True,True,True,16e42a929577f3078f8e44824e9aaaad0176c185af7641e28af975b0d784d4b2
+,,,C31b,Chvátal–Sankoff constant for a four-letter alphabet,,,0,,,unmatched,,,,True,True,True,325b52e0845c5b30b3f9112aa98cca2314d078f5066a74d05d3c1ccfeb3c4c02;616f8e31b407427c88697e09847679faf4f98791ec24e459351e195474648688;7f976c9195624b028495ee194f9235b2814cba871d2fd0d58861cb4ba5d6cdf7
+,,,C32a,Constant term of one-shot channel simulation,,,0,,,unmatched,,,,False,False,True,
+,,,C33a,Ihara constant over $\mathbf{F}_2$,,,0,,,unmatched,,,,True,False,True,
+,,,C34a,Falconer distance problem in $\mathbf{R}^2$,,,0,,,unmatched,,,,True,True,True,
+,,,C35a,Gradient Descent Exponent,,,0,,,unmatched,,,,False,False,False,
+,,,C36a,Sphere packing density in $\mathbf{R}^4$,,,0,,,unmatched,,,,True,False,False,
+,,,C37a,The degree--sensitivity exponent,,,0,,,unmatched,,,,True,False,True,
+,,,C38a,Square-lattice self-avoiding walk connective constant $\mu_{\mathbb{Z}^2}$,,,0,,,unmatched,,,,True,True,True,
+,,,C39a,Hadwiger covering / illumination number in $\mathbb{R}^3$,,,0,,,unmatched,,,,True,True,True,
+,,,C3a,The Gyarmati-Hennecart-Ruzsa sum-difference constant,,,0,PALOMAR-2026-09-30-000021;PALOMAR-2026-10-29-000038;PALOMAR-2026-12-02-000008,,exact-id,11B30;11B75;94A17;math.CO;math.NT,Carson Olafson;Logan J. Kleinwaks,2026-09-30;2026-10-29;2026-12-02,True,True,True,1f129421042114037702278a4edfa84d374d775ca87c1a5c3fe960fe3af128f1;d7ae8e65c8a5752be0b2812d358eb36010194eaa72a56e7f28c2a84869fca265;e56f2a633095ceef149a11e6f8d1e083b3db0ec827294c5980738f1770bafa2c
+,,,C3b,Kakeya-type sum-difference constant,,,0,,,unmatched,,,,True,True,True,
+,,,C3c,4-slope Kakeya-type sum-difference constant,,,0,,,unmatched,,,,True,False,True,53be4c5391b613cdc62af3d99e22ab96674056e65b212f0e089a802bbca02058
+,,,C3d,Single-set sum-difference exponent,,,0,,,unmatched,,,,True,False,True,
+,,,C3e,Unnormalized single-set sum-difference exponent,,,0,PALOMAR-2026-10-29-000038;PALOMAR-2026-12-02-000008,,exact-id,11B30;math.CO;math.NT,Carson Olafson,2026-10-29;2026-12-02,True,True,True,
+,,,C40a,Lehmer’s Mahler measure constant,,,0,,,unmatched,,,,True,False,False,
+,,,C40b,Asymptotic Dobrowolski constant for Lehmer’s problem,,,0,,,unmatched,,,,True,False,False,
+,,,C41a,Moving Sofa Constant,,,0,,,unmatched,,,,True,False,True,
+,,,C41b,Ambidextrous Moving Sofa Constant,,,0,,,unmatched,,,,True,False,True,
+,,"dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C42a,Turan's pure power sum constant,519,erdos_519,1,,,erdos-only,,,,True,True,True,0d28149baf0accae7dc073a36417fdb7151c502704de2db5b3293aa815ce0eb0;705a729155eb508878d17ebea0322627a0ae02451c044a346a99d2e81c7afcab;be0c406fb2bf58f18a3ecb070daab97b662ec63318d9a83606c2117b8e16cbef
+,,,C43a,Gilbert-Pollak conjecture (Steiner ratio),,,0,,,unmatched,,,,True,False,True,
+,,,C44a,Maximal number of relevant variables in degree-$d$ Boolean functions,,,0,,,unmatched,,,,True,True,True,
+,,"dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C45a,Romanoff's constant,205;244;851,erdos_205;erdos_205;erdos_205;erdos_205;erdos_244;erdos_244;erdos_851;erdos_851,5,,PALOMAR-2026-12-04-000087,erdos-number,11A41;11B65;11N05;math.CO;math.NT,Skyler Niedzielski,2026-12-04,True,False,True,
+,,,C46a,Restriction exponent for the 2-sphere (Stein's $L^\infty$ extension problem),,,0,,,unmatched,,,,True,False,False,
+,,,C47a,Centered Hardy–Littlewood maximal constant in dimension $2$,,,0,PALOMAR-2026-09-19-000002,,exact-id,26D15;35R11;42B25;math.CA;math.FA,Yongxi Lin,2026-10-01,True,True,True,5f7a8d9dfc88514c24995fd81b085b7c05ab4e2b9e43dcb923e48b3b6a7e310b;9517816987ac146890e11b927dbb90a06e477e2f77dbc208c1ed6337f7ebd9d6;9e27eec49d6f9d4b6802575fa4247786fba6b234bfd79aa871f30563e10c99c0
+,,,C48a,One-dimensional convex sub-Gaussian comparison constant,,,0,,,unmatched,,,,False,False,False,
+,,,C49a,Erdős–Szemerédi $3$-sunflower-free capacity,,,0,,,unmatched,,,,True,True,True,
+,,,C4a,The cap set constant,,,0,,,unmatched,,,,True,False,True,
+,,,C4b,Furstenberg–Sárközy exponent for square-difference-free sets,,,0,PALOMAR-2026-08-26-000004;PALOMAR-2026-09-19-000006;PALOMAR-2026-09-21-000004,,exact-id,05C20;05D05;11B30;11B75;math.CO;math.NT,Eric Naslund;JD Jones,2026-08-26;2026-09-21;2026-10-09,True,True,True,1dd111dc9ebaf0bf8ed679beacc6bb7c06fd4fa611b84e52d6a8f98a9b7205bc
+$10000,"Combinatorics Foundation (Erdos prize, peer-reviewed publication + community acceptance)","dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C4c,Behrend constant for three-term progression-free sets,142,erdos_142;erdos_142;erdos_142;erdos_142,0,,,erdos-only,,,,True,True,True,164333daf0594fcbab6a4d34cf79b99275732225f058706867ca7799d9cc5941;392ba751d7a313fd12f0edc6200206b870855d4f8bf1a32050ac34046804a2e7;43e215d59362ca42f0c9174f1c2dd2211f6f41630b3f977673723ceefed68f27
+,,,C50a,Approximation ratio for quantum Max Cut.,,,0,,,unmatched,,,,True,True,True,
+,,"dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C51a,Erdős maximum-term constant,513,erdos_513;erdos_513;erdos_513;erdos_513,2,PALOMAR-2026-12-05-000047,,exact-id,30D15;30D20;42A05;math.CV,Nakamoto Umaru,2026-12-05,True,True,True,
+,,,C52a,The complexity threshold of random 3-SAT,,,0,,,unmatched,,,,True,True,True,
+,,,C53a,Davenport constant for $C_n^3$,,,0,,,unmatched,,,,True,True,True,
+,,,C54a,Beurling–Ahlfors transform constant,,,0,,,unmatched,,,,True,False,True,
+,,,C55a,The coefficient of the acyclic chromatic index,,,0,,,unmatched,,,,True,False,True,
+,,,C56a,$\mathrm{GL}_2$ Ramanujan conjecture exponent,,,0,,,unmatched,,,,True,False,False,
+,,,C57a,Bloch’s constant,,,0,,,unmatched,,,,True,True,True,
+,,,C57b,Landau's constant,,,0,,,unmatched,,,,True,False,False,
+,,,C57c,Univalent Bloch constant,,,0,,,unmatched,,,,True,False,True,c1164ede
+,,,C58a,Zaremba’s conjecture constant,,,0,,,unmatched,,,,True,False,True,
+,,,C59a,Bohr radius for the bidisc,,,0,,,unmatched,,,,True,True,True,14c7022055fd112a59956d3bcee7db0478631e3667b594b3d3105ffbcc2b27c4;5531cbcbd4bc3b8f3c6103ed5f9748020aaf2a17bf8d1d6114c8f2431f698ec6;863c867eaf6537de40ee9b780d34c6b11a3ee9f70b2407493b9590271e9d2422
+$1000,"Combinatorics Foundation (Erdos prize, peer-reviewed publication + community acceptance)","dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C5a,A Sidon set constant,30,in;erdos_30;erdos_30;erdos_30,3,PALOMAR-2026-12-05-000029,PALOMAR-2026-12-03-000049,exact-id,05D99;11B34;11B83;math.CO;math.NT,Nakamoto Umaru;nyapicom,2026-12-03;2026-12-05,True,True,True,5bf70f6fe8033ac5804ca70b97f99c0bbebc0975fbde74a9d2835a6598c38aa2;fece8394;fece83947509adf9c342c5e0e6a5739c3915ed62a6a5d3ec8d9141ab6e4f80ab
+,,"dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C5b,"Sidon set density inside (4,5) sets",757,erdos_757;erdos_757;erdos_757,2,PALOMAR-2026-11-30-000017;PALOMAR-2026-12-05-000021,,exact-id,05B10;05C65;05D15;11B13;math.CO;math.NT,Amin Ouahchi;Christopher Gilson,2026-12-05,True,True,True,
+,,,C60a,Favard-length decay exponent,,,0,PALOMAR-2026-09-24-000001,,exact-id,28A75;28A80;42A38;math.CA;math.MG,Yongxi Lin,2026-09-24,True,True,False,
+,,,C61a,Selberg congruence spectral-gap constant,,,0,,,unmatched,,,,True,False,False,
+,,,C62a,Lindelof (pointwise growth) exponent for the Riemann zeta function,,,0,,,unmatched,,,,True,True,True,
+,,,C62b,Burgess-quality subconvexity exponent for Dirichlet $L$-functions,,,0,,,unmatched,,,,True,True,True,
+,,,C63a,Dirichlet divisor problem exponent,,,0,,,unmatched,,,,True,False,False,
+,,,C64a,Gauss circle problem exponent,,,0,,,unmatched,,,,True,False,False,
+,,,C65a,Linnik's constant,,,0,PALOMAR-2026-10-01-000020,,exact-id,11M20;11M26;11N13;11N35;11Y35;68V15;90C05;math.NT,Eric Naslund,2026-10-01,True,True,True,
+,,,C66a,Elliott-Halberstam level-of-distribution exponent,,,0,,,unmatched,,,,True,False,False,
+,,,C67a,Brennan's conjecture exponent,,,0,,,unmatched,,,,True,True,True,
+,,,C68a,Korenblum's constant,,,0,,,unmatched,,,,True,False,True,bfc702aeef02b7481fb712e3e8b529266ca3c868387da89eaf1bd8831d3c6050
+,,,C69a,Sendov radius constant,,,0,,,unmatched,,,,True,True,True,
+,,,C6a,Union closed sets conjecture,,,0,,,unmatched,,,,False,False,True,
+,,,C70a,Reverse Brunn-Minkowski constant,,,0,,,unmatched,,,,True,False,True,
+,,,C71a,Fourier Entropy-Influence constant,,,0,,,unmatched,,,,False,True,False,
+,,,C72a,Polya-Vinogradov best constant (squarefree asymptotic),,,0,,,unmatched,,,,True,True,False,
+,,,C73a,Flatness constant in dimension 3,,,0,,,unmatched,,,,True,False,False,
+,,,C74a,10-point multi-point Seshadri constant on $\mathbb{P}^2$,,,0,,,unmatched,,,,True,True,True,
+,,,C75a,Metric TSP subtour-LP integrality-gap constant,,,0,,,unmatched,,,,True,False,True,
+,,,C76a,Asymptotic line-count constant for smooth degree-$d$ surfaces in $\mathbb P^3$ in characteristic $0$,,,0,,,unmatched,,,,True,False,False,
+,,,C77a,3D critical Bochner–Riesz exponent,,,0,,,unmatched,,,,True,False,False,
+,,,C78a,Conway thrackle constant,,,0,,,unmatched,,,,True,False,False,
+,,,C79a,Asymptotic essential-dimension ratio of the symmetric groups,,,0,,,unmatched,,,,True,False,False,
+,,,C7a,The irrationality measure of $\pi$,,,0,,,unmatched,,,,True,True,True,
+,,,C7b,The irrationality measure of $\Gamma(1/4)$,,,0,PALOMAR-2026-11-29-000123,,exact-id,11J81;11J82;11J89;math.NT,Prajay Basu,2026-11-29,True,True,True,a09fdaa46d6d93ce300f96c44924af0608b8646babc694c52c9810ac490dbde8
+,,,C80a,Ising perceptron capacity threshold,,,0,,,unmatched,,,,True,False,True,
+,,,C81a,Brun's Constant,,,0,,,unmatched,,,,True,False,True,
+,,,C82a,Essential minimum of the Zhang-Zagier height,,,0,,,unmatched,,,,True,True,True,1125ddf42e9a544c6fc566aa2ebdfb59ec7c35177030c5d50767427e52f841d1;24a21560da47e4fa7a52f2eb1124d2ae4f9ab372012862bd3997927e0d997fb3;29dcbf21a10ddb600a9866fe8ee7e7b43e4357926d74f374a8b6fbf41ada71b5
+,,,C83a,The Wirsing Constant,,,0,,,unmatched,,,,False,False,True,
+,,,C84a,Erdős unit distance exponent,,,0,PALOMAR-2026-10-01-000018,,exact-id,11R37;20C05;52C10;math.CO;math.NT,Eric Naslund,2026-10-10,True,True,True,15fb28e3
+$250,"Combinatorics Foundation (Erdos prize, peer-reviewed publication + community acceptance)","dynamic 2.5%->12.5% Alpha treasury over 15d, locked at submission, chat logs required, 0.5 TAO fee",C84b,Sum-product exponent for the reals,52,erdos_52,0,,,erdos-only,,,,True,True,True,697bf05f;d72b0c11
+,,,C85a,Exponent for commutators close to the identity,,,0,,,unmatched,,,,True,True,True,7b269f328065bc9252f8a19bcec688da469ca619fb60157ca87594f701de4237;86667cee502bbfa4066510a8fbf1e01dc358f05e6b849ff99344404aa79401c3
+,,,C86a,Schur–Siegel–Smyth trace constant,,,0,,,unmatched,,,,True,False,True,09c05af07a4e;182e76bfa228;7b8c14bd7435
+,,,C87a,Martinet's constant for totally real number fields,,,0,,,unmatched,,,,True,True,True,
+,,,C88a,Bounded prime gap constant,,,0,,,unmatched,,,,True,True,True,
+,,,C88b,Exponent for bounded gaps between many primes,,,0,,,unmatched,,,,True,False,True,
+,,,C89a,Ramsey multiplicity constant of $K\_4$,,,0,,,unmatched,,,,True,True,True,44c6ba584681d8c9214c764d581d14f7e42a9815cbb3d0b05345bd742757ae2f;60ebbced3780;c343f8e85b8d6619e93d3a7320f89339619c7d56b2226ee35b69f17aacf8ff4e
+,,,C89b,Ramsey multiplicity constant of $K\_5$,,,0,,,unmatched,,,,True,True,True,21ecda32282b9c6766e4be6485ba81c1971f3629564c65808444fc886b6f4385
+,,,C89c,Ramsey multiplicity constant of $K\_6$,,,0,PALOMAR-2026-12-02-000004,,exact-id,05C35;05D10;math.CO,Aditya Veer Parmar (Inductive ML / canonical.ml),2026-12-02,True,True,True,09cbafa53f3de3d86f1d7b8c017b135a158c5b0ac43ced100d7b4965b6ebdbaf;12606048bc6b68b39d9d7a8bafdb4649f622e6d58379c9a97ffb21a70af4436d;14edab36d57c9f8184a067058c64469f902502b84255847e6a558ab17217b13a
+,,,C89d,Ramsey multiplicity constant of $K\_7$,,,0,,,unmatched,,,,True,True,True,1a2d637dc510fdd0e74b21c15a2762a208ac366dfa76cc011580eef0f77ffd63;1e1fbfcb3abe39ce6ba28d0ee1dc77dbb4c5418211e2d3f9723d6194ce6e2744;440f671069e75dfd41b4d245fdd89bf3a625c5f9d189c02332cf9fb24ab29b46
+,,,C8a,Classical zero-free region constant,,,0,,,unmatched,,,,True,True,False,
+,,,C90a,Maximum minimum modulus of a distinct covering system,,,0,,,unmatched,,,,True,True,True,95530198e14c8af8643975c94247f5de94d086d02cc26fdfd4ec0284a9594ea5
+,,,C91a,Average edit distance between two random binary strings,,,0,,,unmatched,,,,True,True,True,5f80ab12b9d269306d04fd70780500d3baf414ff2d204eb17614ae729fe213d9;90a9d2f6bbd0cd0503b99fe501bccd9c178e371580b52f10f7389647deba09be
+,,,C92a,Largest probability that X1+X2+X3 < 2X4 for iid X,,,0,,,unmatched,,,,False,True,True,
+,,,C93a,Positive sign uncertainty constant in dimension one,,,0,,,unmatched,,,,True,True,True,8aeda2c0aabf0a77be35b824acdd963b5858240e04a3ae019420950f33bd28ad;dddf49a4e1e131b4ac1a3d1bd2c6fec9c4978f280bc5167bf327efa2716333f0;fb28ecc94d9696f772de2388073b618a20739a158fb0a7872d085f7b0cda03f3
+,,,C94a,Online bin packing asymptotic competitive ratio,,,0,PALOMAR-2026-12-04-000001,,exact-id,68W27;90C05;90C27;cs.DS;math.CO,Will Kirschenman,2026-12-04,True,True,False,
+,,,C95a,Schrijver–Seymour–Winkler ring loading constant,,,0,,,unmatched,,,,False,False,True,
+,,,C96a,Caccetta–Häggkvist directed triangle constant,,,0,,,unmatched,,,,True,False,False,
+,,,C97a,Reciprocal Fourier extremal constant at $A=4$,,,0,,,unmatched,,,,True,True,True,40f5a16ece204d83faeb908a5316237bc92fcb0de4e80d1ccb464f91f483994f
+,,,C98a,Asymptotic lower density in the no-three-in-line problem,,,0,,,unmatched,,,,True,False,True,a62f3c446d957bd64f7749eb335cdd7e824f2296a93981bbc730973ed3cf7335;c7106adae4110f2ece1adb999648d9f72863e17e2de9232a68ab2006b954ae49
+,,,C99a,Levine's hat game for two players,,,0,,,unmatched,,,,True,True,True,
+,,,C9a,Shannon capacity of the 7-cycle,,,0,,,unmatched,,,,True,True,True,a6b09f81b4321fa781f7ce0bced078755bb6b5be783e723b374f1a99851f7abb;e50245bf8d594265c91cc90c134feca20cec0a47618e0d6f308c0d1d8c73fcf1;eaefb2bc29eaefaecb40877e1297457b8a734de0044e6d92bed2af91aa777bec
