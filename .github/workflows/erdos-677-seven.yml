@@ -28,7 +28,7 @@ jobs:
           git remote add origin https://github.com/leanprover-community/mathlib4.git
           git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
           git checkout --detach FETCH_HEAD
-          lake exe cache get Mathlib/Tactic.lean
+          lake exe cache get Mathlib/Tactic.lean Mathlib/Data/Nat/ModEq.lean
       - name: Kernel and axiom audit at exact head
         run: |
           set -euo pipefail
@@ -39,7 +39,7 @@ jobs:
           python3 - <<'PY'
           import os, re
           t=open(os.environ['RUNNER_TEMP']+'/audit.log').read()
-          for n in ['no_two_hits','hit_small','occ_eq_correction','period60','mixed_210','mixed_420']:
+          for n in ['no_two_hits','hit_small','occ_eq_correction','period60','mixed_210','mixed_420','first_dvd_blockLCM','large_zero_in_residue','separated_zero_residues']:
               m=re.search(r"'Erdos677Seven\."+n+r"' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",t)
               if m is None:
                   raise SystemExit('missing axiom report: '+n)
