@@ -20,6 +20,11 @@ def check(A,N):
     E=set(A) | {2*a-b for a,b in product(A,repeat=2)} | {(a+b)//2 for a,b in combinations(A,2) if (a+b)%2==0}
     E &= set(range(1,N+1))
     require(len(E)<=2*m*m, 'exception bound')
+    # Match Lean's conservative exception set, which also includes rounded midpoints.
+    Elean=({2*a-b for a,b in product(A,repeat=2)} |
+           {(a+b)//2 for a,b in product(A,repeat=2)}) & set(range(1,N+1))
+    require(E <= Elean and len(Elean)<=2*m*m, 'Lean exception adapter')
+    require(all(C[x]>=2 for x in range(1,N+1) if x not in Elean), 'Lean double coverage')
     require(all(C[x]>=2 for x in range(1,N+1) if x not in E), 'coverage')
     mu=F(sum(A),m*N)
     v=sum((F(a,N)-mu)**2 for a in A)/m
@@ -30,7 +35,10 @@ def check(A,N):
     overlap=sum(min(F(C[x],m**3),F(1,N)) for x in range(1,N+1))
     require(overlap>=F(N-len(E))*min(F(1,N),F(2,m**3)), 'TV domination')
     if N>=100:
-        require(overlap<F(1999,2000), 'TV separation')
+        require(overlap<F(1199,1200), 'quartic TV separation')
+        require(2400*(N-2*m*m)<1199*max(2*N,m**3), 'quartic finite theorem')
+        require(1200*(2*N-3*m*m+m)<1199*max(2*N,m**3), 'written sharper exceptions')
+        require(overlap<F(1999,2000), 'original TV separation')
         require(4000*(N-2*m*m)<1999*max(2*N,m**3), 'finite theorem')
 
 lo=F(1,12)-F(1,120000)-F(3,2000)
@@ -53,4 +61,4 @@ for N in [100,101,127,256,1000]:
 # Correlated copies violate the iid moment bound (the exact uniform law).
 N=100; v=F(N*N-1,12*N*N); k=F((N*N-1)*(3*N*N-7),240*N**4)
 require(3*k<7*v*v,'dependence falsifier')
-print(f'PASS: {count} exhaustive maximal sets (N<=13), 50 seeded maximal sets (100<=N<=1000), exact arithmetic and dependence falsifier; margin={F(7,3)*lo**2-hi}')
+print(f'PASS: {count} exhaustive maximal sets (N<=13), 50 seeded maximal sets (100<=N<=1000), exact arithmetic, quartic finite inequality, rounded-exception adapter and dependence falsifier; original margin={F(7,3)*lo**2-hi}')
