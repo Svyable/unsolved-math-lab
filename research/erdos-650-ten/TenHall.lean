@@ -87,6 +87,7 @@ theorem hall_integer_ten {b N : ℕ} {A : Finset ℕ}
     obtain ⟨hd,he,hlo,hl,hm,hhi⟩ := first_cut_transport b N a.val (ha a).1 (ha a).2
     have hN : 0<N := by have := ha a; omega
     apply Finset.mem_product.mpr
+    change floorCross (b+N) a.val∈L ∧ (floorCross (b+N) a.val+a.val)∈M
     exact ⟨Finset.mem_filter.mpr ⟨hg a haS _ hlo (by omega) hd,hl⟩,
       Finset.mem_filter.mpr ⟨hg a haS _ (by omega) (by omega) he,hm,hhi⟩⟩
   have hHsub : S'.image H ⊆ M ×ˢ R := by
@@ -95,6 +96,7 @@ theorem hall_integer_ten {b N : ℕ} {A : Finset ℕ}
     obtain ⟨haS',haN⟩ := Finset.mem_filter.mp haS
     obtain ⟨hd,he,hlo,hl,hm,hhi⟩ := second_cut_transport b N a.val (ha a).1 haN
     apply Finset.mem_product.mpr
+    change floorCross (b+2*N) a.val∈M ∧ (floorCross (b+2*N) a.val+a.val)∈R
     exact ⟨Finset.mem_filter.mpr ⟨hg a haS' _ (by omega) (by omega) hd,hlo,hl⟩,
       Finset.mem_filter.mpr ⟨hg a haS' _ (by omega) hhi he,hm⟩⟩
   have hFcard : (S.image F).card=S.card := Finset.card_image_of_injective _ hFinj
@@ -171,7 +173,8 @@ theorem hall_integer_ten {b N : ℕ} {A : Finset ℕ}
     · have hz : z∈L := Finset.mem_filter.mpr ⟨hzG,hzL⟩
       obtain ⟨i,hi⟩ := hcover L hLc hz
       change l i=z at hi
-      fin_cases i <;> omega
+      have hcase : i=0 ∨ i=1 := by omega
+      rcases hcase with rfl|rfl <;> omega
     · by_cases hzM : z≤b+2*N
       · have hz : z∈M := Finset.mem_filter.mpr ⟨hzG,by omega,hzM⟩
         obtain ⟨i,hi⟩ := hcover M hMc hz
