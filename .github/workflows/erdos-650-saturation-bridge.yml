@@ -52,7 +52,7 @@ jobs:
           import os,re
           from pathlib import Path
           root=Path(os.environ['RUNNER_TEMP'])/'one'
-          expected={'Erdos650SaturationBridge.'+s for s in 'saturated_counts rectangle_full actual_partition full_crossings low_witness high_witness forbidden_left forbidden_right multi_exact principal_three_corners'.split()}
+          expected={'Erdos650SaturationBridge.'+s for s in 'saturated_counts rectangle_full actual_partition full_crossings low_witness high_witness forbidden_left forbidden_right multi_exact principal_three_corners three_cells principal_of_two_hits actual_three_hit_impossible'.split()}
           allowed={'propext','Classical.choice','Quot.sound'}
           seen=[]
           for f in root.glob('*.log'):

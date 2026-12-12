@@ -267,6 +267,152 @@ theorem principal_three_corners (g : Geometry)
     hv hw lu0 lu1 rz0 rz1 (forbidden_left g lf hv0 hv1 hv)
     (forbidden_right g rf hw0 hw1 hw) complL complR
 
+
+/-- Three occupied cells in a two-by-two product determine the missing
+corner. The other three cells can be labeled without any order premise. -/
+theorem three_cells (L R : Finset ℤ) (E : Finset (ℤ × ℤ))
+    (hl : L.card=2) (hr : R.card=2) (he : E.card=3)
+    (hsub : E ⊆ L ×ˢ R) :
+    ∃ v0 v1 w0 w1 : ℤ,
+      v0 ∈ L ∧ v1 ∈ L ∧ w0 ∈ R ∧ w1 ∈ R ∧ v0≠v1 ∧ w0≠w1 ∧
+      (v0,w0) ∈ E ∧ (v0,w1) ∈ E ∧ (v1,w0) ∈ E := by
+  classical
+  have hh : ((L ×ˢ R) \ E).card = 1 := by
+    rw [card_sdiff_of_subset hsub,card_product,hl,hr,he]
+  obtain ⟨p,hp⟩ := card_eq_one.mp hh
+  have hpm : p ∈ (L ×ˢ R) \ E := by rw [hp]; simp
+  obtain ⟨hprod,_⟩ := mem_sdiff.mp hpm
+  obtain ⟨hv1,hw1⟩ := mem_product.mp hprod
+  have hl' : (L.erase p.1).card=1 := by rw [card_erase_of_mem hv1,hl]
+  have hr' : (R.erase p.2).card=1 := by rw [card_erase_of_mem hw1,hr]
+  obtain ⟨v0,hv⟩ := card_eq_one.mp hl'
+  obtain ⟨w0,hw⟩ := card_eq_one.mp hr'
+  have hv' : v0 ∈ L.erase p.1 := by rw [hv]; simp
+  have hw' : w0 ∈ R.erase p.2 := by rw [hw]; simp
+  obtain ⟨hvn,hv0⟩ := mem_erase.mp hv'
+  obtain ⟨hwn,hw0⟩ := mem_erase.mp hw'
+  have present (x y : ℤ) (hx : x ∈ L) (hy : y ∈ R)
+      (hne : (x,y) ≠ p) : (x,y) ∈ E := by
+    by_contra hn
+    have hm : (x,y) ∈ (L ×ˢ R) \ E := mem_sdiff.mpr ⟨mem_product.mpr ⟨hx,hy⟩,hn⟩
+    rw [hp,mem_singleton] at hm
+    exact hne hm
+  exact ⟨v0,p.1,w0,p.2,hv0,hv1,hw0,hw1,hvn,hwn,
+    present _ _ hv0 hw0 (fun h => hvn (congrArg Prod.fst h)),
+    present _ _ hv0 hw1 (fun h => hvn (congrArg Prod.fst h)),
+    present _ _ hv1 hw0 (fun h => hwn (congrArg Prod.snd h))⟩
+
+/-- Removes the explicit three-corner witnesses: they are extracted
+from the actual multiple rows as soon as every such row has two hits. -/
+theorem principal_of_two_hits (g : Geometry)
+    (hs : g.S.card=13) (hc : (singles g).card=10)
+    (hl : g.L.card=4) (hr : g.R.card=4)
+    (hlo : g.Lo.card=2) (hhi : g.Hi.card=2)
+    (htwo : ∀ a ∈ g.S, g.v a ≠ g.w a → g.w a = g.v a+a) :
+    False := by
+  classical
+  have hd : (multi g).card=3 := by
+    unfold multi
+    rw [card_sdiff_of_subset (filter_subset _ _),hs,hc]
+  have hrow (a : ℤ) (ha : a ∈ multi g) :
+      a ∈ g.S ∧ g.v a ≠ g.w a := by
+    obtain ⟨hsa,hn⟩ := mem_sdiff.mp ha
+    exact ⟨hsa,fun he => hn (mem_filter.mpr ⟨hsa,he⟩)⟩
+  let f (a : ℤ) := (g.v a,g.w a)
+  let E := (multi g).image f
+  have hi : Set.InjOn f (multi g : Set ℤ) := by
+    intro a ha b hb he
+    have h1 := hrow a ha
+    have h2 := hrow b hb
+    have e1 := htwo a h1.1 h1.2
+    have e2 := htwo b h2.1 h2.2
+    have ev := congrArg Prod.fst he
+    have ew := congrArg Prod.snd he
+    dsimp [f] at ev ew
+    omega
+  have he : E.card=3 := by
+    change ((multi g).image f).card=3
+    rw [card_image_of_injOn hi,hd]
+  have hsub : E ⊆ g.Lo ×ˢ g.Hi := by
+    intro p hp
+    obtain ⟨a,ha,rfl⟩ := mem_image.mp hp
+    obtain ⟨hsa,hn⟩ := hrow a ha
+    rcases g.split a hsa with h|h
+    · exact mem_product.mpr ⟨h.1,h.2.1⟩
+    · exact False.elim (hn h.1)
+  obtain ⟨v0,v1,w0,w1,hv0,hv1,hw0,hw1,hv,hw,h00,h01,h10⟩ :=
+    three_cells g.Lo g.Hi E hlo hhi he hsub
+  have witness (v w : ℤ) (h : (v,w) ∈ E) :
+      ∃ a ∈ g.S, g.v a=v ∧ g.w a=w ∧ g.w a=g.v a+a := by
+    obtain ⟨a,ha,eq⟩ := mem_image.mp h
+    obtain ⟨hsa,hn⟩ := hrow a ha
+    exact ⟨a,hsa,congrArg Prod.fst eq,congrArg Prod.snd eq,htwo a hsa hn⟩
+  obtain ⟨a00,ha00⟩ := witness _ _ h00
+  obtain ⟨a01,ha01⟩ := witness _ _ h01
+  obtain ⟨a10,ha10⟩ := witness _ _ h10
+  exact principal_three_corners g hs hc hl hr hlo hhi
+    v0 v1 w0 w1 a00 a01 a10 hv0 hv1 hw0 hw1 hv hw ha00 ha01 ha10
+
+/-- Actual interval closure: for a stride with three consecutive
+middle multiples, the same divisor forces the extra outer points
+needed by the three-middle obstruction. G is exactly the original
+divisibility union, represented by its membership iff. -/
+theorem actual_three_hit_impossible (g : Geometry) (G : Finset ℤ)
+    (k N v0 v1 w0 w1 a : ℤ)
+    (hs : g.S.card=13) (hc : (singles g).card=10)
+    (hl : g.L.card=4) (hr : g.R.card=4)
+    (hlo : g.Lo.card=2) (hhi : g.Hi.card=2)
+    (hLo : g.Lo={v0,v1}) (hHi : g.Hi={w0,w1})
+    (h01 : v0<v1) (h12 : v1<w0) (h23 : w0<w1)
+    (hG : ∀ x : ℤ, x ∈ G ↔ k<x ∧ x<k+3*N ∧ ∃ d ∈ g.S, d ∣ x)
+    (hleft : ∀ x ∈ G, x≤k+N → x ∈ g.L)
+    (hright : ∀ x ∈ G, k+2*N<x → x ∈ g.R)
+    (hmid : ∀ x ∈ G, k+N<x → x≤k+2*N → x ∈ g.Lo ∪ g.Hi)
+    (ha : a ∈ g.S) (ha0 : 0<a)
+    (hu : g.u a≤k+N) (hv : k+N<g.v a)
+    (hm : g.v a+2*a≤k+2*N)
+    (hz : k+2*N<g.z a) (hz' : g.z a≤k+2*N+a)
+    (hud : a ∣ g.u a) (hzd : a ∣ g.z a) :
+    False := by
+  classical
+  obtain ⟨lf,rf⟩ := full_crossings g hs hc hl hr hlo hhi
+  have hst := g.step a ha
+  have hb := three_middle_outer_bounds k N a (g.u a) (g.v a) (g.z a)
+    hst.1 hv hm hz'
+  have put (x : ℤ) (hlo' : k<x) (hhi' : x<k+3*N) (hd : a∣x) : x∈G :=
+    (hG x).mpr ⟨hlo',hhi',a,ha,hd⟩
+  have hvm : a ∣ g.v a := by rw [hst.1]; exact dvd_add hud (dvd_refl a)
+  have hv1m : a ∣ g.v a+a := dvd_add hvm (dvd_refl a)
+  have hv2m : a ∣ g.v a+2*a := by
+    rw [show g.v a+2*a=g.v a+a+a by omega]
+    exact dvd_add hv1m (dvd_refl a)
+  have midcase (x : ℤ) (hx : k+N<x) (hy : x≤k+2*N) (hd : a∣x) :
+      x=v0 ∨ x=v1 ∨ x=w0 ∨ x=w1 := by
+    have hh := hmid x (put x (by omega) (by omega) hd) hx hy
+    rw [hLo,hHi] at hh
+    simpa only [mem_union,mem_insert,mem_singleton,or_assoc] using hh
+  have hup : g.u a-a ∈ g.L :=
+    hleft _ (put _ hb.2.1 (by omega) (dvd_sub hud (dvd_refl a))) (by omega)
+  have hzp : g.z a+a ∈ g.R :=
+    hright _ (put _ (by omega) hb.2.2 (dvd_add hzd (dvd_refl a))) (by omega)
+  apply three_middle_impossible (fun x => x ∈ g.L) (fun x => x ∈ g.R)
+    v0 v1 w0 w1 (g.v a) a (g.u a) (g.z a) h01 h12 h23 ha0
+    (midcase _ hv (by omega) hvm)
+    (midcase _ (by omega) (by omega) hv1m)
+    (midcase _ (by omega) hm hv2m)
+    hup (g.left a ha) (g.right a ha) hzp
+  · apply forbidden_left g lf
+    · simp [hLo]
+    · simp [hLo]
+    · omega
+  · apply forbidden_right g rf
+    · simp [hHi]
+    · simp [hHi]
+    · omega
+
+#print axioms three_cells
+#print axioms principal_of_two_hits
+#print axioms actual_three_hit_impossible
 #print axioms saturated_counts
 #print axioms rectangle_full
 #print axioms actual_partition

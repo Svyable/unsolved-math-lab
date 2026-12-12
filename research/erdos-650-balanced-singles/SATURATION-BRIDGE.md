@@ -19,17 +19,24 @@ reflection completion.
   Likewise on the right. This derives both completion hypotheses of
   the order-free three_corners theorem.
 
-Exact remaining transport: convert the Nat crossing objects from
-HalfCut.lean into Geometry (including the disjoint middle split),
-exclude three-or-more middle hits using actual progression closure,
-and extract/relabel the three occupied middle cells. This module
-takes three explicit two-hit corner witnesses; it does not assume
-the conclusion of the full matching theorem and does not claim the
-whole principal profile is kernel-certified. Other profiles remain.
+## Follow-up: remove the explicit corner and closure witnesses
 
-The #144 split-energy branch also contains a written saturation proof;
-this is an independently formulated adapter to #149's theorem.
-No historical novelty claim. Candidate until exact-head Lean 4.33.1
+The three-cell theorem takes the complement of the occupied cells in the
+2-by-2 grid. Its cardinality is exactly one; the missing cell fixes the
+labels, and the other three have actual preimages. Thus principal_of_two_hits
+needs only the consecutive middle-step relation for every multiple-hit row.
+
+actual_three_hit_impossible uses the exact divisibility union membership iff
+to obtain the extra two outside marks and all three middle marks. The
+existing saturation theorem supplies the forbidden gaps. It retains the
+actual integer start and strict right endpoint.
+
+Remaining: Nat-to-Int conversion of HalfCut's actual neighborhood and
+consecutive-pair data, sorted extraction of the two half-mark pairs,
+and proving the multiple middle gap is a positive integer multiple of
+its stride before invoking the three-hit exclusion. Other scalar profiles
+remain. #144 also has written saturation arguments; this is an adapter
+to #149, not a historical priority claim. Candidate until exact-head Lean 4.33.1
 with Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 compiles and
-all ten named axioms pass. The parent's core must also compile; no
+all thirteen named axiom reports pass. The parent's core must also compile; no
 proof status transfers.
