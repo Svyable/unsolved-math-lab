@@ -1,0 +1,4 @@
+7c400ec80812de6f3b0e8d9f054091517e40ec50e9b79f8879d98f17c12ffe70  research/erdos-650-minimal-dual/MinimalDual.lean
+72a130bfa5b9d317a6258f0c81829d15b230167c283caf85591329268273e590  research/erdos-650-overlap-ratio/OverlapRatio.lean
+a6d999600bf94ffeb4efcf4872b7114a8b8d99ea27403bb6945070f38846b8e8  research/erdos-650-overlap-ratio/check.py
+78ad488d0dd786f6c21a3bd57f0264200cd6018fbb82440072d5c842c557d33f  research/erdos-650-overlap-ratio/check.sh
