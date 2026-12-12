@@ -1,4 +1,3 @@
-import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Finset.Sort
 import Mathlib.Combinatorics.Hall.Basic
