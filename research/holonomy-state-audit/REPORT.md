@@ -14,9 +14,11 @@ quarter-turn; its weight i is the spinor half-angle of π. Repaired bridge
 candidate: bend lift ↔ spinor sign λ → −λ on the Seifert/double-cover
 side, not bend ↔ quarter-turn. Born remains untouched.**
 
-Labels: exact operator algebra (replay.py, Gaussian-integer matrices, exit
-0, 13/13) / written audit. No Lean certification claimed; no Born,
-superposition, or Bell derivation.
+Labels: exact operator algebra, now Lean-certified core (`Holonomy.lean`,
+core-only Lean v4.35.0-rc2, exit 0, zero axioms — stronger than standard:
+`bend_pair_ne_turn_inverse_pair`, `B_pow_four`, `State.bend_bend_ne`,
+`State.bend_four` all axiom-free) plus replay.py 13/13 / written audit.
+No Born, superposition, or Bell derivation.
 
 ## 1. The two computations, pinned
 
@@ -113,3 +115,15 @@ necessary and now done at operator level. It is not sufficient for QM:
   π-reversal with spinor half-angle i, ζ₈² = i.
 - CANDIDATE: Seifert double-cover sign ↔ bend-parity sign; exceptional
   fiber fractions ↔ anyonic α. One lemma, then stop before Born.
+
+## Lean certification (Dec 11 20:44 CST, Sven: "Lean it up")
+
+`Holonomy.lean` formalizes, core-only (Gaussian integers as pairs, 2×2
+matrices, explicit four-phase state): `J * (-J) = I`, `J² = -I`,
+`B² = -I`, `B * (-B) = I`, `-B ≠ B`, `B * B ≠ J * (-J)` (naive bridge
+killed), order of `B` exactly 4, amplitude `i^p` with two bends negating
+it, direction restored by two bends while state is not, four bends
+restoring full state, four distinct reachable states. Build: Lean
+v4.35.0-rc2 exit 0, `#print axioms` — no axioms at all. The Seifert
+double-cover candidate lemma and everything before Born remain open /
+written only; clone inherits plan, never status.
