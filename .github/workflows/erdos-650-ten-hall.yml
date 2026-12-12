@@ -1,0 +1,63 @@
+name: Erdős 650 exact Hall transport
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-ten/**'
+      - '.github/workflows/erdos-650-ten-hall.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact Mathlib pin
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          mapfile -t modules < <(awk '/^import Mathlib/ {gsub(/\./,"/",$2); print $2 ".lean"}' "$GITHUB_WORKSPACE/research/erdos-650-ten/TenHall.lean")
+          lake exe cache get "${modules[@]}"
+      - name: Check the exact theorem and all transitively used axioms
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          mkdir "$RUNNER_TEMP/proof"
+          cp research/erdos-650-ten/{TenCore.lean,TenHall.lean,check.py} "$RUNNER_TEMP/proof/"
+          cd "$RUNNER_TEMP/proof"
+          export LEAN_PATH="$PWD:$(printf '%s:' "$RUNNER_TEMP/mathlib"/.lake/build/lib/lean "$RUNNER_TEMP/mathlib"/.lake/packages/*/.lake/build/lib/lean)"
+          lean -DwarningAsError=true -o TenCore.olean TenCore.lean | tee core.log
+          lean -DwarningAsError=true TenHall.lean | tee hall.log
+          python3 check.py
+          python3 -O check.py
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          checks = {
+              "core": ("Erdos650Ten.", set("unique_deficiency saturated_impossible closure_falsifier pooled_count_falsifier capacity_boundary floorCross_spec first_cut_transport second_cut_transport saturated_grid_impossible second_cut_boundary".split()), "TenCore.lean"),
+              "hall": ("Erdos650TenHall.", set("mem_neighbors hall_integer_ten good_le good_of_le_ten f3_eq_self_of_le_ten f3_ten".split()), "TenHall.lean"),
+          }
+          for log, (prefix, names, source) in checks.items():
+              if re.search(r"\b(sorry|admit|native_decide)\b|^\s*(axiom|constant)\s", Path(source).read_text(), re.M):
+                  raise SystemExit("proof escape")
+              rows = re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$", Path(log+".log").read_text(), re.M)
+              actual = {name.removeprefix(prefix) for name, _ in rows if name.startswith(prefix)}
+              if len(rows) != len(names) or actual != names:
+                  raise SystemExit((log, names-actual, actual-names))
+              for name, axioms in rows:
+                  if not {a.strip() for a in axioms.split(",") if a.strip()} <= allowed:
+                      raise SystemExit((name, axioms))
+          print("Ten exact core and six Hall declaration audits PASS")
+          PY
