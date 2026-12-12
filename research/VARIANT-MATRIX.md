@@ -1,9 +1,9 @@
 # Variant Matrix — Erdős Portfolio (variant-level)
 
-**Date:** 2026-12-09/10. **Scope:** top 10 problems — 514, 1218, 1168, 30, 460, 517, 881, 820, 855, 985.
+**Date:** 2026-12-09/10, refreshed 2026-12-10 17:30 CST. **Scope:** top 10 problems — 514, 1218, 1168, 30, 460, 517, 881, 820, 855, 985.
 The coverage table counts 75 tracked variant units; the ten detail tables have 74 data rows because some rows group declarations. Every fact below was read firsthand from live sources by five parallel
 researchers (plus the coordinator's own firsthand read of the 1168 package at 6f86db4);
-nothing here is copied from the Dec 9 chat matrix or from memory notes.
+nothing here is copied from the Dec 9 chat matrix or from memory notes. **Dec 10 17:30 refresh:** 517 `fejer` proved (PR #26 merged, replay green at 223ae00f) — Svyable-proved 44 → 45; 1168 submitted (verification passed, review queued, NOT registered); 514(ii) still unregistered; 1218 BNTP PR #14 still open; 985 PR #5 opened; Mira overnight entries + fc 930 PRs #27/#28 noted outside the scoreboard.
 
 **Sources:** `teorth/erdosproblems` `data/problems.yaml` (raw GitHub, md5
 `cad15efef5f57aeaf2d98eb9cf74f4e9` — identical across all fetches);
@@ -37,15 +37,15 @@ proved in our repos (0 sorry in Solution path), whether submitted or not.
 |---|---|---|---|---|
 | 514 | 6 | 5 (000043 + 000076) | 6 (incl. (ii), re-submitted, mechanical verification passed) | (ii) proved; repair PR #2 MERGED; new submit aa6bc7e re-submitted Dec 10, verification run 48435877059 passed |
 | 1218 | 5 | 4 (000069) | 4 | Main GCH/strong-limit statement open everywhere |
-| 1168 | 19 | 0 (submit pending) | 18 | 18/19 proved, 0 registered; submit commit 6f86db4, replay green |
+| 1168 | 19 | 0 (submitted, not registered) | 18 | 18/19 proved, 0 registered; SUBMITTED Dec 10 21:48:29Z, verification run 48655491990 PASSED, automated review queued |
 | 30 | 10 | 3 (000061 + 000049, others') | 2 (erdos_turan unsubmitted; lindstrom not re-registered) | Hou–Zhao attack has real PRs, certs to γ = 0.94284 (second-best; catalog best 0.942809048611) |
 | 460 | 11 | 0 | 7 (proper-only package + oscillation) | Full divergence has no Lean theorem at all |
-| 517 | 5 | 0 | 3 (finite-order family) | Proved in source, Comparator replay failing (packaging) |
+| 517 | 5 | 0 | 4 (finite-order family + Fejér) | `fejer` PROVED Dec 10 (PR #26 merged 8276a8b); replay green at 223ae00f; Palomar submission pending Sven's click |
 | 881 | 4 | 3 (000017 + 000121, others') | 0 (k=12 assembly-incomplete) | k=12 per-level bound is a sorry; BEL/LEV/LOW/PLANT absent from repo |
-| 820 | 8 | 1 (000072, Mira Leung) | 2 (H_spec transplant; log-log lower half conditional) | Entry exists but fc + teorth are stale, no link |
+| 820 | 8 | 1 (000072, Mira Leung) | 2 (H_spec transplant; log-log lower half conditional) | Entry exists but fc + teorth are stale, no link; `erdos_lower` in free-variant farm batch 1 (in flight) |
 | 855 | 3 | 0 | 2 (both RH variants, RH-only) | SchoenfeldPi conditionality gone at head; no CI on main |
-| 985 | 4 | 0 | 0 (17 sorries) | Bach Lemma 1 + grh_import blockers |
-| **Total** | **75** | **16** | **44** | Coverage is the sum of the per-problem rows, not a count of entry IDs. |
+| 985 | 4 | 0 | 0 (17 sorries) | Bach Lemma 1 + grh_import blockers; PR #5 "Robin omega caps" opened Dec 10; `erdos_985` + `two_three_five_primitive_root` in farm batch 1 |
+| **Total** | **75** | **16** | **45** | Coverage is the sum of the per-problem rows, not a count of entry IDs. |
 
 ## 514 — dominating number / entire functions
 
@@ -69,11 +69,11 @@ Definitions: `IsPathToInfinity`, `maxModulus`, `IsOfInfiniteOrder`,
 | `erdos_514.parts.iii` — power comparison (negative) | ZFC; universal over all transcendental entire `f` | `¬ ∀ f, … ∃ ε > 0, ∃ γ, ‖f(γ t)‖ / M(‖γ t‖)^ε → ∞` — no `ε>0`, no path gives divergent quotient vs `M(r)^ε`, for at least one transcendental entire `f` | **000043**, compared as `Erdos514.erdos_514.parts.iii` | PR #8514 head: `sorry`, `formal_proof` → 000043 | erdos-514 main: `not_parts_iii` proved via `not_exists_fast_path`; 0 sorry in Solution.lean |
 | `erdos_514.variants.fixed_comparison` — single universal comparison Φ | ZFC; Φ chosen **before** `f` (quantifier order differs from parts.iii) | `¬ ∃ Φ : ℝ → ℝ, Tendsto Φ atTop atTop ∧ ∀ f, … ∃ γ, ‖f(γ t)‖ / Φ(M(‖γ t‖)) → ∞` | **000043**, compared as `Erdos514.erdos_514.variants.fixed_comparison` | PR #8514 head: `sorry`, `formal_proof` → 000043 | erdos-514 main: `not_exists_universal_comparison` proved; 0 sorry in Solution.lean |
 | Cardinal / dominating-number classification (extension of (iii), **not** an fc variant name in PR #8514) | ZFC; no GCH | Minimum cardinality of a fixed family of divergent comparisons, member + escaping path selectable **after** `f` is given, **equals the dominating number 𝔡**; one `f` defeats every member of any smaller family on every escaping path, and every positive real power comparison | **000076** (Sven), source `Svyable/erdos-514-palomar @ 51c8250`, run 48083301224, trust `high`; 3 compared theorems: `Erdos514.CardinalPublication.exact_cardinal_threshold`, `.small_menu_exact_liminf`, `.small_menu_and_all_powers`; Challenge `CardinalRegistryChallenge.lean` 126 lines, Mathlib-only. Review warning: `RadialEnvelopeStatement` docstring calls it a Comparator target though omitted from config. (000043's 5th compared theorem is named `Erdos514.erdos_514.variants.cardinal_threshold` — a *different* declaration in the fork's `UpstreamChallenge.lean`, statement not fetched) | **Absent** from fc entirely | `Svyable/erdos-514-palomar` head `5184655` (pushed 2026-12-09T12:33:25Z — **ahead of registered `51c8250`**); `Svyable/erdos-514` main head `a1ee9f5`: `CardinalSolution.lean` proves `exact_cardinal_threshold`, `small_menu_exact_liminf`, `small_menu_and_all_powers`, `radial_envelope`, `cardinal_bounds` (no sorry). `formalization.yaml` at `51c8250`: `sorry_count: 0`, "separate four-threshold theorem and part (ii) are not submitted" |
-| `erdos_514.variants.length_bound` — part (ii) length estimate | ZFC; same `f` hypotheses | ∃ arc-length-parametrised path `γ` (`Erdos1115.IsArcLengthParam γ`, imported from fc 1115) with superpolynomial growth `∀ n`, and `∀ ε > 0, ∃ C > 0, ∀ᶠ r, lengthInDisc γ r ≤ ENNReal.ofReal (C * maxModulus f r ^ ε)` — full-disc length counting repeated visits | **RE-SUBMITTED Dec 10 00:01:09Z; mechanical verification passed** ([run 48435877059](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/48435877059)). Registration has not been confirmed. First submit `57ea842a9815005163081aa8cd76053204dfb019` **FAILED** Palomar mechanical verification (run 48216040374; `Challenge.lean` did `public import Statement`, sibling module unresolvable in Palomar's standalone build: `unknown module prefix 'Statement'`). Sven re-submitted the repaired snapshot as a NEW submission (comparator.json, formalization.yaml citing the fixed snapshot's green CI); Palomar verification run **48435877059** (Palomar-side, not visible in repo Actions — status on Sven's Palomar status link). **Do NOT re-submit 57ea842 or the merge commit.** Explicitly excluded from both registered entries: 000043 abstract/feed: "Part (ii) is not among them"; 000076 yaml: "part (ii) [is] not submitted" | PR #8514 head: `sorry`, category `research solved`, **no `formal_proof` link** (unlike the other four). File's own docstring: full-disc estimate follows from Wu85 Thm B via LRW84; Chojecki [Ch26 Thm 1] bounds only length up to first circle-hit | `Svyable/erdos-514` main: root theorem `Erdos514.ShortAscent.erdos514_ii_of_sublevel` + `Erdos514.TauL15.erdos514_ii` (via `sublevelSimplyConnected_root`, no sorry in that file); `LengthSolution.lean` applies it as `length_variant`. `PathLength.lean` proves reductions `length_variant_of_weighted`, `length_variant_real_constant`, `length_variant_little_o` (δ·M(r)^ε — strictly stronger little-o form), `length_variant_of_time_power`. Standalone package `Svyable/erdos-514-ii-palomar`: main `b8b2cf0` (PR #1 merge); submit `57ea842`: 0 sorry in `Solution.lean` (`theorem length_variant : LengthStatement`), CI run 48204314906 success — **not registered**. Repair **PR #2 MERGED under tap** ("Fix Palomar canonical build: self-contained Challenge.lean", merge commit `6a15167`): Challenge.lean inlines the five Statement defs verbatim (byte-identical, diff-confirmed), sole import `public import Mathlib`; Statement.lean untouched for Solution; ci.yml gained a "Palomar gate" step replicating the standalone-Challenge compile (green on both CI runs 48430721273 + 48433554837, all 4 jobs green, axiom audit standard, 0 sorry Solution path). **New submit commit `aa6bc7e45ad0497a6bd27fb93400e7d7ce9530a7`** (differs from `ec4de27` only in review notes citing run 48430721273's green CI) — the SHA Sven re-submitted Dec 10 |
+| `erdos_514.variants.length_bound` — part (ii) length estimate | ZFC; same `f` hypotheses | ∃ arc-length-parametrised path `γ` (`Erdos1115.IsArcLengthParam γ`, imported from fc 1115) with superpolynomial growth `∀ n`, and `∀ ε > 0, ∃ C > 0, ∀ᶠ r, lengthInDisc γ r ≤ ENNReal.ofReal (C * maxModulus f r ^ ε)` — full-disc length counting repeated visits | **RE-SUBMITTED Dec 10 00:01:09Z; mechanical verification passed** ([run 48435877059](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/48435877059)). **Still NOT registered — verified live Dec 10 17:31 CST: registry API `q=514` returns exactly 4 entries (000076, 000043, 000006, 000007), none of them the (ii) / `length_variant` entry.** First submit `57ea842a9815005163081aa8cd76053204dfb019` **FAILED** Palomar mechanical verification (run 48216040374; `Challenge.lean` did `public import Statement`, sibling module unresolvable in Palomar's standalone build: `unknown module prefix 'Statement'`). Sven re-submitted the repaired snapshot as a NEW submission (comparator.json, formalization.yaml citing the fixed snapshot's green CI); Palomar verification run **48435877059** (Palomar-side, not visible in repo Actions — status on Sven's Palomar status link). **Do NOT re-submit 57ea842 or the merge commit.** Explicitly excluded from both registered entries: 000043 abstract/feed: "Part (ii) is not among them"; 000076 yaml: "part (ii) [is] not submitted" | PR #8514 head: `sorry`, category `research solved`, **no `formal_proof` link** (unlike the other four). File's own docstring: full-disc estimate follows from Wu85 Thm B via LRW84; Chojecki [Ch26 Thm 1] bounds only length up to first circle-hit | `Svyable/erdos-514` main: root theorem `Erdos514.ShortAscent.erdos514_ii_of_sublevel` + `Erdos514.TauL15.erdos514_ii` (via `sublevelSimplyConnected_root`, no sorry in that file); `LengthSolution.lean` applies it as `length_variant`. `PathLength.lean` proves reductions `length_variant_of_weighted`, `length_variant_real_constant`, `length_variant_little_o` (δ·M(r)^ε — strictly stronger little-o form), `length_variant_of_time_power`. Standalone package `Svyable/erdos-514-ii-palomar`: main `b8b2cf0` (PR #1 merge); submit `57ea842`: 0 sorry in `Solution.lean` (`theorem length_variant : LengthStatement`), CI run 48204314906 success — **not registered**. Repair **PR #2 MERGED under tap** ("Fix Palomar canonical build: self-contained Challenge.lean", merge commit `6a15167`): Challenge.lean inlines the five Statement defs verbatim (byte-identical, diff-confirmed), sole import `public import Mathlib`; Statement.lean untouched for Solution; ci.yml gained a "Palomar gate" step replicating the standalone-Challenge compile (green on both CI runs 48430721273 + 48433554837, all 4 jobs green, axiom audit standard, 0 sorry Solution path). **New submit commit `aa6bc7e45ad0497a6bd27fb93400e7d7ce9530a7`** (differs from `ec4de27` only in review notes citing run 48430721273's green CI) — the SHA Sven re-submitted Dec 10 |
 
 514 notes: PR #8514's body is stale — it says part (ii) "has no precise claim and is not
 stated", but the head-branch file **does** state `length_bound` with a precise
-`O(M(r)^ε)` bound. Naming drift: fc `length_bound` vs Svyable
+`O(M(r)^ε)` bound. **Dec 10 refresh — 000076 source-commit discrepancy (UNRESOLVED):** the registry API (`api/v1/results?q=514`, rev 2430) lists 000076's source commit as `51c8250132b3d67bb4e1aa43eb2840309ff56476` (matching the matrix's 51c8250), while a `b47e50a` source commit was reported elsewhere; the origin of the `b47e50a` report was not located in this refresh, so the discrepancy stands as reported-vs-registry with the registry as the authoritative record. Naming drift: fc `length_bound` vs Svyable
 `erdos514_ii_of_sublevel` / `TauL15.erdos514_ii` vs Palomar package `length_variant` —
 same content modulo the little-o strengthening; not byte-compared. `CardinalChallenge.lean`
 in erdos-514 main has 5 sorries (lines 12, 15, 18, 21, 24) — expected: it is the
@@ -105,7 +105,7 @@ byte-compared. `Challenge.lean` at head has 4 sorries (statement placeholders,
 lines 66/73/79/86); `Solution.lean` re-proves all 4 with 0 sorry. All three Palomar
 entries for Sven's work list author `Sven Hardy Benson` and submission authorization
 `{"relationship": "maintainer"}`; no separate submitter-name field exists in the
-registry JSON.
+registry JSON. **Dec 10 refresh:** BNTP PR #14 ("Bounded-neighbourhood transversal obstruction (BNTP) for 1218", head `5e8f39d`) is **still OPEN, unmerged** — scoreboard unchanged. PR #13 ("Prove prefix_card_le: transcript tree has at most 2^ρ nodes") is also still open. The strong-limit gap (prefix_card_le / hzeros / GCH argument) remains as stated above.
 
 ## 1168 — transversal / block sizes
 
@@ -131,13 +131,21 @@ axioms `[]`. Proof-state check at 6f86db4 (grep over all non-research `*.lean`):
 plus other `*Challenge.lean` files); zero `sorry` in `Solution.lean` or any
 proof module. All 18 names occur in Solution-path files. Comparator at 6f86db4
 checks exactly the 18 theorems + 15 definitions below (permitted axioms: propext,
-Quot.sound, Classical.choice). Palomar: **NONE** — no entry found (caveat: no
-full-registry index endpoint exists; checked recent.json — the one "1168" hit was
-a false-positive substring inside the #103 entry's decimal 8.2222953116864506 —
-feed.xml, and web search). **GAP: the `svyable/1168-under-gch-proof` branch returns
-404 on BOTH Svyable/erdos-1168 and Svyable/formal-conjectures** (verified live
-2026-12-10; where it went is UNVERIFIED). fc upstream PRs #3792 and #1992 are
-closed; #1992 is an issue, not a PR. No open fc PR links under_GCH to a Palomar entry.
+Quot.sound, Classical.choice). **Palomar: SUBMITTED Dec 10 21:48:29Z** (repo
+`Svyable/erdos-1168`, commit 6f86db4); mechanical verification run 48655491990
+**PASSED** (created 2026-12-10T21:48:36Z, conclusion `success`); automated review
+**still queued as of 23:02 UTC** (per the Dec 10 17:02 CST live status-page check —
+the status page is JS-rendered and was not re-verified in this refresh; no failure
+indicated, just a longer wait than the page's "~5 minutes"). **NOT registered yet —
+verified live Dec 10 17:31 CST: registry API `q=1168` returns 0 entries (rev 2430).**
+Palomar-covered stays 0. Registration is a further click by Sven on the status page
+once the review clears; no action needed from him yet. **Branch contradiction RESOLVED
+(verified live Dec 10 via `gh api`): the `svyable/1168-under-gch-proof` branch is
+404 on `Svyable/erdos-1168` but EXISTS on `Svyable/formal-conjectures` at
+`356751eed7bac7de0c3b893fc4f99ec3a1e6ee14` — the earlier matrix entry conflated the
+two repos; the branch lives in the fork, not in erdos-1168.** fc upstream PRs #3792 and #1992 are
+closed; #1992 is an issue, not a PR. No open fc PR links under_GCH to a Palomar entry
+(the proof-link PR waits for the Palomar registration).
 `formalization.yaml` at 6f86db4 cites CI run 48018382570 at 22c316d while replay
 48434413109 at exactly 6f86db4 is SUCCESS; main-head yaml now cites 4388cd4 /
 run 48008550981 (Palomar-prep PR #66, closed) — the submit snapshot is frozen
@@ -205,8 +213,8 @@ from fc. fc 30.lean live: proved textbook lemmas `elementary_difference_count`,
 | `Erdos30.erdos_30.variants.balogh_furedi_roy` | ∀ᶠ N (sufficiently large) | coeff **0.998**: `h(N) ≤ √N + 0.998·N^{1/4}` | **PALOMAR-2026-12-03-000049** v1, **nyapicom** — "Upper bounds for Sidon sets: Balogh–Füredi–Roy and O'Bryant (Erdős Problem 30)", source nyapicom/erdos30-sidon-bounds @ `6b66ea7f3c0855630aef6782dd02c605433600ea`, checked theorem `Erdos30Sidon.balogh_furedi_roy`; archived 2026-12-03T11:36:04Z; trust high | **sorry** in fc, `formal_proof` → 000049 v1 | Not proved in Svyable/erdos-30 |
 | `Erdos30.erdos_30.variants.obryant` | ∀ᶠ N | coeff **0.99703**: `h(N) ≤ √N + 0.99703·N^{1/4}` | **PALOMAR-2026-12-03-000049** v1, **nyapicom** (same entry), checked theorem `Erdos30Sidon.obryant` | **sorry** in fc, `formal_proof` → 000049 v1 | Not proved in Svyable/erdos-30 |
 | `Erdos30.erdos_30.variants.carter_hunter_obryant` (CHO) | ∀ᶠ N | coeff **0.98183**: `∃ C, ∀ᶠ N, h(N) ≤ √N + 0.98183·N^{1/4} + C` (current record in fc) | NONE | **sorry**, research solved, **no formal_proof link** | Svyable/erdos-30: scope only — open PR #2 "Scope: CHO record bound (0.98183)" (head `6ac5bd69`, file `research/CHO-SCOPE.md` only; CI green at head). Not proved. Hand-verifiable §2 route gives 0.99529 (b ≤ 1.99058, coeff b/2); full 0.98183 needs a verified-LP pipeline (40,964 floating-point LPs, no exact certificates published) |
-| `Erdos30.erdos_30.variants.singer` (lower bound) | ∀ ε>0, ∀ᶠ N | `(1−ε)·√N ≤ h(N)` — lower bound, no N^{1/4} coefficient | NONE | **sorry**, research solved, no link | Not formalized (`formalization.yaml`: second burner target, pending perfect difference sets) |
-| `Erdos30.erdos_30.variants.isEquivalent_sqrt` | none | `h(N) ~ √N` | NONE | **sorry** despite "research solved" category | Not proved |
+| `Erdos30.erdos_30.variants.singer` (lower bound) | ∀ ε>0, ∀ᶠ N | `(1−ε)·√N ≤ h(N)` — lower bound, no N^{1/4} coefficient | NONE | **sorry**, research solved, no link | Not formalized (`formalization.yaml`: second burner target, pending perfect difference sets). **Dec 10 refresh: free-variant farm batch-1 verdict BLOCKED** — exact blocker per the erdos-30 README: **no perfect difference set API in Mathlib**; the construction (projective planes over `𝔽_q`, `q` prime power) would have to be built from scratch |
+| `Erdos30.erdos_30.variants.isEquivalent_sqrt` | none | `h(N) ~ √N` | NONE | **sorry** despite "research solved" category | Not proved. **Dec 10 refresh: free-variant farm batch-1 verdict BLOCKED** (per the Dec 10 brief). Exact blocker NOT discoverable from the local `~/workspace/erdos-cook/erdos-30` clone: the farm branch `research/farm-30-isEquivalent-sqrt` exists there but carries no additional commits beyond the Hou–Zhao head `7a6e76d`, and no farm verdict file was found in the clone — the blocker is unrecorded, not absent |
 | Hou–Zhao (**NON-fc variant**) | ∀ᶠ N (asymptotic + O(1)) | coeff **0.94349… < 0.9435**: `F(N) ≤ N^{1/2} + γ₀N^{1/4} + O(1)`, γ₀ = 0.94349…; arXiv:2607.01169 "An Improved Upper Bound for Finite Sidon Sets via Vector-Valued Smoothing", submitted 1 Jul 2026 (v1), last revised 4 Sep 2026 (v3); **no "Journal ref" on the arXiv abstract page — unrefereed as far as the page shows**; 8-kernel vector-smoothing, exact rational certificate of **129 covering inequalities**, √(ab) = 0.943492590713545… (verified from repo HbZhao1/sidon-vector-smoothing README, pushed 2026-07-04) | NONE | **Absent from fc** | Svyable/erdos-30: attack running, NOT in Lean — open PR #4 "Hou-Zhao optimize" (head `394169b`, CI green) with exact-rational certs down to γ = **0.942837379248193** (m=128, L=6, R=8, 769 inequalities, `certs/cert_m128_L6_R8.json`); open PR #3 "Hybrid: Hou–Zhao × CHO/ETSSE — verdict no gain" (head `a1ee85c`). **Second-best, not the record:** the Tao optimization catalog lists **0.942809048611** [Nutz26] (n=4096, m=8192, L=12, D=10^18, 98,305 covering inequalities, exact 256-bit integer arithmetic, cert `sidon_c5a_n4096_cert.json` SHA-256 `5bf70f6f…38aa2`, gap 7.03e-9 above the 2√2/3 = 0.9428090415 smoothing barrier; independent cert [Var26] gives 0.9428095) in the same symmetric framework. Finer-grid optimization is DEAD (gains ~1/m² toward an already-reached floor); next attack must change the framework. PR #4's γ = 0.942837379248193 re-verified exact by integer-checker re-run Dec 10; correction comment posted on erdos-30 PR #4 (Dec 10) |
 
 30 notes: 000061's abstract also covers Erdős #1, #329, #350, #470 — a bundle,
@@ -272,41 +280,52 @@ teorth: prize `no`; informal `open`, last_update 2025-08-31; formal
 `unformalized`; status `open`, last_update 2025-08-31; formalized `yes`,
 last_update 2025-12-29; forum posts 1; tags `[analysis]`. (Internal inconsistency:
 `formal_status: unformalized` vs `formalized: yes` in the same entry.) Palomar:
-**NONE** (not found; same no-full-registry caveat as 460). fc 517.lean live:
+**NONE** (not found; same no-full-registry caveat as 460). **Palomar submission
+pending Sven's click:** the Fejér package (branch `palomar/fejer-submission`,
+commit `223ae00f13759a7521d37fb36b56e4dc6b620a1a`) is ready; the submission form was
+prepared Dec 10 16:25 CST, its 15-minute window expired ~16:40 CST, and **click
+status is unknown as of this refresh** — re-prep needed if he did not click. fc 517.lean live:
 HTTP 200, 1,883 bytes, 51 lines. `HasFabryGaps n := StrictMono n ∧ Tendsto
 (fun k => n k / (k:ℝ)) atTop atTop`; `HasFejerGaps n := StrictMono n ∧
 Summable (fun k => (n k : ℝ)⁻¹)`; plus a **proved** (non-sorry)
 `HasFejerGaps.hasFabryGaps`.
 
-Svyable/erdos-517 main head `5493e79cc8627cbdd593f389db9d4a5fcbf07d15` ("Prove
-reflected radial defect and nested thin-annulus obstruction (#16)").
-`Challenge.lean`: 2 theorems, both `sorry`. `Solution.lean` →
+Svyable/erdos-517 main head is now **`8276a8b8d070e7a452ec722f6c8d2487f2d46720`**
+("Merge pull request #26", 2026-12-10T22:04:55Z). **PR #26 MERGED Dec 10 22:04 UTC
+("§3 assembly: Biernacki's Fejér variant, unconditional") — `fejer` is now PROVED,
+unconditionally, with no growth/order hypothesis.** `Challenge.lean`: 2 theorems, both `sorry`. `Solution.lean` →
 `Erdos517.LowerOrder` → `Erdos517.Main`; **all files under `Erdos517/` have 0
 sorry tokens**. `comparator.json` lists 3 theorems (`finite_order`,
 `finite_lower_order`, `fejer_of_finite_order`), definitions `HasFabryGaps`,
 `HasFejerGaps`, axioms `propext`, `Quot.sound`, `Classical.choice`.
 `formalization.yaml` claims `sorry_count: 0`, same axioms. CI at head `5493e79`:
 "Verify Lean proof" **success**; "Finite-order theorem replay" **failure**
-(run 48416863692, 2026-12-09 22:08:14Z) — see below.
+(run 48416863692, 2026-12-09 22:08:14Z) — see below. **The replay failure is now
+fixed at the submission snapshot (below), not at main head `5493e79`.**
 
 | Variant | Hypothesis | Thresholds / bounds | Palomar | fc | Svyable |
 |---|---|---|---|---|---|
 | `erdos_517` (main, Fabry gaps) | `HasFabryGaps n` (`nₖ/k → ∞`), `∀ k, a k ≠ 0`, `∀ z, HasSum (fun k => a k * z ^ n k) (f z)` | Conclusion `{x : ℂ \| f x = z}.Infinite` for every `z : ℂ`. **No order hypothesis** | NONE | **`sorry`**; `@[category research open, question, AMS 30]`; no `formal_proof` link | **OPEN, not attempted.** Not in Svyable `Challenge.lean`. NOTES.md: "Open: Erdős 517 itself (no order hypothesis)." |
-| `erdos_517.variants.fejer` (fc; Biernacki 1928) | `HasFejerGaps n` (`∑ 1/nₖ < ∞`, i.e. `Summable (fun k => (n k : ℝ)⁻¹)`), `∀ k, a k ≠ 0`, same `HasSum` | Same conclusion `{x \| f x = z}.Infinite`. **No growth/order hypothesis** | NONE | **`sorry` despite `@[category research solved, AMS 30]`; no `formal_proof` link** (grep of the live file found none) | **NOT proved.** NOTES.md: "Also not done here: the Fejér-gap variant (`∑ 1/nₖ < ∞`), which Formal Conjectures states as solved but leaves as sorry." |
+| `erdos_517.variants.fejer` (fc; Biernacki 1928) | `HasFejerGaps n` (`∑ 1/nₖ < ∞`, i.e. `Summable (fun k => (n k : ℝ)⁻¹)`), `∀ k, a k ≠ 0`, same `HasSum` | Same conclusion `{x \| f x = z}.Infinite`. **No growth/order hypothesis** | NONE — **submission pending Sven's click** (package branch `palomar/fejer-submission` @ `223ae00f`; form prepared Dec 10 16:25 CST, window expired ~16:40, click status unknown) | **`sorry` despite `@[category research solved, AMS 30]`; no `formal_proof` link** (grep of the live file found none) | **PROVED Dec 10.** Main head `8276a8b` (PR #26 merged 22:04:55Z). Submission package `palomar/fejer-submission` @ `223ae00f13759a7521d37fb36b56e4dc6b620a1a`: `Challenge.lean` declares exactly the fc `fejer` statement verbatim plus `infinite_preimage_of_fejer_gaps` and `fejer_g_constant`; `comparator.json` lists those 3 theorems (`Erdos517.infinite_preimage_of_fejer_gaps`, `Erdos517.erdos_517.variants.fejer`, `Erdos517.fejer_g_constant`), definitions `HasFabryGaps`/`HasFejerGaps`, permitted axioms propext/Quot.sound/Classical.choice, `enable_nanoda: true`. **Exact-commit replay run 48660079655 ("Finite-order theorem replay", head 223ae00f) = SUCCESS** (created 2026-12-10T22:13:39Z); **"Verify Lean proof" run 48660090782 at the same head = SUCCESS**. Svyable-proved for 517: **3 → 4**. |
 | `erdos_517.variants.finite_order` (Pólya 1929) | fc `erdos_517` hypotheses **plus** `hord : ∃ (ρ : ℕ) (C : ℝ), ∀ z, ‖f z‖ ≤ C * Real.exp (‖z‖ ^ ρ)` | Same conclusion. **This is the ONLY difference from fc's `erdos_517`: the added finite-order hypothesis.** Proof goes via `Polya.infinite_preimage`, which needs only `StrictMono n` + unbounded gaps `n_{k+1} − n_k` | NONE | **Not in fc** (no such variant in live 517.lean) | @ `5493e79` — **proved** in `Erdos517/Main.lean` (0 sorry in `Erdos517/`); "Verify Lean proof" success at head. **BUT independent Comparator replay FAILS at head** (see below) |
 | `erdos_517.variants.finite_lower_order` (Sons 1970, Cor. 5) | fc hypotheses plus `hlower : ∃ ρ : ℝ, 0 < ρ ∧ ∀ R : ℝ, ∃ r : ℝ, 1 ≤ r ∧ R ≤ r ∧ ∀ w : ℂ, ‖w‖ = r → ‖f w‖ ≤ Real.exp (r ^ ρ)` (bound only on a cofinal sequence of circles) | Same conclusion | NONE | **Not in fc — only proposed.** fc PR #9698 ("Erdős #517: add the finite-lower-order case", head `a01cccce634beb01cc97bd8c0382644b04e53f8b`) is **OPEN, `merged_at: null`**; issue #9697 also open | @ `5493e79` — **proved** in `Erdos517/LowerOrder.lean` (0 sorry). Same replay-failure caveat as `finite_order` (it is one of the 3 compared theorems) |
-| `erdos_517.variants.fejer_of_finite_order` (reduction, Svyable-only name) | `HasFejerGaps n` **plus** the same finite-order `hord` as above | Same conclusion. Reduction: `gaps_unbounded_of_hasFejerGaps` (`Erdos517/Fejer.lean`, 0 sorry — Fejér gaps force unbounded differences) + `infinite_preimage`. **Does NOT prove fc's `fejer` variant** (which has no growth hypothesis) | NONE | Not in fc | @ `5493e79` — **proved** in `Erdos517/Main.lean` (0 sorry). **But it is NOT declared in `Challenge.lean`** (which declares only `finite_order` + `finite_lower_order`) even though `comparator.json` lists it — this mismatch is what breaks the replay (below) |
+| `erdos_517.variants.fejer_of_finite_order` (reduction, Svyable-only name) | `HasFejerGaps n` **plus** the same finite-order `hord` as above | Same conclusion. Reduction: `gaps_unbounded_of_hasFejerGaps` (`Erdos517/Fejer.lean`, 0 sorry — Fejér gaps force unbounded differences) + `infinite_preimage`. **Does NOT prove fc's `fejer` variant** (which has no growth hypothesis) | NONE | Not in fc | @ `5493e79` — **proved** in `Erdos517/Main.lean` (0 sorry). **But it is NOT declared in `Challenge.lean`** (which declares only `finite_order` + `finite_lower_order`) even though `comparator.json` lists it — this mismatch is what breaks the replay (below). **Superseded for the `fejer` target by PR #26 / the 223ae00f package, which proves the unconditional fc statement.** |
 
-517 notes: **replay is red at head while the proof builds.** `gh run view
+517 notes: **replay was red at head `5493e79`, now green at `223ae00f`.** `gh run view
 48416863692 --log-failed` (Svyable/erdos-517, head `5493e79`): `lake build`
 succeeds, then LeanExport PANICs — `Constant
 Erdos517.erdos_517.variants.fejer_of_finite_order not found in environment` —
 because the replay exports from `Challenge`, where that theorem is not declared
 (it lives in `Main.lean`). Same failure at `53c9d79` (Dec 8). So the three
 theorems are proved in source (0 sorry, `lake build` green) but the **independent
-Comparator replay is currently failing at head due to a packaging/config mismatch**,
+Comparator replay was failing at head due to a packaging/config mismatch**,
 not a proof failure. The repo's own NOTES.md anticipates this class of issue
-("A configured job is not a passing receipt"). fc PRs #3202 and #2680 (both
+("A configured job is not a passing receipt"). The **new** submission snapshot
+`223ae00f` does not repeat the mistake: its `Challenge.lean` declares exactly the
+three compared theorems, and replay run 48660079655 + "Verify Lean proof" run
+48660090782 both succeed at that head. **PR #19** ("M3: weak Mahler derivative bound
++ literature check / sharp-form obstruction", the redundant weak derivative bound)
+is **still OPEN and untouched — Sven's decision**, per the Dec 10 brief. fc PRs #3202 and #2680 (both
 closed) are titled "formally solved erdos_517 fejer in 517" — yet the live file
 still has `sorry` (contents not inspected). Contents of #16 auxiliary modules
 (`CenterRigidity`, `SpectralGap`, `SparseTruncation`, `SynchronizedGaps`,
@@ -356,7 +375,7 @@ Palomar API search `q=820` returns exactly one entry (000072) — so 820 is
 | `Erdos820.erdos_820` (main question) | H as defined | {n \| H(n)=3} infinite, i.e. gcd(2ⁿ−1, 3ⁿ−1)=1 infinitely often | NONE | `research open`, **sorry**, no link | Not proved; Svyable repo does not attack it directly |
 | `Erdos820.erdos_820.variants.log_log_exponent` | ∃ c>0, ∀ ε>0 | Infinitely often H(n) > exp(n^((c−ε)/log log n)) AND eventually H(n) < exp(n^((c+ε)/log log n)) | NONE for this variant as a whole | `research open`, **sorry**, no link | **Lower half only, conditional:** `golden_ratio_lower_of_fan_pollack` in `Solution.lean` (0 sorry tactics) proves the lower half with **c = log φ** assuming hypothesis `fan_pollack_grh` (sorry in `Challenge.lean`). Upper half not covered. See thresholds row below |
 | `Erdos820.erdos_820.variants.two_pow_upper` | K(n) = smallest k≥2 with gcd(kⁿ−1, 2ⁿ−1)=1; ∃ c>0, ∀ ε>0 | Eventually K(n) < exp(n^((c+ε)/log log n)) (own constant c, need not match log_log_exponent's) | **PALOMAR-2026-12-08-000072, Mira Leung** (not ours). Repo `miraleung/formal-conjectures-proofs`, project `erdos-820-two-pow-upper` @ `1c0bc1e398939d7f6bb512efbb0c844a60a33041`, registered 2026-12-08T21:34:41Z; theorem `Erdos820.erdos_820.variants.two_pow_upper`; toolchain v4.35.0-rc2; axioms standard. Proof witnesses c via Wigert-type divisor bound + sieve estimate | `research open`, **sorry, NO formal_proof link yet** (grep: zero `formal_proof` in fc 820.lean) | Not addressed by Svyable repo |
-| `Erdos820.erdos_820.variants.erdos_lower` | Erdős [Er74b] | ∃ c>0, infinitely often exp(n^(c/(log log n)²)) < H(n) | NONE | `research solved` category **but body still `sorry`** — solved in the literature, unformalized in Lean | Not proved in Svyable repo |
+| `Erdos820.erdos_820.variants.erdos_lower` | Erdős [Er74b] | ∃ c>0, infinitely often exp(n^(c/(log log n)²)) < H(n) | NONE | `research solved` category **but body still `sorry`** — solved in the literature, unformalized in Lean | Not proved in Svyable repo. **Dec 10 refresh: in the free-variant farm's batch 1 (in flight, not yet certified)** — do not duplicate; farm owns this target until its verdict lands |
 | Svyable-only target `Erdos820.erdos_820_golden_ratio_lower` (no fc name) | Fan–Pollack Thm 1.1 (GRH-conditional, Dirichlet L only) + elementary transfer | **c_H ≥ log φ = 0.4812…**, i.e. ∀ ε>0, infinitely often exp(n^((log φ−ε)/log log n)) < H(n). Upgrades best unconditional constant 0.6736·log 2 ≈ 0.4669. Upper half (c_H ≤ log 2, Price 2026, unrefereed) NOT covered | NONE (not submitted) | Absent from fc | **`Svyable/erdos-820` @ `f53fc08999fb9917657aab594cf24e33db985d19`** (2026-12-09T23:32:24Z). **Conditional, not proved:** `fan_pollack_grh` sorry (analytic core open); `erdos_820_golden_ratio_lower` sorry. **Proved pieces:** `Transfer.lean` (`transfer`, `transfer_sq`, `transfer_log`: ω*(n)·log 2 < 2·log H(n)) 0 sorry; `Absorption.lean` (`eventually_absorption[_nat]`: the log 2/2 factor is absorbed by o(1) slack) 0 sorry; `ZeroModulus.lean` (`abs_cpow_of_LFunction_zero`: \|x^ρ\|=√x) 0 sorry but conditional on an explicit zeros-on-the-line hypothesis argument (not imported by Solution). Assembly `golden_ratio_lower_of_fan_pollack` written with 0 sorry tactics but **its elaboration is NOT yet verified** (header: olean-chain check starved Dec 8) |
 
 820 notes: fc 820.lean and teorth 820 are **stale vs. entry 000072**: fc carries
@@ -424,7 +443,15 @@ entry: PALOMAR-2026-12-09-000042 "Hooley's Theorem on Artin's Primitive Root
 Conjecture under ERH" (different result).
 
 Svyable/erdos-985 @ `bb2e01d72bbbfcd48129f94cf37ab7d36081148b` (merge PR #2, Dec 9
-01:26:06 UTC — CI `verify` SUCCESS at head). **NOT proved** — Challenge statement
+01:26:06 UTC — CI `verify` SUCCESS at head). **Dec 10 refresh: main head is now
+`def0557ecea862a2aa2e92da623887922a75a31d`** (PR #3 merged, "weak Bach (3)/(4) in
+exponent-2 form from the explicit-formula core" — Bach Lemma 1 in exponent-2 form
+from the proved explicit-formula core; full `bach_lemma1` still sorry; **sorry
+count unchanged at 17** per the merge commit message; CI verification pending at
+that head). **New PR #5 opened Dec 10 23:26:03Z, "Robin omega caps for the 985
+assembly (primorial bounds at 10^43/10^47/10^49)"** (head `b0204d53`), still open.
+**Free-variant farm batch 1 (in flight): `erdos_985` + `two_three_five_primitive_root`
+are farm targets — do not duplicate.** **NOT proved** — Challenge statement
 sorry; Solution assembly is real proof text from `erdos_985_sqrt_bound` +
 `finite_check_le_2791`, both sorry-marked. Tactic-sorry count **17 total** (grep
 `^\s*sorry\s*$`: Challenge 3, Solution 13, FiniteCheck 1, ZeroAbsPow 0 — matches
@@ -441,10 +468,10 @@ for Re ρ = 1/2), `log_p_ge_20` (20 ≤ log p for p ≥ 10^9), `mtt16_thm2_algeb
 
 | Variant | Hypothesis | Thresholds / bounds | Palomar | fc | Svyable |
 |---|---|---|---|---|---|
-| `erdos_985` — problem as posed: `∀ᵉ (p : ℕ) (hp_prime : p.Prime) (hp_nontrivial : p ≠ 2), ∃ q, q.Prime ∧ q < p ∧ orderOf (q : ZMod p) = p - 1` | none as stated (in the literature: GRH for Dirichlet L-functions + finite check) | q < p for every odd prime p; sharp form ĝ(p) < √p − 2 only for p > 2791 (false for small p: ĝ(3)=ĝ(5)=2) | NONE | fc main: **sorry**, `@[category research solved, question, AMS 11]`, no formal_proof link. Docstring: under GRH least prime primitive root < √p − 2 for p > 2791 [MTT16 Thm 1]; finite computation covers odd p ≤ 2791; GRH proved [Al26] | @ `bb2e01d`: **NOT proved** — Challenge statement sorry; Solution assembly is real proof text from `erdos_985_sqrt_bound` + `finite_check_le_2791`, both sorry-marked |
+| `erdos_985` — problem as posed: `∀ᵉ (p : ℕ) (hp_prime : p.Prime) (hp_nontrivial : p ≠ 2), ∃ q, q.Prime ∧ q < p ∧ orderOf (q : ZMod p) = p - 1` | none as stated (in the literature: GRH for Dirichlet L-functions + finite check) | q < p for every odd prime p; sharp form ĝ(p) < √p − 2 only for p > 2791 (false for small p: ĝ(3)=ĝ(5)=2) | NONE | fc main: **sorry**, `@[category research solved, question, AMS 11]`, no formal_proof link. Docstring: under GRH least prime primitive root < √p − 2 for p > 2791 [MTT16 Thm 1]; finite computation covers odd p ≤ 2791; GRH proved [Al26] | @ `bb2e01d`: **NOT proved** — Challenge statement sorry; Solution assembly is real proof text from `erdos_985_sqrt_bound` + `finite_check_le_2791`, both sorry-marked. **Dec 10 refresh: free-variant farm batch 1 (in flight)** |
 | `erdos_985_sqrt_bound` (Svyable-only, MTT16 Thm 1; no fc counterpart) | GRH for Dirichlet L-functions (via `grh_import`, see below) | `∃ q : ℕ, q.Prime ∧ (q:ℝ) < Real.sqrt p - 2 ∧ orderOf (q : ZMod p) = p - 1`, for p prime with **2791 < p** | NONE | **Absent from fc** (fc has no sqrt-bound theorem — confirmed by the repo's own Dec 9 statement-match note and live fetch) | @ `bb2e01d`: **NOT proved** — Challenge sorry; Solution assembly has **1 remaining sorry** (nonemptiness of the prime-primitive-root set, needs Dirichlet's theorem on primes in AP); depends on `mtt16_theorem1`, itself assembled from sorry-marked `mtt16_corollary4` + `mtt16_algorithm1` |
 | `leastPrimePrimitiveRoot_lt_sqrt` (Svyable-only infimum form) | GRH (via `grh_import`) | `(leastPrimePrimitiveRoot p : ℝ) < Real.sqrt p - 2`, p prime, 2791 < p; `leastPrimePrimitiveRoot p := sInf {q \| q.Prime ∧ orderOf (q : ZMod p) = p - 1}` (sInf ∅ = 0 by convention) | NONE | **Absent from fc** | @ `bb2e01d`: **NOT proved** — defined as `mtt16_theorem1`, assembled from sorry-marked lemmas |
-| `erdos_985.variants.two_three_five_primitive_root` — Heath-Brown: at least one of 2, 3, 5 is a primitive root for infinitely many primes p | none (unconditional, in the literature) | `Set.Infinite {p : ℕ \| p.Prime ∧ (orderOf (2 : ZMod p) = p - 1 ∨ orderOf (3 : ZMod p) = p - 1 ∨ orderOf (5 : ZMod p) = p - 1)}` | NONE | fc main: **sorry**, `@[category research solved, AMS 11]`, no formal_proof link | @ `bb2e01d`: **OUT OF SCOPE, untouched** — explicitly excluded in `Challenge.lean` TODO comment (needs RH for Dedekind zeta functions of Kummer fields, not covered by the Dirichlet-L GRH import). No statement of it in the repo |
+| `erdos_985.variants.two_three_five_primitive_root` — Heath-Brown: at least one of 2, 3, 5 is a primitive root for infinitely many primes p | none (unconditional, in the literature) | `Set.Infinite {p : ℕ \| p.Prime ∧ (orderOf (2 : ZMod p) = p - 1 ∨ orderOf (3 : ZMod p) = p - 1 ∨ orderOf (5 : ZMod p) = p - 1)}` | NONE | fc main: **sorry**, `@[category research solved, AMS 11]`, no formal_proof link | @ `bb2e01d`: **OUT OF SCOPE, untouched** — explicitly excluded in `Challenge.lean` TODO comment (needs RH for Dedekind zeta functions of Kummer fields, not covered by the Dirichlet-L GRH import). No statement of it in the repo. **Dec 10 refresh: free-variant farm batch 1 (in flight)** |
 
 985 bounds and blockers (from `Solution.lean` firsthand): **Target bound:** ĝ(p) <
 √p − 2 for p > 2791; Thm 2: ĝ(p) ≤ ((8/5)(2^ω(p−1) − 1)·log p)² for p ≥ 10^9
@@ -479,6 +506,27 @@ contains it). fc mirror staleness: firsching.ch's rendering of fc 985 shows
 `erdos_985` as `category research open`; live fc main says `research solved`.
 The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
 
+## Outside top-10 scope — Dec 10 refresh notes (no scoreboard change)
+
+**Mira watch.** Mira Leung registered five entries overnight Dec 10 (all in
+`recent.json`, verified live): PALOMAR-2026-12-10-000001 "Disproof of Green's Open
+Problem 85 (Carbery's Rectangle Problem)" (00:14:46Z), 000002 "Proof of Erdős
+Problem 620 (Erdős–Rogers Function f_{3,4}(n))" (00:39:02Z), 000003 "Existence of
+a Periodic Golay Pair of Length 106" (00:57:38Z), 000004 "Proof of OEIS A180017
+Conjecture" (01:13:28Z), 000005 "Disproof of Erdős Problem 394 (Erdős–Hall
+Conjecture)" (01:25:37Z). Plus Dec 10 000007 "Erdős Problem 160 (Improved Upper
+Bound)" (Mira Leung, 02:05:50Z) and 000052 "Cramér (1936) Prime Gap and
+Mean-Square Prime Gap Bounds under the Riemann Hypothesis" (Skyler Niedzielski,
+18:36:47Z) — whose compared theorems include
+`Erdos233.erdos_233.variants.upper_bound`. None of these is a top-10 problem;
+the scoreboard is untouched.
+
+**930 (not top-10 scope).** fc fork PRs #27 ("Research(930): Batch 4 — exponent-uniform
+compression via valuation-one exclusion", branch `research/erdos930-batch4-no-singleton`)
+and #28 ("Research(930): Batch 6 — bounded-coefficient reciprocal-prime resonance",
+branch `research/erdos930-batch6-reciprocal-resonance`) were both opened Dec 10 and
+are still open. 930 stays out of the scoreboard.
+
 ## Biggest surprises
 
 1. **820 has a Palomar entry nobody told the matrix about.** PALOMAR-2026-12-08-000072,
@@ -495,16 +543,26 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
    `length_bound` precisely. The (ii) repair PR #2 is **MERGED** (main 6a15167)
    and Sven **re-submitted aa6bc7e as a new Palomar submission Dec 10 00:01:09Z**
    (verification run 48435877059 passed) — if it is registered, the six variants tracked here will all have coverage. This does not count the separate four-threshold expansion.
-4. **517 is proved in source and red in replay.** `lake build` green, Comparator
-   replay panics: `fejer_of_finite_order` is listed in `comparator.json` but not
-   declared in `Challenge.lean`. [Draft PR #17](https://github.com/Svyable/erdos-517/pull/17) adds the exact finite-order signature and its definition to the Challenge, leaving the Solution and targets unchanged. Replay pending.
+4. **517: `fejer` proved Dec 10, replay flipped red → green.** PR #26 merged
+   22:04 UTC ("§3 assembly: Biernacki's Fejér variant, unconditional"); main head
+   is now `8276a8b`. The old replay failure (LeanExport panic: `fejer_of_finite_order`
+   listed in `comparator.json` but not declared in `Challenge.lean`, run 48416863692
+   at head `5493e79`) is gone at the submission snapshot: package branch
+   `palomar/fejer-submission` @ `223ae00f` declares exactly its three compared
+   theorems in `Challenge.lean`, and replay run 48660079655 + "Verify Lean proof"
+   run 48660090782 both succeed at that head. Palomar submission pending Sven's
+   click (form prepared 16:25 CST, window expired ~16:40, click status unknown).
+   PR #19 (weak derivative bound) still open, Sven's decision.
 5. **855 changed hypotheses under us.** The SchoenfeldPi conditionality is gone
    at head `4ed6204` — both RH variants are now proved from Mathlib's
    `RiemannHypothesis` alone. But main has **no CI at all** (no workflows
    directory), The journal version of CEFVV25 is published; see below.
-6. **1168 is 18/19 proved and 0/19 registered** — and its fc port branch
-   `svyable/1168-under-gch-proof` is 404 on both repos (verified live).
-   Main is 18 commits ahead of the submit snapshot.
+6. **1168 is 18/19 proved, submitted, still 0/19 registered** — verification run
+   48655491990 PASSED Dec 10 21:48:36Z, automated review queued as of 23:02 UTC.
+   And the fc port branch mystery is resolved: `svyable/1168-under-gch-proof`
+   is 404 on `Svyable/erdos-1168` but EXISTS on `Svyable/formal-conjectures` at
+   `356751ee` — the earlier entry conflated the two repos. Main is 18 commits
+   ahead of the submit snapshot.
 7. **30's Hou–Zhao attack is further along than a scope.** Open PR #4 has
    exact-rational certificates down to γ = 0.942837379248193 (m=128, CI green; re-verified exact Dec 10); PR #3
    records a hybrid verdict of "no gain". The catalog best is 0.942809048611 [Nutz26] — PR #4 is second-best, not the record.
@@ -544,6 +602,14 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
   proven negative — no full-registry enumeration endpoint exists.
 - No researcher re-ran a Lean build on current heads (except where a CI/replay
   run is cited); "proved" rests on 0-sorry greps + cited CI/replay conclusions.
+- 1168 automated-review-queued status (23:02 UTC) was not re-verified in this
+  refresh — the Palomar status page is JS-rendered; the registry API confirms
+  only that no 1168 entry exists yet.
+- 30 `isEquivalent_sqrt`: farm batch-1 BLOCKED verdict is per the Dec 10 brief;
+  the exact blocker was not found in the local erdos-30 clone (farm branch has
+  no additional commits) and is unrecorded here.
+- 517 Palomar submission click status unknown (form window expired ~16:40 CST);
+  514(ii) registration re-checked live via registry API (0 matching entries).
 - 514: failure run 48216040374 not fetched directly (known from repair PR #2's
   body); exact statement of 000043's `variants.cardinal_threshold` (name only);
   byte-identity of fc `length_bound` vs 514-ii `length_variant`; byte-identity
@@ -563,7 +629,12 @@ The mirror is pinned to an old fc commit (bb1c69d, Jul 2026) — use live main.
 - 985: 985 Lean-checked claims rest on CI-green runs + micro-trace (read, not
   re-run).
 
-## Sources (all fetched live 2026-12-09/10)
+## Sources (all fetched live 2026-12-09/10; Dec 10 17:30 refresh: `gh api` on
+Svyable/erdos-517, erdos-1218-palomar, erdos-985, erdos-1168, formal-conjectures
+(PRs #27/#28, branch `svyable/1168-under-gch-proof`), PalomarSubmission runs
+48660079655 / 48660090782 / 48655491990; registry API `q=514`, `q=1168`,
+`q=233`, `recent.json` rev 2430; local `~/workspace/erdos-cook/erdos-30` clone
+for the Singer blocker)
 
 - teorth/erdosproblems `data/problems.yaml`, raw GitHub main (md5
   `cad15efef5f57aeaf2d98eb9cf74f4e9`).
