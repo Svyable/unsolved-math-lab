@@ -164,6 +164,40 @@ theorem seven_guard_needed :
     omega
   · norm_num
 
+
+/-- A simple rank-two family: four edges use the first center, three the
+second center, and each edge also has its own private vertex. -/
+def sharpStar (v : ℕ) : Finset ℕ :=
+  if v = 0 then Finset.range 4
+  else if v = 1 then Finset.range 7 \ Finset.range 4
+  else {v - 2}
+
+theorem sharp_stars_supported :
+    ∀ v ∈ Finset.range 9, sharpStar v ⊆ Finset.range 7 := by decide
+
+theorem sharp_rank_two :
+    ∀ e ∈ Finset.range 7,
+      ((Finset.range 9).filter (fun v => e ∈ sharpStar v)).card = 2 := by decide
+
+theorem sharp_pair_cover :
+    ∀ T : Finset ℕ, T ⊆ Finset.range 7 → T.card = 7 →
+      ∃ v ∈ Finset.range 9, ∃ w ∈ Finset.range 9,
+        T ⊆ sharpStar v ∪ sharpStar w := by
+  intro T hT _
+  refine ⟨0, by decide, 1, by decide, hT.trans ?_⟩
+  decide
+
+theorem coefficient_35_sharp :
+    Nat.choose (Finset.range 7).card 4 =
+      35 * (∑ v ∈ Finset.range 9, Nat.choose (sharpStar v).card 4) ∧
+    34 * (∑ v ∈ Finset.range 9, Nat.choose (sharpStar v).card 4) <
+      Nat.choose (Finset.range 7).card 4 := by decide
+
+#print axioms sharp_stars_supported
+#print axioms sharp_rank_two
+#print axioms sharp_pair_cover
+#print axioms coefficient_35_sharp
+
 #print axioms shadow_moment
 #print axioms four_of_pair_cover
 #print axioms p7_fourth_moment
