@@ -1,4 +1,4 @@
-name: Erdős 650 ten-point Hall proof
+name: Erdős 650 Hall matching and global inventory bound
 on:
   pull_request:
     paths:
@@ -27,7 +27,7 @@ jobs:
           git -C /tmp/erdos650-mathlib fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
           git -C /tmp/erdos650-mathlib checkout --detach FETCH_HEAD
           cd /tmp/erdos650-mathlib
-          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Finset/Sort.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Tactic/Linarith.lean
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Finset/Sort.lean Mathlib/Data/Finset/Sum.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Tactic/Linarith.lean
       - name: Replay exact sources and audit axioms
         run: |
           set -euo pipefail
@@ -38,6 +38,8 @@ jobs:
           set -euo pipefail
           python3 research/erdos-650-ten/check.py
           python3 -O research/erdos-650-ten/check.py
+          python3 research/erdos-650-ten/inventory_check.py
+          python3 -O research/erdos-650-ten/inventory_check.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

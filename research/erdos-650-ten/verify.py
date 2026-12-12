@@ -1,4 +1,4 @@
-"""Compile three exact sources in a fresh directory and audit named axioms.
+"""Compile four exact sources in a fresh directory and audit named axioms.
 
 Usage: python3 verify.py /path/to/mathlib4
 The Mathlib checkout and compiler must match the immutable pins below.
@@ -34,6 +34,25 @@ AUDITS = {
         "Erdos650Three.f3_eq_self_of_le_ten",
         "Erdos650Three.f3_ten",
         "Erdos650Three.strict_endpoint_control",
+    ],
+    "Inventory.lean": [
+        "Erdos650Inventory.inventory_real",
+        "Erdos650Inventory.inventory_nat",
+        "Erdos650Inventory.integer_neighborhood_bound",
+        "Erdos650Inventory.mem_realNeighbors",
+        "Erdos650Inventory.real_neighborhood_bound",
+        "Erdos650Inventory.deficiency_payment",
+        "Erdos650Inventory.partial_hall",
+        "Erdos650Inventory.matching_of_square_large",
+        "Erdos650Inventory.good_mono",
+        "Erdos650Inventory.matching_of_square",
+        "Erdos650Inventory.good_upper",
+        "Erdos650Inventory.f3_upper",
+        "Erdos650Inventory.rank_le_f3",
+        "Erdos650Inventory.f3_square_lower",
+        "Erdos650Inventory.balanced_inventory",
+        "Erdos650Inventory.small_square_falsifier",
+        "Erdos650Inventory.endpoint_loss_falsifier"
     ],
 }
 
@@ -87,7 +106,8 @@ def main():
                 axioms = set(filter(None, map(str.strip, found[0].split(","))))
                 if not axioms <= STANDARD:
                     raise SystemExit("Unapproved axioms for " + name + ": " + repr(axioms))
-        print("PASS: all three sources compiled; fourteen exact named axiom reports are standard-only")
+        print("PASS:", len(AUDITS), "sources compiled;", sum(map(len, AUDITS.values())),
+              "exact named axiom reports are standard-only")
 
 
 if __name__ == "__main__":

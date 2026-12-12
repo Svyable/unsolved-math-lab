@@ -1,4 +1,8 @@
-# Erdős #650, length 3N: ten matches by saturated-column doubling
+# Erdős #650, length 3N: Hall matching and a global inventory bound
+
+**Global extension:** [INVENTORY.md](INVENTORY.md) describes the new all-size neighborhood inequality, exact partial-Hall rank condition, and all-real Good/f3 consequences in Inventory.lean. The three ten-point proof files below remain unchanged from certified head `cd4bcde1a5a0b15225df7ba08328137208201289`; [its dedicated CI passed](https://github.com/Svyable/unsolved-math-lab/actions/runs/48980523870). The new extension has its own exact-head gate and does not inherit that certificate.
+
+## Baseline: ten matches by saturated-column doubling
 
 **WRITTEN unconditional variant proof; complete Lean transport candidate with exact-head verification.** No claim of historical novelty, no Palomar intake, no change to FC research status. AI-assisted. The exact variant is not the original solved 2N problem.
 
@@ -54,4 +58,4 @@ The verifier prints the source commit and source SHA256 values. The workflow sto
 
 Controls include integer and half-integer interval starts, the strict `x=N=10` endpoint (only 20 and 30 are allowed multiples of 10), the unique deficient profile, and the geometric doubling countermodel that omits the indispensable intermediate-multiple condition. These controls are regressions, not the proof of the unbounded N or real-x quantifiers.
 
-The original 2N problem remains outside this contribution. Mathematical novelty, independent priority review, the general 3N problem and the cases beyond ten remain open obligations; no Palomar or upstream action is authorized by this package.
+The original 2N problem remains outside this contribution. Mathematical novelty, independent priority review, the sharp general 3N problem remains an open obligation; no Palomar or upstream action is authorized by this package.
