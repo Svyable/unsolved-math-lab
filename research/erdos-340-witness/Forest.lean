@@ -10,6 +10,17 @@ def Touches (z : Nat) (w : WitnessTriple) : Prop :=
 def Adjacent (u v : WitnessTriple) : Prop :=
   u ≠ v ∧ ∃ z, Touches z u ∧ Touches z v
 
+/-- The forest and matching statements use the same graph, excluding self edges. -/
+theorem adjacent_iff_overlap (u v : WitnessTriple) :
+    Adjacent u v ↔ u ≠ v ∧ FiniteCover.Overlap witnessSupport u v := by
+  constructor
+  · intro h
+    obtain ⟨hne, z, hu, hv⟩ := h
+    exact ⟨hne, z, (witnessSupport_iff z u).mpr hu, (witnessSupport_iff z v).mpr hv⟩
+  · intro h
+    obtain ⟨hne, z, hu, hv⟩ := h
+    exact ⟨hne, z, (witnessSupport_iff z u).mp hu, (witnessSupport_iff z v).mp hv⟩
+
 theorem adjacent_symm {u v : WitnessTriple} (h : Adjacent u v) : Adjacent v u := by
   obtain ⟨hne, z, hu, hv⟩ := h
   exact ⟨fun he => hne he.symm, z, hv, hu⟩

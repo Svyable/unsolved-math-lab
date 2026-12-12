@@ -104,7 +104,7 @@ theorem minimum_deletion_eq_witnesses_sub_maximum_matching
     {A : Nat → Prop} {x : Nat} (hS : IsSidon A) (hx : Above A x)
     (W : List WitnessTriple) (hn : W.Nodup)
     (henum : ∀ w, w ∈ W ↔ Witness A x w.1 w.2.1 w.2.2) :
-    ∃ k D,
+    ∃ (k : Nat) (D : List Nat),
       FiniteCover.Matching (FiniteCover.Overlap witnessSupport) W k ∧
       (∀ j, FiniteCover.Matching (FiniteCover.Overlap witnessSupport) W j → j ≤ k) ∧
       IsSidon (Insert (Delete A (fun d => d ∈ D)) x) ∧
@@ -150,11 +150,11 @@ private theorem normalizedDeletion_nodup (p : Nat → Bool) (D : List Nat) :
   | nil => simp [normalizedDeletion]
   | cons a D ih =>
       by_cases hk : p a = true ∧ a ∉ D
-      · simp only [normalizedDeletion, if_pos hk, List.nodup_cons]
+      · simp only [normalizedDeletion, ite_eq_left hk, List.nodup_cons]
         refine ⟨?_, ih⟩
         intro ha
         exact hk.2 ((mem_normalizedDeletion p a D).mp ha).2
-      · simpa only [normalizedDeletion, if_neg hk] using ih
+      · simpa only [normalizedDeletion, ite_eq_right hk] using ih
 
 private theorem normalizedDeletion_length_le (p : Nat → Bool) (D : List Nat) :
     (normalizedDeletion p D).length ≤ D.length := by
@@ -162,9 +162,9 @@ private theorem normalizedDeletion_length_le (p : Nat → Bool) (D : List Nat) :
   | nil => simp [normalizedDeletion]
   | cons a D ih =>
       by_cases hk : p a = true ∧ a ∉ D
-      · simp only [normalizedDeletion, if_pos hk, List.length_cons]
+      · simp only [normalizedDeletion, ite_eq_left hk, List.length_cons]
         omega
-      · simp only [normalizedDeletion, if_neg hk, List.length_cons]
+      · simp only [normalizedDeletion, ite_eq_right hk, List.length_cons]
         omega
 
 /-- The optimizer contains only distinct old elements, so its length is
@@ -173,7 +173,7 @@ theorem minimum_deletion_set_eq_witnesses_sub_maximum_matching
     {A : Nat → Prop} {x : Nat} (hS : IsSidon A) (hx : Above A x)
     (W : List WitnessTriple) (hn : W.Nodup)
     (henum : ∀ w, w ∈ W ↔ Witness A x w.1 w.2.1 w.2.2) :
-    ∃ k D,
+    ∃ (k : Nat) (D : List Nat),
       FiniteCover.Matching (FiniteCover.Overlap witnessSupport) W k ∧
       (∀ j, FiniteCover.Matching (FiniteCover.Overlap witnessSupport) W j → j ≤ k) ∧
       D.Nodup ∧ (∀ d, d ∈ D → A d) ∧
