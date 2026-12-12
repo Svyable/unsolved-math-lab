@@ -28,10 +28,36 @@ The split energy family excludes nineteen of the fifty-one profiles that passed 
 
 A simple new exclusion is (12,3,7,2,4,3,6). All six single-hit rows must lie in the lower midpoint half, which has only four marks. All six outer cells are already occupied by distinct differences, so the opposite-corner map leaves zero midpoint collisions. This would inject six rows into four marks.
 
+## Integer capacity and arithmetic saturation
+
+[IntegerFiberCapacity.md](IntegerFiberCapacity.md) sharpens the outer-grid
+collision budget using integer fiber sizes. Sixteen cells with at least
+eleven occupied differences, each of multiplicity at most four, permit
+at most eighteen ordered collisions. Eleven midpoint rows on four marks
+require twenty. The Init-only candidate FiberRemainder.lean records this
+finite arithmetic implication, a sharp histogram, a ten-value falsifier,
+and the resulting midpoint contradiction.
+
+The exact refinement removes three c=11 profiles from the existing
+thirty-two, leaving twenty-nine scalar profiles. An independent bounded
+enumeration confirms this reduction and the sharp histogram.
+
+The [symmetric](SymmetricSaturation.md) and [skew](SkewSaturation.md)
+written saturation arguments exclude the three c=10 profiles with band
+sizes (4,4,4) and all thirteen right crossings. These have been
+independently reviewed but are not Lean-certified. Together the written
+arguments leave twenty-six profiles. The complete Hall theorem and the
+new actual-grid transports remain unproved in Lean.
+
+The combined written result excludes the entire (4,4,4) band family when
+all thirteen right crossings are present: crossing capacities force
+c≥10, pooled energy gives c≤11, and the two mechanisms cover both cases.
+
 ## Evidence and bridge ledger
 
 - SplitMidpoint.lean: general Finset energy inequality and the arithmetic-stride wrapper.
 - SplitProfile.lean: pure-core integer elimination of the explicit nineteen profiles, with a pooled-model boundary and a surviving-profile control.
+- FiberRemainder.lean: exact sixteen-cell/eleven-value collision bound, sharpness, ten-value falsifier, and midpoint contradiction. Its finite histogram statement does not assume or assert the missing actual-grid transport.
 - check.py: exact finite arithmetic, actual-window checks, a sharp grid, and hypothesis-deletion falsifiers. It is not a premise of a Lean declaration.
 - This checkpoint is a Lean candidate until its named compilation and axiom audit pass. Do not infer a green build from the presence of source.
 - The full real-window statement through twelve belongs to the parent source and its cited run. This extension has not completed thirteen.
