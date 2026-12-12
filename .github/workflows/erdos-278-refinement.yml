@@ -1,0 +1,187 @@
+name: Erdős 278 endpoint refinement
+"on":
+  pull_request:
+    paths:
+      - 'research/erdos-278-refinement/**'
+      - '.github/workflows/erdos-278-refinement.yml'
+  push:
+    paths:
+      - 'research/erdos-278-refinement/**'
+      - '.github/workflows/erdos-278-refinement.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erdos-278-refinement-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kernel-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ERDOS278_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      ERDOS278_MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
+      ERDOS278_LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
+      ERDOS278_SOURCE_FILE: research/erdos-278-refinement/EndpointRefinement.lean
+      ERDOS278_AUDIT_DIR: ${{ runner.temp }}/erdos278-audit
+      ERDOS278_MATHLIB_DIR: ${{ runner.temp }}/erdos278-mathlib
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.33.1
+    steps:
+      - name: Check out the exact source commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Record source identity and reject proof escapes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ERDOS278_SOURCE_SHA"
+          mkdir -p "$ERDOS278_AUDIT_DIR"
+          git rev-parse HEAD | tee "$ERDOS278_AUDIT_DIR/source-commit.txt"
+          sha256sum "$ERDOS278_SOURCE_FILE" | tee "$ERDOS278_AUDIT_DIR/source.sha256"
+          if grep -En '\b(sorry|admit|axiom|native_decide|sorryAx|ofReduceBool)\b' "$ERDOS278_SOURCE_FILE"; then
+            echo "Forbidden proof escape in refinement source" >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          source = Path(os.environ["ERDOS278_SOURCE_FILE"]).read_text()
+          imports = [line.strip() for line in source.splitlines()
+                     if line.strip().startswith("import ")]
+          expected = [
+              "import Mathlib.Algebra.BigOperators.Group.Finset.Basic",
+              "import Mathlib.Algebra.Order.BigOperators.Group.Finset",
+              "import Mathlib.Data.Fintype.EquivFin",
+          ]
+          if imports != expected:
+              raise SystemExit(f"Unexpected direct imports: {imports!r}")
+          PY
+
+      - name: Install the pinned toolchain and selective Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh |
+            sh -s -- -y --no-modify-path --default-toolchain "$ERDOS278_LEAN_TOOLCHAIN"
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$ERDOS278_MATHLIB_DIR"
+          git -C "$ERDOS278_MATHLIB_DIR" remote add origin https://github.com/leanprover-community/mathlib4.git
+          git -C "$ERDOS278_MATHLIB_DIR" fetch --depth=1 origin "$ERDOS278_MATHLIB_SHA"
+          git -C "$ERDOS278_MATHLIB_DIR" checkout --detach FETCH_HEAD
+          test "$(git -C "$ERDOS278_MATHLIB_DIR" rev-parse HEAD)" = "$ERDOS278_MATHLIB_SHA"
+          test "$(cat "$ERDOS278_MATHLIB_DIR/lean-toolchain")" = "$ERDOS278_LEAN_TOOLCHAIN"
+          cd "$ERDOS278_MATHLIB_DIR"
+          lean --version | tee "$ERDOS278_AUDIT_DIR/lean-version.txt"
+          grep -F 'Lean (version 4.33.1,' "$ERDOS278_AUDIT_DIR/lean-version.txt"
+          git rev-parse HEAD | tee "$ERDOS278_AUDIT_DIR/mathlib-commit.txt"
+          lake exe cache get \
+            Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean \
+            Mathlib/Algebra/Order/BigOperators/Group/Finset.lean \
+            Mathlib/Data/Fintype/EquivFin.lean
+
+      - name: Fresh Lean invocation 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$ERDOS278_MATHLIB_DIR"
+          mkdir -p "$ERDOS278_AUDIT_DIR/run1"
+          lake env lean -DwarningAsError=true \
+            -o "$ERDOS278_AUDIT_DIR/run1/EndpointRefinement.olean" \
+            "$GITHUB_WORKSPACE/$ERDOS278_SOURCE_FILE" \
+            2>&1 | tee "$ERDOS278_AUDIT_DIR/run1.log"
+
+      - name: Fresh Lean invocation 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$ERDOS278_MATHLIB_DIR"
+          mkdir -p "$ERDOS278_AUDIT_DIR/run2"
+          lake env lean -DwarningAsError=true \
+            -o "$ERDOS278_AUDIT_DIR/run2/EndpointRefinement.olean" \
+            "$GITHUB_WORKSPACE/$ERDOS278_SOURCE_FILE" \
+            2>&1 | tee "$ERDOS278_AUDIT_DIR/run2.log"
+
+      - name: Audit both declarations in both kernel receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ERDOS278_SOURCE_SHA"
+          sha256sum --check "$ERDOS278_AUDIT_DIR/source.sha256"
+          diff -u "$ERDOS278_AUDIT_DIR/run1.log" "$ERDOS278_AUDIT_DIR/run2.log"
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          expected = {
+              "Erdos278Refinement.cylinderUnion_card_le",
+              "Erdos278Refinement.exists_injective_refinement",
+          }
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          pattern = re.compile(
+              r"^'([^'\n]+)' (?:depends on axioms:\s*\[([^\]]*)\]"
+              r"|does not depend on any axioms)\s*$",
+              re.MULTILINE,
+          )
+
+          def check_receipt(text):
+              rows = pattern.findall(text)
+              names = [name for name, _ in rows]
+              if len(rows) != len(expected) or set(names) != expected:
+                  raise ValueError(f"Missing, duplicate, or unexpected axiom reports: {names!r}")
+              audited = {}
+              for name, raw in rows:
+                  axioms = {item.strip() for item in raw.split(",") if item.strip()}
+                  extra = axioms - allowed
+                  if extra:
+                      raise ValueError(f"Forbidden transitive axioms for {name}: {sorted(extra)!r}")
+                  audited[name] = sorted(axioms)
+              return audited
+
+          audit_dir = Path(os.environ["ERDOS278_AUDIT_DIR"])
+          receipts = {
+              name: check_receipt((audit_dir / f"{name}.log").read_text())
+              for name in ("run1", "run2")
+          }
+          if receipts["run1"] != receipts["run2"]:
+              raise SystemExit("Fresh invocations disagree on axiom dependencies")
+          source = Path(os.environ["GITHUB_WORKSPACE"]) / os.environ["ERDOS278_SOURCE_FILE"]
+          report = {
+              "status": "pass",
+              "source_commit": os.environ["ERDOS278_SOURCE_SHA"],
+              "source_file": os.environ["ERDOS278_SOURCE_FILE"],
+              "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+              "lean_toolchain": os.environ["ERDOS278_LEAN_TOOLCHAIN"],
+              "mathlib_commit": os.environ["ERDOS278_MATHLIB_SHA"],
+              "fresh_lean_invocations": 2,
+              "warning_as_error": True,
+              "receipts": receipts,
+          }
+          rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
+          (audit_dir / "receipt.json").write_text(rendered)
+          print(rendered)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("## Endpoint refinement kernel receipt\n\n")
+              summary.write(f"Source commit: {report['source_commit']}\n\n")
+              summary.write("Both fresh Lean invocations passed with fatal warnings enabled.\n\n")
+              for name, axioms in receipts["run1"].items():
+                  summary.write(f"- {name}: {', '.join(axioms) or 'no axioms'}\n")
+          PY
+
+      - name: Upload exact-commit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: erdos-278-refinement-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/erdos278-audit/
+          if-no-files-found: warn
+          retention-days: 30
