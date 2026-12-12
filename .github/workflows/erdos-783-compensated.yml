@@ -1,0 +1,66 @@
+name: Erdős 783 sharp compensated local allocation
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-783-overlap/CompensatedAllocation.lean'
+      - 'research/erdos-783-overlap/compensated_replay.mjs'
+      - '.github/workflows/erdos-783-compensated.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib and restore cache
+        working-directory: research/erdos-783-overlap
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+          cd .lake/packages/mathlib
+          lake exe cache get Mathlib/Data/Real/Basic.lean Mathlib/Data/Finset/Powerset.lean Mathlib/Data/Finset/Card.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/GroupWithZero/Finset.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/Tauto.lean
+      - name: Rebuild imports, check theorem and exact named axioms
+        working-directory: research/erdos-783-overlap
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git hash-object CreditRepair.lean)" = 36045d68f244eadb3a3b6a5698033c66d01a7998
+          test "$(git hash-object CreditAllocation.lean)" = da776303c15cc88f35a7e5aa6f055ee96fb9082d
+          lean --version | grep -F 'version 4.33.1,'
+          proof=$(mktemp -d)
+          export LEAN_PATH="$proof:$(lake env printenv LEAN_PATH)"
+          for m in Incidence SharpBridges WeightMoments RepairGeometry CreditRepair CreditAllocation CompensatedAllocation; do
+            if grep -En '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(axiom|constant)[[:space:]]' "$m.lean"; then exit 1; fi
+            lean -DwarningAsError=true -o "$proof/$m.olean" "$m.lean" | tee "$proof/$m.log"
+          done
+          python3 - "$proof" <<'PY'
+          import sys,re
+          from pathlib import Path
+          root=Path(sys.argv[1])
+          s=(root/'CompensatedAllocation.log').read_text()
+          names=set('halfCredit_capacity active_large_card_le_one halfFlow_capacity remainderBudget_of_small_mass remainder_hits halfFlow_corrected_lower halfFlow_demand_of_floor halfFlow_demand floorBudget_of_remainder compensatedAllocationOfFloor sharp_repair_of_floorBudget compensatedAllocation sharp_repair_of_remainderBudget sharp_repair_small_mass two_large_falsifier triple_boundary'.split())
+          rows=re.findall(r"'Erdos783\.CompensatedCredit\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s)
+          if len(rows)!=len(names) or {n for n,_ in rows}!=names: raise SystemExit('missing or duplicate named reports')
+          for p in root.glob('*.log'):
+              for a in re.findall(r'depends on axioms: \[([^\]]*)\]',p.read_text()):
+                  if set(filter(None,a.split(', ')))-{'propext','Classical.choice','Quot.sound'}: raise SystemExit('nonstandard axioms in '+p.name)
+          print('PASS 16 named compensated-allocation audits')
+          PY
+          if command -v leanchecker >/dev/null; then leanchecker -v CompensatedAllocation; fi
+      - name: Independent exact arithmetic replay
+        run: node research/erdos-783-overlap/compensated_replay.mjs
