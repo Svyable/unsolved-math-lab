@@ -1,0 +1,28 @@
+# All native ridge adjunction inequalities on LB-007
+
+Let Y = X/{0,63,64,127} be the [smooth 32-chamber base](PURE-BRANCH-SYMPLECTIC.md), in the orientation used there. Its 100 branch surfaces are disjoint, of square zero. This note extends the [signed branch calculation](BRANCH-ADJUNCTION-CHARACTERS.md) to **every orientable native pentagonal ridge surface** in Y.
+
+There are 160 such surfaces (counting connected components): the 100 branch surfaces, 40 further genus-two surfaces and 20 tori. The two conclusions are:
+
+1. Any rational class with signed branch evaluations of absolute value 2g−2 must **also** have absolute evaluation 2 on every one of the 40 extra genus-two surfaces. Their signs are fixed relative to the branch signs.
+2. For each of the 16 possible branch sign patterns, there is a rational class of square 304 satisfying the ordinary adjunction inequalities on **all 160** surfaces. Thus the entire native ridge family, used through these inequalities and the canonical square, cannot eliminate the branch-compatible construction at the rational stage.
+
+## Geometry and counting
+
+Each ridge lift is a component tiled by translates of the same pentagon. The quotient identifies whole sheets, not different ridge types: in X each sheet is totally geodesic, embedded, and continues across each side by the side reflection. A branched quotient image is smooth here. An orientable sheet has a signed chamber character, trivial on H and both containing facet colours and odd on the five side colours. At stabilized points the order-two isotropy fixes the normal and flips both tangent coordinates, or fixes both tangent coordinates and flips the normal plane. The mixed case would reverse the sheet orientation and hence is excluded by the signed character. The chart is a squaring map in the rotated plane, so the image is locally a coordinate disk in either case. Normal rotation, if present, fixes the whole sheet and is the same order-two rotation throughout. The flat normal connection descends (on the normal-rotation quotient circle the holonomy angles double), and hence each normal Euler number is zero.
+
+For a ridge with containing colours A and side colours E, put B = span(H,A), D = span(B,E). There are 128/|D| components. Each component has |D|/|B| faces, |D|/|span(B,e)| edges of type e, and |D|/|span(B,e,e')| vertices of each adjacent pair type. Count the actual five sides or corners, not only the distinct colours. The replay checks the absence of isolated and crossing isotropy, then obtains 20 tori, 120 genus-two surfaces and 20 genus-three surfaces. The torsion case causes no issue in the conclusion: a torsion class evaluates as zero, and the saturated extra surfaces are nontorsion as witnessed by the exhibited rational classes.
+
+## Forced evaluations and an exact witness
+
+Decompose rational cohomology into colour characters. In a character block c a degree-two cocycle is a signed circulation on the dual facet graph induced by the facets with c-value zero. If the ridge is supported by c, the evaluation on its component with the reference label 0 is the circulation coefficient at that edge times the number of pentagons; other components differ by the character sign. A signed branch vector determines all the marked coefficients by Fourier inversion in the orbit of each branch ridge. The earlier binary cycle calculation shows the four active characters are 27, 30, 39, 45, with one independent sign per character.
+
+Each additional genus-two surface supports exactly one character, one of those four. In that character's graph its dual edge is a bridge **after deletion of all branch marked edges**. The difference of two circulations agreeing on the branch marks must vanish on this bridge: sum its divergence over either side of the cut. There are ten extra surfaces for each character. The exact previously constructed circulations take coefficient ±1/4 there, giving absolute value 2 on their eight pentagons. Thus the extra saturations are forced, not an artifact of the choice of spanning trees. On the 20 tori the only characters are 51 and 60, so the witness with just the four active flows evaluates to zero. The replay uses the sum of absolute values of the four scaled coefficients; it therefore verifies every translated component and all 16 independent sign flips without relying on cancellation.
+
+The witness K has square zero because no two active characters differ by the orientation mask 15. The complementary characters 20, 17, 40, 34 are invisible to **every** orientable native ridge, verified in the same enumeration. Pick one nonzero active component of K (detected by a branch evaluation) and choose a rational class D in its complementary character with K·D nonzero by Poincaré duality. Its square is zero by the character rule. The class K + 152 D/(K·D) then has square 304 and retains every ridge evaluation. This is a rational witness, not a characteristic class or a Seiberg–Witten basic class.
+
+## Next test
+
+Use the forced evaluations on the 40 named extra sheets when testing a class against *non-ridge* surfaces or a Seiberg–Witten gluing computation. The result does not cover centered decagons, cut-and-paste surfaces, the integral characteristic lattice, or the basic-class set. It makes no claim about existence of a branch-compatible symplectic form or about LeBrun's conjecture. The ordinary adjunction inequality is used with b⁺(Y)=98; see [Ozsváth–Szabó](https://arxiv.org/abs/math/0005268).
+
+Replay from repository root: `node research/lin-martelli-ridge/branch-adjunction-characters.mjs`. The first JSON report is the branch-only test; the second includes the additional ridge census, bridge counts and invisible complementary characters.
