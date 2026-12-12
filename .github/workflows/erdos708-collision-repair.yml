@@ -1,0 +1,49 @@
+name: Erdos 708 bundled collision repair
+on:
+  pull_request:
+    paths:
+      - 'research/erdos708-collision-repair/**'
+      - '.github/workflows/erdos708-collision-repair.yml'
+  push:
+    branches: ['research/erdos708-collision-repair-dec12']
+    paths:
+      - 'research/erdos708-collision-repair/**'
+      - '.github/workflows/erdos708-collision-repair.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install pinned Lean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.33.1/lean-4.33.1-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          echo "$RUNNER_TEMP/lean-4.33.1-linux/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned mathlib and minimal import cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/collision708-mathlib"
+          git -C "$RUNNER_TEMP/collision708-mathlib" remote add origin https://github.com/leanprover-community/mathlib4.git
+          git -C "$RUNNER_TEMP/collision708-mathlib" fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git -C "$RUNNER_TEMP/collision708-mathlib" checkout --detach FETCH_HEAD
+          cd "$RUNNER_TEMP/collision708-mathlib"
+          lean --version
+          lake exe cache get Mathlib/Data/Nat/Factorization/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean
+      - name: Kernel check, falsifiers, and axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/collision708-mathlib"
+          lake env lean "$GITHUB_WORKSPACE/research/erdos708-collision-repair/CollisionCover.lean" 2>&1 | tee "$GITHUB_WORKSPACE/collision708-audit.txt"
+          if grep -Eq 'sorryAx|ofReduceBool|ofReduceNat|declaration uses .sorry.' "$GITHUB_WORKSPACE/collision708-audit.txt"; then
+            echo "Unaccepted proof assumption"
+            exit 1
+          fi
