@@ -4,6 +4,8 @@ on:
     paths:
       - 'research/sidon-three-defect/RoleCut.lean'
       - 'research/sidon-three-defect/HoleRoleBridge.lean'
+      - 'research/sidon-three-defect/PositiveHoleBudget.lean'
+      - 'research/sidon-three-defect/positive_hole_budget_replay.py'
       - 'research/sidon-three-defect/hole_role_replay.py'
       - 'research/sidon-three-defect/check_hole_role.sh'
       - '.github/workflows/sidon-hole-role.yml'
@@ -11,6 +13,8 @@ on:
     paths:
       - 'research/sidon-three-defect/RoleCut.lean'
       - 'research/sidon-three-defect/HoleRoleBridge.lean'
+      - 'research/sidon-three-defect/PositiveHoleBudget.lean'
+      - 'research/sidon-three-defect/positive_hole_budget_replay.py'
       - 'research/sidon-three-defect/hole_role_replay.py'
       - 'research/sidon-three-defect/check_hole_role.sh'
       - '.github/workflows/sidon-hole-role.yml'
