@@ -1,0 +1,23 @@
+Initial source: 1914ea234a837f000e81b04fa9256610c2a58b06
+Blob: b89bc9cbe57110b454882a000a085d2bfca10976
+Lean: 4.36.0, compiler 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+Command: lean -DwarningAsError=true SaturatedLatest.lean
+Exit: 1
+
+SaturatedLatest.lean:19:5: error: Variable name `h15` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h15
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos650Saturated.saturated_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Saturated.actual_pair_closed' depends on axioms: [propext, Quot.sound]
+'Erdos650Saturated.crossing_gap_ne' depends on axioms: [propext, Quot.sound]
+'Erdos650Saturated.actual_saturated_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Corrected source: 4aa58583cb8126e5f3faba659572ab37d229e860
+Corrected blob: cf3d6aeccf964d944a4b736698789b0e8d33bb56
+Change: only the first h15 binder was renamed _h15.
+Command: timeout 180s lean -DwarningAsError=true SaturatedBaseline.lean
+Exit: 124
+Compiler output: empty.

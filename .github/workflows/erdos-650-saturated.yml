@@ -27,6 +27,8 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
+          python3 research/erdos-650-saturated/check.py
+          python3 -O research/erdos-650-saturated/check.py
           lean --version
           if grep -En '\b(sorry|admit|axiom|native_decide)\b' research/erdos-650-saturated/SaturatedHalfCuts.lean; then exit 1; fi
           lean -DwarningAsError=true research/erdos-650-saturated/SaturatedHalfCuts.lean | tee "$RUNNER_TEMP/axioms.txt"
