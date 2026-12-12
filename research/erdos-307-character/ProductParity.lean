@@ -26,7 +26,7 @@ theorem signResidue_mul (p : Nat) (hp : 3 ≤ p) (b c : Bool) :
           omega
         _ = p * (p - 2) + 1 := by rw [← h2]
     rw [hsquare]
-    simp [Nat.add_mod, Nat.mul_mod, Nat.mod_eq_of_lt (by omega : 1 < p)]
+    simp [Nat.add_mod, Nat.mod_eq_of_lt (by omega : 1 < p)]
 
 theorem signResidue_injective (p : Nat) (hp : 3 ≤ p) :
     Function.Injective (signResidue p) := by
@@ -58,7 +58,7 @@ theorem selectedProduct_power (p e mask : Nat) (q : Nat → Nat) (x : Nat → Bo
     rw [selectedProduct, Nat.mul_pow, Nat.mul_mod, ht]
     cases hx : x i with
     | false =>
-      simpa [hx, dotOn, h1] using hTable false (dotOn is mask x)
+      simpa [hx, dotOn, h1, signResidue] using hTable false (dotOn is mask x)
     | true =>
       simpa [hx, dotOn, hi] using hTable (mask.testBit i) (dotOn is mask x)
 
