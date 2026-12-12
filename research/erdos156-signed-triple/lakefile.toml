@@ -34,3 +34,12 @@ name = "UniformGrid"
 
 [[lean_lib]]
 name = "SidonGap"
+
+[[lean_lib]]
+name = "FourierCore"
+
+[[lean_lib]]
+name = "FourierGap"
+
+[[lean_lib]]
+name = "FourierSidon"
