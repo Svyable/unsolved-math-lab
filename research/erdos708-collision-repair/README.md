@@ -2,9 +2,23 @@
 
 ## Status and exact contract
 
-This is a candidate formalization of a finite arithmetic mechanism, with a
-pinned Lean 4.33.1 / mathlib CI workflow. The execution host became unavailable
-before a local build. Until the workflow passes, the Lean source is **unverified**.
+**The local Lean build passed** for the exact source in commit
+58b75a7039f9a76ad1492e3e8b8c97340e6072a0, with warnings treated as errors.
+All six named axiom receipts pass the allowlist
+{propext, Classical.choice, Quot.sound}; there are no additional proof axioms.
+The source escape guard and all 13 audit-gate test cases also pass.
+
+The build used Lean 4.33.1 on macOS arm64 and mathlib commit
+0df444a360eaa60ab8c11dca51a86af692955474. The Linux execution host was unstable,
+so the local check used an isolated directory with the same pinned dependency.
+The GitHub Actions job is a separate check and remains pending at the time of
+this receipt. No successful GitHub run is claimed.
+
+Exact source SHA-256:
+6db66841108811cc84d184dbe12e9dd81faffe3b3b39bd4e53f2d26c1356dfe4.
+
+See [the compiler log](verification/local-lean.log) and
+[the source-and-axiom manifest](verification/local-manifest.json).
 
 The source's main declaration is:
 
@@ -35,7 +49,7 @@ recorded as `rank_three_deduplication_falsifier`.
 The finite arithmetic is `own_anchor_falsifier`.
 
 **EXACT WALL**: the interval witness construction and the cardinality bound for
-the union of anchor and repair images are now candidate Lean declarations in
+the union of anchor and repair images are Lean-checked declarations in
 `exists_interval_cover_bundled`. The graph cycle-rank corollary below remains
 a written argument, not a declaration in this file. No resolution of the
 unrestricted \(g(n)\le2n\) question is claimed. Novelty beyond the identified
@@ -57,7 +71,7 @@ coincidence with a point used for another prime changes none of these
 inequalities. This explains precisely why requiring every repair to be
 globally new is unnecessary, and why the three-input falsifier matters.
 
-## Interval consequence (candidate formalization)
+## Interval consequence (Lean checked)
 
 Let \(A\subseteq\{2,\ldots,M\}\) be nonempty with distinct inputs and with
 every prime in at most two inputs. Let \(I=\{x+1,\ldots,x+M\}\), \(x\ge0\).
@@ -81,7 +95,7 @@ satisfies
 \]
 
 The written argument is valid for arbitrary initial anchor choices. The
-candidate Lean theorem `exists_interval_cover_bundled` chooses the first
+Lean theorem `exists_interval_cover_bundled` chooses the first
 multiple of each input after x, constructs the repair function by finite
 choice, and builds B as a union of finite images. Its explicit conclusion is
 product divisibility and the displayed cardinality bound. Deduplication can
@@ -135,9 +149,12 @@ Pinned dependencies:
 - source baseline: `Svyable/unsolved-math-lab` at
   `08e1023caf56e657e2186db0e979c67dd6842f20`.
 
-The workflow fetches only the needed mathlib import cache, compiles this file,
-prints axioms for all public declarations, and rejects admitted or
-evaluation-bypass proof assumptions. The finite falsifiers are proved with
+The workflow checks out the exact PR head, fetches only the needed mathlib
+import cache, compiles this file with warnings treated as errors, and requires
+exactly the six named axiom receipts. It rejects every axiom outside the
+standard allowlist and guards the source against proof escapes. The guard has
+four positive and nine rejection tests. The workflow uploads the exact source,
+compiler log, and a manifest with the Git SHA and source/log SHA-256 hashes. The finite falsifiers are proved with
 kernel computation (`decide`), not native evaluation.
 
 To reproduce from the pinned mathlib checkout:

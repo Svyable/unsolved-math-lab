@@ -1,0 +1,6 @@
+'Erdos708.prod_dvd_of_bundled_repairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos708.rank_three_deduplication_falsifier' depends on axioms: [propext]
+'Erdos708.own_anchor_falsifier' depends on axioms: [propext]
+'Erdos708.exists_other_multiple' depends on axioms: [propext, Quot.sound]
+'Erdos708.exists_interval_cover_bundled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos708.repeated_repair_example' depends on axioms: [propext]
