@@ -107,8 +107,9 @@ private theorem mem_neighbors {A : Finset ℕ} {k N a b : ℕ}
   exact mem_filter.mpr ⟨mem_Ioo.mpr ⟨hlo,hhi⟩,⟨a,ha,hd⟩⟩
 
 private theorem neighbor_bounds {A : Finset ℕ} {k N b : ℕ}
-    (h : b ∈ neighbors A k N) : k<b ∧ b<k+3*N :=
-  mem_Ioo.mp (mem_filter.mp h).1
+    (h : b ∈ neighbors A k N) : k<b ∧ b<k+3*N := by
+  classical
+  exact mem_Ioo.mp (mem_filter.mp h).1
 
 /-- The actual shifted first-cut image loses an entire column in capacity.
 Only membership of the first cut is required; alignment later supplies it. -/
@@ -282,15 +283,15 @@ theorem second_cut_defect (A : Finset ℕ) (k N : ℕ) (hN : 0<N)
     change T.card+R.card≤M.card*R.card
     omega
 
-/-- On aligned endpoints both boundary charges are simultaneously available.
-The left count here excludes the first cut; the middle includes the second. -/
-theorem aligned_capacities (A : Finset ℕ) (k N : ℕ) (hN : 0<N)
-    (hA : ∀ a ∈ A, 0<a ∧ a≤N) (hmem : N∈A) (hk : N∣k) :
+/-- Both actual boundary charges, assuming only membership of the cut points. -/
+theorem cut_capacities (A : Finset ℕ) (k N : ℕ) (hN : 0<N)
+    (hA : ∀ a ∈ A, 0<a ∧ a≤N)
+    (hcut₁ : k+N∈neighbors A k N) (hcut₂ : k+2*N∈neighbors A k N) :
     let G := neighbors A k N
     let L := G.filter (fun b => b<k+N)
     let M := G.filter (fun b => k+N<b ∧ b≤k+2*N)
     let R := G.filter (fun b => k+2*N<b)
-    A.card-1≤L.card*(M.card-1) ∧ A.card-1≤(M.card-1)*R.card := by
+    (A.erase N).card≤L.card*(M.card-1) ∧ (A.erase N).card≤(M.card-1)*R.card := by
   classical
   dsimp only
   let G := neighbors A k N
@@ -298,10 +299,6 @@ theorem aligned_capacities (A : Finset ℕ) (k N : ℕ) (hN : 0<N)
   let ML := G.filter (fun b => k+N≤b ∧ b<k+2*N)
   let M := G.filter (fun b => k+N<b ∧ b≤k+2*N)
   let R := G.filter (fun b => k+2*N<b)
-  have hcut₁ : k+N∈G := mem_neighbors hmem (by omega) (by omega)
-    (dvd_add hk (dvd_refl _))
-  have hd₂ : N∣2*N := ⟨2,by omega⟩
-  have hcut₂ : k+2*N∈G := mem_neighbors hmem (by omega) (by omega) (dvd_add hk hd₂)
   have hcut₂M : k+2*N∈M := mem_filter.mpr ⟨hcut₂,by omega,by omega⟩
   have he : ML = insert (k+N) (M.erase (k+2*N)) := by
     ext b
@@ -327,14 +324,68 @@ theorem aligned_capacities (A : Finset ℕ) (k N : ℕ) (hN : 0<N)
   have hsecond := second_cut_defect A k N hN hA hcut₂
   change (A.erase N).card+L.card≤L.card*ML.card at hfirst
   change (A.erase N).card+R.card≤M.card*R.card at hsecond
-  rw [hsize,card_erase_of_mem hmem] at hfirst
-  rw [card_erase_of_mem hmem] at hsecond
-  change A.card-1≤L.card*(M.card-1) ∧ A.card-1≤(M.card-1)*R.card
+  rw [hsize] at hfirst
+  change (A.erase N).card≤L.card*(M.card-1) ∧ (A.erase N).card≤(M.card-1)*R.card
   constructor
   · rw [Nat.mul_sub,Nat.mul_one]
     omega
   · rw [Nat.sub_mul,Nat.one_mul]
     omega
+
+/-- Alignment supplies both actual cut points. -/
+theorem aligned_capacities (A : Finset ℕ) (k N : ℕ) (hN : 0<N)
+    (hA : ∀ a ∈ A, 0<a ∧ a≤N) (hmem : N∈A) (hk : N∣k) :
+    let G := neighbors A k N
+    let L := G.filter (fun b => b<k+N)
+    let M := G.filter (fun b => k+N<b ∧ b≤k+2*N)
+    let R := G.filter (fun b => k+2*N<b)
+    A.card-1≤L.card*(M.card-1) ∧ A.card-1≤(M.card-1)*R.card := by
+  have hcut₁ : k+N∈neighbors A k N := mem_neighbors hmem (by omega) (by omega)
+    (dvd_add hk (dvd_refl _))
+  have hd₂ : N∣2*N := ⟨2,by omega⟩
+  have hcut₂ : k+2*N∈neighbors A k N := mem_neighbors hmem (by omega) (by omega)
+    (dvd_add hk hd₂)
+  have h := cut_capacities A k N hN hA hcut₁ hcut₂
+  simpa only [card_erase_of_mem hmem] using h
+
+/-- The exact neighbor partition retains the known first cut as its own point. -/
+theorem neighbor_partition (G : Finset ℕ) (k N : ℕ) (hcut : k+N∈G) :
+    let L := G.filter (fun b => b<k+N)
+    let M := G.filter (fun b => k+N<b ∧ b≤k+2*N)
+    let R := G.filter (fun b => k+2*N<b)
+    G.card=L.card+M.card+R.card+1 := by
+  classical
+  dsimp only
+  let L := G.filter (fun b => b<k+N)
+  let M := G.filter (fun b => k+N<b ∧ b≤k+2*N)
+  let R := G.filter (fun b => k+2*N<b)
+  have hd₁ : Disjoint L M := by
+    refine disjoint_left.mpr ?_
+    intro b hb hc
+    have h₁ := (mem_filter.mp hb).2
+    have h₂ := (mem_filter.mp hc).2
+    omega
+  have hd₂ : Disjoint (L ∪ M) R := by
+    refine disjoint_left.mpr ?_
+    intro b hb hc
+    have hh := (mem_filter.mp hc).2
+    rcases mem_union.mp hb with h|h
+    · have h' := (mem_filter.mp h).2
+      omega
+    · have h' := (mem_filter.mp h).2
+      omega
+  have hn : k+N∉L ∪ M ∪ R := by
+    simp only [L,M,R,mem_union,mem_filter]
+    omega
+  have he : insert (k+N) (L ∪ M ∪ R)=G := by
+    ext b
+    by_cases hb : b∈G
+    · (simp [L,M,R,hb]; omega)
+    · have hne : b≠k+N := by intro eq; subst b; exact hb hcut
+      simp [L,M,R,hb,hne]
+  change G.card=L.card+M.card+R.card+1
+  rw [← he,card_insert_of_notMem hn,card_union_of_disjoint hd₂,
+    card_union_of_disjoint hd₁]
 
 /-- The strengthened capacities leave only two deficient aligned profiles
 through thirteen. Here l is the strict left-interior count. -/
@@ -345,6 +396,72 @@ theorem aligned_thirteen_profile (s l m r : ℕ) (hs₀ : 0<s) (hm₀ : 0<m)
   have hm : m=1 ∨ m=2 ∨ m=3 ∨ m=4 ∨ m=5 ∨ m=6 ∨
       m=7 ∨ m=8 ∨ m=9 ∨ m=10 ∨ m=11 ∨ m=12 := by omega
   rcases hm with h|h|h|h|h|h|h|h|h|h|h|h <;> subst m <;> omega
+
+/-- Actual aligned deficient neighborhoods through thirteen have one of
+exactly two cardinality profiles. This is an actual-graph reduction. -/
+theorem aligned_deficient_thirteen (A : Finset ℕ) (k N : ℕ) (hN : 0<N)
+    (hA : ∀ a ∈ A, 0<a ∧ a≤N) (hmem : N∈A) (hk : N∣k)
+    (hs : A.card≤13) (hbad : (neighbors A k N).card<A.card) :
+    let G := neighbors A k N
+    let L := G.filter (fun b => b<k+N)
+    let M := G.filter (fun b => k+N<b ∧ b≤k+2*N)
+    let R := G.filter (fun b => k+2*N<b)
+    A.card=13 ∧ ((L.card=2 ∧ M.card=7 ∧ R.card=2) ∨
+      (L.card=3 ∧ M.card=5 ∧ R.card=3)) := by
+  classical
+  dsimp only
+  let G := neighbors A k N
+  let L := G.filter (fun b => b<k+N)
+  let M := G.filter (fun b => k+N<b ∧ b≤k+2*N)
+  let R := G.filter (fun b => k+2*N<b)
+  have hcut₁ : k+N∈G := mem_neighbors hmem (by omega) (by omega)
+    (dvd_add hk (dvd_refl _))
+  have hd₂ : N∣2*N := ⟨2,by omega⟩
+  have hcut₂ : k+2*N∈G := mem_neighbors hmem (by omega) (by omega) (dvd_add hk hd₂)
+  have hm : 0<M.card := card_pos.mpr ⟨k+2*N,mem_filter.mpr ⟨hcut₂,by omega,by omega⟩⟩
+  have hs₀ : 0<A.card := card_pos.mpr ⟨N,hmem⟩
+  have hpartition : G.card=L.card+M.card+R.card+1 := neighbor_partition G k N hcut₁
+  have hcaps := aligned_capacities A k N hN hA hmem hk
+  change A.card-1≤L.card*(M.card-1) ∧ A.card-1≤(M.card-1)*R.card at hcaps
+  exact aligned_thirteen_profile A.card L.card M.card R.card hs₀ hm hs
+    (by change G.card<A.card at hbad; omega) hcaps.1 hcaps.2
+
+/-- Without the removed maximum stride the same two capacities exclude
+every deficient profile through thirteen. -/
+theorem thirteen_no_boundary_profile (s l m r : ℕ)
+    (hs : s≤13) (hd : l+m+r+1<s)
+    (hl : s≤l*(m-1)) (hr : s≤(m-1)*r) : False := by
+  have hm : m=0 ∨ m=1 ∨ m=2 ∨ m=3 ∨ m=4 ∨ m=5 ∨ m=6 ∨
+      m=7 ∨ m=8 ∨ m=9 ∨ m=10 ∨ m=11 ∨ m=12 := by omega
+  rcases hm with h|h|h|h|h|h|h|h|h|h|h|h|h <;> subst m <;> omega
+
+/-- A genuine thirteen-point neighborhood bound under explicit cut
+membership, with the ambient maximum absent from the stride set. -/
+theorem neighborhood_card_thirteen_of_two_cuts (A : Finset ℕ) (k N : ℕ) (hN : 0<N)
+    (hA : ∀ a ∈ A, 0<a ∧ a≤N) (hnot : N∉A) (hs : A.card≤13)
+    (hcut₁ : k+N∈neighbors A k N) (hcut₂ : k+2*N∈neighbors A k N) :
+    A.card≤(neighbors A k N).card := by
+  classical
+  let G := neighbors A k N
+  let L := G.filter (fun b => b<k+N)
+  let M := G.filter (fun b => k+N<b ∧ b≤k+2*N)
+  let R := G.filter (fun b => k+2*N<b)
+  have hT : A.erase N=A := by
+    ext a
+    simp only [mem_erase]
+    constructor
+    · exact And.right
+    · intro ha
+      exact ⟨fun eq => hnot (eq ▸ ha),ha⟩
+  have hpartition : G.card=L.card+M.card+R.card+1 := neighbor_partition G k N hcut₁
+  have hcaps := cut_capacities A k N hN hA hcut₁ hcut₂
+  change (A.erase N).card≤L.card*(M.card-1) ∧
+    (A.erase N).card≤(M.card-1)*R.card at hcaps
+  rw [hT] at hcaps
+  by_contra hbad
+  have hlt : G.card<A.card := Nat.lt_of_not_ge hbad
+  exact thirteen_no_boundary_profile A.card L.card M.card R.card hs
+    (by omega) hcaps.1 hcaps.2
 
 /-- A single-middle row with its midpoint in the lower half cannot use the
 left boundary as its left coordinate. -/
@@ -379,8 +496,13 @@ theorem aligned_three_seven_two_impossible (i j c : ℕ)
 #print axioms boundary_row_defect
 #print axioms first_cut_defect
 #print axioms second_cut_defect
+#print axioms cut_capacities
 #print axioms aligned_capacities
+#print axioms neighbor_partition
 #print axioms aligned_thirteen_profile
+#print axioms aligned_deficient_thirteen
+#print axioms thirteen_no_boundary_profile
+#print axioms neighborhood_card_thirteen_of_two_cuts
 #print axioms low_midpoint_capacity
 #print axioms aligned_three_seven_two_impossible
 

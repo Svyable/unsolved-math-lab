@@ -54,7 +54,9 @@ jobs:
           rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text)
           expected = {'Erdos650BoundaryDefect.' + n for n in (
               'boundary_column_defect', 'boundary_row_defect', 'first_cut_defect',
-              'second_cut_defect', 'aligned_capacities', 'aligned_thirteen_profile',
+              'second_cut_defect', 'cut_capacities', 'aligned_capacities', 'neighbor_partition',
+              'aligned_thirteen_profile', 'aligned_deficient_thirteen',
+              'thirteen_no_boundary_profile', 'neighborhood_card_thirteen_of_two_cuts',
               'low_midpoint_capacity', 'aligned_three_seven_two_impossible')}
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
           if len(rows) != len(expected) or {n for n, _ in rows} != expected:

@@ -42,6 +42,8 @@ def geometry(N, k, A):
         require(len(ML) == len(M), "exchange of present boundary marks")
         require(len(A) - 1 <= len(L) * (len(M) - 1), "aligned first capacity")
         require(len(A) - 1 <= (len(M) - 1) * len(R), "aligned second capacity")
+    if N not in A and len(A) <= 13 and {k + N, k + 2 * N} <= G:
+        require(len(A) <= len(G), 'two-cut thirteen-point neighborhood bound')
     return G, L, ML, M, R, T
 
 
@@ -54,6 +56,10 @@ def main():
                 geometry(N, k, A)
                 count += 1
     require(count == 57348, "exhaustive control count")
+    geometry(26, 26, set(range(13, 26)))
+    G, L, ML, M, R, T = geometry(2, 2, {1, 2})
+    require(len(T) == len(L)*(len(M)-1) == (len(M)-1)*len(R), 'sharp boundary control')
+    require(len(T) > len(L)*(len(M)-2), 'a second universal middle subtraction is false')
     G, L, ML, M, R, T = geometry(3, 2, {2})
     require(5 not in G and len(T) + len(L) > len(L) * len(ML),
             "first missing-cut falsifier")
@@ -66,6 +72,9 @@ def main():
                 and s - 1 <= l * (m - 1)
                 and s - 1 <= (m - 1) * r]
     require(profiles == [(13, 2, 7, 2), (13, 3, 5, 3)], "exact relaxed profile list")
+    require(not any(l + m + r + 1 < s and s <= l*(m-1) and s <= (m-1)*r
+                    for s in range(1, 14) for l in range(13)
+                    for m in range(1, 13) for r in range(13)), "no-maximum profile exclusion")
     require(not any(i + j == 7 and c <= 6 and 24 <= 3*i + 2*j + c
                     and 12 <= 2*(j + 2)
                     for i in range(8) for j in range(8) for c in range(7)),

@@ -37,11 +37,20 @@ The scalar theorem **aligned_thirteen_profile** proves that a deficient aligned 
 \[
 (l,m,r)=(3,7,2)\quad\hbox{or}\quad(4,5,3).
 \]
-The Lean variable \(l\) counts the strict left interior, so its tuples are \((2,7,2)\) and \((3,5,3)\). These are relaxed cardinality profiles, not arithmetic counterexamples. The actual neighbor partition is not packaged into a new full Hall theorem in this file.
+The Lean variable \(l\) counts the strict left interior, so its tuples are \((2,7,2)\) and \((3,5,3)\). These are relaxed cardinality profiles, not arithmetic counterexamples. The actual finite partition and its transport are explicit in **neighbor_partition** and **aligned_deficient_thirteen**: every actual aligned deficiency through thirteen has one of these shapes.
 
 There is also a written elimination of the first branch using the existing half-cut inventories. Let \(i,j\) count lower/upper middle points and \(c\) count single-middle strides. Then \(i+j=7\), \(c\le6\), and \(24\le3i+2j+c\). A single row whose midpoint is in the lower half cannot use the known left boundary: a right coordinate \(>k+2N\) would put its midpoint above \(k+3N/2\). Thus the low-single inventory is at most \((l-1)r\), giving \(12\le jr+(l-1)r=2(j+2)\), a contradiction.
 
 The module separately states **low_midpoint_capacity** and **aligned_three_seven_two_impossible**. Instantiating the former on the actual single-hit set and combining it with all private definitions of HalfCut.lean remains a transport step. **Written aligned wall:** \((4,5,3)\). **Actual Lean result after its gate:** both strengthened capacities, with the scalar/geometric pieces separately certified. No full \(f_3(13)=13\) or nonaligned thirteen-point claim.
+
+## A thirteen-point actual-neighborhood partial
+
+The theorem **neighborhood_card_thirteen_of_two_cuts** proves:
+\[
+|A|\le13,\quad N\notin A,\quad k+N,k+2N\in G
+\quad\Longrightarrow\quad |G|\ge|A|.
+\]
+Here \(A\subseteq[1,N]\) and \(G\) is the actual neighbor union above. These are explicit geometric hypotheses, not unproved analytic inputs. Since \(T=A\), the two capacity left sides are \(s\), rather than \(s-1\). The exact finite partition gives \(|G|=|L_0|+|M|+|R|+1\), and no deficient profile with \(s\le13\) satisfies both capacities. This is a bound on the whole neighborhood under cut membership; it does not assert that every Hall subset inherits those cut hypotheses or provide a full thirteen-point matching theorem.
 
 ## Controls and certification
 
@@ -50,12 +59,12 @@ Cut membership cannot be removed:
 - \(N=3,k=2,A=\{2\}\) gives \(G=\{4,6,8,10\}\), \(L_0=\{4\}\), \(M_0=\{6\}\). The missing first cut is 5; the unsupported bound would read \(2\le1\).
 - \(N=3,k=1,A=\{2\}\) gives \(G=\{2,4,6,8\}\), \(M=\{6\}\), \(R=\{8\}\). The missing second cut is 7; the unsupported bound again reads \(2\le1\).
 
-The independent checker enumerates all \(A\subseteq[1,N]\), \(1\le N\le10\), \(0\le k\le3N\): 57,348 windows. It checks crossing images, distinct actual missing-cell charges, strict endpoints, empty supports, both falsifiers and the exact relaxed profile list. Explicit exceptions remain active under Python optimization. These checks are diagnostics, not Lean premises.
+The independent checker enumerates all \(A\subseteq[1,N]\), \(1\le N\le10\), \(0\le k\le3N\): 57,348 windows. It checks crossing images, distinct actual missing-cell charges, strict endpoints, empty supports, both falsifiers and the exact relaxed profile list. A genuine thirteen-stride case and the sharp two-stride case are also checked. For \(N=2,k=2,A=\{1,2\}\), both capacities attain equality; replacing \(m-1\) universally by \(m-2\) is false. Explicit exceptions remain active under Python optimization. These checks are diagnostics, not Lean premises.
 
-The dedicated gate compiles twice with warnings as errors, forbids proof placeholders/native decisions, and checks eight transitive axiom lists against only propext, Classical.choice and Quot.sound. Lean 4.33.1 and Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 are pinned.
+The dedicated gate compiles twice with warnings as errors, forbids proof placeholders/native decisions, and checks thirteen transitive axiom lists against only propext, Classical.choice and Quot.sound. Lean 4.33.1 and Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 are pinned.
 
 ## Attribution and transfer ledger
 
 The original two-length problem is prior work: [van Doorn–Li–Tang](https://arxiv.org/abs/2603.28636). The present geometry builds on [Lab PR 130](https://github.com/Svyable/unsolved-math-lab/pull/130), source 2b6d02a1108ce898a26bfc9c0df38b37adc6b898. The new source is independently written. No historical priority claim is made.
 
-After this module's exact commit passes its gate: finite hole injection; actual left/right charging; aligned capacities; scalar two-profile reduction; lower-midpoint exclusion. Still open: full thirteen-point Hall closure, elimination of \((4,5,3)\), nonaligned thirteen-point cases, and novelty priority.
+After this module's exact commit passes its gate: finite hole injection; actual left/right charging; aligned capacities; actual two-profile reduction; the thirteen-point neighborhood bound under both cuts and absence of (N); lower-midpoint exclusion. Still open: full thirteen-point Hall closure, elimination of \((4,5,3)\), nonaligned thirteen-point cases, and novelty priority.
