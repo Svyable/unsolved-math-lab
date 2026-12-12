@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Arithmetic certificates for the Hardy gamma envelope"
+  description: >-
+    Kernel proofs of the finite integer rectangle inequalities used to certify
+    stable-rank regions of Kovalev's upper matrix Hardy inequality. The analytic
+    reduction and the general Hardy inequality are not formalized here.
+  authors: ["Sven Hardy Benson"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Sven Hardy Benson"]
+classification:
+  arxiv: ["math.FA", "math.LO"]
+  msc2020: ["15A60", "03B35"]
+sources:
+  - title: "Hardy-type norms of matrices"
+    authors: ["Leonid V. Kovalev"]
+    id: "arXiv:2607.17373"
+    type: "preprint"
+    location: "https://arxiv.org/abs/2607.17373"
+    relationship: "background"
+    note: "Equation (6.6) motivates the arithmetic certificates but is not proved by this package."
+    author_endorsement: "not-contacted"
+status:
+  scope: "Finite cleared-denominator arithmetic only; no upstream or Palomar validation asserted."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["ChatGPT"]
+      framework: "n/a"
+      tool_setup: "Lean kernel reduction with an exact rational replay as a cross-check."
+  notes: "Generated with AI assistance. No priority claim."
+fidelity:
+  divergences: "Challenge states the finite arithmetic claim, not an integral or matrix theorem."
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: "Comparator, independent verification, and editorial review pending."
+alignment:
+  namespace: "HardyGamma"
+  statements:
+    - source: "Gamma-envelope certificate, all n≥13"
+      lean: "HardyGamma.rank_eleven_cover"
+      module: "Challenge"
+      status: "proved"
+    - source: "Gamma-envelope certificate, n=12"
+      lean: "HardyGamma.dim_twelve_rect"
+      module: "Challenge"
+      status: "proved"
+    - source: "Gamma-envelope certificate, all n≥28"
+      lean: "HardyGamma.rank_ten_cover"
+      module: "Challenge"
+      status: "proved"

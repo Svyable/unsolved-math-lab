@@ -1,0 +1,8 @@
+# Gaussian image law from the Gram spectrum
+
+The radial Gaussian reduction does not require construction of a full singular-value decomposition. For a real linear map T between finite-dimensional inner-product spaces, let b be the ordered orthonormal eigenbasis of the Gram operator T* T. Then
+`‖Tx‖² = ⟪x,T*T x⟫ = Σᵢ (σᵢ b.repr x i)²`, where the σᵢ are Mathlib's ordered singular values. The coordinate map b.repr is an isometric equivalence, so it sends the standard Gaussian on the domain to the standard Gaussian on Euclidean coordinates. Their squared image-radius laws are therefore identical, including singular and rectangular maps. This leverages Mathlib's spectral theorem and standard Gaussian invariance, not an SVD assumption.
+
+[GramGaussian.lean](lean/GramGaussian.lean) checks the pointwise equality and full pushforward-law equality on Lean 4.33.1, Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`, with warnings as errors. Both axiom reports use only propext, Classical.choice, and Quot.sound. Run `lake env lean -DwarningAsError=true GramGaussian.lean` from an environment with that pinned Mathlib.
+
+The law is marginal, not a claim that two matrices admit a common diagonalizing basis. The trace-alignment proof still needs ordered orthogonal factors or a separate Gram-based proof; the continuous interval inequalities are not covered here. [ATLAS's existing formal real SVD](https://github.com/Deicyde/atlas-lean/blob/035e1808ca0c8983682b74153a02628d616d77ce/MathlibExt/LinearAlgebra/Matrix/RealSVD.lean#L215) is a possible path for that separate step; it was not imported or used here.
