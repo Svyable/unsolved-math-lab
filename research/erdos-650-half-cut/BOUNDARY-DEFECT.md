@@ -1,70 +1,33 @@
-# Boundary charging in the actual Erdős 650 neighbor graph
+# Thirteen strides with both cut points occupied
 
-**Scope:** structural progress for the open \(3N\) variant; the full thirteen-point theorem is not asserted. This extension was prepared during a workspace outage. Its dedicated **Erdős 650 boundary defects** workflow must pass at the exact source commit before a kernel claim. Earlier twelve-point CI does not certify the extension.
+**Theorem in Lean.** Fix \(1\le x\) real, \(N\ge1\) integral and at most thirteen different strides \(1\le a\le N\). Suppose that each of the integers \(\lfloor x\rfloor+N,\lfloor x\rfloor+2N\) is divisible by at least one stride. Then every stride has a distinct multiple in the open interval \((x,x+3N)\). The two witnesses can be different. In particular this includes \(N\in A,\ N\mid\lfloor x\rfloor\).
 
-## Actual-window theorem
+The stronger inner-window theorem Erdos650Thirteen.matching_two_cuts allows any integers \(D\ge\max A,\ k\ge\lfloor x\rfloor\) with \(k+3D\le\lfloor x\rfloor+3N\), provided \(k+D,k+2D\) are both occupied. Its aligned corollary is matching_aligned. All hypotheses refer to the original strides.
 
-Let \(N>0\), \(k\ge0\) be integers and \(A\subseteq\{1,\ldots,N\}\). Define
-\[
-G=\{b\in\mathbb N:k<b<k+3N,\ \exists a\in A,\ a\mid b\},\qquad T=A\setminus\{N\}.
-\]
-Let \(L_0=G\cap(k,k+N)\), \(M_0=G\cap[k+N,k+2N)\), \(M=G\cap(k+N,k+2N]\), and \(R=G\cap(k+2N,k+3N)\). The new bounds are
-\[
-k+N\in G\Longrightarrow |T|+|L_0|\le |L_0||M_0|,\qquad
-k+2N\in G\Longrightarrow |T|+|R|\le |M||R|.
-\]
-They concern the actual multiples at the same endpoint.
+## Why equality is impossible
 
-If \(N\in A\) and \(N\mid k\), both cuts are present and \(|M_0|=|M|\). With the standard counts \(s=|A|\), \(l=|L_0|+1\), \(m=|M|\), \(r=|R|\), this gives
-\[
-\boxed{s-1\le(l-1)(m-1),\qquad s-1\le(m-1)r.}
-\]
-The previous aligned capacities were \((l-1)m\) and \(mr\).
+Work in the integer subwindow of width \(3D\), with cuts \(X=k+D,\ Y=k+2D\). Write \(L,B,R\) for the three **strict** bands of neighboring marks. Neither cut belongs to a strict band. Put \(T=A\setminus\{D\}\).
 
-## Proof: inject boundary cells into holes
+The parent charge injects one missing cell per left mark into the complement of the first crossing image in \(L\times(\{X\}\cup B)\). Its size bound is \(|T|\le|L||B|\), with the reflected bound \(|T|\le|B||R|\). The new argument uses equality. At equality the charge is onto, so every missing pair \((u,v)\) with \(v\in B\) has \(u=\min L\) and a witness \(t\in L\) with \(t+v=2X\).
 
-Consecutive multiples crossing \(k+N-1\) inject \(T\) into \(L_0\times M_0\); the pair's gap recovers its stride. Call the image \(E\), and put \(u_0=\min L_0\) when nonempty.
+Suppose two different marks lie in the upper half of \(B\), midpoint included. If any crossing to either mark is missing, its witness \(t\) is at distance at least \(D\) from **every** upper-half mark. Hence the pairs from \(t\) to both marks are missing, since strides in \(T\) are strictly smaller than \(D\). Apply the equality statement once more to each such hole. Each reflected witness itself has a missing crossing, so each must be \(\min L\). The two marks would coincide.
 
-For each \(u\in L_0\), either \((u,k+N)\notin E\), in which case charge that hole, or its stride is \(a=k+N-u\in T\). In the latter case the next multiple is \(w=k+N+a=2(k+N)-u\in M_0\); charge \((u_0,w)\).
+Thus every crossing into both upper marks is present. Each successive multiple \(2v-u\) belongs to \(R\). If \(|R|\le |L|\), reflection maps \(L\) onto \(R\) for each of the two middle marks. The largest image \(2v-\min L\) determines \(v\) uniquely, another contradiction. The transposed argument handles the lower half at the second cut. The abstract lemma is far_half_collapse.
 
-The first multiple after \(k\) for every \(a\in T\) lies in \(L_0\) and is at most \(k+a\), so \(u_0\le k+a\). Therefore \(w-u_0\ge N\), whereas every pair in \(E\) has gap strictly smaller than \(N\). The charged cell is absent. The two kinds of charges use different columns, and reflection is injective, so all \(|L_0|\) charges are distinct. The empty-left case is immediate.
+A deficient neighborhood through thirteen with both cuts present must contain \(D\) and have strict counts \((2,6,2)\) or \((3,4,3)\). Both bounds are equalities and the outer counts agree. Each half thus has at most one mark, contradicting \(|B|\ge4\). This eliminates both cases without any alignment assumption. The previous boundary source needed repairs for Lean imports, type inference, natural divisibility and reduction of projections.
 
-For the right bound, put \(z_0=\max R\). A selected boundary pair \((k+2N,z)\) has stride \(a=z-(k+2N)\) and preceding multiple \(w=k+2N-a\in M\). The last multiple before \(k+3N\) gives \(k+3N\le z_0+a\), hence \(z_0-w\ge N\). Charge the missing cell \((w,z_0)\); nonselected boundary cells charge themselves. Again the charges are distinct.
+## Exact remaining wall
 
-## Exact thirteen-point wall
+The two-cut hypothesis is used only on the whole set. The proof of hall_of_total applies the existing integer theorem through twelve to every smaller Hall subset. It never assumes that such a subset inherits the cut points.
 
-The scalar theorem **aligned_thirteen_profile** proves that a deficient aligned profile with \(s\le13\) must have \(s=13\) and
-\[
-(l,m,r)=(3,7,2)\quad\hbox{or}\quad(4,5,3).
-\]
-The Lean variable \(l\) counts the strict left interior, so its tuples are \((2,7,2)\) and \((3,5,3)\). These are relaxed cardinality profiles, not arithmetic counterexamples. The actual finite partition and its transport are explicit in **neighbor_partition** and **aligned_deficient_thirteen**: every actual aligned deficiency through thirteen has one of these shapes.
+Erdos650Thirteen.fScale_thirteen_iff proves an equivalence. The equality \(f_3(13)=13\) holds if and only if the following assertion holds for every integer \(k\ge1\), set \(A\) of size thirteen and \(D=\max A\), all strides positive.
 
-There is also a written elimination of the first branch using the existing half-cut inventories. Let \(i,j\) count lower/upper middle points and \(c\) count single-middle strides. Then \(i+j=7\), \(c\le6\), and \(24\le3i+2j+c\). A single row whose midpoint is in the lower half cannot use the known left boundary: a right coordinate \(>k+2N\) would put its midpoint above \(k+3N/2\). Thus the low-single inventory is at most \((l-1)r\), giving \(12\le jr+(l-1)r=2(j+2)\), a contradiction.
+* If \(D\nmid k\) and at least one of \(k+D,k+2D\) is divisible by no stride in \(A\), then the union of multiples strictly between \(k\) and \(k+3D\) contains at least thirteen integers.
 
-The module separately states **low_midpoint_capacity** and **aligned_three_seven_two_impossible**. Instantiating the former on the actual single-hit set and combining it with all private definitions of HalfCut.lean remains a transport step. **Written aligned wall:** \((4,5,3)\). **Actual Lean result after its gate:** both strengthened capacities, with the scalar/geometric pieces separately certified. No full \(f_3(13)=13\) or nonaligned thirteen-point claim.
+The reverse implication shortens the interval to the actual maximum. The forward implication takes an integral start in the full real statement. The residual implication is open here. For example \(k=1,D=39,A=\{27,\ldots,39\}\) misses both cuts and still has a matching. A missing cut alone is no falsifier.
 
-## A thirteen-point actual-neighborhood partial
+## Reproduction and credit
 
-The theorem **neighborhood_card_thirteen_of_two_cuts** proves:
-\[
-|A|\le13,\quad N\notin A,\quad k+N,k+2N\in G
-\quad\Longrightarrow\quad |G|\ge|A|.
-\]
-Here \(A\subseteq[1,N]\) and \(G\) is the actual neighbor union above. These are explicit geometric hypotheses, not unproved analytic inputs. Since \(T=A\), the two capacity left sides are \(s\), rather than \(s-1\). The exact finite partition gives \(|G|=|L_0|+|M|+|R|+1\), and no deficient profile with \(s\le13\) satisfies both capacities. This is a bound on the whole neighborhood under cut membership; it does not assert that every Hall subset inherits those cut hypotheses or provide a full thirteen-point matching theorem.
+This extends [Lab #130 at 03132e6](https://github.com/Svyable/unsolved-math-lab/tree/03132e6ff769d37ecd96d98b6801f80e8ad65cc6/research/erdos-650-half-cut). The original [FC #650](https://github.com/google-deepmind/formal-conjectures/blob/89c8d112e9548c3509a3397cba0e047832052ebc/FormalConjectures/ErdosProblems/650.lean) uses length two. No claim of priority or a complete solution at thirteen.
 
-## Controls and certification
-
-Cut membership cannot be removed:
-
-- \(N=3,k=2,A=\{2\}\) gives \(G=\{4,6,8,10\}\), \(L_0=\{4\}\), \(M_0=\{6\}\). The missing first cut is 5; the unsupported bound would read \(2\le1\).
-- \(N=3,k=1,A=\{2\}\) gives \(G=\{2,4,6,8\}\), \(M=\{6\}\), \(R=\{8\}\). The missing second cut is 7; the unsupported bound again reads \(2\le1\).
-
-The independent checker enumerates all \(A\subseteq[1,N]\), \(1\le N\le10\), \(0\le k\le3N\): 57,348 windows. It checks crossing images, distinct actual missing-cell charges, strict endpoints, empty supports, both falsifiers and the exact relaxed profile list. A genuine thirteen-stride case and the sharp two-stride case are also checked. For \(N=2,k=2,A=\{1,2\}\), both capacities attain equality; replacing \(m-1\) universally by \(m-2\) is false. Explicit exceptions remain active under Python optimization. These checks are diagnostics, not Lean premises.
-
-The dedicated gate compiles twice with warnings as errors, forbids proof placeholders/native decisions, and checks thirteen transitive axiom lists against only propext, Classical.choice and Quot.sound. Lean 4.33.1 and Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 are pinned.
-
-## Attribution and transfer ledger
-
-The original two-length problem is prior work: [van Doorn–Li–Tang](https://arxiv.org/abs/2603.28636). The present geometry builds on [Lab PR 130](https://github.com/Svyable/unsolved-math-lab/pull/130), source 2b6d02a1108ce898a26bfc9c0df38b37adc6b898. The new source is independently written. No historical priority claim is made.
-
-After this module's exact commit passes its gate: finite hole injection; actual left/right charging; aligned capacities; actual two-profile reduction; the thirteen-point neighborhood bound under both cuts and absence of (N); lower-midpoint exclusion. Still open: full thirteen-point Hall closure, elimination of \((4,5,3)\), nonaligned thirteen-point cases, and novelty priority.
+Use Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 and LEAN_PATH from the pinned boundary workflow. Run `bash research/erdos-650-half-cut/check_thirteen.sh`. It rebuilds the three files twice, audits 34 named declarations and runs the integer controls twice. The tests include 57,348 small windows, 13-stride augmenting-path replays, absent cuts and the sharp boundary case. There is no solver premise.
