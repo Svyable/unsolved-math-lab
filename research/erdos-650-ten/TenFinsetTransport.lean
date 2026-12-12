@@ -163,6 +163,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     refine Finset.card_le_card_of_injOn Subtype.val (fun a _ => a.property) ?_
     exact Subtype.val_injective.injOn
   by_contra hbad
+  change ¬ s.card ≤ G.card at hbad
   obtain ⟨hs10,hm5,hl2,hr2⟩ :=
     unique_deficiency s.card M.card L.card R.card
       (hcard.trans hA) (by omega) (by simpa [Nat.mul_comm] using h₁) (by omega)
