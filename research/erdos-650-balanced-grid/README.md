@@ -34,7 +34,7 @@ At \(h=4\), the new bound is \(4c\le3(17-c)+6b\).
 - With no lost endpoint, \(b\le4\), so \(c\ge11\) is impossible.
 - With one lost endpoint, \(b\le3\), so \(c\ge10\) is impossible.
 
-These two exclusions remove exactly six of the 51 relaxed thirteen-point profiles in #130: the three half-splits \((i,j)=(1,3),(2,2),(3,1)\), for either \((t,c,b)=(13,11,4)\) or \((12,10,3)\). The exact integer replay leaves 45 profiles.
+These two exclusions remove exactly six of the 51 relaxed thirteen-point profiles in #130: the three half-splits \((i,j)=(1,3),(2,2),(3,1)\), for either \((t,c,b)=(13,11,4)\) or \((12,10,3)\). The exact integer replay leaves 45 profiles relative to that pinned baseline. The later boundary-defect candidate on #130 at `e3af6c2f6f2e3ab698d55046cf7a4608e1f24160` gives additional aligned-endpoint constraints and can overlap the three lost-endpoint exclusions here; the new no-loss exclusions and the general balanced-grid lemma are separate.
 
 The principal obstruction
 \[

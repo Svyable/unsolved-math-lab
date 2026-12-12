@@ -3,7 +3,7 @@ Counting and opposite-corner transport adapt HalfCut.lean at
 2b6d02a1108ce898a26bfc9c0df38b37adc6b898, Lab #130.
 The new input is uniqueness of a full difference fiber.
 Compilation status is recorded in the accompanying README and exact-head CI. -/
-import Mathlib.Combinatorics.Hall.Basic
+import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -175,8 +175,11 @@ private theorem high_clashes_unique_full {α : Type} [DecidableEq α]
     Finset.sum_const, Nat.nsmul_eq_mul, Nat.mul_comm B.card,
     Finset.sum_add_distrib, ← Finset.mul_sum, ← sz] at hsum
   have hkt : (k-1)*t ≤ (k-1)*B.card := Nat.mul_le_mul_left (k-1) ht
-  have hk' : k = (k-1)+1 := by omega
-  rw [hk',Nat.add_mul,one_mul] at hsum
+  have hmul : k*S.card = (k-1)*S.card+S.card := by
+    calc
+      k*S.card = ((k-1)+1)*S.card := congrArg (fun n => n*S.card) (by omega)
+      _ = (k-1)*S.card+S.card := by rw [Nat.add_mul,one_mul]
+  rw [hmul] at hsum
   rw [Nat.mul_add,Nat.mul_one]
   omega
 

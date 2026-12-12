@@ -58,5 +58,5 @@ jobs:
               'full_difference_fiber_unique', 'opposite_corners_balanced',
               'balanced_thirteen_no_loss', 'balanced_thirteen_with_loss')}
           assert len(rows) == len(expected) and {name for name, _ in rows} == expected
-          assert all(set(axioms.split(', ')) <= allowed for _, axioms in rows)
+          assert all(set(filter(None, axioms.split(', '))) <= allowed for _, axioms in rows)
           PY
