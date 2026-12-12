@@ -56,9 +56,11 @@ modules with Lean 4.36.0 and warnings fatal, requires all seven named
 axiom audits to lie in {propext, Classical.choice, Quot.sound}, and runs
 the independent integer replay in ordinary and optimized Python modes.
 
-Local verification was interrupted by the workspace going offline;
-certification must be read from the dedicated exact-head workflow,
-not inherited from PR #92 or from the written proof.
+After the workspace recovered, the exact source passed local Lean 4.36.0
+with warnings fatal, exit 0, all seven named audits restricted to the
+standard axioms, and the independent replay in both Python modes.
+Remote CI is a separate exact-head gate. No certification is inherited
+from PR #92 or from the written proof.
 
 Reproduction with Lean 4.36.0 on PATH:
 

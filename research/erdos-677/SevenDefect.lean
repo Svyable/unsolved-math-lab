@@ -141,7 +141,7 @@ theorem correction_seven_mod (n : Nat) :
 
 private theorem product_pos (k n : Nat) : 0 < blockProduct k n := by
   induction k with
-  | zero => decide
+  | zero => exact Nat.zero_lt_one
   | succ k ih => exact Nat.mul_pos ih (by omega)
 
 private theorem product_mono (k : Nat) {n m : Nat} (hnm : n ≤ m) :
@@ -181,6 +181,7 @@ theorem seven_aligned_cut {n m : Nat} (hnm : n < m) (hres : n%60=m%60) :
     blockLcm 7 n ≠ blockLcm 7 m := by
   apply seven_residue_cut hnm
   rw [hres]
+  exact Nat.le_refl _
 
 end Erdos677
 
