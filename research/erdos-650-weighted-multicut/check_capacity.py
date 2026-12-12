@@ -52,6 +52,12 @@ def replay(N, k, S):
 
 replay(0, 1, [])
 
+square_profiles = 0
+for a, b, c, d in product(range(25), repeat=4):
+    s = min(a*b, c*d+1)
+    require(16*s <= (a+b+c+d)**2+12, ("uniform square", s, a, b, c, d))
+    square_profiles += 1
+
 profiles = 0
 for a, b, c, d in product(range(19), repeat=4):
     s = min(18, a*b, c*d+1)
@@ -86,5 +92,5 @@ for N in range(1, 19):
             require(all(x < b < x+4*N for b in range(k+1, k+4*N)),
                     ("floor inclusion", N, k, fraction))
             real_windows += 1
-print(f"PASS {profiles} occupancy profiles; {intervals} interval/matching controls; "
+print(f"PASS {square_profiles} unrestricted-size square controls; {profiles} occupancy profiles; {intervals} interval/matching controls; "
       f"{real_windows} real-window inclusions; strict endpoint and nineteen-wall controls")

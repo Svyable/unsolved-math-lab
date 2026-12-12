@@ -1,8 +1,8 @@
-name: Erdos 650 open four-length matching
+name: Erdos 650 uniform square capacity
 on:
   pull_request:
     paths:
-      - 'research/erdos-650-four-cut/**'
+      - 'research/erdos-650-weighted-multicut/**'
       - '.github/workflows/erdos-650-four-cut.yml'
   workflow_dispatch:
 permissions:
@@ -19,8 +19,8 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          python3 research/erdos-650-four-cut/check.py
-          python3 -O research/erdos-650-four-cut/check.py
+          python3 research/erdos-650-weighted-multicut/check_capacity.py
+          python3 -O research/erdos-650-weighted-multicut/check_capacity.py
       - name: Install pinned Lean and Mathlib
         run: |
           set -euo pipefail
@@ -39,4 +39,4 @@ jobs:
           git rev-parse HEAD
           lean --version
           export LEAN_PATH="$(printf '%s:' "$RUNNER_TEMP/mathlib"/.lake/build/lib/lean "$RUNNER_TEMP/mathlib"/.lake/packages/*/.lake/build/lib/lean)"
-          python3 research/erdos-650-four-cut/verify.py
+          python3 research/erdos-650-weighted-multicut/verify_capacity.py
