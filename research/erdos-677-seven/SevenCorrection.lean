@@ -1,4 +1,5 @@
 import Mathlib.Tactic
+import Mathlib.Data.Nat.ModEq
 
 set_option warningAsError true
 namespace Erdos677Seven
@@ -79,4 +80,63 @@ theorem mixed_420 : blockLCM 0 7 = 420 ∧ blockLCM 3 4 = 420 := by decide
 #print axioms period60
 #print axioms mixed_210
 #print axioms mixed_420
+private theorem dvd_fold (n d a : ℕ) (h : d ∣ a) (xs : List ℕ) :
+    d ∣ xs.foldl (fun z j => Nat.lcm z (n+j+1)) a := by
+  induction xs generalizing a with
+  | nil => exact h
+  | cons j xs ih =>
+    exact ih _ (h.trans (Nat.dvd_lcm_left _ _))
+
+private theorem member_dvd_fold (n a j : ℕ) (xs : List ℕ) (hj : j ∈ xs) :
+    n+j+1 ∣ xs.foldl (fun z k => Nat.lcm z (n+k+1)) a := by
+  induction xs generalizing a with
+  | nil => simp at hj
+  | cons k xs ih =>
+    rcases List.mem_cons.mp hj with he | ht
+    · subst j
+      exact dvd_fold n _ _ (Nat.dvd_lcm_right _ _) xs
+    · exact ih _ ht
+
+theorem first_dvd_blockLCM (n : ℕ) : n+1 ∣ blockLCM n 7 := by
+  simpa [blockLCM] using member_dvd_fold n 1 0 (List.range 7) (by decide)
+
+/-- Certified CRT bridge for moduli coprime to 60. This does not assert
+that the two LCM values are equal. -/
+theorem large_zero_in_residue (Q r B : ℕ) (hQ : 0 < Q)
+    (hc : Nat.Coprime 60 Q) :
+    ∃ n, B ≤ n ∧ n%60 = r%60 ∧ Q ∣ blockLCM n 7 := by
+  let z := Nat.chineseRemainder hc r (Q-1)
+  let n := z.val + 60*Q*B
+  refine ⟨n, ?_, ?_, ?_⟩
+  · have hb : B ≤ 60*Q*B := by
+      simpa using Nat.mul_le_mul_right B (show 1 ≤ 60*Q by omega)
+    dsimp [n]
+    omega
+  · have h := z.property.1
+    change z.val % 60 = r % 60 at h
+    simpa [n, Nat.add_mod, Nat.mul_mod] using h
+  · have hz : (z.val+1)%Q = 0 := by
+      have h := Nat.ModEq.add_right 1 z.property.2
+      have he : Q-1+1=Q := by omega
+      rw [he] at h
+      simpa [Nat.ModEq] using h
+    have hn : Q ∣ n+1 := by
+      apply Nat.dvd_of_mod_eq_zero
+      have he : n+1=(z.val+1)+Q*(60*B) := by dsimp [n]; ring
+      rw [he, Nat.add_mod, hz]
+      simp
+    exact hn.trans (first_dvd_blockLCM n)
+
+theorem separated_zero_residues (Q r s B : ℕ) (hQ : 0 < Q)
+    (hc : Nat.Coprime 60 Q) :
+    ∃ n m, B ≤ n ∧ n+7 ≤ m ∧ n%60 = r%60 ∧ m%60 = s%60 ∧
+      Q ∣ blockLCM n 7 ∧ Q ∣ blockLCM m 7 := by
+  obtain ⟨n, hn, hr, hqn⟩ := large_zero_in_residue Q r B hQ hc
+  obtain ⟨m, hm, hs, hqm⟩ := large_zero_in_residue Q s (n+7) hQ hc
+  exact ⟨n, m, hn, hm, hr, hs, hqn, hqm⟩
+
+#print axioms first_dvd_blockLCM
+#print axioms large_zero_in_residue
+#print axioms separated_zero_residues
+
 end Erdos677Seven
