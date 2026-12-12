@@ -39,3 +39,32 @@ either v prime or v=3q with q prime. The inverse in `polygon_iff` is unique.
 **Remaining analysis.** A Lean asymptotic would need prime counts in the two
 scaled polygons with the mod-8 classes, then passage from complete square
 blocks to arbitrary cutoffs. No asymptotic is asserted by these Lean files.
+
+## 123 · Snug.lean
+
+[Original question](https://www.erdosproblems.com/123) ·
+[earlier antichain result](https://github.com/Svyable/erdos-123/tree/6bd1b8aa0acb27c2ecc3c45ddb2689f49fe1e0eb).
+Consider sums of distinct positive integers of the form 2ᵃqᵇ with q odd and
+q > 1. Write m for the minimum. Every term must be strictly less than 2m.
+No primality assumption on q is used. The open three-base assertion is separate.
+
+**Unique decoding.** Suppose D is a lower bound on every nontrivial power
+of two congruent to 1 modulo q. If two sums agree and their minima m,n satisfy
+2m ≤ Dn and 2n ≤ Dm, the lists are permutations of each other
+(`Snug.simultaneous`). Take D=q+1 in general, D=16 for q=5.
+In a strict window, at most one term belongs to a given q-exponent.
+Reading modulo q recovers the entire first term or certifies it absent.
+Cancel this term, divide by q and repeat. Both diameter bounds survive.
+Allowing closed upper endpoints gives 2+3+4=3+6.
+
+**Exact support** (`Snug.exact_band`). Let qᴸ < 2U ≤ qᴸ⁺¹. The set M of
+admissible minima in [U,2U) has size L+1. Let E count the m in M satisfying
+2m > qᴸ⁺¹. The number of distinct sums with these minima is exactly
+(L+1+E)·2ᴸ. For each m the next column is available precisely at that strict
+threshold. The per-minimum counts add by simultaneous uniqueness.
+
+**Finite lower bound** (`Snug.many`). For any qᴸ < 2U there are at least
+(L+1)·2ᴸ distinct positive sums at most 4U(L+1). Pick L+1 candidate minima
+in [U,2U). At each minimum m, double each smaller candidate, keep the larger
+ones and take any subset of these L alternatives. The separate bound on the
+total matters because the exact support formula restricts only the minimum.

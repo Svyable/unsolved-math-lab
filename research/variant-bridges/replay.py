@@ -53,5 +53,47 @@ def square_tests(K):
     print("square blocks:", blocks, "band tests:", widths, "polygon points:", len(points))
 
 
+def terms(q, stop):
+    found = set()
+    y = 1
+    while y < stop:
+        w = y
+        while w < stop:
+            found.add(w)
+            w *= 2
+        y *= q
+    return sorted(found)
+
+
+def snug_tests():
+    bands = sums = 0
+    for q in (3, 5, 7, 9, 15):
+        for u in [*range(1, 257), 511, 512, 513, 1000, 4096, 8192]:
+            xs = terms(q, 4*u)
+            minima = [x for x in xs if u <= x < 2*u]
+            L = 0
+            while q**(L+1) < 2*u:
+                L += 1
+            check(len(minima) == L+1, (q, u, minima))
+            seen = set()
+            for m in minima:
+                # Direct enumeration in the actual shifted window.
+                totals = [m]
+                for w in xs:
+                    if m < w < 2*m:
+                        totals += [v+w for v in totals]
+                check(len(set(totals)) == len(totals), (q, u, m, "fixed"))
+                check(seen.isdisjoint(totals), (q, u, m, "cross"))
+                seen.update(totals)
+            extra = sum(q**(L+1) < 2*m for m in minima)
+            check(len(seen) == (L+1+extra)*2**L, (q, u, len(seen), extra))
+            check(sum(v <= 4*u*(L+1) for v in seen) >= (L+1)*2**L, (q, u))
+            bands += 1
+            sums += len(seen)
+    check(sum([2, 3, 4]) == sum([3, 6]), "closed endpoints")
+    print("snug bands:", bands, "sum incidences:", sums)
+
+
 if __name__ == "__main__":
     square_tests(180)
+    snug_tests()
