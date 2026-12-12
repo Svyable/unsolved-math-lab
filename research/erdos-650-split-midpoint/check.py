@@ -95,4 +95,37 @@ require(grid(L,R,C,{2,3},{2,3},1,1)==(12,10), "overlap falsifier")
 # Dropping distinct gaps allows repeated midpoints without unused outer cells.
 C=[(u,(u+z)//2,z) for u in L for z in R]
 require(grid(L,R,C,{2,3,4},set(),1,0)==(8,6), "gap deletion falsifier")
-print("PASS", count, "actual windows; 51 -> 32 profiles, 19 excluded; sharp and hypothesis-deletion controls")
+# This is the existing finite frontier, not a search for new arithmetic grids.
+def remainder_cap(k,e):
+    require(k>=2 and e>=0, "remainder cap domain")
+    q,r=divmod(e,k-1)
+    return k*(k-1)*q+r*(r+1)
+
+def survives_remainder(row):
+    t,l,m,r,i,j,c=row
+    upper=remainder_cap(min(l,r),l*r-c)
+    for a in range(c+1):
+        b=c-a
+        if t>j*r+a or t>l*i+b:
+            continue
+        if energy(a,i)+energy(b,j-(13-t))<=upper:
+            return True
+    return False
+
+split_frontier=[row for row in old if survives(row)]
+remainder_removed=[row for row in split_frontier if not survives_remainder(row)]
+expected_remainder={(13,4,4,4,1,3,11),(13,4,4,4,2,2,11),(13,4,4,4,3,1,11)}
+require(set(remainder_removed)==expected_remainder, "three further remainder exclusions")
+require(sum(map(survives_remainder,split_frontier))==29, "remaining scalar frontier")
+require(remainder_cap(4,5)==18 and 4*(16-11)==20, "strict improvement over linear cap")
+fiber_cases=[]
+for q in range(5):
+    for t in range(6):
+        for d in range(9):
+            s=16-4*q-3*t-2*d
+            if s>=0 and s+d+t+q>=11:
+                fiber_cases.append((s,d,t,q,2*d+6*t+12*q))
+require(max(row[4] for row in fiber_cases)==18, "four-fiber budget")
+require((9,0,1,1,18) in fiber_cases, "sharp four-fiber control")
+require(8+4*2==16 and 8+2==10 and 12*2>18, "ten-value falsifier")
+print("PASS",count,"actual windows; split 51 -> 32, remainder 32 -> 29; sharp and hypothesis-deletion controls")

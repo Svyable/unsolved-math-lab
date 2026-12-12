@@ -29,13 +29,16 @@ jobs:
           set -euo pipefail
           git rev-parse HEAD
           if grep -En '\b(sorry|admit|axiom|native_decide)\b' research/erdos-650-split-midpoint/*.lean; then exit 1; fi
-          lean -DwarningAsError=true research/erdos-650-split-midpoint/SplitProfile.lean | tee /tmp/core-axioms.txt
+          : > /tmp/core-axioms.txt
+          for file in SplitProfile FiberRemainder; do
+            lean -DwarningAsError=true "research/erdos-650-split-midpoint/$file.lean" | tee -a /tmp/core-axioms.txt
+          done
           python3 - <<'PY'
           import re
           text=open('/tmp/core-axioms.txt').read()
           rows=re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]",text)
           zero=re.findall(r"'([^']+)' does not depend on any axioms",text)
-          expected={'Erdos650Split.'+n for n in ['nineteen_profiles_excluded','pooled_energy_boundary','symmetric_profile_not_excluded']}
+          expected={'Erdos650Split.'+n for n in ['nineteen_profiles_excluded','pooled_energy_boundary','symmetric_profile_not_excluded','four_fiber_budget','four_fiber_sharp','ten_values_falsifier','eleven_midpoint_contradiction']}
           assert len(rows)+len(zero)==len(expected)
           assert {n for n,_ in rows}|set(zero)==expected
           assert all(set(a.split(', '))<={'propext','Classical.choice','Quot.sound'} for _,a in rows)
