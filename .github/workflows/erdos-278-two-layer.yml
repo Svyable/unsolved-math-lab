@@ -1,0 +1,38 @@
+name: Erdős 278 two-layer counting
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-278-two-layer/**'
+      - '.github/workflows/erdos-278-two-layer.yml'
+  push:
+    paths:
+      - 'research/erdos-278-two-layer/**'
+      - '.github/workflows/erdos-278-two-layer.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Record exact source
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          sha256sum research/erdos-278-two-layer/TwoLayer.lean
+      - name: Independent positive and negative controls
+        run: |
+          set -euo pipefail
+          python3 research/erdos-278-two-layer/check.py
+          python3 -O research/erdos-278-two-layer/check.py
+      - name: Install pinned Lean 4.36.0
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Replay theorem and transitive axioms
+        run: |
+          set -euo pipefail
+          python3 research/erdos-278-two-layer/verify.py
