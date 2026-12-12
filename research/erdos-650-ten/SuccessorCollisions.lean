@@ -103,9 +103,12 @@ theorem successor_union_capacity (P Q M : Finset ℤ) (u v : ℤ)
   have hinj : Set.InjOn (fun e : ℤ × ℤ => 2 * e.1 - u)
       (↑E : Set (ℤ × ℤ)) := by
     intro a ha b hb he
-    have ha' := mem_collisions.mp ha
-    have hb' := mem_collisions.mp hb
-    apply Prod.ext <;> omega
+    have haeq : 2 * a.1 - u = 2 * a.2 - v := (mem_collisions.mp ha).2.2
+    have hbeq : 2 * b.1 - u = 2 * b.2 - v := (mem_collisions.mp hb).2.2
+    change 2 * a.1 - u = 2 * b.1 - u at he
+    have hfirst : a.1 = b.1 := by omega
+    apply Prod.ext hfirst
+    omega
   have hinter : (successors P u ∩ successors Q v).card = E.card := by
     rw [← himage]
     exact Finset.card_image_of_injOn hinj
