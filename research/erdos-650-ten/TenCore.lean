@@ -116,8 +116,8 @@ theorem saturated_grid_impossible
     (h₄ : m₂ < m₃) (h₅ : m₃ < m₄) (h₆ : m₄ < m₅)
     (h₇ : m₅ < r₁) (h₈ : r₁ < r₂)
     (hb : b < l₁) (hL : l₂ ≤ b+N)
-    (hM : b+N < m₁) (hMtop : m₅ ≤ b+2*N)
-    (hR : b+2*N < r₁) (hRtop : r₂ < b+3*N)
+    (_hM : b+N < m₁) (hMtop : m₅ ≤ b+2*N)
+    (_hR : b+2*N < r₁) (_hRtop : r₂ < b+3*N)
     (hgrid : ∀ w t : Nat, (w=l₁ ∨ w=l₂) →
       (t=m₁ ∨ t=m₂ ∨ t=m₃ ∨ t=m₄ ∨ t=m₅) →
       ∃ a : Nat, stride a ∧ 0 < a ∧ a ≤ N ∧ w+a=t ∧ a ∣ w)
@@ -128,7 +128,7 @@ theorem saturated_grid_impossible
       (t=m₁ ∨ t=m₂ ∨ t=m₃ ∨ t=m₄ ∨ t=m₅) →
       Nine l₁ l₂ m₁ m₂ m₃ m₄ m₅ r₁ r₂ (2*t-w) := by
     intro w t hw ht
-    obtain ⟨a,ha,hapos,haN,hstep,hd⟩ := hgrid w t hw ht
+    obtain ⟨a,ha,_hapos,haN,hstep,hd⟩ := hgrid w t hw ht
     have htw : t ≤ b+2*N := by
       rcases ht with h|h|h|h|h <;> omega
     have hw' : b < w ∧ w ≤ b+N := by
@@ -136,16 +136,18 @@ theorem saturated_grid_impossible
     have hlt : t+a < b+3*N := by
       -- At equality t=b+2*N, a=N and w=b+N. The other
       -- left point would produce a stride >N, forbidden by saturation.
-      by_contra hn
-      obtain ⟨a',_,_,ha'N,hs',_⟩ := hgrid l₁ t (Or.inl rfl) ht
-      rcases hw with h|h <;> omega
+      by_cases hn : t+a < b+3*N
+      · exact hn
+      · obtain ⟨a',_,_,ha'N,hs',_⟩ := hgrid l₁ t (Or.inl rfl) ht
+        rcases hw with h|h <;> omega
     have hdt : a ∣ t := by
       rw [← hstep]
       exact Nat.dvd_add hd (Nat.dvd_refl a)
     have hnine := hclose a (t+a) ha (Nat.dvd_add hdt (Nat.dvd_refl a))
       (by omega) hlt
     have heq : 2*t-w = t+a := by omega
-    rwa [heq]
+    rw [heq]
+    exact hnine
   have htop₁ := next_in l₂ m₅ (Or.inr rfl)
     (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
   have htop₂ := next_in l₁ m₅ (Or.inl rfl)
@@ -169,7 +171,7 @@ theorem saturated_grid_impossible
   have e₁ : 2*m₁-l₂=m₂ := by
     unfold Nine at ha
     omega
-  obtain ⟨a,hs,hapos,_,hstep,hdiv⟩ := hgrid l₂ m₁ (Or.inr rfl) (Or.inl rfl)
+  obtain ⟨a,hs,_hapos,_,hstep,hdiv⟩ := hgrid l₂ m₁ (Or.inr rfl) (Or.inl rfl)
   have hmul : a ∣ 3*a := ⟨3, by omega⟩
   have hz := hclose a (l₂+3*a) hs (Nat.dvd_add hdiv hmul) (by omega) (by omega)
   unfold Nine at hz
