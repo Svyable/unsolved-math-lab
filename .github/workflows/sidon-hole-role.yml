@@ -1,0 +1,30 @@
+name: Sidon anchored hole-role bridge
+on:
+  push:
+    paths:
+      - 'research/sidon-three-defect/RoleCut.lean'
+      - 'research/sidon-three-defect/HoleRoleBridge.lean'
+      - 'research/sidon-three-defect/hole_role_replay.py'
+      - 'research/sidon-three-defect/check_hole_role.sh'
+      - '.github/workflows/sidon-hole-role.yml'
+  pull_request:
+    paths:
+      - 'research/sidon-three-defect/RoleCut.lean'
+      - 'research/sidon-three-defect/HoleRoleBridge.lean'
+      - 'research/sidon-three-defect/hole_role_replay.py'
+      - 'research/sidon-three-defect/check_hole_role.sh'
+      - '.github/workflows/sidon-hole-role.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.36.0
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact source replay and transitive axioms
+        run: bash research/sidon-three-defect/check_hole_role.sh
