@@ -14,11 +14,21 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: research/erdos-650-minimal-dual
-          build: false
-          test: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.35.0-rc2
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib and fetch needed cache
+        working-directory: research/erdos-650-minimal-dual
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 065356127b1dc0016f66b7283ce0ce2c4055aa55
+          cd .lake/packages/mathlib
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Tactic/Linarith.lean
       - name: Rebuild exact parent and new module
         working-directory: research/erdos-650-minimal-dual
         env:
