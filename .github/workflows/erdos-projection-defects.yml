@@ -4,10 +4,9 @@ on:
     paths:
       - 'research/erdos-projection-defects/**'
       - '.github/workflows/erdos-projection-defects.yml'
-  push:
-    paths:
-      - 'research/erdos-projection-defects/**'
-      - '.github/workflows/erdos-projection-defects.yml'
+concurrency:
+  group: erdos-projection-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
