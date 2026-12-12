@@ -1,3 +1,4 @@
+prelude
 import Lean.Elab.Tactic.Omega
 
 set_option warningAsError true

@@ -1,3 +1,4 @@
+prelude
 import ReflectionCuts650
 import Lean.Elab.Tactic.RCases
 
@@ -124,10 +125,8 @@ theorem saturation_obstruction
       rw [eq]
       rcases hu with hu | hu | hu
       · exact Or.inl hu
-      · subst u
-        exact Or.inr (Or.inl rfl)
-      · subst u
-        exact Or.inr (Or.inr (Or.inl rfl))
+      · exact Or.inr (Or.inl hu)
+      · exact Or.inr (Or.inr (Or.inl hu))
     · subst y
       right
       unfold In4
