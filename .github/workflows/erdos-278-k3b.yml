@@ -1,0 +1,45 @@
+name: K3b two-color matching core
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-278-k3b/**'
+      - '.github/workflows/erdos-278-k3b.yml'
+  push:
+    paths:
+      - 'research/erdos-278-k3b/**'
+      - '.github/workflows/erdos-278-k3b.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Record exact source
+        run: |
+          git rev-parse HEAD
+          sha256sum research/erdos-278-k3b/K3bMatching.lean
+      - name: Install Lean 4.33.1
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.33.1
+          echo "ELAN_TOOLCHAIN=leanprover/lean4:v4.33.1" >> "$GITHUB_ENV"
+      - name: Compile and audit named declarations
+        working-directory: research/erdos-278-k3b
+        run: |
+          set -euo pipefail
+          lean --version
+          lean -DwarningAsError=true -o K3bMatching.olean K3bMatching.lean | tee audit.log
+          python3 audit_axioms.py audit.log
+          LEAN_PATH="$PWD" leanchecker K3bMatching
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k3b-matching-audit-${{ github.event.pull_request.head.sha || github.sha }}
+          path: research/erdos-278-k3b/audit.log
+          if-no-files-found: ignore
