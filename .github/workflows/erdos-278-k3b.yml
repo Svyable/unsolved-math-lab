@@ -38,8 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ulimit -v 4000000
-          timeout 120s lean +leanprover/lean4:v4.36.0 -j1 -DwarningAsError=true research/erdos-278-k3b/MatchingIdentity.lean > k3b-axioms.log 2>&1
+          timeout 120s lean +leanprover/lean4:v4.36.0 -M2048 -j1 -DwarningAsError=true research/erdos-278-k3b/MatchingIdentity.lean > k3b-axioms.log 2>&1
           cat k3b-axioms.log
           python3 - <<'PY'
           import pathlib, re
