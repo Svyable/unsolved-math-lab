@@ -4,9 +4,6 @@
    The opposite-corner proof is retained. Its application is transported
    afresh to a right-closed three-block prefix; no theorem status is imported.
    Build status: candidate until this file passes its own pinned replay. -/
-import Mathlib.Combinatorics.Hall.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Data.Finset.Interval
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.BigOperators.Ring.Finset

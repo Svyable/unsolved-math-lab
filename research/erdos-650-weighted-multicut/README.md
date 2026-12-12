@@ -1,18 +1,18 @@
 # Erdős 650: four-block matching through nineteen
 
-Status at source integration: **complete Lean candidates, awaiting their own build**. No proof status is inherited from another branch. The earlier three-declaration arithmetic core passed its pinned audit at `c44a36bea3912f48097801833d473a75d695da15`; that receipt does not certify the new interval theorems. Priority is not established. AI-assisted.
+Status: **all four modules have passed local Lean kernel compilation with standard axioms** at the pins below. The combined exact-commit replay and CI receipt are recorded separately; a queued CI run is not a passing run. No proof status is inherited from another approach. Priority is not established. AI-assisted.
 
 ## Exact target
 
 For every natural number $N$, every finite set $A\subseteq\{1,\ldots,N\}$ of at most nineteen distinct strides, and every real $x\ge1$, there is an injective map $b:A\to\mathbb N$ such that
 
-$
+$$
 x<b(a)<x+4N,\qquad a\mid b(a)\quad(a\in A).
-$
+$$
 
 Equivalently, for the explicitly defined `HasMatching` / `fScale` interface in FourHall.lean, $f_4(m)=m$ for every $0\le m\le19$. The endpoint theorem is `Erdos650.WeightedMulticut.fScale_four_nineteen`; the geometric statement is `full_matching_four_nineteen`. The source constructs the actual neighborhood and applies Hall; it does not assume a matching or an inventory certificate.
 
-This is a finite-cardinality, uniform-in-$N,x$, unconditional variant. The original $2N$ problem is covered by van Doorn–Li–Tang, [arXiv:2603.28636](https://arxiv.org/abs/2603.28636). General scales and arbitrary cardinalities are not resolved here.
+This is a finite-cardinality, uniform in $N,x$, unconditional variant. The original $2N$ problem is covered by van Doorn–Li–Tang, [arXiv:2603.28636](https://arxiv.org/abs/2603.28636). General scales and arbitrary cardinalities are not resolved here.
 
 ## Backward proof from Hall
 
@@ -22,13 +22,13 @@ Work first in the integer window ($k,k+4N$). For each Hall subset $S\subseteq A$
 2. **Nineteen deficient profiles.** If $s=19$ and $|G|\le18$, the adjacent inequalities leave exactly ($4,5,4,5$,$4,5,5,4$,$4,5,6,3$,$5,4,5,4$,$5,4,6,3$).
 3. **Recover the boundary loss.** A lost last witness requires $N\in S$ and $N\mid k$. Shift the first cut left by one. Its two block counts are $a-1,b$, and the other eighteen strides inject into their product. The inequality $18\le(a-1)b$ contradicts every listed profile. Thus the final cut actually carries all nineteen strides; only the first, second and fourth profiles remain.
 4. **Use the arithmetic progression.** The closed prefix ((k,k+3N]) lies inside the open $4N$ window. Split its middle block at the midpoint into counts $i+j=b$, and let $e$ count strides with just one middle hit. Consecutive multiples give
-   [
+   $$
    e\le ac,\quad 38\le ai+jc+e,\quad19\le ai+e,\quad19\le jc+e.
-   ]
+   $$
 5. **Charge midpoint collisions to the same outer grid.** Swapping opposite corners turns repeated midpoint sums into repeated outer differences. Distinct strides still occupy distinct differences. The resulting budget is
-   [
+   $$
    4e\le\min(a,c)(ac-e)+6b.
-   ]
+   $$
    Combined with step 4, this excludes all three remaining profiles. The middle and outer sets are the same actual sets throughout.
 6. **Finish the quantified theorem.** Hall gives an injection for every input set through nineteen. Set $k=\lfloor x\rfloor$ to transport into the real open interval. A finite-cardinality upper bound proves the exact value of $f_4(m)$.
 
@@ -45,16 +45,16 @@ The opposite-corner mechanism is a donor from PR #130, exact source commit `2b6d
 | check.py | Original 488,250 occupancy / 46,952 interval controls |
 | check19.py | 190,331 actual inventories, 10,915 exceptional endpoint cases, scalar census, intentional endpoint mutation |
 
-The workflow pins Lean `v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. It builds all four files in dependency order with warnings as errors, rejects proof escapes, and checks exactly 25 transitive axiom receipts against `propext, Classical.choice, Quot.sound`. It runs both Python controls normally and under `-O`, and preserves logs with a source-hash manifest. Read the run attached to the exact current commit before promoting status.
+The workflow pins Lean `v4.33.1` and mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. It builds all four files in dependency order with warnings as errors, rejects proof escapes, and checks exactly 25 transitive axiom receipts against `propext, Classical.choice, Quot.sound`. It runs both Python controls normally and under `-O`, and preserves logs with a source-hash manifest. The local checks compiled the exact proof bytes with all 25 requested receipts. Read the run attached to the current commit for hosted CI status; no hosted pass is claimed while that run is queued.
 
 The deterministic nineteen replay has also passed independently in V8 and in Python `-O`. Finite replay is a falsification control, not the unbounded theorem. A wrong open-$3N$ truncation at $N=1,k=0,S=\{1\}$ is intentionally rejected.
 
 ## Exact remaining wall
 
 At twenty, the scalar profile
-$
+$$
 (a,b,c,d;i,j,e)=(4,5,6,4;2,3,14)
-$
+$$
 has total nineteen marks, satisfies all three full adjacent capacities, and satisfies the first three-block midpoint inventory. `twenty_inventory_wall` records this as a count witness. **It is not an arithmetic counterexample.**
 
 The next proof must link the two overlapping three-block inventories, strengthen their collision budgets, or use a further arithmetic restriction. Reusing the first inventory alone cannot prove the twenty case. Reusing its scalar obstruction at nineteen without the actual divisor/Hall transport would also be insufficient.
