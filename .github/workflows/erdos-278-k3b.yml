@@ -1,0 +1,65 @@
+name: Erdős 278 K3b core
+
+on:
+  push:
+    branches:
+      - research/278-k3b-identity-dec12
+    paths:
+      - research/erdos-278-k3b/**
+      - .github/workflows/erdos-278-k3b.yml
+  pull_request:
+    paths:
+      - research/erdos-278-k3b/**
+      - .github/workflows/erdos-278-k3b.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erdos-278-k3b-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Independent finite controls
+        run: |
+          python3 research/erdos-278-k3b/check.py
+          python3 -O research/erdos-278-k3b/check.py
+      - name: Kernel and axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 4000000
+          timeout 120s lean +leanprover/lean4:v4.36.0 -j1 -DwarningAsError=true research/erdos-278-k3b/MatchingIdentity.lean > k3b-axioms.log 2>&1
+          cat k3b-axioms.log
+          python3 - <<'PY'
+          import pathlib, re
+          source = pathlib.Path("research/erdos-278-k3b/MatchingIdentity.lean").read_text()
+          log = pathlib.Path("k3b-axioms.log").read_text()
+          if re.search(r"\b(sorry|admit|native_decide)\b", source):
+              raise SystemExit("forbidden proof placeholder or computation oracle")
+          expected = ["matching_identity", "matching_penalty_lower",
+                      "matching_polynomial_optimum", "full_capacity_polynomial_optimum",
+                      "two_column_invalid_extension"]
+          for name in expected:
+              if f"Erdos278.{name}" not in log:
+                  raise SystemExit(f"missing theorem audit: {name}")
+          for block in re.findall(r"depends on axioms:\s*\[([^\]]*)\]", log):
+              axioms = {item.strip() for item in block.split(",") if item.strip()}
+              if axioms - {"propext", "Classical.choice", "Quot.sound"}:
+                  raise SystemExit(f"unexpected axioms: {axioms}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k3b-kernel-audit
+          path: k3b-axioms.log
