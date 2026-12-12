@@ -40,9 +40,12 @@ theorem normalizedSignedFiber_eq (N : ℕ) (hN : 0 < N) (A : Finset ℤ) (x : �
     (jointSupport A A A).filter
         (fun p ↦ signedValue (normalizedInt N) p = normalizedInt N x) =
       representationTriples A x := by
-  ext p
-  simp only [representationTriples, jointSupport, Finset.mem_filter,
-    normalized_signedValue, normalizedInt_eq_iff N hN]
+  change (jointSupport A A A).filter
+      (fun p ↦ signedValue (normalizedInt N) p = normalizedInt N x) =
+    (jointSupport A A A).filter (fun p ↦ p.1 + p.2.1 - p.2.2 = x)
+  apply Finset.filter_congr
+  intro p _hp
+  rw [normalized_signedValue, normalizedInt_eq_iff N hN]
 
 theorem normalized_signed_mass_eq (N : ℕ) (hN : 0 < N) (A : Finset ℤ) (x : ℤ) :
     signedWeight A (uniformWeight A) (normalizedInt N) (normalizedInt N x) =

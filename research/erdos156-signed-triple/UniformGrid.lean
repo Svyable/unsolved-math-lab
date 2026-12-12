@@ -100,8 +100,7 @@ theorem grid_raw_moment (N k : ℕ) :
     rw [pow_succ, mul_comm (N : ℚ) ((N : ℚ) ^ k)]
   unfold expect
   simp_rw [hterm]
-  rw [← Finset.sum_div]
-  rfl
+  simp only [gridPowerSum, div_eq_mul_inv, Finset.sum_mul]
 
 theorem grid_mean (N : ℕ) (hN : 0 < N) :
     expect (Finset.range N) (gridWeight N) (gridPoint N) = gridMean N := by
@@ -114,21 +113,21 @@ theorem grid_mean (N : ℕ) (hN : 0 < N) :
     _ = gridMean N := by
       rw [grid_power_sum_one]
       unfold gridMean
-      field_simp [hn] <;> ring
+      field_simp [hn]
 
 theorem grid_raw_second (N : ℕ) (hN : 0 < N) :
     expect (Finset.range N) (gridWeight N) (fun i ↦ gridPoint N i ^ 2) =
       ((N : ℚ) + 1) * (2 * N + 1) / (6 * N ^ 2) := by
   have hn : (N : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hN)
   rw [grid_raw_moment N 2, grid_power_sum_two]
-  field_simp [hn] <;> ring
+  field_simp [hn]
 
 theorem grid_raw_third (N : ℕ) (hN : 0 < N) :
     expect (Finset.range N) (gridWeight N) (fun i ↦ gridPoint N i ^ 3) =
       ((N : ℚ) + 1) ^ 2 / (4 * N ^ 2) := by
   have hn : (N : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hN)
   rw [grid_raw_moment N 3, grid_power_sum_three]
-  field_simp [hn] <;> ring
+  field_simp [hn]
 
 theorem grid_raw_fourth (N : ℕ) (hN : 0 < N) :
     expect (Finset.range N) (gridWeight N) (fun i ↦ gridPoint N i ^ 4) =
@@ -136,7 +135,8 @@ theorem grid_raw_fourth (N : ℕ) (hN : 0 < N) :
         (30 * N ^ 4) := by
   have hn : (N : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hN)
   rw [grid_raw_moment N 4, grid_power_sum_four]
-  field_simp [hn] <;> ring
+  field_simp [hn]
+  ring
 
 theorem grid_centered_second (N : ℕ) (hN : 0 < N) :
     expect (Finset.range N) (gridWeight N)
@@ -155,7 +155,8 @@ theorem grid_centered_second (N : ℕ) (hN : 0 < N) :
     expect_const (Finset.range N) (gridWeight N) (grid_mass N hN)]
   rw [grid_raw_second N hN, grid_mean N hN]
   unfold gridMean
-  field_simp [hn] <;> ring
+  field_simp [hn]
+  ring
 
 theorem grid_centered_third (N : ℕ) (hN : 0 < N) :
     expect (Finset.range N) (gridWeight N)
@@ -173,7 +174,8 @@ theorem grid_centered_third (N : ℕ) (hN : 0 < N) :
     expect_const (Finset.range N) (gridWeight N) (grid_mass N hN)]
   rw [grid_raw_third N hN, grid_raw_second N hN, grid_mean N hN]
   unfold gridMean
-  field_simp [hn] <;> ring
+  field_simp [hn]
+  ring
 
 theorem grid_centered_fourth (N : ℕ) (hN : 0 < N) :
     expect (Finset.range N) (gridWeight N)
@@ -194,7 +196,8 @@ theorem grid_centered_fourth (N : ℕ) (hN : 0 < N) :
   rw [grid_raw_fourth N hN, grid_raw_third N hN,
     grid_raw_second N hN, grid_mean N hN]
   unfold gridMean
-  field_simp [hn] <;> ring
+  field_simp [hn]
+  ring
 
 theorem grid_variance_le (N : ℕ) (hN : 0 < N) :
     expect (Finset.range N) (gridWeight N)
@@ -214,7 +217,8 @@ theorem grid_quartic_exact (N : ℕ) (hN : 0 < N) :
   have hn : (N : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hN)
   rw [expect_quartic (Finset.range N) (gridWeight N) _
       (grid_mass N hN), grid_centered_fourth N hN, grid_centered_second N hN]
-  field_simp [hn] <;> ring
+  field_simp [hn]
+  ring
 
 theorem grid_quartic_le (N : ℕ) (hN : 2 ≤ N) :
     expect (Finset.range N) (gridWeight N)
