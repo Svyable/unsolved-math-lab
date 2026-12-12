@@ -5,6 +5,8 @@ on:
       - 'research/erdos-677/BlockLcm.lean'
       - 'research/erdos-677/SevenDefect.lean'
       - 'research/erdos-677/SevenResidueCertificate.lean'
+      - 'research/erdos-677/SevenGapObstruction.lean'
+      - 'research/erdos-677/check_seven_gap.py'
       - 'research/erdos-677/check_seven_defect.py'
       - 'research/erdos-677/audit_seven_defect.py'
       - '.github/workflows/erdos677-seven-defect.yml'
@@ -14,6 +16,8 @@ on:
       - 'research/erdos-677/BlockLcm.lean'
       - 'research/erdos-677/SevenDefect.lean'
       - 'research/erdos-677/SevenResidueCertificate.lean'
+      - 'research/erdos-677/SevenGapObstruction.lean'
+      - 'research/erdos-677/check_seven_gap.py'
       - 'research/erdos-677/check_seven_defect.py'
       - 'research/erdos-677/audit_seven_defect.py'
       - '.github/workflows/erdos677-seven-defect.yml'
@@ -44,8 +48,11 @@ jobs:
           lean -DwarningAsError=true -o .build/research/erdos-677/BlockLcm.olean research/erdos-677/BlockLcm.lean
           lean -DwarningAsError=true -o .build/research/erdos-677/SevenDefect.olean research/erdos-677/SevenDefect.lean | tee seven-defect-audit.txt
           lean -DwarningAsError=true -o .build/research/erdos-677/SevenResidueCertificate.olean research/erdos-677/SevenResidueCertificate.lean | tee -a seven-defect-audit.txt
+          lean -DwarningAsError=true -o .build/research/erdos-677/SevenGapObstruction.olean research/erdos-677/SevenGapObstruction.lean | tee -a seven-defect-audit.txt
           python3 research/erdos-677/audit_seven_defect.py seven-defect-audit.txt
       - name: Independent integer replay and falsifiers
         run: |
           python3 research/erdos-677/check_seven_defect.py
           python3 -O research/erdos-677/check_seven_defect.py
+          python3 research/erdos-677/check_seven_gap.py
+          python3 -O research/erdos-677/check_seven_gap.py

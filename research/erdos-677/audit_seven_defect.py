@@ -23,6 +23,25 @@ expected = {
     "Erdos677.seven_disjoint_collision_ratio",
     "Erdos677.seven_overlap_falsifier",
     "Erdos677.seven_short_period_falsifier",
+    "Erdos677.blockProduct_mod_congr",
+    "Erdos677.seven_ratio_gap_mod",
+    "Erdos677.seven_gap_17_19_certificate",
+    "Erdos677.seven_gap_eight_certificate",
+    "Erdos677.seven_gap_root_obstruction",
+    "Erdos677.seven_gap_prime_cut",
+    "Erdos677.seven_gap_mod323_cut",
+    "Erdos677.seven_two_start_mod323_cut",
+    "Erdos677.seven_gap_three_prime_cut",
+    "Erdos677.seven_gap_mod7429_cut",
+    "Erdos677.seven_gap_eight_cut",
+    "Erdos677.seven_gap_overlap_control",
+    "Erdos677.seven_collision_ratio_with_correction",
+    "Erdos677.seven_carry_ratio_certificate",
+    "Erdos677.seven_gap_carry17_certificate",
+    "Erdos677.seven_collision_carry_ratios",
+    "Erdos677.seven_gap_carry17_cut",
+    "Erdos677.seven_gap_mod68_cut",
+    "Erdos677.seven_modular_pass_control",
 }
 text = Path(sys.argv[1]).read_text()
 allowed = {"propext", "Classical.choice", "Quot.sound"}
@@ -38,7 +57,7 @@ for name in re.findall(r"'([^']+)' does not depend on any axioms", text):
         seen.add(name)
 if seen != expected:
     raise SystemExit(f"Missing named audits: {sorted(expected - seen)}")
-for name in ["BlockLcm.lean", "SevenDefect.lean", "SevenResidueCertificate.lean"]:
+for name in ["BlockLcm.lean", "SevenDefect.lean", "SevenResidueCertificate.lean", "SevenGapObstruction.lean"]:
     source = (Path("research/erdos-677") / name).read_text()
     if re.search(r"\b(sorry|admit|native_decide)\b|^\s*axiom\b", source, re.M):
         raise SystemExit(f"Unaccepted proof token in {name}")
