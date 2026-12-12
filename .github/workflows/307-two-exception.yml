@@ -1,0 +1,37 @@
+name: 307 two-exception factor bridge
+on:
+  push:
+    branches: ['research/307-two-exception-factor']
+  pull_request:
+    paths: ['research/erdos-307-two-exception/**', '.github/workflows/307-two-exception.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  two-exception:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact head and pinned Lean
+        run: |
+          git rev-parse HEAD
+          curl -fL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Kernel check and audit
+        run: |
+          set -o pipefail
+          lean --version
+          lean -DwarningAsError=true -o "$RUNNER_TEMP/CharacterCertificate.olean" research/erdos-307-character/CharacterCertificate.lean
+          export LEAN_PATH="$RUNNER_TEMP"
+          lean -DwarningAsError=true research/erdos-307-two-exception/TwoException.lean | tee "$RUNNER_TEMP/audit.log"
+          python3 research/erdos-307-two-exception/audit.py "$RUNNER_TEMP/audit.log" research/erdos-307-two-exception/TwoException.lean
+      - name: Independent replay
+        run: |
+          python3 research/erdos-307-two-exception/check.py > "$RUNNER_TEMP/normal.json"
+          python3 -O research/erdos-307-two-exception/check.py > "$RUNNER_TEMP/optimized.json"
+          diff -u "$RUNNER_TEMP/normal.json" "$RUNNER_TEMP/optimized.json"
+          cat "$RUNNER_TEMP/normal.json"
