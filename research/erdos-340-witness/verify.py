@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-MODULES = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration"]
+MODULES = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample"]
 GROUPS = {
     "Sidon340": """isSidon_mono above_delete witness_lt lower_endpoint_unique
 upper_endpoint_unique insert_iff_no_witness delete_insert_iff_hits
@@ -29,7 +29,14 @@ adjacent_iff_overlap adjacent_symm adjacent_lower_is_upper lower_neighbors_uniqu
 mem_triplesBelow rejectionWitnesses_nodup mem_rejectionWitnesses canonical_minimum_deletion""",
     "Sidon340.FiniteCover": """length_le_two_of_no_three degree_two_of_no_three
 matching_bound empty_matching matching_of_cover cover_of_matching
-minimum_cover_eq_vertices_sub_maximum_matching"""
+minimum_cover_eq_vertices_sub_maximum_matching""",
+    "Sidon340.Examples": """greedy_prefix_sidon greedy_witnesses14
+greedy_single_delete_two_witnesses cross_pair_needed diagonal_needed
+joint_repair_cost_two zero_boundary repeated_summands_are_essential
+joint_witnesses_complete joint_witness_matching_two""",
+    "Sidon340.Boundary": """isSidon_A not_above witnesses_exact witness_list_complete
+witness_list_nodup matching_one matching_at_most_one no_single_repair
+two_deletions_repair every_repair_needs_two above_hypothesis_is_essential"""
 }
 NAMES = [ns + "." + short for ns, shorts in GROUPS.items() for short in shorts.split()]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}

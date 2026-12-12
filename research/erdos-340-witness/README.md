@@ -4,6 +4,9 @@ Research toward Erdős #340 and Sidon augmentation. This directory contains an
 unconditional finite mechanism, subject to the attached exact-commit build.
 It does not resolve #340's growth or difference-set questions or #30.
 
+Read [PROOF.md](PROOF.md) for the backward proof, geometric ownership argument,
+exact bridge hypotheses, counterexamples, and remaining wall.
+
 ## Exact finite statements
 
 A is a set of natural numbers, Sidon with repetitions allowed in unordered
@@ -40,9 +43,10 @@ propext/Classical.choice/Quot.sound, and runs independent exhaustive arithmetic
 replays under ordinary Python and Python -O. It writes artifacts/manifest.json
 with the exact Git commit and source hashes. No Mathlib dependency is needed.
 
-Local development was interrupted by the shared workspace going offline.
-Only the exact named CI run or manifest is evidence of a successful build;
-earlier drafts and unrelated repository checks transfer no certification.
+The workflow is named `Erdős 340 witness bridge`. Only its exact named
+commit/run or manifest is evidence of a successful build; earlier drafts
+and unrelated repository checks transfer no certification. The workflow
+checks out the PR head itself, not an implicit merge commit.
 
 ## Falsifiers
 
@@ -53,6 +57,8 @@ earlier drafts and unrelated repository checks transfer no certification.
 * A={1,5,7,8}, x=9,y=11 has five colored witnesses and matching number two,
   but two deletions suffice. The single-candidate formula cannot be copied
   to the union of witness families.
+* A={1,3,8,17}, x=10 has two triple witnesses and matching number one,
+  but the true deletion cost is two: the Above hypothesis is essential.
 * A={1,2,14,41,95,110,113,119,121}, x=122 realizes a degree-three star:
   components need not be paths.
 

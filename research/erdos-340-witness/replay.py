@@ -123,6 +123,11 @@ def main():
     check(sidon(A) and len(W)==4 and len(edges(W))==3, "star example")
     check(max(sum(i in e for e in edges(W)) for i in range(4))==3, "not paths")
     check(repair(A,(122,))[0]==3, "star deletion optimum")
+    A,x = (1,3,8,17),10
+    W = witnesses(A,x)
+    check(sidon(A) and max(A)>x, "interior boundary premises")
+    check(W == [(1,3,8),(8,1,17)] and matching(W)==1, "interior witnesses")
+    check(repair(A,(x,))[0]==2 and sidon({8,10,17}), "Above is essential")
     check(not sidon({1,2,3}), "repeated summands definition")
     check(sidon(set()) and repair((),(0,1))[0]==0, "empty boundary")
     print(json.dumps({
@@ -132,7 +137,7 @@ def main():
         "joint_deletion_cases":joint_cases,
         "falsifiers":["witness count is not deletion count","cross collision",
                      "diagonal collision","two-candidate matching transfer",
-                     "forests need not be paths","repeated summands matter"],
+                     "forests need not be paths","repeated summands matter","Above is essential"],
         "status":"PASS"},sort_keys=True))
 
 if __name__ == "__main__":
