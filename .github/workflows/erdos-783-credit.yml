@@ -1,0 +1,69 @@
+name: Erdős 783 collision-credit repair
+on:
+  push:
+    branches: ['research/783-collision-credit-dec12']
+    paths:
+      - 'research/erdos-783-overlap/**'
+      - '.github/workflows/erdos-783-credit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: erdos-783-overlap-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  core-geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check exact revision
+        run: test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+      - name: Install pinned core Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check independent core geometry
+        run: bash research/erdos-783-overlap/check-core.sh
+      - name: Preserve core verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: overlap-core-geometry-${{ github.sha }}
+          path: research/erdos-783-overlap/core-build.log
+          if-no-files-found: ignore
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check exact revision
+        run: test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned Mathlib and restore selected modules
+        working-directory: research/erdos-783-overlap
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "0df444a360eaa60ab8c11dca51a86af692955474"
+          cd .lake/packages/mathlib
+          lake exe cache get Mathlib/Data/Real/Basic.lean Mathlib/Data/Finset/Powerset.lean Mathlib/Data/Finset/Card.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/GroupWithZero/Finset.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Positivity.lean
+      - name: Build, audit and replay
+        run: bash research/erdos-783-overlap/check-credit.sh
+      - name: Preserve verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: overlap-repair-${{ github.sha }}
+          path: research/erdos-783-overlap/build.log
+          if-no-files-found: ignore
