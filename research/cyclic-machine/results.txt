@@ -1,0 +1,102 @@
+CYCLIC-MACHINE PARTICLE SIMULATION
+seed=20261211  units a=tau=c=1  v/c=|Dvec|/N
+
+== Exact enumeration (counting DP, brute-force checked N<=7) ==
+brute-force agreement: {'1': True, '2': True, '3': True, '4': True, '5': True, '6': True, '7': True}
+N=  1 mean v/c=1.0000 rms=1.0000 (1/sqrtN=1.0000) P(Dvec=0)=0.00000 sum-dir^4=1.0000 (isotropic 0.6000) axis-aligned frac=1.0000
+N=  2 mean v/c=0.6381 rms=0.7071 (1/sqrtN=0.7071) P(Dvec=0)=0.16667 sum-dir^4=0.6000 (isotropic 0.6000) axis-aligned frac=0.2000
+N=  3 mean v/c=0.5434 rms=0.5774 (1/sqrtN=0.5774) P(Dvec=0)=0.00000 sum-dir^4=0.7452 (isotropic 0.6000) axis-aligned frac=0.4444
+N=  4 mean v/c=0.4605 rms=0.5000 (1/sqrtN=0.5000) P(Dvec=0)=0.06944 sum-dir^4=0.5976 (isotropic 0.6000) axis-aligned frac=0.1443
+N=  6 mean v/c=0.3771 rms=0.4082 (1/sqrtN=0.4082) P(Dvec=0)=0.03987 sum-dir^4=0.5986 (isotropic 0.6000) axis-aligned frac=0.1155
+N=  8 mean v/c=0.3267 rms=0.3536 (1/sqrtN=0.3536) P(Dvec=0)=0.02663 sum-dir^4=0.5994 (isotropic 0.6000) axis-aligned frac=0.0967
+N= 10 mean v/c=0.2922 rms=0.3162 (1/sqrtN=0.3162) P(Dvec=0)=0.01939 sum-dir^4=0.5999 (isotropic 0.6000) axis-aligned frac=0.0834
+N= 12 mean v/c=0.2667 rms=0.2887 (1/sqrtN=0.2887) P(Dvec=0)=0.01493 sum-dir^4=0.6002 (isotropic 0.6000) axis-aligned frac=0.0733
+N= 16 mean v/c=0.2309 rms=0.2500 (1/sqrtN=0.2500) P(Dvec=0)=0.00984 sum-dir^4=0.6005 (isotropic 0.6000) axis-aligned frac=0.0592
+N= 24 mean v/c=0.1884 rms=0.2041 (1/sqrtN=0.2041) P(Dvec=0)=0.00544 sum-dir^4=0.6006 (isotropic 0.6000) axis-aligned frac=0.0430
+N= 32 mean v/c=0.1631 rms=0.1768 (1/sqrtN=0.1768) P(Dvec=0)=0.00356 sum-dir^4=0.6006 (isotropic 0.6000) axis-aligned frac=0.0339
+
+== Monte Carlo, unconditional fixed N (60000 samples each) ==
+N=  4 mean v/c=0.4598 rms=0.4994 sd=0.1949 P(v>0.5c)=0.35362 P(v>0.9c)=0.004433 max seen=1.0000 sum-dir^4=0.5974
+N=  8 mean v/c=0.3270 rms=0.3538 sd=0.1349 P(v>0.5c)=0.09697 P(v>0.9c)=0.000000 max seen=0.8839 sum-dir^4=0.6008
+N= 16 mean v/c=0.2310 rms=0.2501 sd=0.0961 P(v>0.5c)=0.00585 P(v>0.9c)=0.000000 max seen=0.7016 sum-dir^4=0.6002
+N= 32 mean v/c=0.1633 rms=0.1771 sd=0.0684 P(v>0.5c)=0.00003 P(v>0.9c)=0.000000 max seen=0.5625 sum-dir^4=0.6007
+N= 64 mean v/c=0.1153 rms=0.1250 sd=0.0483 P(v>0.5c)=0.00000 P(v>0.9c)=0.000000 max seen=0.3664 sum-dir^4=0.6018
+N=128 mean v/c=0.0813 rms=0.0883 sd=0.0344 P(v>0.5c)=0.00000 P(v>0.9c)=0.000000 max seen=0.2744 sum-dir^4=0.6007
+N=256 mean v/c=0.0576 rms=0.0625 sd=0.0243 P(v>0.5c)=0.00000 P(v>0.9c)=0.000000 max seen=0.1861 sum-dir^4=0.6010
+
+== Fixed displacement, exact conditional sampling (N=16) ==
+Dvec=(0, 0, 0) v/c=0.000 P(target)=0.009844 rms deviation from straight line=1.691 mean max deviation=2.650
+Dvec=(4, 0, 0) v/c=0.250 P(target)=0.002406 rms deviation from straight line=1.633 mean max deviation=2.566
+Dvec=(8, 0, 0) v/c=0.500 P(target)=0.000035 rms deviation from straight line=1.464 mean max deviation=2.296
+
+== Fixed displacement, pair construction ==
+N16_(4, 0, 0) v/c=0.250 rms deviation=1.617 mean max deviation=2.598
+N64_(0, 0, 0) v/c=0.000 rms deviation=3.282 mean max deviation=5.522
+N64_(16, 0, 0) v/c=0.250 rms deviation=3.192 mean max deviation=5.424
+N64_(48, 0, 0) v/c=0.750 rms deviation=2.162 mean max deviation=3.767
+N64_(64, 0, 0) v/c=1.000 rms deviation=0.000 mean max deviation=0.000
+
+== Photon-like deterministic lists ==
+RRRRRRRRRRRRRRRRRRRRRRRR     N=24 Dvec=[24, 0, 0] v/c=1.0000 max deviation=0.000
+RURURURURURURURURURURURU     N=24 Dvec=[12, 12, 0] v/c=0.7071 max deviation=0.707
+RUFRUFRUFRUFRUFRUFRUFRUF     N=24 Dvec=[8, 8, 8] v/c=0.5774 max deviation=0.816
+RRRURRRURRRURRRURRRURRRU     N=24 Dvec=[18, 6, 0] v/c=0.7906 max deviation=1.061
+RRRRRRRRRRRRRRRRRRRRRRRU     N=24 Dvec=[23, 1, 0] v/c=0.9592 max deviation=1.355
+RRRRRRRRRRRRUUUUUUUUUUUU     N=24 Dvec=[12, 12, 0] v/c=0.7071 max deviation=8.485
+RRRRRRRRRRRLUUUUUUUUUUUU     N=24 Dvec=[10, 12, 0] v/c=0.6509 max deviation=8.451
+max v/c by direction: {'axis (1,0,0)': 1.0, 'face diagonal (1,1,0)/sqrt2': 0.707107, 'body diagonal (1,1,1)/sqrt3': 0.57735, 'generic (2,1,1)/sqrt6': 0.816497, 'generic (3,2,1)/sqrt14': 0.801784}
+
+== Square loops (closed, Dvec=0) ==
+s=1 period=4 FFT peak period=4.0 fundamental power frac=1.0000 3rd harmonic=0.0000 autocorr(half period)=-1.0 rms radius=1.000
+s=2 period=8 FFT peak period=8.0 fundamental power frac=0.9714 3rd harmonic=0.0286 autocorr(half period)=-1.0 rms radius=1.871
+s=3 period=12 FFT peak period=12.0 fundamental power frac=0.9774 3rd harmonic=0.0175 autocorr(half period)=-1.0 rms radius=2.769
+s=4 period=16 FFT peak period=16.0 fundamental power frac=0.9806 3rd harmonic=0.0149 autocorr(half period)=-1.0 rms radius=3.674
+s=6 period=24 FFT peak period=24.0 fundamental power frac=0.9832 3rd harmonic=0.0133 autocorr(half period)=-1.0 rms radius=5.492
+s=8 period=32 FFT peak period=32.0 fundamental power frac=0.9842 3rd harmonic=0.0128 autocorr(half period)=-1.0 rms radius=7.314
+
+== Helices: square loop side s + t forward steps ==
+s=1,t=1 N=5 v/c=0.2000 lambda=1 p=1 lambda*p=1 FFT peak period=5.0 fundamental power frac=0.8727
+s=1,t=2 N=6 v/c=0.3333 lambda=2 p=2 lambda*p=4 FFT peak period=6.0 fundamental power frac=0.7500
+s=1,t=4 N=8 v/c=0.5000 lambda=4 p=4 lambda*p=16 FFT peak period=8.0 fundamental power frac=0.5690
+s=1,t=8 N=12 v/c=0.6667 lambda=8 p=8 lambda*p=64 FFT peak period=12.0 fundamental power frac=0.3732
+s=2,t=1 N=9 v/c=0.1111 lambda=1 p=1 lambda*p=1 FFT peak period=9.0 fundamental power frac=0.9446
+s=2,t=2 N=10 v/c=0.2000 lambda=2 p=2 lambda*p=4 FFT peak period=10.0 fundamental power frac=0.9019
+s=2,t=4 N=12 v/c=0.3333 lambda=4 p=4 lambda*p=16 FFT peak period=12.0 fundamental power frac=0.8035
+s=2,t=8 N=16 v/c=0.5000 lambda=8 p=8 lambda*p=64 FFT peak period=16.0 fundamental power frac=0.6319
+s=4,t=1 N=17 v/c=0.0588 lambda=1 p=1 lambda*p=1 FFT peak period=17.0 fundamental power frac=0.9723
+s=4,t=2 N=18 v/c=0.1111 lambda=2 p=2 lambda*p=4 FFT peak period=18.0 fundamental power frac=0.9581
+s=4,t=4 N=20 v/c=0.2000 lambda=4 p=4 lambda*p=16 FFT peak period=20.0 fundamental power frac=0.9187
+s=4,t=8 N=24 v/c=0.3333 lambda=8 p=8 lambda*p=64 FFT peak period=24.0 fundamental power frac=0.8239
+
+== Travelling waves R^k U R^k D ==
+k=1 N=4 v/c=0.5000 lambda=2 p=2 lambda*p=4
+k=2 N=6 v/c=0.6667 lambda=4 p=4 lambda*p=16
+k=3 N=8 v/c=0.7500 lambda=6 p=6 lambda*p=36
+k=5 N=12 v/c=0.8333 lambda=10 p=10 lambda*p=100
+k=8 N=18 v/c=0.8889 lambda=16 p=16 lambda*p=256
+
+== Speed quantization ==
+reachability characterisation verified vs DP up to N=20
+N=  4 distinct speeds=7 directions=66 smallest nonzero=0.35355 max gap=0.35355 mean gap=0.16667 gap near 0.5c: below=0.146447 above=0.112372
+N=  5 distinct speeds=8 directions=134 smallest nonzero=0.20000 max gap=0.17538 mean gap=0.11429 gap near 0.5c: below=0.100803 above=0.152786
+N=  8 distinct speeds=22 directions=386 smallest nonzero=0.17678 max gap=0.17678 mean gap=0.04762 gap near 0.5c: below=0.032293 above=0.03033
+N= 10 distinct speeds=32 directions=770 smallest nonzero=0.14142 max gap=0.14142 mean gap=0.03226 gap near 0.5c: below=0.020004 above=0.037821
+N= 15 distinct speeds=58 directions=2534 smallest nonzero=0.06667 max gap=0.06429 mean gap=0.01637 gap near 0.5c: below=0.017982 above=0.008754
+N= 16 distinct speeds=78 directions=2690 smallest nonzero=0.08839 max gap=0.08839 mean gap=0.01299 gap near 0.5c: below=0.007875 above=0.007752
+N= 20 distinct speeds=121 directions=4994 smallest nonzero=0.07071 max gap=0.07071 mean gap=0.00833 gap near 0.5c: below=0.005025 above=0.004975
+N= 32 distinct speeds=309 directions=19586 smallest nonzero=0.04419 max gap=0.04419 mean gap=0.00325 gap near 0.5c: below=0.001957 above=0.001949
+N= 50 distinct speeds=772 directions=74114 smallest nonzero=0.02828 max gap=0.02828 mean gap=0.00130 gap near 0.5c: below=0.001601 above=0.000799
+N= 51 distinct speeds=688 directions=88742 smallest nonzero=0.01961 max gap=0.01941 mean gap=0.00143 gap near 0.5c: below=0.000769 above=0.000768
+N=100 distinct speeds=3287 directions=569858 smallest nonzero=0.01414 max gap=0.01414 mean gap=0.00030 gap near 0.5c: below=0.0002 above=0.0002
+
+== E-p-m: E=N, p=|Dvec|, residual E^2-p^2-m^2 ==
+N=8 m_lin       mean residual=25.815 rms relative=0.4158 frac exact=0.026635
+N=8 m_pair      mean residual=35.335 rms relative=0.5728 frac exact=0.026635
+N=8 m_halfpair  mean residual=50.834 rms relative=0.7965 frac exact=0.000004
+N=16 m_lin       mean residual=86.196 rms relative=0.3511 frac exact=0.009844
+N=16 m_pair      mean residual=122.689 rms relative=0.5023 frac exact=0.009844
+N=16 m_halfpair  mean residual=210.672 rms relative=0.8233 frac exact=0.000000
+N=32 m_lin       mean residual=270.001 rms relative=0.2782 frac exact=0.003561
+N=32 m_pair      mean residual=392.611 rms relative=0.4063 frac exact=0.003561
+N=32 m_halfpair  mean residual=842.153 rms relative=0.8226 frac exact=0.000000
+m_needed/m_lin by beta: 0.0:1.0, 0.1:1.105542, 0.25:1.290994, 0.5:1.732051, 0.75:2.645751, 0.9:4.358899, 0.99:14.106736
