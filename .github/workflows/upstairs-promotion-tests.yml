@@ -1,0 +1,40 @@
+name: Upstairs promotion tests
+
+on:
+  pull_request:
+    paths:
+      - 'research/upstairs-promotion-tests/**'
+      - 'research/hofstadter-bridge/LEDGER.csv'
+      - '.github/workflows/upstairs-promotion-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-and-lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Replay exact computation and compare results.json
+        run: python3 research/upstairs-promotion-tests/promotion_tests.py --check
+      - name: Validate bridge ledger
+        run: python3 research/hofstadter-bridge/validate_ledger.py
+      - name: Install pinned Lean release
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.35.0-rc2/lean-4.35.0-rc2-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Kernel check and axiom audit
+        shell: bash
+        run: |
+          set -o pipefail
+          lean --version
+          lean research/upstairs-promotion-tests/UpstairsPromotionTests.lean | tee lean-audit.txt
+          if grep -Eq 'sorryAx|declaration uses .sorry.|depends on axioms:.*(sorryAx|ofReduceBool|ofReduceNat)' lean-audit.txt; then
+            echo "Unaccepted proof assumption"
+            exit 1
+          fi

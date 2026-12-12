@@ -1,0 +1,735 @@
+{
+  "status": "candidate-analogy; no equivalence claimed",
+  "test1_character_sum": {
+    "c_chi_formula": "c_chi = conj(chi(a_v)) / phi(2^k) for odd a_v; every |c_chi| = 1/phi(2^k) != 0",
+    "c_chi_mod16_gaussian_rationals_re_im": {
+      "1": [
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ]
+      ],
+      "11": [
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "0",
+          "-1/8"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "0",
+          "1/8"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "0",
+          "1/8"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "0",
+          "-1/8"
+        ]
+      ],
+      "13": [
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "0",
+          "1/8"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "0",
+          "-1/8"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "0",
+          "1/8"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "0",
+          "-1/8"
+        ]
+      ],
+      "15": [
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ]
+      ],
+      "3": [
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "0",
+          "1/8"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "0",
+          "-1/8"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "0",
+          "-1/8"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "0",
+          "1/8"
+        ]
+      ],
+      "5": [
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "0",
+          "-1/8"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "0",
+          "1/8"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "0",
+          "-1/8"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "0",
+          "1/8"
+        ]
+      ],
+      "7": [
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ]
+      ],
+      "9": [
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ],
+        [
+          "1/8",
+          "0"
+        ],
+        [
+          "-1/8",
+          "0"
+        ]
+      ]
+    },
+    "census_k_le_4": [
+      {
+        "A": 1,
+        "B": 0,
+        "endpoint_finite_bound_n_le": "0",
+        "endpoint_survivor_infinite": false,
+        "k": 1,
+        "modulus": 2,
+        "odd_steps": 0,
+        "prefix_survivor_infinite": false,
+        "residue": 0,
+        "vector": "0"
+      },
+      {
+        "A": 3,
+        "B": 1,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 1,
+        "modulus": 2,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": true,
+        "residue": 1,
+        "vector": "1"
+      },
+      {
+        "A": 1,
+        "B": 0,
+        "endpoint_finite_bound_n_le": "0",
+        "endpoint_survivor_infinite": false,
+        "k": 2,
+        "modulus": 4,
+        "odd_steps": 0,
+        "prefix_survivor_infinite": false,
+        "residue": 0,
+        "vector": "00"
+      },
+      {
+        "A": 3,
+        "B": 2,
+        "endpoint_finite_bound_n_le": "2",
+        "endpoint_survivor_infinite": false,
+        "k": 2,
+        "modulus": 4,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 2,
+        "vector": "01"
+      },
+      {
+        "A": 3,
+        "B": 1,
+        "endpoint_finite_bound_n_le": "1",
+        "endpoint_survivor_infinite": false,
+        "k": 2,
+        "modulus": 4,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 1,
+        "vector": "10"
+      },
+      {
+        "A": 9,
+        "B": 5,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 2,
+        "modulus": 4,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": true,
+        "residue": 3,
+        "vector": "11"
+      },
+      {
+        "A": 1,
+        "B": 0,
+        "endpoint_finite_bound_n_le": "0",
+        "endpoint_survivor_infinite": false,
+        "k": 3,
+        "modulus": 8,
+        "odd_steps": 0,
+        "prefix_survivor_infinite": false,
+        "residue": 0,
+        "vector": "000"
+      },
+      {
+        "A": 3,
+        "B": 4,
+        "endpoint_finite_bound_n_le": "4/5",
+        "endpoint_survivor_infinite": false,
+        "k": 3,
+        "modulus": 8,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 4,
+        "vector": "001"
+      },
+      {
+        "A": 3,
+        "B": 2,
+        "endpoint_finite_bound_n_le": "2/5",
+        "endpoint_survivor_infinite": false,
+        "k": 3,
+        "modulus": 8,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 2,
+        "vector": "010"
+      },
+      {
+        "A": 9,
+        "B": 10,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 3,
+        "modulus": 8,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": false,
+        "residue": 6,
+        "vector": "011"
+      },
+      {
+        "A": 3,
+        "B": 1,
+        "endpoint_finite_bound_n_le": "1/5",
+        "endpoint_survivor_infinite": false,
+        "k": 3,
+        "modulus": 8,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 5,
+        "vector": "100"
+      },
+      {
+        "A": 9,
+        "B": 7,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 3,
+        "modulus": 8,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": false,
+        "residue": 1,
+        "vector": "101"
+      },
+      {
+        "A": 9,
+        "B": 5,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 3,
+        "modulus": 8,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": true,
+        "residue": 3,
+        "vector": "110"
+      },
+      {
+        "A": 27,
+        "B": 19,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 3,
+        "modulus": 8,
+        "odd_steps": 3,
+        "prefix_survivor_infinite": true,
+        "residue": 7,
+        "vector": "111"
+      },
+      {
+        "A": 1,
+        "B": 0,
+        "endpoint_finite_bound_n_le": "0",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 0,
+        "prefix_survivor_infinite": false,
+        "residue": 0,
+        "vector": "0000"
+      },
+      {
+        "A": 3,
+        "B": 8,
+        "endpoint_finite_bound_n_le": "8/13",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 8,
+        "vector": "0001"
+      },
+      {
+        "A": 3,
+        "B": 4,
+        "endpoint_finite_bound_n_le": "4/13",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 4,
+        "vector": "0010"
+      },
+      {
+        "A": 9,
+        "B": 20,
+        "endpoint_finite_bound_n_le": "20/7",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": false,
+        "residue": 12,
+        "vector": "0011"
+      },
+      {
+        "A": 3,
+        "B": 2,
+        "endpoint_finite_bound_n_le": "2/13",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 10,
+        "vector": "0100"
+      },
+      {
+        "A": 9,
+        "B": 14,
+        "endpoint_finite_bound_n_le": "2",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": false,
+        "residue": 2,
+        "vector": "0101"
+      },
+      {
+        "A": 9,
+        "B": 10,
+        "endpoint_finite_bound_n_le": "10/7",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": false,
+        "residue": 6,
+        "vector": "0110"
+      },
+      {
+        "A": 27,
+        "B": 38,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 3,
+        "prefix_survivor_infinite": false,
+        "residue": 14,
+        "vector": "0111"
+      },
+      {
+        "A": 3,
+        "B": 1,
+        "endpoint_finite_bound_n_le": "1/13",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 1,
+        "prefix_survivor_infinite": false,
+        "residue": 5,
+        "vector": "1000"
+      },
+      {
+        "A": 9,
+        "B": 11,
+        "endpoint_finite_bound_n_le": "11/7",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": false,
+        "residue": 13,
+        "vector": "1001"
+      },
+      {
+        "A": 9,
+        "B": 7,
+        "endpoint_finite_bound_n_le": "1",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": false,
+        "residue": 1,
+        "vector": "1010"
+      },
+      {
+        "A": 27,
+        "B": 29,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 3,
+        "prefix_survivor_infinite": false,
+        "residue": 9,
+        "vector": "1011"
+      },
+      {
+        "A": 9,
+        "B": 5,
+        "endpoint_finite_bound_n_le": "5/7",
+        "endpoint_survivor_infinite": false,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 2,
+        "prefix_survivor_infinite": false,
+        "residue": 3,
+        "vector": "1100"
+      },
+      {
+        "A": 27,
+        "B": 23,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 3,
+        "prefix_survivor_infinite": true,
+        "residue": 11,
+        "vector": "1101"
+      },
+      {
+        "A": 27,
+        "B": 19,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 3,
+        "prefix_survivor_infinite": true,
+        "residue": 7,
+        "vector": "1110"
+      },
+      {
+        "A": 81,
+        "B": 65,
+        "endpoint_finite_bound_n_le": null,
+        "endpoint_survivor_infinite": true,
+        "k": 4,
+        "modulus": 16,
+        "odd_steps": 4,
+        "prefix_survivor_infinite": true,
+        "residue": 15,
+        "vector": "1111"
+      }
+    ],
+    "census_summary_by_k": {
+      "1": {
+        "endpoint_infinite": 1,
+        "odd_start_vectors": 1,
+        "prefix_infinite": 1
+      },
+      "2": {
+        "endpoint_infinite": 1,
+        "odd_start_vectors": 2,
+        "prefix_infinite": 1
+      },
+      "3": {
+        "endpoint_infinite": 3,
+        "odd_start_vectors": 4,
+        "prefix_infinite": 2
+      },
+      "4": {
+        "endpoint_infinite": 4,
+        "odd_start_vectors": 8,
+        "prefix_infinite": 3
+      },
+      "5": {
+        "endpoint_infinite": 5,
+        "odd_start_vectors": 16,
+        "prefix_infinite": 4
+      },
+      "6": {
+        "endpoint_infinite": 16,
+        "odd_start_vectors": 32,
+        "prefix_infinite": 8
+      },
+      "7": {
+        "endpoint_infinite": 22,
+        "odd_start_vectors": 64,
+        "prefix_infinite": 13
+      },
+      "8": {
+        "endpoint_infinite": 29,
+        "odd_start_vectors": 128,
+        "prefix_infinite": 19
+      }
+    },
+    "verdict": "c_chi != 0 passes formally; vacuous as a bridge (finite-modulus Dirichlet bookkeeping). Promotion needs a non-finite-modulus survivor condition."
+  },
+  "test2_pressure_roots": {
+    "equation": "1 + 3^s = 2^(s+1)",
+    "exact": "real roots exactly {0,1}; no roots with Re(s) in [0,1] except s=0,1 (strict convexity + phase alignment, ln3/ln2 irrational)",
+    "numeric_roots_abs_im_lt_25_NOT_CERTIFIED": [
+      [
+        -0.936219932001,
+        -18.632463233747
+      ],
+      [
+        1.869251650861,
+        -15.211026294726
+      ],
+      [
+        -1.339737508213,
+        -8.913724351151
+      ],
+      [
+        1.0,
+        -0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        -1.339737508213,
+        8.913724351151
+      ],
+      [
+        1.869251650861,
+        15.211026294726
+      ],
+      [
+        -0.936219932001,
+        18.632463233747
+      ]
+    ],
+    "numeric_winding_counts_box_re_-2_3_NOT_CERTIFIED": {
+      "10": 4.0,
+      "15": 4.0,
+      "20": 8.0,
+      "5": 2.0
+    },
+    "verdict": "two real parts and complex roots outside both sides of the strip; single-critical-line analogy killed as stated."
+  },
+  "test3_absoluteness": {
+    "collatz": "Pi^0_2: forall n>=1 exists k, iter k n = 1; matrix decidable (Lean-pinned). Failure is Sigma^0_2, not finitely certifiable in general.",
+    "rh_grh": "Pi^0_1 at certificate level: failure is c.e. (finite winding-number certificate for a zero off the line; Dirichlet characters are finite data). Certificate decidability audited in README, not Lean-formalized.",
+    "verdict": "forcing cannot move any of the three (arithmetic absoluteness, same omega); the typed difference is quantifier rank Pi^0_1 vs Pi^0_2, not movability. Colouring statements at aleph_{omega+1} are the genuinely forcing-sensitive type."
+  }
+}
