@@ -4,6 +4,7 @@ import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Incidence
 
 /-!
 # Exact geometry of finite coprime overlap repair
@@ -261,6 +262,75 @@ theorem star_incidence_le_overlap {N d : ℕ} {A C : Finset ℕ}
     omega
   · simp [hd]
 
+/-- Actual weighted star budget, obtained by counting its intersections and
+then using the elementary half-floor inequality. No averaged model is used. -/
+theorem star_weight_le_twice_defect {N d : ℕ} {A C : Finset ℕ}
+    (hN : 0 < N) (hpos : ∀ a ∈ A, 0 < a)
+    (hcop : (A : Set ℕ).Pairwise Nat.Coprime)
+    (hCA : C ⊆ A) (hdA : d ∈ A) (hdC : d ∉ C)
+    (hproducts : ∀ b ∈ C, d * b ≤ N) :
+    harmonic C * (1 / (d : ℝ)) ≤ 2 * defect N A := by
+  classical
+  have hcountNat : (∑ b ∈ C, N / (d * b)) ≤
+      ∑ k ∈ Finset.range N, multiplicity A (k + 1) - 1 := by
+    calc
+      _ = ∑ b ∈ C, ((Finset.range N).filter
+          (fun k => d ∣ k + 1 ∧ b ∣ k + 1)).card := by
+        apply Finset.sum_congr rfl
+        intro b hb
+        have hdb : d ≠ b := by
+          intro h
+          exact hdC (h.symm ▸ hb)
+        exact (coprime_pair_intersection_card N d b (hcop hdA (hCA hb) hdb)).symm
+      _ ≤ _ := star_incidence_le_overlap hCA hdA hdC
+  have hcount : (∑ b ∈ C, ((N / (d * b) : ℕ) : ℝ)) ≤
+      ∑ k ∈ Finset.range N, ((multiplicity A (k + 1) - 1 : ℕ) : ℝ) := by
+    exact_mod_cast hcountNat
+  have hpoint : ∀ b ∈ C,
+      (N : ℝ) * (1 / (b : ℝ) * (1 / (d : ℝ))) ≤
+        2 * ((N / (d * b) : ℕ) : ℝ) := by
+    intro b hb
+    have hd : 0 < d := hpos d hdA
+    have hb0 : 0 < b := hpos b (hCA hb)
+    have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hd
+    have hbR : (b : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hb0
+    have hhalf := half_floor_lower (Nat.mul_pos hd hb0) (hproducts b hb)
+    have heq : (N : ℝ) * (1 / (b : ℝ) * (1 / (d : ℝ))) =
+        2 * ((N : ℝ) / (2 * (d * b : ℕ))) := by
+      push_cast
+      field_simp [hdR, hbR] <;> ring
+    rw [heq]
+    exact mul_le_mul_of_nonneg_left hhalf (by norm_num)
+  have hweight : (N : ℝ) * (harmonic C * (1 / (d : ℝ))) ≤
+      2 * ∑ k ∈ Finset.range N, ((multiplicity A (k + 1) - 1 : ℕ) : ℝ) := by
+    calc
+      _ = ∑ b ∈ C, (N : ℝ) * (1 / (b : ℝ) * (1 / (d : ℝ))) := by
+        simp only [harmonic, Finset.mul_sum, Finset.sum_mul]
+      _ ≤ ∑ b ∈ C, 2 * ((N / (d * b) : ℕ) : ℝ) := Finset.sum_le_sum hpoint
+      _ = 2 * ∑ b ∈ C, ((N / (d * b) : ℕ) : ℝ) := by rw [Finset.mul_sum]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hcount (by norm_num)
+  apply (mul_le_mul_left (by exact_mod_cast hN : (0 : ℝ) < N)).mp
+  calc
+    _ ≤ _ := hweight
+    _ = (N : ℝ) * (2 * defect N A) := by
+      rw [← defect_mul N A (Nat.ne_of_gt hN)]
+      ring
+
+theorem pivot_conflict_budget {N d : ℕ} {A : Finset ℕ}
+    (hN : 0 < N) (hpos : ∀ a ∈ A, 0 < a)
+    (hcop : (A : Set ℕ).Pairwise Nat.Coprime) (hd : d ∈ small N A) :
+    (1 / (d : ℝ)) * harmonic (pivotConflicts N A d) ≤ 2 * defect N A := by
+  have hCA : pivotConflicts N A d ⊆ A := by
+    intro b hb
+    exact large_subset N A (Finset.mem_filter.mp hb).1
+  have hdC : d ∉ pivotConflicts N A d := by
+    intro h
+    have hlarge := (mem_large.mp (Finset.mem_filter.mp h).1).2
+    exact (not_lt_of_ge (mem_small.mp hd).2) hlarge
+  have h := star_weight_le_twice_defect hN hpos hcop hCA
+    (mem_small.mp hd).1 hdC (fun b hb => (Finset.mem_filter.mp hb).2)
+  simpa only [mul_comm] using h
+
 end
 
 end Erdos783
@@ -273,3 +343,5 @@ end Erdos783
 #print axioms Erdos783.separated_subset_canonical
 #print axioms Erdos783.canonical_cost_le
 #print axioms Erdos783.star_incidence_le_overlap
+#print axioms Erdos783.star_weight_le_twice_defect
+#print axioms Erdos783.pivot_conflict_budget
