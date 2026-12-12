@@ -61,7 +61,7 @@ theorem optional_array_checked : optionalArray.toList = optionalPrimes := by dec
 def characterExponent (p : Nat) : Nat := (p - 1) / 2
 
 def fixedBit (p : Nat) : Bool :=
-  Nat.powMod (forcedProduct / p) (characterExponent p) p == p - 1
+  Nat.powMod ((forcedProduct / p) % p) (characterExponent p) p == p - 1
 
 def targetBit (p : Nat) : Bool :=
   Nat.powMod (p - 4) (characterExponent p) p == p - 1
@@ -71,12 +71,12 @@ def targetBit (p : Nat) : Bool :=
 def ArithmeticChecked (p : Nat) (r : Row) : Prop :=
   3 ≤ p ∧
   r.rhs = (fixedBit p ^^ targetBit p) ∧
-  Nat.powMod (forcedProduct / p) (characterExponent p) p =
+  Nat.powMod ((forcedProduct / p) % p) (characterExponent p) p =
     signResidue p (fixedBit p) ∧
   Nat.powMod (p - 4) (characterExponent p) p =
     signResidue p (targetBit p) ∧
   ∀ i ∈ List.range 643,
-    Nat.powMod (optionalAt i) (characterExponent p) p =
+    Nat.powMod (optionalAt i % p) (characterExponent p) p =
       signResidue p (r.mask.testBit i)
 
 def optionalProduct (x : Nat → Bool) : Nat :=
@@ -89,6 +89,7 @@ theorem arithmetic_checked_implies_holds (p : Nat) (r : Row) (x : Nat → Bool)
   rcases h with ⟨hp, hrhs, hfixed, htarget, hcoeff⟩
   have hf : (forcedProduct / p) ^ characterExponent p % p =
       signResidue p (fixedBit p) := by
+    rw [Nat.pow_mod (forcedProduct / p) (characterExponent p) p]
     simpa only [Nat.powMod_def] using hfixed
   have ht : (p - 4) ^ characterExponent p % p =
       signResidue p (targetBit p) := by
@@ -96,6 +97,7 @@ theorem arithmetic_checked_implies_holds (p : Nat) (r : Row) (x : Nat → Bool)
   have hq : ∀ i ∈ List.range 643,
       optionalAt i ^ characterExponent p % p = signResidue p (r.mask.testBit i) := by
     intro i hi
+    rw [Nat.pow_mod (optionalAt i) (characterExponent p) p]
     simpa only [Nat.powMod_def] using hcoeff i hi
   change dotOn (List.range 643) r.mask x = r.rhs
   rw [hrhs]

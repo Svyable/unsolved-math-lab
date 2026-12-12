@@ -46,6 +46,16 @@ jobs:
           for module in ProductParity CharacterArithmetic; do
             timeout 120s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/$module.olean" "research/erdos-307-character/$module.lean" 2>&1 | tee "$RUNNER_TEMP/$module.experiment.log"
           done
+      - name: Isolate kernel arithmetic microbenchmarks
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP"
+          for file in research/erdos-307-character/ArithmeticBenchmark[0-9][0-9].lean; do
+            module="$(basename "$file" .lean)"
+            echo "Benchmark $module"
+            timeout 20s lean -j 1 -M 2048 --profile -DwarningAsError=true "$file" 2>&1 | tee "$RUNNER_TEMP/$module.benchmark.log"
+          done
       - name: Kernel check arithmetic entries in bounded chunks
         shell: bash
         run: |
