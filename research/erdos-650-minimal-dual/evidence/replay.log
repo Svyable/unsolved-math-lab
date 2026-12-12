@@ -1,0 +1,24 @@
+Lean (version 4.35.0-rc2, arm64-apple-darwin24.6.0, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+19eb855da8cb1714452fd85570f19b9149ed787d
+'Erdos650.MinimalDual.minimal_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.card_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.dual_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.circuit_iff_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.two_supports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.erase_preserves_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.span_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.bounded_track' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.two_bounded_tracks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.matching_or_circuit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.real_matching_of_no_circuit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.onTrack_iff_actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.trackTouches_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.MinimalDual.circuit_iff_linear_cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS fifteen named standard-only audits
+graphs 4626 row-subset dual checks 69700 minimal circuits 5771
+actual windows/subsets 21462 exact linear incidences 1676972 span checks 39641 floor inclusions 720
+nonminimal and singleton-only falsifiers passed
+graphs 4626 row-subset dual checks 69700 minimal circuits 5771
+actual windows/subsets 21462 exact linear incidences 1676972 span checks 39641 floor inclusions 720
+nonminimal and singleton-only falsifiers passed

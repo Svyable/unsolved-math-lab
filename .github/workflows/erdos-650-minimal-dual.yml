@@ -1,0 +1,26 @@
+name: Erdős 650 minimal dual track audit
+on:
+  push:
+    branches: ['research/650-minimal-dual-closure-dec12']
+    paths: ['research/erdos-650-minimal-dual/**', '.github/workflows/erdos-650-minimal-dual.yml']
+  pull_request:
+    paths: ['research/erdos-650-minimal-dual/**', '.github/workflows/erdos-650-minimal-dual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/erdos-650-minimal-dual
+          build: false
+          test: false
+      - name: Exact-head proof audit and independent replay
+        run: bash research/erdos-650-minimal-dual/check.sh
