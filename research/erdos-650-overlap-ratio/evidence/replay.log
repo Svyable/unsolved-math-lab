@@ -1,0 +1,13 @@
+Lean (version 4.35.0-rc2, arm64-apple-darwin24.6.0, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+4ec9f12082b2a66ccd91c198be8f6ef7398510a0
+'Erdos650.OverlapRatio.edge_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.OverlapRatio.edge_lcm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.OverlapRatio.path_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.OverlapRatio.path_factorial_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.OverlapRatio.path_large_prime_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.OverlapRatio.circuit_edge_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.OverlapRatio.single_overlap_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.OverlapRatio.component_divisor_lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS eight named standard-only audits
+actual window/subsets 42756 double edges 228601 component paths 917783 components 55968 normalized divisor checks 193557
+actual window/subsets 42756 double edges 228601 component paths 917783 components 55968 normalized divisor checks 193557
