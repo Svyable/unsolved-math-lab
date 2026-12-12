@@ -109,11 +109,25 @@ vs next-prime floor 1/17≈0.059. The witness is weak; the data is not.
 | MCMC sampling | biased anchor proposal | find small-T anchors | search heuristic, no exactness | candidate |
 | **Adversarial MDP** | proposer certificate vs adversary anchor n (CRT-consistent), value inf_{n≥N} T(n) | **exactly the flip lemma** if value→∞ | adversary class must equal real anchors; too strong (pure CRT) may be beatable by unrealisable masks | **live, highest leverage** |
 
-**Flip lemma (460):** minimax value `inf_{n≥N} T(n) → ∞`, i.e. a uniform
-lower bound on total forced weight; or explicit bounded-T anchor sequence
-(kills forced route only). Dual weights from failed certificates are the
-constraint ledger: each failed proposer leaves the weighted covering
-combination it cannot pay.
+**Flip lemma (460, conjectural, potential form):** dyadic block rewards
+`B_j(n)=Σ_{2^j<d≤2^{j+1}, d<√n, P⁻(n−d)>d} 1/d`, heuristic mean `≈e^{−γ}/j`.
+Naive per-block `B_j≥c/j` for all j is FALSE: n divisible by all p≤y has
+zero reward for d≤y, y∼log n at primorials — initial blocks must be skipped
+or compensated by potential. Needed: tractable summary `s_j(n)`, bounded
+potential `|Φ|≤C`, constants c>0, such that every large n and
+`(log log n)²≤J`, `2J≤½log₂n`:
+`Σ_{j=J}^{2J} B_j(n) + Φ_{2J+1} − Φ_J ≥ c`.
+Telescoping J,2J,4J,… gives `T(n)≥c·log₂log n−O(1)→∞` uniformly.
+Non-tautology: summary/potential specified independently of future T;
+drift proved against all adversary transitions from an actual integer of
+given size (archimedean cost of a residue pattern = least representative,
+non-additive — charging Σlog p over-restricts adversary). Kill: anchors
+with window reward →0 at J≫log log n while summary repeats (bounded Φ
+cannot compensate); at enough scales kills forced-T route, still not 460.
+Profinite sharpening: profinite 0 has T=0 at every finite horizon — exact
+exceptional point no spectral gap can exclude; archimedean d<√n is the
+missing state. Dual weights from failed certificates are the constraint
+ledger.
 
 ## Sidon #30 — uniform ε below 2√2/3
 
@@ -131,10 +145,21 @@ combination it cannot pay.
 | Defect additive | D/V/B three-defect reward along construction | defect positivity | V tight at saturation; D-term no δ yet | **live** |
 | Budget absorbing | budget H depletes, absorbing at 0 | hitting = saturation | expected depletion ≠ every set | candidate |
 
-**Flip lemma (Sidon):** anchored multiplicity cap beating naive |S|W
-uniformly under Joint1 profile demand — equivalently Joint2 positive
-defect with location inside the state. Any formulation whose state is
-translation-invariant is dead on arrival (homometric falsifier).
+**Flip lemma (Sidon, conjectural):** anchored scan MDP, state
+`X_s=(s, A∩(s−H,s], D(A∩[1,s]))`, H=⌊hN^{3/4}⌋, restricted potential
+`Φ_N(X_s)=√(N−s)+N^{1/4}F(s/N, rescaled recent occupancy, |spent_H|/H)+o(N^{1/4})`
+with uniform Bellman drift for both admissible bits:
+`Φ_N(X_{s+1}) ≤ Φ_N(X_s) − b + 1/(2√(N−s+1)) + e_s`, `Σe_s≤(η/2)N^{1/4}`,
+`Φ_N(X_0)≤(2√2/3−ε)N^{1/4}`. Telescoping bounds every Sidon A.
+Restriction on F is the content (unrestricted Φ=value function tautology);
+window bits alone are not Markov (admissibility sees far differences).
+Kill tests: equal (s, profile, spent_H) prefixes with future maxima
+differing ≥δN^{1/4}; near-ceiling defect→0 family; short-lag-relaxed
+coefficient ≥ floor persisting with spent_H-only F. Dual-weight warning:
+any π is stationary for trivial kernel rows=π — 'dual as stationary law'
+is vacuous without locality/Bellman structure. Gap chain (next gap,
+suffix sums new) is equivalent live reformulation; cyclic Fourier walk
+and continuum profile killed (translation-invariant / fluctuation-blind).
 
 ## Collatz — every orbit absorbed
 
