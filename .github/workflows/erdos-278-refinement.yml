@@ -26,8 +26,6 @@ jobs:
       ERDOS278_MATHLIB_SHA: 0df444a360eaa60ab8c11dca51a86af692955474
       ERDOS278_LEAN_TOOLCHAIN: leanprover/lean4:v4.33.1
       ERDOS278_SOURCE_FILE: research/erdos-278-refinement/EndpointRefinement.lean
-      ERDOS278_AUDIT_DIR: ${{ runner.temp }}/erdos278-audit
-      ERDOS278_MATHLIB_DIR: ${{ runner.temp }}/erdos278-mathlib
       ELAN_TOOLCHAIN: leanprover/lean4:v4.33.1
     steps:
       - name: Check out the exact source commit
@@ -40,6 +38,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export ERDOS278_AUDIT_DIR="$RUNNER_TEMP/erdos278-audit"
+          export ERDOS278_MATHLIB_DIR="$RUNNER_TEMP/erdos278-mathlib"
+          echo "ERDOS278_AUDIT_DIR=$ERDOS278_AUDIT_DIR" >> "$GITHUB_ENV"
+          echo "ERDOS278_MATHLIB_DIR=$ERDOS278_MATHLIB_DIR" >> "$GITHUB_ENV"
           test "$(git rev-parse HEAD)" = "$ERDOS278_SOURCE_SHA"
           mkdir -p "$ERDOS278_AUDIT_DIR"
           git rev-parse HEAD | tee "$ERDOS278_AUDIT_DIR/source-commit.txt"
