@@ -7,6 +7,7 @@ on:
       - 'formalization/lean/CharTwoTailArithmetic.lean'
       - 'formalization/lean/UniformSeparation.lean'
       - 'formalization/lean/TripleAlternatingTail.lean'
+      - 'formalization/lean/PrimeThreshold.lean'
       - 'research/square-weight/**'
       - '.github/workflows/square-weight-lean.yml'
   pull_request:
@@ -16,6 +17,7 @@ on:
       - 'formalization/lean/CharTwoTailArithmetic.lean'
       - 'formalization/lean/UniformSeparation.lean'
       - 'formalization/lean/TripleAlternatingTail.lean'
+      - 'formalization/lean/PrimeThreshold.lean'
       - 'research/square-weight/**'
       - '.github/workflows/square-weight-lean.yml'
 permissions:
@@ -37,7 +39,7 @@ jobs:
         run: |
           set -o pipefail
           lean --version
-          for source in formalization/lean/SquareWeightArithmetic.lean formalization/lean/LinearTailArithmetic.lean formalization/lean/CharTwoTailArithmetic.lean formalization/lean/UniformSeparation.lean formalization/lean/TripleAlternatingTail.lean; do
+          for source in formalization/lean/SquareWeightArithmetic.lean formalization/lean/LinearTailArithmetic.lean formalization/lean/CharTwoTailArithmetic.lean formalization/lean/UniformSeparation.lean formalization/lean/TripleAlternatingTail.lean formalization/lean/PrimeThreshold.lean; do
             if grep -nE '^[[:space:]]*(axiom|sorry|admit)([[:space:]]|$)' "$source"; then exit 1; fi
             lean -DwarningAsError=true "$source" | tee "/tmp/$(basename "$source").log"
           done
@@ -47,3 +49,4 @@ jobs:
             python3 research/square-weight/verify_linear_tail.py
           fi
           python3 research/square-weight/verify_char2_tail.py
+          python3 research/square-weight/verify_prime_threshold.py
