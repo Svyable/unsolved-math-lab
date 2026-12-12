@@ -346,3 +346,56 @@ theorem matching_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
 #print axioms matching_ten
 
 end Erdos650Ten.Transport
+
+namespace Erdos650
+
+/- These definitions match the #99 interface at
+4911121d8841980d9af4215ecae12a4990db9c3b.  The proof below uses the
+complete real-window theorem above, with no finite-profile hypothesis. -/
+def HasMatching (A : Finset ℕ) (x L : ℝ) (r : ℕ) : Prop :=
+  ∃ a b : Fin r → ℕ, Function.Injective a ∧ Function.Injective b ∧
+    (∀ i, a i ∈ A) ∧ (∀ i, x < (b i : ℝ) ∧ (b i : ℝ) < x + L) ∧
+    (∀ i, a i ∣ b i)
+
+noncomputable def fScale (c : ℝ) (m : ℕ) : ℕ :=
+  sSup {r : ℕ | ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
+    (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (c * (N : ℝ)) r}
+
+theorem fScale_three_small (m : ℕ) (hm : m ≤ 10) : fScale 3 m = m := by
+  classical
+  let C : Set ℕ := {r : ℕ | ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
+    (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x →
+      HasMatching A x (3 * (N : ℝ)) r}
+  have hlower : m ∈ C := by
+    intro N A hcard hA x hx
+    have hsub : A ⊆ Finset.Icc 1 N := fun a ha => Finset.mem_Icc.mpr (hA a ha)
+    obtain ⟨f,hf,hfm⟩ :=
+      Erdos650Ten.Transport.matching_ten hx A hsub (by omega)
+    let e : Fin m ≃ A :=
+      (Fintype.equivFinOfCardEq (by simpa using hcard : Fintype.card A = m)).symm
+    refine ⟨fun i => (e i).val, fun i => f (e i), ?_,
+      hf.comp e.injective, fun i => (e i).property, ?_, ?_⟩
+    · intro i j he
+      exact e.injective (Subtype.ext he)
+    · intro i
+      exact ⟨(hfm (e i)).1, (hfm (e i)).2.1⟩
+    · intro i
+      exact (hfm (e i)).2.2
+  have hupper : ∀ r ∈ C, r ≤ m := by
+    intro r hr
+    obtain ⟨a,b,ha,hb,ham,hbm,hd⟩ :=
+      hr m (Finset.Icc 1 m) (by simp)
+        (fun a ha => Finset.mem_Icc.mp ha) 1 (by norm_num)
+    let a' : Fin r → (Finset.Icc 1 m : Finset ℕ) := fun i => ⟨a i,ham i⟩
+    have hinj : Function.Injective a' := fun i j he => ha (congrArg Subtype.val he)
+    have hc := Fintype.card_le_of_injective a' hinj
+    simpa using hc
+  change sSup C = m
+  exact le_antisymm (csSup_le ⟨m,hlower⟩ hupper) (le_csSup ⟨m,hupper⟩ hlower)
+
+theorem fScale_three_ten : fScale 3 10 = 10 := fScale_three_small 10 (by decide)
+
+#print axioms fScale_three_small
+#print axioms fScale_three_ten
+
+end Erdos650

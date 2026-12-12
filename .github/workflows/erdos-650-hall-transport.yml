@@ -43,7 +43,7 @@ jobs:
           import re
           from pathlib import Path
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          names = {"mem_neighbors", "previous_bounds", "hall_ten", "matching_ten"}
+          names = {"mem_neighbors", "previous_bounds", "hall_ten", "matching_ten", "fScale_three_small", "fScale_three_ten"}
           for path in ("core.log", "transport.log"):
               s = Path(path).read_text()
               rows = re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$", s, re.M)
@@ -51,7 +51,7 @@ jobs:
               for name, axs in rows:
                   if not {a.strip() for a in axs.split(",") if a.strip()} <= allowed:
                       raise SystemExit("unexpected axiom: " + name)
-              if path == "transport.log" and {name.rsplit(".",1)[1] for name,_ in rows} != names:
+              if path == "transport.log" and (len(rows) != len(names) or {name.rsplit(".",1)[1] for name,_ in rows} != names):
                   raise SystemExit("missing named transport audit")
           PY
           python3 check.py
