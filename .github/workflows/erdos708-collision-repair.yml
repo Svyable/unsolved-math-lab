@@ -10,6 +10,9 @@ on:
       - 'research/erdos708-collision-repair/**'
       - '.github/workflows/erdos708-collision-repair.yml'
   workflow_dispatch:
+concurrency:
+  group: erdos708-collision-repair
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -36,7 +39,7 @@ jobs:
           git -C "$RUNNER_TEMP/collision708-mathlib" checkout --detach FETCH_HEAD
           cd "$RUNNER_TEMP/collision708-mathlib"
           lean --version
-          lake exe cache get Mathlib/Data/Nat/Factorization/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean
+          lake exe cache get Mathlib/Data/Nat/Factorization/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Order/Interval/Finset/Nat.lean
       - name: Kernel check, falsifiers, and axiom audit
         shell: bash
         run: |

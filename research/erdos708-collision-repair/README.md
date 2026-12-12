@@ -34,9 +34,10 @@ recorded as `rank_three_deduplication_falsifier`.
 \(A=\{2,4\}\), anchor and repair \(4\), \(B=\{4\}\), and \(8\nmid4\).
 The finite arithmetic is `own_anchor_falsifier`.
 
-**EXACT WALL**: the interval witness construction, the cardinality bound for
-the union of anchor and repair images, and the graph cycle-rank corollary below
-are written arguments, not declarations in this file. No resolution of the
+**EXACT WALL**: the interval witness construction and the cardinality bound for
+the union of anchor and repair images are now candidate Lean declarations in
+`exists_interval_cover_bundled`. The graph cycle-rank corollary below remains
+a written argument, not a declaration in this file. No resolution of the
 unrestricted \(g(n)\le2n\) question is claimed. Novelty beyond the identified
 prior art is not established.
 
@@ -56,7 +57,7 @@ coincidence with a point used for another prime changes none of these
 inequalities. This explains precisely why requiring every repair to be
 globally new is unnecessary, and why the three-input falsifier matters.
 
-## Interval consequence (written proof)
+## Interval consequence (candidate formalization)
 
 Let \(A\subseteq\{2,\ldots,M\}\) be nonempty with distinct inputs and with
 every prime in at most two inputs. Let \(I=\{x+1,\ldots,x+M\}\), \(x\ge0\).
@@ -79,8 +80,12 @@ satisfies
 \prod A\mid\prod B,\qquad |B|\le |f(A)|+|E_f|.
 \]
 
-This is valid for arbitrary initial anchor choices. Deduplication can only
-decrease the displayed cardinality.
+The written argument is valid for arbitrary initial anchor choices. The
+candidate Lean theorem `exists_interval_cover_bundled` chooses the first
+multiple of each input after x, constructs the repair function by finite
+choice, and builds B as a union of finite images. Its explicit conclusion is
+product divisibility and the displayed cardinality bound. Deduplication can
+only decrease that bound.
 
 ## Cycle budget (written proof)
 
@@ -138,6 +143,6 @@ kernel computation (`decide`), not native evaluation.
 To reproduce from the pinned mathlib checkout:
 
 ```sh
-lake exe cache get Mathlib/Data/Nat/Factorization/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean
+lake exe cache get Mathlib/Data/Nat/Factorization/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Order/Interval/Finset/Nat.lean
 lake env lean /path/to/CollisionCover.lean
 ```

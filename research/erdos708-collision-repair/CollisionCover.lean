@@ -225,7 +225,10 @@ theorem exists_interval_cover_bundled
       intro hz
       exact (Nat.ne_of_gt (hApos _ hea)) (Nat.gcd_eq_zero_iff.mp hz).1
     exact exists_other_multiple hg (twice_gcd_le_of_lt (hApos _ hea) hlt (hAM _ heb))
-  choose r hr using hex
+  let r : {e // e ∈ C} → ℕ := fun e => Classical.choose (hex e)
+  have hr : ∀ e : {e // e ∈ C},
+      x < r e ∧ r e ≤ x + M ∧ r e ≠ f e.val.1 ∧ e.val.1.gcd e.val.2 ∣ r e :=
+    fun e => Classical.choose_spec (hex e)
   let B := A.image f ∪ C.attach.image r
   have hBsub : B ⊆ Ioc x (x + M) := by
     intro z hz
