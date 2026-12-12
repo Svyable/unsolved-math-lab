@@ -18,9 +18,9 @@ theorem triangleWeight_filter (M H : Nat) (ds : List Nat) :
   | cons d ds ih =>
     by_cases hd : d ≤ H
     · have hw : M-H ≤ M-d := by omega
-      simp [List.filter_cons, hd, triangleWeight, Nat.mul_add]
+      simp [hd, triangleWeight, Nat.mul_add]
       omega
-    · simp [List.filter_cons, hd, triangleWeight]
+    · simp [hd, triangleWeight]
       omega
 
 theorem globalHoles_cutoff (present : Nat → Bool) (H M : Nat) (h : H ≤ M) :
