@@ -1,0 +1,58 @@
+name: Erdos 650 full ten-divisor Hall audit
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-ten/**'
+      - '.github/workflows/erdos-650-ten-hall.yml'
+  push:
+    branches: ['research/650-ten-hall-certified-dec12']
+    paths:
+      - 'research/erdos-650-ten/**'
+      - '.github/workflows/erdos-650-ten-hall.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Finset/Sort.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/FinCases.lean
+      - name: Build every proof from source and audit exact head
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          mkdir "$RUNNER_TEMP/proof"
+          cp research/erdos-650-ten/{TenCore.lean,TenHall.lean,check.py,check_hall.py,audit_hall.py} "$RUNNER_TEMP/proof/"
+          cd "$RUNNER_TEMP/proof"
+          export LEAN_PATH="$PWD:$(printf '%s:' "$RUNNER_TEMP/mathlib"/.lake/build/lib/lean "$RUNNER_TEMP/mathlib"/.lake/packages/*/.lake/build/lib/lean)"
+          lean -DwarningAsError=true -o TenCore.olean TenCore.lean | tee core.log
+          lean -DwarningAsError=true -o TenHall.olean TenHall.lean | tee hall.log
+          python3 audit_hall.py
+          python3 check.py
+          python3 -O check.py
+          python3 check_hall.py
+          python3 -O check_hall.py
+      - name: Preserve exact-head proof logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos650-ten-hall-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/proof/core.log
+            ${{ runner.temp }}/proof/hall.log
