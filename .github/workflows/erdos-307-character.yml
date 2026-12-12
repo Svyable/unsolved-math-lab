@@ -5,7 +5,7 @@ on:
       - 'research/erdos-307-character/**'
       - '.github/workflows/erdos-307-character.yml'
   push:
-    branches: ['research/307-two-factor-character']
+    branches: ['research/307-character-alignment-experiment']
     paths:
       - 'research/erdos-307-character/**'
       - '.github/workflows/erdos-307-character.yml'
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   kernel-and-independent-replay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -38,6 +38,45 @@ jobs:
           timeout 300s lean -DwarningAsError=true -o "$RUNNER_TEMP/CharacterCertificate.olean" research/erdos-307-character/CharacterCertificate.lean | tee "$RUNNER_TEMP/character.log"
           timeout 120s lean -DwarningAsError=true -o "$RUNNER_TEMP/CofactorBridge.olean" research/erdos-307-character/CofactorBridge.lean | tee "$RUNNER_TEMP/cofactor.log"
           python3 research/erdos-307-character/audit.py "$RUNNER_TEMP/character.log" "$RUNNER_TEMP/cofactor.log"
+      - name: Kernel check generic arithmetic bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP"
+          for module in ProductParity CharacterArithmetic; do
+            timeout 120s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/$module.olean" "research/erdos-307-character/$module.lean" 2>&1 | tee "$RUNNER_TEMP/$module.experiment.log"
+          done
+      - name: Kernel check arithmetic entries in bounded chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP"
+          for file in research/erdos-307-character/CharacterArithmetic[0-9][0-9].lean; do
+            module="$(basename "$file" .lean)"
+            echo "Checking $module"
+            timeout 90s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/$module.olean" "$file" 2>&1 | tee "$RUNNER_TEMP/$module.experiment.log"
+          done
+      - name: Kernel check complete arithmetic obstruction
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP"
+          timeout 120s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/CharacterAlignment.olean" research/erdos-307-character/CharacterAlignment.lean 2>&1 | tee "$RUNNER_TEMP/CharacterAlignment.experiment.log"
+          python3 - <<'PY'
+          import os, pathlib, re
+          logs = list(pathlib.Path(os.environ["RUNNER_TEMP"]).glob("*.experiment.log"))
+          text = "\n".join(p.read_text() for p in logs)
+          audits = [line for line in text.splitlines() if " depends on axioms:" in line or " does not depend on any axioms" in line]
+          if len(audits) != 333:
+              raise SystemExit(f"Expected 333 experimental axiom audits, found {len(audits)}")
+          for match in re.finditer(r"depends on axioms: \[([^\]]*)\]", text):
+              axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
+              if not axioms <= {"propext", "Quot.sound"}:
+                  raise SystemExit(f"Unexpected axioms: {axioms}")
+          if "sorryAx" in text or "Lean.ofReduceBool" in text:
+              raise SystemExit("Untrusted proof bridge found")
+          print("PASS: 333 experimental declarations, only propext and Quot.sound")
+          PY
       - name: Independent exact certificate replay
         run: |
           python3 research/erdos-307-character/independent_check.py > "$RUNNER_TEMP/independent-normal.json"
