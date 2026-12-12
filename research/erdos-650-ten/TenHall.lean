@@ -1,6 +1,6 @@
 /- Full Hall transport of the ten-divisor open-3N variant.
 Definition and floor/Hall scaffold: Svyable/unsolved-math-lab,
-research/erdos-650-123-1005/Erdos650Nine.lean at 4911121 (namespace renamed).
+research/erdos-650-123-1005/Erdos650Nine.lean at 4911121d8841980d9af4215ecae12a4990db9c3b (namespace renamed).
 Finite core: PR #109 at 0cb0945ed538bfffbc2b3cc6662be0b7b6958eb7.
 Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
 No original 2N source port is imported. Novelty/priority not established.
@@ -275,6 +275,7 @@ theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 10)
     refine Finset.card_le_card_of_injOn Subtype.val (fun a _ => a.property) ?_
     exact Subtype.val_injective.injOn
   by_contra! hbad
+  change G.card < s.card at hbad
   have hprofile := Erdos650Ten.unique_deficiency s.card M.card L.card R.card
     (hcard.trans hA) (by omega) (by simpa [Nat.mul_comm] using h₁) (by omega)
   obtain ⟨hs10,hm5,hl2,hr2⟩ := hprofile

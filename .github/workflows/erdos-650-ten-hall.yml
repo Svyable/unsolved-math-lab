@@ -4,12 +4,10 @@ on:
     paths:
       - 'research/erdos-650-ten/**'
       - '.github/workflows/erdos-650-ten-hall.yml'
-  push:
-    branches: ['research/650-ten-hall-certified-dec12']
-    paths:
-      - 'research/erdos-650-ten/**'
-      - '.github/workflows/erdos-650-ten-hall.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
