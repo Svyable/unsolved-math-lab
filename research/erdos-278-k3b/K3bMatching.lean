@@ -42,7 +42,7 @@ theorem finiteSum_add (n : Nat) (f g : Nat → Nat) :
   induction n with
   | zero => rfl
   | succ n ih =>
-    simp [finiteSum, ih, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    simp [finiteSum, ih, Nat.add_comm, Nat.add_left_comm]
 
 theorem finiteSum_mul (n a : Nat) (f : Nat → Nat) :
     finiteSum n (fun k => a * f k) = a * finiteSum n f := by
@@ -159,7 +159,7 @@ theorem tripleSum_swap_first (b : Nat) (w : Nat → Nat → Nat → Nat) :
   intro j _hj
   apply finiteSum_congr
   intro k _hk
-  simp [ne_comm, and_assoc, and_comm, and_left_comm]
+  simp [ne_comm, and_comm]
 
 theorem tripleSum_swap_last (b : Nat) (w : Nat → Nat → Nat → Nat) :
     tripleSum b w = tripleSum b (fun i j k => w i k j) := by
@@ -171,7 +171,7 @@ theorem tripleSum_swap_last (b : Nat) (w : Nat → Nat → Nat → Nat) :
   intro j _hj
   apply finiteSum_congr
   intro k _hk
-  simp [ne_comm, and_assoc, and_comm, and_left_comm]
+  simp [ne_comm, and_left_comm]
 
 /-- Each two-edge matching extends to a three-edge matching in b-2 ways. -/
 theorem tripleSum_first_two (b : Nat) (w : Nat → Nat → Nat) :
@@ -229,7 +229,7 @@ theorem tripleSum_one (b : Nat) :
         exact finiteSum_avoid_one b i hi
       _ = _ := finiteSum_const b (b - 1)
   rw [hp]
-  simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+  simp [Nat.mul_assoc, Nat.mul_comm]
 
 /-- The exact binary-color identity, for every number of columns. -/
 theorem matching_identity (b : Nat) (f g h : Nat → Bool) :
@@ -271,7 +271,7 @@ theorem weighted_pair_defect (b d t : Nat) (hb : 3 ≤ b)
   have hm := Nat.mul_le_mul_right e hdt
   have hleft : (t * (b - 2)) * e = 2 * (t * monoTriples b f g h) := by
     rw [Nat.mul_assoc, he]
-    simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    simp [Nat.mul_assoc, Nat.mul_comm]
   rw [hleft, Nat.mul_assoc] at hm
   have hcredit : t * monoTriples b f g h ≤ d * e := by omega
   rw [hem, Nat.mul_add, Nat.mul_comm d (b * (b - 1))]
@@ -279,14 +279,14 @@ theorem weighted_pair_defect (b d t : Nat) (hb : 3 ≤ b)
 
 /-- The matching-polynomial numerator after using common denominator d^3. -/
 def uniformNumerator (b d : Nat) (f g h : Nat → Bool) : Int :=
-  Int.ofNat (3 * b * d * d) - Int.ofNat (d * monoPairs b f g h) +
-    Int.ofNat (monoTriples b f g h)
+  ((3 * b * d * d : Nat) : Int) - ((d * monoPairs b f g h : Nat) : Int) +
+    ((monoTriples b f g h : Nat) : Int)
 
 /-- Upper bound for the matching polynomial; geometric transport is separate. -/
 theorem uniformNumerator_le (b d : Nat) (hb : 3 ≤ b) (hd : b - 2 ≤ 2 * d)
     (f g h : Nat → Bool) :
     uniformNumerator b d f g h ≤
-      Int.ofNat (3 * b * d * d) - Int.ofNat (b * (b - 1) * d) := by
+      ((3 * b * d * d : Nat) : Int) - ((b * (b - 1) * d : Nat) : Int) := by
   have hw := weighted_pair_defect b d 1 hb (by simpa using hd) f g h
   simp only [Nat.one_mul] at hw
   unfold uniformNumerator
@@ -326,7 +326,7 @@ theorem monoTriples_row_split (b : Nat) :
 /-- The uniform matching-polynomial upper bound is attained by the row split. -/
 theorem uniformNumerator_row_split (b d : Nat) :
     uniformNumerator b d (fun _ => false) (fun _ => true) (fun _ => true) =
-      Int.ofNat (3 * b * d * d) - Int.ofNat (b * (b - 1) * d) := by
+      ((3 * b * d * d : Nat) : Int) - ((b * (b - 1) * d : Nat) : Int) := by
   simp [uniformNumerator, monoPairs_row_split, monoTriples_row_split, Nat.mul_comm]
 
 /-- Give the two columns different colors, consistently across rows. -/
