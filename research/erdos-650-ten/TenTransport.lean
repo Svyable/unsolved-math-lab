@@ -157,7 +157,6 @@ theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 10)
       exact hpair a ha
     · rw [Finset.card_image_of_injective _ (pairinj _), Finset.card_product,
         hl2, hm5, hs10]
-      decide
   have sat (w : ℕ) (hw : w ∈ L) (z : ℕ) (hz : z ∈ M) :
       ∃ a ∈ s, a.val = z-w ∧ a.val ∣ w := by
     have hh : (w,z) ∈ s.image (pair (k+N)) := by
