@@ -16,11 +16,13 @@ This is a lower bound for a restricted variant. It is not a resolution of the pr
 
 | Component | Status |
 |---|---|
-| Exact list-product/cofactor bridge | Lean proof bodies compiled; exact-head CI rechecks the committed source |
+| Exact list-product/cofactor bridge | Lean kernel checked with exact-head CI |
 | Explicit 322-row Boolean contradiction in 643 variables | Lean kernel checked |
 | Generic bounded repeated-squaring correctness | Lean kernel checked |
 | Literal lists/masks shared by Lean and JSON | Python audit compares them exactly |
-| Character interpretation of every matrix coefficient | Independently checked by explicit square residues; full Lean alignment remains |
+| Every literal coefficient's modular-power interpretation | Lean kernel checked, including all 322 arithmetic rows |
+| Finite numerator and defect-four divisibility obstruction | Lean kernel checked for every optional selection and every multiplier |
+| Identification of literal lists with the stated prime windows | Independent trial-division replay; this identification is not yet a Lean primality/enumeration theorem |
 | Reciprocal mass, composite penalty and forced support | Written argument with exact rational checks; not fully transported into Lean |
 | Full 1416-total lower bound | Written/computational result candidate; not yet end-to-end Lean certified |
 | Priority | Candidate only; targeted search found no duplicate of this stronger bound, not an exhaustive priority guarantee |
@@ -64,8 +66,8 @@ For p>=4, and every natural exponent e, it also proves
 The final declaration is Erdos307.CofactorBridge.cofactor_power_residue.
 It requires neither primality, distinctness, internal coprimality, Fermat's
 theorem nor a conjecture. Repeated entries are allowed. This is a proved
-arithmetic bridge to modular powers; the later finite-support and
-character-identification steps must still be supplied.
+arithmetic bridge to modular powers. The finite arithmetic and numerator
+obstructions below now compose the required identities with checked data.
 
 ## First committed finite theorem
 
@@ -83,6 +85,45 @@ The module also checks the 643/1174/322 dimensions and the product of the
 forced-prime list. These checks do not, by themselves, identify the literal
 matrix with the arithmetic conditions on every hypothetical reciprocal
 solution.
+
+## Stronger certified finite arithmetic theorem
+
+Let F and O be the published forced and optional integer lists. Choose any
+Boolean assignment x on the 643 optional positions, and let L_x be F
+followed by precisely the selected optional entries. Then Lean proves
+
+    T(L_x)+4 != m*D(L_x)       for every natural multiplier m,
+    not D(L_x) divides T(L_x)+4.
+
+The declarations are Erdos307.SupportParity.no_support_multiple,
+no_support_numerator (the specialization m=2), and no_support_divisibility
+in NumeratorObstruction.lean.
+
+This covers all 2^643 optional selections. There is no certificate-validity
+hypothesis or cardinality hypothesis on the selection. The coefficient
+signs are checked as literal modular powers, and a generic multiplication
+proof transports those checks to every selection. The 322 resulting
+parity equations then contradict each other.
+
+The forced-modulus membership gate is kernel checked as a linear
+subsequence certificate. It cannot be discarded: F=[1,2], S=[6], m=2
+satisfies T(F++S)+4=2D(F++S), but choosing p=5 outside F would give the
+false residue equality 0=1 mod 5.
+
+The support restriction also matters. Outside this window, the one-entry
+list [5] satisfies T([5])+4=D([5]). The result is a finite support
+obstruction, not a claim that the defect-four relation has no solutions.
+
+The theorem is stated over the literal integer lists. The independent
+checker verifies that F lists exactly the odd primes through 9479 and O
+lists exactly the odd primes from 9491 through 15592. A proof of that
+prime-enumeration identification inside Lean remains part of the global
+support-localization task.
+
+For squarefree D the numerator is its arithmetic derivative D'. Thus
+the mathematical interpretation excludes D | D'+4 on this explicit
+support window, a finite obstruction in the classical 4-Sondow setting.
+The vocabulary and general congruence characterization are prior art.
 
 ## Backwards proof of the proposed bound
 
@@ -143,8 +184,12 @@ For k internally coprime odd denominators with at least one composite,
     sum 1/q <= S_(k-1)+1/p_k^2.
 
 Proof: order their distinct least prime divisors r_i. Then r_i>=p_i.
-A composite with least prime r_j is at least r_j^2. Hence the reciprocal
-sum is at most S_k-(1/p_j-1/p_j^2). The loss 1/p-1/p^2 decreases for p>=2,
+A composite with least prime r_j is at least r_j^2. Termwise,
+
+    sum_i 1/q_i <= sum_{i!=j} 1/r_i + 1/r_j^2
+                <= sum_{i!=j} 1/p_i + 1/p_j^2.
+
+Hence the reciprocal sum is at most S_k-(1/p_j-1/p_j^2). The loss 1/p-1/p^2 decreases for p>=2,
 so its smallest possible value among p_1,...,p_k occurs at p_k.
 
 For k=1412, p_k=11789, and exact rational checking gives
@@ -214,7 +259,10 @@ The literal certificate lists 322 forced primes (all at least 5), their
 is 0; XOR of the right-hand sides is 1. Hence no optional subset works.
 
 No rank assertion or search exhaustiveness is needed: the displayed
-linear combination is already a complete finite contradiction.
+linear combination is already a complete finite contradiction. The JSON
+field named rank records the generator's larger elimination system; it is
+not the rank of this 322-row witness and is not used by the proof or
+independent verifier. The witness's own rows are linearly dependent.
 
 Together, steps 1-6 exclude k<=1413. Since P and Q are disjoint,
 |P union Q|=2+k>=1416.
@@ -250,9 +298,13 @@ Certificate JSON SHA256:
 ## Lean build and exact wall
 
 The workflow uses Lean 4.36.0, fatal warnings, the actual PR head SHA,
-seven named matrix/helper audits and ten cofactor audits. It allows only
-propext, Classical.choice and Quot.sound; it rejects admissions, custom
-axioms and native_decide. The Python auditor also binds all Lean literal
+360 named declaration audits: 17 for the original modules and 343 for the
+arithmetic transport and final obstruction, including 322 individual
+arithmetic-row certificates. It
+allows only propext, Classical.choice and Quot.sound; it rejects
+admissions, custom axioms and native_decide. Coefficient checking uses a
+single traversal of the literal prime list with a separately proved
+soundness lemma; all finite decisions are checked by the Lean kernel. The Python auditor also binds all Lean literal
 data to the independently replayed JSON data. Check the Actions result at
 the exact reported head before calling that head green.
 
@@ -261,24 +313,27 @@ The remaining formal wall is explicit:
 1. Transport arbitrary internally coprime reciprocal sets to D=a+b,T=ab.
 2. Formalize least-prime packing, the composite penalty and the finite
    mass cutoffs, proving the forced/optional support inclusion.
-3. Identify every literal coefficient with its modular-power sign inside
-   Lean and compose the generic product-sign bridge with cofactor_power_residue.
-4. Conclude the cardinality theorem in the original finite-set language.
+3. Identify the prime windows in Lean and transport the localized finite
+   set to the exact literal-list support representation.
+4. Apply the now-certified numerator obstruction and conclude the
+   cardinality theorem in the original finite-set language.
 
-The clone inherits the plan, never the proof status. The current compiled
-components do not silently discharge any of these transport obligations.
+The arithmetic coefficient interpretation and numerator obstruction are
+now certified bridges. The clone inherits the remaining proof plan,
+never the proof status of the missing arbitrary-set transports.
 
 The next mathematical wall beyond this target is different: at support
-size 1414, S_1413 already exceeds 2. The single-largest-prime estimate no
-longer supplies a finite universe. Extending this proof requires a new
-mass or correlation restriction, not a larger repeat of the same cutoff.
+size 1414, S_1413 already exceeds 2. Both the one-composite upper bound
+and the single-largest-prime upper bound can exceed the required mass.
+The current argument therefore loses composite exclusion and its finite
+universe. Extending it requires a new mass or correlation restriction.
 
 ## Prior art, scope and licensing
 
 - [Erdős problem 307](https://www.erdosproblems.com/307).
 - [Formal Conjectures statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/307.lean).
 - Bonfioli's [paper at commit e4857f688ce3f4db739bf3cb45d231fe1cf07b51](https://github.com/ElVec1o/erdos307/blob/e4857f688ce3f4db739bf3cb45d231fe1cf07b51/paper/erdos307.tex) already claims the 1414-total two-factor bound, including the internally coprime extension. Its two-element identity is prior work; this directory independently derives the arithmetic and audits the exact finite slack.
-- Grau, Oller-Marcén and Sadornil, [On mu-Sondow numbers](https://arxiv.org/abs/2111.14211), provides the classical congruence vocabulary. Here the relevant relation is specifically sum_{p|D}1/p+4/D=2. It is not a statement about every 4-Sondow number.
+- Grau, Oller-Marcén and Sadornil, [On mu-Sondow numbers](https://arxiv.org/abs/2111.14211), provides the classical congruence vocabulary. The original two-factor localization uses the exact level sum_{p|D}1/p+4/D=2. The finite literal-window theorem now excludes every integer level in that window. It is not a global exclusion of 4-Sondow numbers.
 - The prior paper's stated license is CC BY 4.0 and its code is MIT.
   This directory copies neither source code nor proof text from it.
   The lists and certificate are independently generated arithmetic data.
@@ -290,12 +345,16 @@ certificate. Absence from that scan is not a proof of novelty.
 
 ## Next cook prompt
 
-Finish only the exact finite-support bridge first. Pin the current
-CharacterCertificate and CofactorBridge blobs, define Q=F union V with
-V subset O, and prove that T(Q)+4=2D(Q) forces every selected character
-row. Use multiplicativity of modular powers; no prime-distribution
-hypothesis is needed. Preserve the independent square-residue checker.
-Require fatal-warning Lean exit 0, named standard-axiom audits, exact-head
-CI, and the mod-8 near-miss falsifier. Then separately transport the
-least-prime/composite mass argument to arbitrary internally coprime sets.
-Do not label the full bound kernel-certified until those bridges close.
+Pin the current numerator obstruction and its exact-head CI evidence.
+Formalize the least-prime packing and composite-penalty lemmas for an
+arbitrary internally pairwise-coprime finite set of odd integers greater
+than 1. Prove the exact reciprocal cutoffs and the literal prime-window
+identification, then transport any 1412-element counterexample to the
+certified support representation. Finish the original finite-set theorem
+|P|=2 implies |Q|>=1414. Preserve the mod-8 near-miss, the independent
+square-residue replay, named standard-axiom audits, fatal warnings and
+exact-head CI. Do not label the full cardinality statement kernel checked
+until these remaining transports are composed.
+
+Beyond that theorem, a larger support size requires a new mathematical
+restriction: S_1413>2 defeats the single-largest-prime cutoff used here.

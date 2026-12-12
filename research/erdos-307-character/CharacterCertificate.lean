@@ -8,10 +8,11 @@ unknowns. Each row is the packed coefficient mask independently computed from
 the quadratic-character conditions for a candidate support of 1412 odd primes.
 
 The unconditional declaration `certificate_unsat` excludes every Boolean
-assignment to this exact matrix. It does not yet identify the literal masks with
-modular exponentiation inside Lean, nor transport a reciprocal-sum
-counterexample to this matrix. Those are separate arithmetic proof obligations.
-No result in this file claims the full Erdős conjecture or the cardinality bound.
+assignment to this exact matrix. The companion CharacterAlignment and
+NumeratorObstruction modules certify the finite arithmetic interpretation and
+numerator obstruction. Transport from arbitrary reciprocal sets to this
+literal support window remains separate. No result here claims the full
+Erdős conjecture or an end-to-end formal cardinality bound.
 
 The list data and all finite checks below are closed terms; no certificate
 validity hypothesis, `sorry`, `native_decide`, or external axiom is used.
@@ -603,8 +604,8 @@ theorem certificate_unsat :
 ## Verified modular-power helper
 
 The helper below was compiled separately with warnings treated as errors.
-The larger concrete-character alignment is kept outside this stable module
-until its complete kernel reduction has passed within bounded resources.
+The concrete-character alignment is checked in separate bounded modules;
+CharacterAlignment and NumeratorObstruction compose their certified results.
 -/
 
 /-- Bounded repeated-squaring evaluation. The exponent bound needed for ordinary
