@@ -1,0 +1,50 @@
+name: Erdős 650 three-projection transfer
+on:
+  pull_request:
+    paths: ['research/erdos-650-projection/**', '.github/workflows/erdos-650-projection.yml']
+  push:
+    paths: ['research/erdos-650-projection/**', '.github/workflows/erdos-650-projection.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Replay actual endpoints
+        run: |
+          git rev-parse HEAD
+          python3 research/erdos-650-projection/replay.py
+          python3 -O research/erdos-650-projection/replay.py
+      - name: Compile arithmetic core and audit named axioms
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Tactic.lean
+          export LEAN_PATH="$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          file="$GITHUB_WORKSPACE/research/erdos-650-projection/ProjectionCore.lean"
+          if grep -En '\b(sorry|admit|axiom|native_decide)\b' "$file"; then exit 1; fi
+          lean -DwarningAsError=true "$file" | tee "$RUNNER_TEMP/axioms.txt"
+          lean -DwarningAsError=true "$file" > "$RUNNER_TEMP/replay.txt"
+          diff -u "$RUNNER_TEMP/axioms.txt" "$RUNNER_TEMP/replay.txt"
+          python3 - "$RUNNER_TEMP/axioms.txt" <<'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text()
+          rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          expected = {"Erdos650Projection."+name for name in (
+              "open_window_exact_hits", "balanced_digit_injective", "stride_dvd_scaled_difference")}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          if len(rows) != len(expected) or {name for name, _ in rows} != expected:
+              raise SystemExit("Incomplete theorem audit")
+          for name, axioms in rows:
+              if set(filter(None, (x.strip() for x in axioms.split(",")))) - allowed:
+                  raise SystemExit(f"Nonstandard axiom in {name}")
+          PY
