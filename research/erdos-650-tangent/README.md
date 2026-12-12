@@ -1,6 +1,6 @@
 # Integer tangents for the same outer grid
 
-**Status:** the Lean module passed one local warning-as-error build on Lean 4.33.1 using the available shared Mathlib cache. The executor disconnected before a fresh replay and local dependency-SHA check. CI pins Mathlib `0df444a360eaa60ab8c11dca51a86af692955474` and performs both checks again. Three audited declarations use only `propext`, `Classical.choice`, and `Quot.sound`; the two finite falsifier declarations use no axioms. Remote CI is recorded separately on the exact PR head. This does not prove the thirteen-stride matching theorem.
+**Status:** two fresh local warning-as-error builds of the exact committed Lean source passed on Lean 4.33.1 with Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`. The source blob is `f82cbc4fa8cf9a58261da364d706a584d7253c0d`; both processes returned identical audit output. Three audited declarations use only `propext`, `Classical.choice`, and `Quot.sound`; the two finite falsifier declarations use no axioms. See [the recorded local audit](audit.txt). Remote CI is recorded separately on the exact PR head. This does not prove the thirteen-stride matching theorem.
 
 ## Unconditional theorem
 
