@@ -2,6 +2,8 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Finset.Max
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Combinatorics.Hall.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -204,7 +206,7 @@ noncomputable def f3 (m : ℕ) : ℕ := sSup {r : ℕ | Good m r}
 
 theorem good_le {m r : ℕ} (h : Good m r) : r≤m := by
   classical
-  obtain ⟨a,b,ha,_,hm,_,_⟩ :=
+  obtain ⟨a,_b,ha,_,hm,_,_⟩ :=
     h m (Finset.Icc 1 m) (by rfl) (by simp) 1 (by norm_num)
   let a' : Fin r → (Finset.Icc 1 m : Finset ℕ) := fun i => ⟨a i,hm i⟩
   have ha' : Function.Injective a' := fun i j hij => ha (congrArg Subtype.val hij)
