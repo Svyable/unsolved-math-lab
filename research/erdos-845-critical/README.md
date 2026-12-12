@@ -1,23 +1,60 @@
 # Erdős 845: critical smooth-sum count
 
-WRITTEN unconditional proof; novelty provisional; no kernel verification claimed. AI-assisted. No upstream or registry submission.
+This branch develops a lower bound for the **strict critical ratio p**. The full finite argument is now expressed as candidate Lean source. Its complete replay is still pending. Five prerequisite modules returned local Lean 4.33.1 exit 0 with standard-only axiom reports; that evidence does not certify the seven remaining modules or the final theorem.
 
-For odd p>=3 let R_p(X) count positive integers <=X expressible as sums of distinct 2^a p^b (a,b>=0) with maximum <p times minimum. Then R_p(X) >>_p X/sqrt(log X).
+The geometric idea is to slide a narrow window over the smooth numbers. Each window supplies many distinct sums near its center. The center travels farther than the sums spread. Keeping well-separated centers turns those local supplies into a lower bound for different represented integers.
 
-Finite version: for T>=1, k=ceil(log2(pT)), K=k+1, q=ceil(sqrt(K)), one has 32q R_p(2pTK)>=Tk.
+## Exact target
 
-Proof. B_t={2^a p^b in [t,pt)} has exactly one element for each a<log2(pt), thus k_t=ceil(log2(pt)) distinct 2-adic valuations. Two subsets differ modulo 2^k_t at their least differing valuation. The uniform subset sum has mean mu_t=sum(B_t)/2 and variance sum(b^2)/4. For T<=t<=2T its variance is <=p^2 T^2 K. Since B_(2T) is 2B_T plus one odd p-power, mu_(2T)-mu_T>=Tk/2. Means are monotone: at most one element t expires and is replaced by pt when t increases to t+1, and at most one new power-of-two exponent enters. Each mean increment is <=2pT. Set H=2pTq and greedily choose centers at least 3H apart, starting at mu_T. For r chosen centers the total mean range is <=r(3H+2pT)<=4rH, so r>=k/(16pq). Each disjoint band of radius H contains at least 3/4 of its distinct subset sums by Chebyshev; removing zero leaves at least 2^k/2 positive sums since k>=2. All lie <=2pTK. Hence R_p(2pTK)>=r 2^k/2>=Tk/(32q). Choose T comparable to X/log X with a sufficiently small p-dependent constant.
+For odd integer p >= 3, let R_p(X) count positive integers n <= X expressible as a sum of distinct numbers 2^a p^b, a,b >= 0, with largest summand strictly less than p times the smallest.
 
-Prior art: van Doorn–Everts https://arxiv.org/html/2511.04585v1 (density zero for ratio below p; universal ratio 6 for p=3), https://www.erdosproblems.com/845 and its discussion. No exact critical lower bound located in initial indexed search; priority is not established. No external code copied. Repo license not located: resolve before external code reuse.
+For T >= 1, write k = ceil(log_2(pT)), K = k+1. The finite target is
 
-Local exact Python checks, both normal and -O: 2500 windows, 500 full residue bijections, 55 separated-band replays. Closed-window residue collision (1,3 modulo 4) and even-p duplicate [2,2] at p=t=2. These are finite controls only.
+    32 q R_p(2 p T K) >= T k       whenever q >= 1 and q*q >= K.
 
-## Formal progress
+FiniteCount.lean states this through an actual list of different positive represented integers. It uses the constructive columnCount p T instead of a real logarithm. This is an explicit numeric square condition, with no conjectural analytic hypothesis.
 
-The first-principles implementation now uses Lean 4.33.1 core alone, without Mathlib. Window.lean constructs the actual dyadic columns and proves their unique half-open-window correspondence, injectivity, exact doubling, actual center travel, and actual unit-step bound. Packing.lean certifies a deterministic separated sublist and its count budget. Both modules passed local warning-as-error replay with standard axioms. Concentration.lean develops exact finite second-moment and concentration identities. Critical.lean supplies the binary-residue injection.
+The written consequence is R_p(X) >>_p X / sqrt(log X). Neither the complete finite theorem nor the asymptotic transfer currently has a successful full Lean replay. See [PROOF.md](PROOF.md) for the backwards proof and [VERIFICATION.md](VERIFICATION.md) for the exact certification boundary.
 
-The complete finite lower bound and asymptotic transfer remain WRITTEN: the new components must still be joined to an actual list of distinct represented integers. No priority, main-conjecture resolution, or full-density certification is claimed.
+## Implemented bridge
 
-Run bash replay.sh from this directory. Dedicated CI checks out the exact source commit, compiles with warnings as errors, checks a complete named axiom inventory, and runs the independent checker in normal and optimized modes. Exact-head CI status must be read at the current commit; workflow existence is not a passing result.
+| Module | Role | Current local evidence |
+| --- | --- | --- |
+| Window | Actual arithmetic windows, unique columns, doubling, movement and step bounds | Checked |
+| Concentration | Exact finite second moment; positive concentrated half; energy and radius estimates | Checked |
+| Packing | An actual greedy separated sublist and its count budget | Checked |
+| Bands | Disjoint bands produce a duplicate-free union and add their counts | Checked |
+| CenterSequence | Instantiates packing on the actual smooth-window centers | Checked |
+| Budget | Combines the two finite count budgets with constant 32 | Replay pending |
+| Critical | Abstract odd-coefficient binary residue injection | Replay pending |
+| WindowInjection | Identifies that residue code with actual ordinary sums | Replay pending |
+| ChoiceEnumeration | Boolean enumeration and concrete selected-summand witnesses | Replay pending |
+| WindowFamily | Distinct actual sums, strict-ratio witnesses, finite-universe bound | Replay pending |
+| WindowBand | Discharges concentration hypotheses for each actual window | Replay pending |
+| FiniteCount | Assembles the final list and finite lower bound | Replay pending |
 
-The local execution environment disconnected during integration. Component checks with returned exit0 are recorded above; pending checks are left to exact-head replay.
+“Checked” means an actual local warning-as-error compiler run returned exit 0 for that source, with the named transitive axiom reports. It does not mean GitHub CI has run at the latest commit.
+
+## Reproduce
+
+Use the pinned toolchain leanprover/lean4:v4.33.1 and run:
+
+    bash research/erdos-845-critical/replay.sh
+
+The replay clears stale project objects, compiles modules in dependency order with warnings as errors, requires all 77 named axiom reports, allows only propext / Classical.choice / Quot.sound, and rejects admissions, custom axioms, unsafe declarations and native_decide in the proof source. The independent arithmetic checker runs both normally and with Python optimization.
+
+The dedicated workflow checks out the exact source SHA for either a push or a pull request, verifies HEAD, and uploads logs and source hashes. Workflow existence and a queued job do not constitute a successful build.
+
+## Falsifiers
+
+The checker includes a genuine closed-window collision, 3 = 1+2 inside [1,3]; an even-multiplier indexed-column collision [2,2]; missing energy and positivity assumptions; touching bands; duplicate entries within a band; and a missing step bound. A paired test keeps both individual band counts fixed while changing overlap and hence the union count.
+
+Small arithmetic examples select one band at the conservative constants. The checker reports that limitation explicitly; generic multi-band tests and the checked arithmetic center theorem have separate evidence. Finite tests do not imply the universal theorem.
+
+## Prior art and attribution
+
+van Doorn and Everts, *Smooth sums with small spacings*, [arXiv:2511.04585v1](https://arxiv.org/html/2511.04585v1), prove universal representation for a suitable larger ratio, including 6 for p=3, and density zero below p. The work here targets a quantitative lower bound at p. Initial exact-statement searches did not locate this critical-boundary bound; priority is **not established**.
+
+The elementary binary-valuation, second-moment and greedy-packing ingredients are classical. The research candidate is their particular combination on moving arithmetic windows, including the arithmetic discharge of the motion bounds. It is not a claim to have invented those ingredients.
+
+AI-assisted research. No external proof code was copied. A repository code license was not located in the initial audit; resolve licensing before external code reuse or upstream contribution. Keep the PR in draft until the exact final theorem builds and the literature review is complete.
