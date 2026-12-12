@@ -1,0 +1,46 @@
+name: FV-461 finite core replay
+on:
+  push:
+    branches: ['research/fv-461-normal-order-*']
+  pull_request:
+    paths:
+      - 'research/erdos-461/**'
+      - 'formalization/lean/erdos461/**'
+      - '.github/workflows/fv461-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact arithmetic positive, negative and boundary checks
+        run: |
+          python3 research/erdos-461/check.py
+          python3 -O research/erdos-461/check.py
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+      - name: Kernel and axiom gate (finite core only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          f=formalization/lean/erdos461/WindowCore.lean
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$f"; then exit 1; fi
+          elan run leanprover/lean4:v4.36.0 lean --version
+          elan run leanprover/lean4:v4.36.0 lean -DwarningAsError=true "$f" | tee audit.txt
+          python3 - <<'PY'
+          import pathlib, re
+          s=pathlib.Path("audit.txt").read_text()
+          allowed={"propext","Classical.choice","Quot.sound"}
+          groups=re.findall(r"depends on axioms: \[(.*?)\]",s,flags=re.S)
+          if len(groups)+s.count("does not depend on any axioms") != 1:
+              raise SystemExit("missing or extra audit output: "+s)
+          for group in groups:
+              if not {x.strip() for x in group.split(",") if x.strip()} <= allowed:
+                  raise SystemExit("nonstandard axioms: "+group)
+          PY
