@@ -285,7 +285,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
   have h := memAll _ hg3
   omega
 
-theorem fScale_three_ten : fScale 3 9 = 10 := by
+theorem fScale_three_ten : fScale 3 10 = 10 := by
   have hvalid : ∀ (N : ℕ) (A : Finset ℕ), A.card = 10 →
       (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (3 * (N : ℝ)) 10 := by
     intro N A hA hb x hx
