@@ -26,7 +26,7 @@ jobs:
           git remote add origin https://github.com/leanprover-community/mathlib4.git
           git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
           git checkout --detach FETCH_HEAD
-          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Int/Interval.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Real/Basic.lean Mathlib/Order/Antichain.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Positivity.lean
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Int/Interval.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Real/Basic.lean Mathlib/Order/Antichain.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Finset/Sort.lean Mathlib/Tactic/FinCases.lean
       - name: Check declarations and transitive axioms
         run: |
           set -euo pipefail
@@ -42,6 +42,7 @@ jobs:
           rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text)
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
           expected = {'Erdos650.fScale_three_nine',
+                      'Erdos650TenTransport.fScale_three_ten',
                       'Erdos123.erdos_123.variants.snug_implies_antichain',
                       'Erdos1005.wxzSliceEquiv', 'Erdos1005.wxzSlice_commonDivisor',
                       'Erdos1005.wxzSlice_window', 'Erdos1005.wxzSlice_gcd',
