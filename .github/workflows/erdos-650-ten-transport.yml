@@ -39,12 +39,22 @@ jobs:
           p=Path('research/erdos-650-ten/TenFinsetTransport.lean').read_text()
           if re.search(r'\b(sorry|admit|native_decide)\b',p):
               raise SystemExit('proof escape')
-          if 'theorem fScale_three_ten : fScale 3 10 = 10 :=' not in p:
-              raise SystemExit('statement drift')
+          for declaration in [
+              'theorem fScale_three_ten : fScale 3 10 = 10 :=',
+              'theorem fScale_three_eq_of_le_ten (m : ℕ) (hm : m ≤ 10) : fScale 3 m = m :=',
+              'theorem fScale_three_zero : fScale 3 0 = 0 :=',
+          ]:
+              if declaration not in p:
+                  raise SystemExit('statement drift: '+declaration)
           t=Path(os.environ['RUNNER_TEMP'],'transport.log').read_text()
-          m=re.findall(r"'Erdos650TenTransport\.fScale_three_ten' depends on axioms: \[([^\]]*)\]",t)
-          if len(m)!=1 or not set(map(str.strip,m[0].split(','))) <= {'propext','Classical.choice','Quot.sound'}:
-              raise SystemExit('axiom audit failed')
+          names={'floor_open_window','matching_le_ten','fScale_three_eq_of_le_ten',
+                 'fScale_three_ten','fScale_three_zero'}
+          rows=re.findall(r"^'Erdos650TenTransport\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",t,re.M)
+          if len(rows)!=len(names) or {name for name,_ in rows}!=names:
+              raise SystemExit('missing or duplicate named axiom audit')
+          for name,axs in rows:
+              if not {a.strip() for a in axs.split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit('axiom audit failed: '+name)
           PY
           python3 research/erdos-650-ten/check.py
           python3 -O research/erdos-650-ten/check.py

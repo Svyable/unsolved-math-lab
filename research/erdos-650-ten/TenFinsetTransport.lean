@@ -286,44 +286,68 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
   have h := memAll _ hg3
   omega
 
-theorem fScale_three_ten : fScale 3 10 = 10 := by
-  have hvalid : ∀ (N : ℕ) (A : Finset ℕ), A.card = 10 →
-      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (3 * (N : ℝ)) 10 := by
+/-- Integer marks in the smaller floor window remain strictly inside the
+original real window. Both inequalities are strict even when x is integral. -/
+theorem floor_open_window {N b : ℕ} {x : ℝ} (hx : 0 ≤ x)
+    (hlo : ⌊x⌋₊ < b) (hhi : b < ⌊x⌋₊ + 3*N) :
+    x < (b : ℝ) ∧ (b : ℝ) < x+3*(N : ℝ) := by
+  have hk : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le hx
+  have hlt : x < (⌊x⌋₊ : ℝ)+1 := Nat.lt_floor_add_one x
+  constructor
+  · have hh : ((⌊x⌋₊+1 : ℕ) : ℝ) ≤ (b : ℝ) := by exact_mod_cast hlo
+    push_cast at hh
+    exact hlt.trans_le hh
+  · have hh : (b : ℝ) < ((⌊x⌋₊+3*N : ℕ) : ℝ) := by exact_mod_cast hhi
+    push_cast at hh
+    linarith
+
+/-- Full matching for every set of at most ten divisors, at the original
+N and real offset x. The empty set and the endpoint divisor a = N are included. -/
+theorem matching_le_ten (N : ℕ) (A : Finset ℕ) (hA : A.card ≤ 10)
+    (hb : ∀ a ∈ A, 1 ≤ a ∧ a ≤ N) (x : ℝ) (hx : 1 ≤ x) :
+    HasMatching A x (3 * (N : ℝ)) A.card := by
+  classical
+  obtain ⟨f,hfi,hf⟩ := integer_matching A N ⌊x⌋₊ hA hb
+  let e : Fin A.card ≃ (↑A : Set ℕ) :=
+    (Fintype.equivFinOfCardEq (by simp)).symm
+  refine ⟨fun i => (e i).val, f ∘ e, Subtype.val_injective.comp e.injective,
+    hfi.comp e.injective, fun i => (e i).property, ?_, fun i => (hf (e i)).2.2⟩
+  intro i
+  exact floor_open_window (by linarith : 0 ≤ x) (hf (e i)).1 (hf (e i)).2.1
+
+/-- All exact small values of the three-length variant, including m = 0. -/
+theorem fScale_three_eq_of_le_ten (m : ℕ) (hm : m ≤ 10) : fScale 3 m = m := by
+  have hvalid : ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
+      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x →
+      HasMatching A x (3 * (N : ℝ)) m := by
     intro N A hA hb x hx
-    classical
-    let k := ⌊x⌋₊
-    obtain ⟨f, hfi, hf⟩ := integer_matching A N k hA.le hb
-    let e : Fin 10 ≃ (↑A : Set ℕ) :=
-      (Fintype.equivFinOfCardEq (by simpa using hA)).symm
-    refine ⟨fun i => (e i).val, f ∘ e, Subtype.val_injective.comp e.injective,
-      hfi.comp e.injective, fun i => (e i).property, ?_, fun i => (hf (e i)).2.2⟩
-    intro i
-    have hzero : 0 ≤ x := by linarith
-    have hk : (k : ℝ) ≤ x := Nat.floor_le hzero
-    have hlt : x < (k : ℝ)+1 := Nat.lt_floor_add_one x
-    obtain ⟨hlo,hhi,_⟩ := hf (e i)
-    change x < (f (e i) : ℝ) ∧ (f (e i) : ℝ) < x+3*(N:ℝ)
-    constructor
-    · have hh : ((k+1 : ℕ) : ℝ) ≤ (f (e i) : ℝ) := by exact_mod_cast hlo
-      push_cast at hh
-      exact hlt.trans_le hh
-    · have hh : (f (e i) : ℝ) < ((k+3*N : ℕ) : ℝ) := by exact_mod_cast hhi
-      push_cast at hh
-      linarith
-  have hupper (r : ℕ) (hr : ∀ (N : ℕ) (A : Finset ℕ), A.card = 10 →
-      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (3 * (N : ℝ)) r) : r ≤ 10 := by
-    let A : Finset ℕ := Finset.Icc 1 10
-    have hA : A.card = 10 := by decide
+    simpa only [hA] using matching_le_ten N A (hA.le.trans hm) hb x hx
+  have hupper (r : ℕ) (hr : ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
+      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x →
+      HasMatching A x (3 * (N : ℝ)) r) : r ≤ m := by
+    let A : Finset ℕ := Finset.Icc 1 m
+    have hA : A.card = m := by simp [A]
     obtain ⟨a,b,hai,hbi,ha,hb,hab⟩ :=
-      hr 10 A hA (by intro a ha; exact Finset.mem_Icc.mp ha) 1 (by norm_num)
-    have hi : Function.Injective (fun i => (⟨a i, ha i⟩ : (↑A : Set ℕ))) :=
+      hr m A hA (by intro a ha; exact Finset.mem_Icc.mp ha) 1 (by norm_num)
+    have hi : Function.Injective (fun i => (⟨a i,ha i⟩ : (↑A : Set ℕ))) :=
       fun _ _ eq => hai (congrArg Subtype.val eq)
     have hc := Fintype.card_le_of_injective _ hi
     simpa [hA] using hc
   unfold fScale
   apply le_antisymm
-  · exact csSup_le ⟨10,hvalid⟩ (fun r hr => hupper r hr)
-  · exact le_csSup ⟨10,fun r hr => hupper r hr⟩ hvalid
+  · exact csSup_le ⟨m,hvalid⟩ (fun r hr => hupper r hr)
+  · exact le_csSup ⟨m,fun r hr => hupper r hr⟩ hvalid
 
+theorem fScale_three_ten : fScale 3 10 = 10 :=
+  fScale_three_eq_of_le_ten 10 (by decide)
+
+/-- Explicit empty-cardinality boundary of the extremal definition. -/
+theorem fScale_three_zero : fScale 3 0 = 0 :=
+  fScale_three_eq_of_le_ten 0 (by decide)
+
+#print axioms floor_open_window
+#print axioms matching_le_ten
+#print axioms fScale_three_eq_of_le_ten
 #print axioms fScale_three_ten
+#print axioms fScale_three_zero
 end Erdos650TenTransport
