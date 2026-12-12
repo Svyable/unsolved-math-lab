@@ -1,0 +1,57 @@
+name: Erdős 650 ten Hall transport
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-ten/**'
+      - '.github/workflows/erdos-650-ten-transport.yml'
+  push:
+    branches: ['research/650-ten-pair-image-transport']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/FinCases.lean Mathlib/Data/Finset/Sort.lean
+      - name: Compile and inspect transitive axioms
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          mkdir -p "$RUNNER_TEMP/transport"
+          cp research/erdos-650-ten/{TenCore,HallTransport}.lean "$RUNNER_TEMP/transport/"
+          cd "$RUNNER_TEMP/mathlib"
+          export LEAN_PATH="$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)$RUNNER_TEMP/transport"
+          cd "$RUNNER_TEMP/transport"
+          lean -DwarningAsError=true -o TenCore.olean TenCore.lean | tee core-audit.txt
+          lean -DwarningAsError=true HallTransport.lean | tee transport-audit.txt
+          python3 - <<'PY'
+          import re
+          s=open('transport-audit.txt').read()
+          rows=re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s)
+          if len(rows)!=2 or not any(n=='Erdos650.fScale_three_ten' for n,_ in rows):
+              raise SystemExit('Missing transport audits: '+repr(rows))
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name,axioms in rows:
+              if not set(filter(None,map(str.strip,axioms.split(',')))) <= allowed:
+                  raise SystemExit('Unexpected axioms: '+name)
+          PY
+      - name: Existing finite regressions (not the proof)
+        run: |
+          python3 research/erdos-650-ten/check.py
+          python3 -O research/erdos-650-ten/check.py
