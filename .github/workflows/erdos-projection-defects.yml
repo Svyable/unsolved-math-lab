@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Positive, boundary, and hypothesis-deletion controls
+        run: node research/erdos-projection-defects/check.mjs
       - name: Install pinned Lean and Mathlib
         run: |
           set -euo pipefail

@@ -46,7 +46,8 @@ with tempfile.TemporaryDirectory(prefix="erdos-projection-audit-") as temp:
             raise SystemExit("proof escape in " + file)
         target = temp / file
         target.write_text(code)
-        p = subprocess.run(["lean", "-DwarningAsError=true", str(target)],
+        print("CHECK", file, flush=True)
+        p = subprocess.run(["lean", "-j1", "-DwarningAsError=true", str(target)],
                            cwd=temp, env=env, text=True, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=600)
         print("FILE", file, "EXIT", p.returncode, flush=True)

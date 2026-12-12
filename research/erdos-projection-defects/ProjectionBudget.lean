@@ -132,7 +132,7 @@ theorem excess_five_clashes {α : Type} [DecidableEq α] (S : Finset α)
 private theorem outer_grid_data {α : Type} [DecidableEq α] (S : Finset α)
     (L R B : Finset ℕ) (u v z : α → ℕ)
     (hu : ∀ a ∈ S, u a ∈ L) (hz : ∀ a ∈ S, z a ∈ R)
-    (hv : ∀ a ∈ S, v a ∈ B) (he : ∀ a ∈ S, u a + z a = 2*v a)
+    (_hv : ∀ a ∈ S, v a ∈ B) (he : ∀ a ∈ S, u a + z a = 2*v a)
     (hlt : ∀ x ∈ L, ∀ y ∈ R, x < y)
     (hi : Set.InjOn (fun a => z a - u a) (S : Set α)) :
     S.card ≤ ((L ×ˢ R).image (fun p => p.2-p.1)).card ∧

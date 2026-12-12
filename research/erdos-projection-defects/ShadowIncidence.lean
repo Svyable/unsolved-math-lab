@@ -8,7 +8,7 @@ set_option maxHeartbeats 2000000
 
 open scoped BigOperators
 namespace Erdos644.ShadowIncidence
-variable {E V : Type*} [DecidableEq E] [DecidableEq V]
+variable {E V : Type*} [DecidableEq E]
 
 /-- Local large stars force a global incidence moment. -/
 theorem shadow_moment (F : Finset E) (vertices : Finset V) (star : V → Finset E)
@@ -141,13 +141,13 @@ theorem p7_incidence_bound (F : Finset E) (vertices : Finset V)
   have hmul : F.card * ((F.card - 1) * (F.card - 2) * (F.card - 3)) ≤
       F.card * (35 * k * (Δ - 1) * (Δ - 2) * (Δ - 3)) := by
     calc
-      _ = F.card * (F.card - 1) * (F.card - 2) * (F.card - 3) := by ring
+      _ = F.card * (F.card - 1) * (F.card - 2) * (F.card - 3) := by ac_rfl
       _ = Nat.choose F.card 4 * 24 := (hfour F.card).symm
-      _ = (Nat.choose F.card 4 * 4) * 6 := by ring
+      _ = (Nat.choose F.card 4 * 4) * 6 := by simp only [Nat.mul_assoc]
       _ ≤ (35 * ((F.card * k) * Nat.choose (Δ - 1) 3)) * 6 :=
         Nat.mul_le_mul_right 6 hm4
-      _ = F.card * (35 * k * (Nat.choose (Δ - 1) 3 * 6)) := by ring
-      _ = _ := by rw [hthree]; ring
+      _ = F.card * (35 * k * (Nat.choose (Δ - 1) 3 * 6)) := by ac_rfl
+      _ = _ := by rw [hthree]; ac_rfl
   exact Nat.le_of_mul_le_mul_left hmul (by omega)
 
 /-- The seven-edge guard is necessary under the exact-seven convention. -/
@@ -162,7 +162,7 @@ theorem seven_guard_needed :
     have h := Finset.card_le_card hT
     simp only [Finset.card_range] at h
     omega
-  · norm_num
+  · decide
 
 
 /-- A simple rank-two family: four edges use the first center, three the
