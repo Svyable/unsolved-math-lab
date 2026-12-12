@@ -1,0 +1,63 @@
+name: Hall cut excess proof audit
+on:
+  push:
+    paths:
+      - 'research/hall-cut-excess/**'
+      - '.github/workflows/hall-cut-excess.yml'
+  pull_request:
+    paths:
+      - 'research/hall-cut-excess/**'
+      - '.github/workflows/hall-cut-excess.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Pin proof toolchain and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Data/Finset/Card.lean Mathlib/Data/Finset/Powerset.lean Mathlib/Data/Finset/Lattice/Fold.lean
+      - name: Kernel and axiom audit at checked-out head
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          export LEAN_PATH="$(printf '%s:' "$RUNNER_TEMP"/mathlib/.lake/build/lib/lean "$RUNNER_TEMP"/mathlib/.lake/packages/*/.lake/build/lib/lean)"
+          lean -DwarningAsError=true research/hall-cut-excess/HallCutExcess.lean | tee "$RUNNER_TEMP/hall-cut.log"
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          source = Path('research/hall-cut-excess/HallCutExcess.lean').read_text()
+          if re.search(r'\b(sorry|admit|sorryAx)\b', source):
+              raise SystemExit('admitted proof token')
+          text = Path(os.environ['RUNNER_TEMP'], 'hall-cut.log').read_text()
+          rows = dict(re.findall(r"'Svyable\.HallCut\.(\w+)' depends on axioms: \[([^\]]*)\]", text))
+          noaxioms = re.findall(r"'Svyable\.HallCut\.(\w+)' does not depend on any axioms", text)
+          for name in noaxioms:
+              rows[name] = ''
+          expected = {'mem_dummy','dummy_card','real_dummy_disjoint','hall_with_excess',
+                      'deficiency_le_iff','exact_cut_excess','optimum_attained',
+                      'smaller_budget_impossible','proper_cut_control','zero_cut_control',
+                      'empty_cut_control','indivisible_control'}
+          if set(rows) != expected:
+              raise SystemExit(f'missing or unexpected axiom receipts: {set(rows)^expected}')
+          for name, ax in rows.items():
+              if set(filter(None, map(str.strip, ax.split(',')))) - {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit(f'nonstandard axiom: {name} {ax}')
+          PY
+      - name: Independent exhaustive assignment replay
+        run: |
+          set -euo pipefail
+          python3 research/hall-cut-excess/replay.py
+          python3 -O research/hall-cut-excess/replay.py
