@@ -1,0 +1,47 @@
+name: Erdős 650 ten Hall transport
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-ten/TenTransport.lean'
+      - '.github/workflows/erdos-650-ten-transport.yml'
+  push:
+    paths:
+      - 'research/erdos-650-ten/TenTransport.lean'
+      - '.github/workflows/erdos-650-ten-transport.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean and Mathlib dependencies
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Int/Interval.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Real/Basic.lean Mathlib/Order/Antichain.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Positivity.lean
+      - name: Check declarations and transitive axioms
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/mathlib"
+          export LEAN_PATH="$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          : > "$RUNNER_TEMP/axioms.txt"
+          for file in "$GITHUB_WORKSPACE"/research/erdos-650-ten/TenTransport.lean; do
+            lean -DwarningAsError=true "$file" | tee -a "$RUNNER_TEMP/axioms.txt"
+          done
+          python3 - <<'PY'
+          import os, re
+          text = open(os.environ['RUNNER_TEMP'] + '/axioms.txt').read()
+          rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          expected = {'Erdos650TenTransport.fScale_three_ten'}
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(axioms.split(', ')) <= allowed for _, axioms in rows)
+          PY
