@@ -136,3 +136,94 @@ theorem snug_at_most_one_antichain (xs : List Nat)
 
 #print axioms snug_at_most_one_antichain
 end ErdosTriple
+
+namespace ErdosTriple
+
+/-- Exact integer encoding of 0 ≤ ε = num/den ≤ 1.
+The test den*a < (den+num)*m is the cross-multiplied
+strict snug inequality, with no real-cast rounding. -/
+def RationalSnug (num den : Nat) (xs : List Nat) : Prop :=
+  0 < den ∧ num ≤ den ∧
+    ∃ m : Nat, m ∈ xs ∧
+      (∀ a ∈ xs, m ≤ a) ∧
+      (∀ a ∈ xs, den*a < (den+num)*m)
+
+theorem rational_snug_implies_antichain
+    (num den : Nat) (xs : List Nat)
+    (h : RationalSnug num den xs) :
+    DivAntichain xs := by
+  obtain ⟨hden, hnum, m, hm, hmin, hsnug⟩ := h
+  apply snug_at_most_one_antichain
+  refine ⟨m, hm, hmin, ?_⟩
+  intro a ha
+  have hlt := hsnug a ha
+  have hcoeff : den + num ≤ 2*den := by omega
+  have hupper : (den+num)*m ≤ (2*den)*m :=
+    Nat.mul_le_mul_right m hcoeff
+  have hlt' : den*a < den*(2*m) := by
+    calc
+      den*a < (den+num)*m := hlt
+      _ ≤ (2*den)*m := hupper
+      _ = den*(2*m) := by simp [Nat.mul_comm, Nat.mul_left_comm]
+  by_cases hrev : 2*m ≤ a
+  · have hmul : den*(2*m) ≤ den*a := Nat.mul_le_mul_left den hrev
+    omega
+  · omega
+
+#print axioms rational_snug_implies_antichain
+end ErdosTriple
+
+namespace Erdos650ScaleThree
+
+/-- Exact threshold of the given Hall-pair inequality on 0..9.
+This certifies the Hall neighborhood condition for every subfamily of
+size at most eight, leaving only the full nine-element family. -/
+theorem hall_pair_threshold_up_to_nine
+    (s g : Nat) (hs : s ≤ 9)
+    (h : 6*s ≤ g*(g-1)+4) :
+    min s 8 ≤ g := by
+  by_cases hg : 8 ≤ g
+  · exact Nat.le_trans (Nat.min_le_right s 8) hg
+  · have hg8 : g < 8 := by omega
+    have hs10 : s < 10 := by omega
+    have finite :
+        ∀ (s : Fin 10) (g : Fin 8),
+          6*s.val ≤ g.val*(g.val-1)+4 →
+          min s.val 8 ≤ g.val := by decide
+    exact finite ⟨s,hs10⟩ ⟨g,hg8⟩ h
+
+#print axioms hall_pair_threshold_up_to_nine
+end Erdos650ScaleThree
+
+namespace Erdos650ScaleThree
+
+/-- The Hall-pair quadratic bound alone leaves the ninth
+neighbor unforced. Any complete proof of f₃(9) = 9 must use
+an additional property of arithmetic neighborhoods. -/
+theorem hall_pair_nine_gap_witness :
+    ∃ g : Nat, 6*9 ≤ g*(g-1)+4 ∧ g < 9 := by
+  exact ⟨8, by decide, by decide⟩
+
+#print axioms hall_pair_nine_gap_witness
+end Erdos650ScaleThree
+
+/-
+EXACT OUTSTANDING TARGETS (NOT PROMOTED TO THEOREMS):
+
+Erdos650.f₃(9):
+  The quadratic Hall-pair bound closes all subsets of size ≤ 8.
+  The full nine-element Hall condition is not obtained.
+  The possible eight-neighbor configuration needs exclusion
+  or an explicit admissible counterexample.
+
+Erdos1005.WangXieZhao:
+  Need actual Farey f(n) independently defined and the all-n
+  equality with Erdos1005WXZ.expected, including finite range
+  and large-n analytic theorem.
+
+Erdos123.IsSnug:
+  The exact cross-multiplied rational epsilon version is certified
+  by ErdosTriple.rational_snug_implies_antichain.
+  The bridge into FormalConjectures' Real-valued IsSnug Finset
+  is not built here.
+-/
