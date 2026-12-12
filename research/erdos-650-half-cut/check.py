@@ -33,6 +33,10 @@ def replay(N,k,S):
     t = len(S)-loss
     check(len(P)+len(Q)+len(C)==2*t and len(Q)+len(C)>=t,"double count")
     check(not loss or t<=(len(L)-1)*len(M), "shifted cut")
+    c=len(C)
+    b=len(M-{k+2*N})
+    h=min(len(L),len(R))
+    check(4*c<=h*(len(L)*len(R)-c)+6*b,"opposite corners")
     check(len(S)<=len(G),"Hall")
     return loss,len(P),len(Q),len(C)
 
@@ -66,4 +70,28 @@ for k in range(1,40):
     for f in [Fraction(0),Fraction(1,3),Fraction(999,1000)]:
         x=k+f
         check(all(x<b<x+33 for b in range(k+1,k+33)),"floor inclusion")
-print("PASS",count,"nonempty subset checks, 39 full-size starts and 117 real-window checks")
+def energy_cases(s):
+    for g in range(s):
+        for l in range(g+1):
+            for r in range(g+1-l):
+                m=g-l-r
+                for t in [s-1,s]:
+                    if s>l*m or t>m*r or (s!=t and t>max(0,l-1)*m): continue
+                    b=m-(s-t)
+                    if b<0: continue
+                    for i in range(m+1):
+                        j=m-i
+                        for c in range(l*r+1):
+                            if 2*t>l*i+j*r+c or t>l*i+c or t>j*r+c: continue
+                            if 4*c<=min(l,r)*(l*r-c)+6*b:
+                                yield s,t,l,m,r,i,j,c
+
+check(not any(list(energy_cases(s)) for s in range(1,13)), "energy through twelve")
+check((13,13,4,4,4,2,2,10) in energy_cases(13), "thirteen relaxed model")
+# Distinct outer gaps are essential. A 4-by-4 grid with all 16 pairs
+# and only seven sums would give 64 <= 42 if that input were erased.
+bad=[(i,10+j) for i in range(4) for j in range(4)]
+check(len({z-u for u,z in bad})==7 and 4*len(bad)>6*len({z+u for u,z in bad}),"gap deletion")
+for k in range(1,40):
+    replay(12,k,range(1,13))
+print("PASS",count,"nonempty subset checks, 39 starts each at eleven and twelve and 117 real-window checks")

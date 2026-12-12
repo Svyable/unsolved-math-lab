@@ -6,7 +6,8 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Finset.Interval
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Linarith
-import Mathlib.Data.Finset.Max
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 set_option warningAsError true
 set_option maxHeartbeats 6000000
@@ -52,16 +53,188 @@ theorem profile (s t l m r i j : ℕ)
       (s=11 ∧ l=3 ∧ m=5 ∧ r=2) := by
     have hm : m=0 ∨ m=1 ∨ m=2 ∨ m=3 ∨ m=4 ∨ m=5 ∨
         m=6 ∨ m=7 ∨ m=8 ∨ m=9 ∨ m=10 := by omega
+    clear hsplit hdouble hcover hshift
     rcases hm with h|h|h|h|h|h|h|h|h|h|h <;> subst m <;> omega
   rcases hp with ⟨rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl⟩ |
     ⟨rfl,rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl,rfl⟩ <;> omega
+
+open Finset
+
+/-- Ordered collisions of distinct arguments. -/
+private def clashes {α : Type} [DecidableEq α] (S : Finset α) (f : α → ℕ) :=
+  (S ×ˢ S).filter (fun p => f p.1 = f p.2 ∧ p.1 ≠ p.2)
+
+private theorem clash_count {α : Type} [DecidableEq α] (S : Finset α)
+    (f : α → ℕ) (B : Finset ℕ) (h : ∀ x ∈ S, f x ∈ B) :
+    (clashes S f).card + S.card =
+      ∑ y ∈ B, (S.filter (fun x => f x = y)).card ^ 2 := by
+  let E := (S ×ˢ S).filter (fun p => f p.1 = f p.2)
+  have partition : E = clashes S f ∪ S.diag := by
+    ext p
+    simp only [E, clashes, mem_filter, mem_product, mem_union, mem_diag]
+    grind
+  have disj : Disjoint (clashes S f) S.diag := by
+    refine disjoint_left.mpr ?_
+    intro p hp hq
+    exact (mem_filter.mp hp).2.2 (mem_diag.mp hq).2
+  have cardE : E.card = (clashes S f).card + S.card := by
+    rw [partition, card_union_of_disjoint disj, diag_card]
+  have maps : (E : Set (α × α)).MapsTo (fun p => f p.1) B := by
+    intro p hp
+    exact h _ (mem_product.mp (mem_filter.mp hp).1).1
+  rw [← cardE, card_eq_sum_card_fiberwise maps]
+  apply sum_congr rfl
+  intro y _
+  let U := S.filter (fun x => f x = y)
+  have he : E.filter (fun p => f p.1 = y) = U ×ˢ U := by
+    ext p
+    simp only [E, U, mem_filter, mem_product]
+    grind
+  rw [he, card_product, pow_two]
+
+private theorem low_clashes {α : Type} [DecidableEq α] (S : Finset α)
+    (f : α → ℕ) (B : Finset ℕ) (h : ∀ x ∈ S, f x ∈ B) :
+    4*S.card ≤ (clashes S f).card + 6*B.card := by
+  have small (c : ℕ) : 5*c ≤ c^2 + 6 := by
+    rcases le_or_gt c 2 with hle|hlt
+    · have cases' : c = 0 ∨ c = 1 ∨ c = 2 := by omega
+      rcases cases' with rfl|rfl|rfl <;> decide
+    · have h3 : 3 ≤ c := by omega
+      nlinarith
+  have hsum := Finset.sum_le_sum (s := B) (fun y _ =>
+    small (S.filter (fun x => f x = y)).card)
+  have sz : S.card = ∑ y ∈ B, (S.filter (fun x => f x = y)).card :=
+    card_eq_sum_card_fiberwise (f := f) (s := S) (t := B) h
+  rw [← Finset.mul_sum, ← sz, Finset.sum_add_distrib,
+    ← clash_count S f B h, Finset.sum_const, Nat.nsmul_eq_mul, Nat.mul_comm B.card] at hsum
+  omega
+
+private theorem high_clashes {α : Type} [DecidableEq α] (S : Finset α)
+    (f : α → ℕ) (k t : ℕ) (ht : t ≤ (S.image f).card)
+    (hcap : ∀ y, (S.filter (fun x => f x = y)).card ≤ k) :
+    (clashes S f).card + k*t ≤ k*S.card := by
+  let B := S.image f
+  have maps : ∀ x ∈ S, f x ∈ B := fun _ hx => mem_image_of_mem f hx
+  have aux (y : ℕ) (hy : y ∈ B) :
+      (S.filter (fun x => f x = y)).card ^ 2 + k ≤
+      (k+1)*(S.filter (fun x => f x = y)).card := by
+    obtain ⟨x,hx,he⟩ := mem_image.mp hy
+    have hp := Finset.card_pos.mpr (show (S.filter (fun a => f a = y)).Nonempty from
+      ⟨x,mem_filter.mpr ⟨hx,he⟩⟩)
+    nlinarith [hcap y]
+  have hsum := Finset.sum_le_sum (s := B) aux
+  have sz : S.card = ∑ y ∈ B, (S.filter (fun x => f x = y)).card :=
+    card_eq_sum_card_fiberwise (f := f) (s := S) (t := B) maps
+  rw [Finset.sum_add_distrib, ← clash_count S f B maps, Finset.sum_const,
+    Nat.nsmul_eq_mul, Nat.mul_comm B.card, ← Finset.mul_sum, ← sz, Nat.add_mul, one_mul] at hsum
+  have hkt : k*t ≤ k*B.card := Nat.mul_le_mul_left k ht
+  omega
+
+/-- Repeated midpoints force equal differences in the opposite corners
+of the same outer grid. The grid must still carry all the distinct strides. -/
+theorem opposite_corners {α : Type} [DecidableEq α] (S : Finset α)
+    (L R B : Finset ℕ) (u v z : α → ℕ)
+    (hu : ∀ a ∈ S, u a ∈ L) (hz : ∀ a ∈ S, z a ∈ R)
+    (hv : ∀ a ∈ S, v a ∈ B) (he : ∀ a ∈ S, u a + z a = 2*v a)
+    (hlt : ∀ x ∈ L, ∀ y ∈ R, x < y)
+    (hi : Set.InjOn (fun a => z a - u a) (S : Set α)) :
+    4*S.card ≤ min L.card R.card * (L.card*R.card-S.card) + 6*B.card := by
+  let H := L ×ˢ R
+  let d (p : ℕ × ℕ) := p.2-p.1
+  have hd : S.card ≤ (H.image d).card := by
+    refine card_le_card_of_injOn (fun a => z a-u a) ?_ hi
+    intro a ha
+    exact mem_image.mpr ⟨(u a,z a),mem_product.mpr ⟨hu a ha,hz a ha⟩,rfl⟩
+  have cap (y : ℕ) : (H.filter (fun p => d p = y)).card ≤ min L.card R.card := by
+    have bp (p : ℕ × ℕ) (hp : p ∈ H.filter (fun p => d p = y)) :
+        p.1 ∈ L ∧ p.2 ∈ R ∧ p.2 = p.1 + y := by
+      obtain ⟨hm,heq⟩ := mem_filter.mp hp
+      obtain ⟨h1,h2⟩ := mem_product.mp hm
+      have hh := hlt _ h1 _ h2
+      change p.2 - p.1 = y at heq
+      exact ⟨h1,h2,by omega⟩
+    apply le_min
+    · refine card_le_card_of_injOn Prod.fst (fun p hp => (bp p hp).1) ?_
+      intro p hp q hq heq
+      have h1 := (bp p hp).2.2
+      have h2 := (bp q hq).2.2
+      exact Prod.ext heq (by omega)
+    · refine card_le_card_of_injOn Prod.snd (fun p hp => (bp p hp).2.1) ?_
+      intro p hp q hq heq
+      have h1 := (bp p hp).2.2
+      have h2 := (bp q hq).2.2
+      exact Prod.ext (by omega) heq
+  have transfer : (clashes S v).card ≤ (clashes H d).card := by
+    refine card_le_card_of_injOn (fun p => ((u p.1,z p.2),(u p.2,z p.1))) ?_ ?_
+    · intro p hp
+      obtain ⟨hm,hv',hne⟩ := mem_filter.mp hp
+      obtain ⟨h1,h2⟩ := mem_product.mp hm
+      have e1 := he _ h1
+      have e2 := he _ h2
+      apply mem_filter.mpr
+      refine ⟨mem_product.mpr ⟨mem_product.mpr ⟨hu _ h1,hz _ h2⟩,
+        mem_product.mpr ⟨hu _ h2,hz _ h1⟩⟩,?_,?_⟩
+      · change z p.2-u p.1 = z p.1-u p.2
+        omega
+      · intro eq
+        have h3 : u p.1 = u p.2 := congrArg Prod.fst eq
+        have h4 : z p.2 = z p.1 := congrArg Prod.snd eq
+        apply hne
+        apply hi h1 h2
+        change z p.1-u p.1 = z p.2-u p.2
+        omega
+    · intro p hp q hq eq
+      obtain ⟨hp1,hp2⟩ := mem_product.mp (mem_filter.mp hp).1
+      obtain ⟨hq1,hq2⟩ := mem_product.mp (mem_filter.mp hq).1
+      have u1 : u p.1 = u q.1 := congrArg Prod.fst (congrArg Prod.fst eq)
+      have u2 : u p.2 = u q.2 := congrArg Prod.fst (congrArg Prod.snd eq)
+      have z1 : z p.1 = z q.1 := congrArg Prod.snd (congrArg Prod.snd eq)
+      have z2 : z p.2 = z q.2 := congrArg Prod.snd (congrArg Prod.fst eq)
+      exact Prod.ext (hi hp1 hq1 (congrArg₂ (fun a b : ℕ => a-b) z1 u1))
+        (hi hp2 hq2 (congrArg₂ (fun a b : ℕ => a-b) z2 u2))
+  have hlo := low_clashes S v B hv
+  have hhi := high_clashes H d _ _ hd cap
+  have hsize : H.card = L.card * R.card := by unfold H; rw [card_product]
+  rw [hsize] at hhi
+  rw [Nat.mul_sub]
+  omega
+
+
+/-- The extra input at twelve is an upper bound on repeated differences
+of the outer grid, charged against equal midpoints of single-hit rows. -/
+theorem twelve_profile (s t l m r i j c b : ℕ)
+    (hs : s ≤ 12) (hd : l+m+r < s)
+    (hl : s ≤ l*m) (hr : t ≤ m*r) (hdiff : s ≤ t+1)
+    (hshift : s = t ∨ (t ≤ (l-1)*m ∧ b+1 = m))
+    (hsplit : i+j = m) (hb : b ≤ m)
+    (hc : c ≤ l*r)
+    (hdouble : 2*t ≤ l*i+j*r+c)
+    (hp : t ≤ l*i+c) (hq : t ≤ j*r+c)
+    (hcost : 4*c ≤ min l r * (l*r-c) + 6*b) : False := by
+  by_cases h : s ≤ 11
+  · exact profile s t l m r i j h hd hl hr hdiff
+      (hshift.imp_right And.left) hsplit (by omega) (by omega)
+  have hs12 : s = 12 := by omega
+  subst s
+  have hp' : (l=2 ∧ m=6 ∧ r=2) ∨ (l=2 ∧ m=6 ∧ r=3) ∨
+      (l=2 ∧ m=7 ∧ r=2) ∨ (l=3 ∧ m=4 ∧ r=3) ∨ (l=3 ∧ m=4 ∧ r=4) ∨
+      (l=3 ∧ m=5 ∧ r=3) ∨ (l=3 ∧ m=6 ∧ r=2) ∨ (l=4 ∧ m=3 ∧ r=4) ∨
+      (l=4 ∧ m=4 ∧ r=3) := by
+    have hm : m=0 ∨ m=1 ∨ m=2 ∨ m=3 ∨ m=4 ∨ m=5 ∨
+        m=6 ∨ m=7 ∨ m=8 ∨ m=9 ∨ m=10 ∨ m=11 := by omega
+    clear hsplit hdouble hcost hc hb hp hq hshift
+    rcases hm with h|h|h|h|h|h|h|h|h|h|h|h <;> subst m <;> omega
+  rcases hp' with ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ |
+    ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ |
+    ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl,rfl⟩ <;>
+    norm_num at hcost <;> omega
 
 private theorem next_gap {a b c : ℕ} (hb : a ∣ b) (hc : a ∣ c) (hlt : b < c) :
     b+a ≤ c := by
   have := Nat.le_of_dvd (show 0 < c-b by omega) (Nat.dvd_sub hc hb)
   omega
 
-private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 11)
+private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 12)
     (ha : ∀ a ∈ A, 1 ≤ a ∧ a ≤ N) :
     ∃ f : (↑A : Set ℕ) → ℕ, Function.Injective f ∧
       ∀ a, k < f a ∧ f a < k+3*N ∧ a.val ∣ f a := by
@@ -151,7 +324,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
   -- A missing right crossing forces both boundary marks. Move the first
   -- cut left by one integer, replacing the last middle mark by the first boundary.
   have loss : s.card ≤ T.card+1 ∧
-      (s.card = T.card ∨ T.card ≤ (L.card-1)*M.card) := by
+      (s.card = T.card ∨ (T.card ≤ (L.card-1)*M.card ∧ (M.erase (k+2*N)).card + 1 = M.card)) := by
     by_cases h : ∃ a ∈ s, k+3*N ≤ z a
     · obtain ⟨a,has,hza⟩ := h
       have hwa := wb a
@@ -180,7 +353,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
           have hval : b.val ≠ a.val := fun heq => hne (Subtype.ext heq)
           exact ⟨hb,by omega⟩
       have hsize : T.card + 1 = s.card := by rw [he,Finset.card_erase_add_one has]
-      refine ⟨hsize.ge,Or.inr ?_⟩
+      refine ⟨hsize.ge,Or.inr ⟨?_, Finset.card_erase_add_one hM⟩⟩
       let L' := L.erase (k+N)
       let M' := insert (k+N) (M.erase (k+2*N))
       have hL' : L'.card = L.card-1 := Finset.card_erase_of_mem hL
@@ -197,6 +370,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
         have hnb := hN b
         have hbd := lastMultiple_bounds (k+N-1) b.val hnb.1
         have hdd := lastMultiple_dvd (k+N-1) b.val
+        change pair (k+N-1) b ∈ L' ×ˢ M'
         rw [Finset.mem_product]
         dsimp only [pair]
         refine ⟨Finset.mem_erase.mpr ⟨by omega, Finset.mem_filter.mpr
@@ -270,6 +444,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
       · exact Or.inl (Finset.mem_filter.mpr ⟨haT,hlow⟩)
       · exact Or.inr (Finset.mem_filter.mpr ⟨haT,by omega⟩)
     · have hgap := next_gap (wd a) hd h
+      have hn := hN a
       omega
   have sub₁ : T ⊆ P ∪ Q := by
     intro a h
@@ -290,17 +465,57 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
     exact Subtype.val_injective.injOn
   by_contra! hbad
   change G.card < s.card at hbad
-  exact profile s.card T.card L.card M.card R.card Lo.card Hi.card
-    (hcard.trans hA) (by omega) h₁ h₂ loss.1 loss.2 hsplit (by omega) (by omega)
+  have sub₄ : T ⊆ P ∪ C := by
+    intro a h
+    exact Finset.mem_union.mpr ((cover a h).elim (fun g => Or.inl g.1) (fun g => Or.inr g.1))
+  have b₄ := (Finset.card_le_card sub₄).trans (Finset.card_union_le _ _)
+  have heqC (a : (↑A : Set ℕ)) (haC : a ∈ C) : z a = u a + 2*a.val := by
+    have hh := (Finset.mem_filter.mp haC).2
+    have hv := v_eq a
+    have hz := z_eq a
+    omega
+  have energy : 4*C.card ≤ min L.card R.card * (L.card * R.card - C.card) +
+      6*(M.erase (k+2*N)).card := by
+    refine opposite_corners C L R (M.erase (k+2*N)) u v z ?_ ?_ ?_ ?_ ?_ ?_
+    · intro a haC
+      exact (leftPair a (Finset.mem_filter.mp haC).1).1
+    · intro a haC
+      exact (rightPair a (Finset.mem_filter.mp haC).1).2
+    · intro a haC
+      have ht := (Finset.mem_filter.mp haC).1
+      have hlt := (Finset.mem_filter.mp ht).2
+      have hu := ub a
+      have hv := v_eq a
+      have hz := heqC a haC
+      exact Finset.mem_erase.mpr ⟨by omega,(leftPair a ht).2⟩
+    · intro a haC
+      have hv := v_eq a
+      have hz := heqC a haC
+      omega
+    · intro x hx y hy
+      have hx' := (Finset.mem_filter.mp hx).2
+      have hy' := (Finset.mem_filter.mp hy).2
+      omega
+    · intro a haC b hbC eq
+      change z a - u a = z b - u b at eq
+      have h1 := heqC a haC
+      have h2 := heqC b hbC
+      apply Subtype.ext
+      omega
+  have hrem : (M.erase (k+2*N)).card ≤ M.card :=
+    Finset.card_le_card (Finset.erase_subset _ _)
+  exact twelve_profile s.card T.card L.card M.card R.card Lo.card Hi.card C.card
+    (M.erase (k+2*N)).card (hcard.trans hA) (by omega) h₁ h₂ loss.1 loss.2
+    hsplit hrem hc (by omega) (by omega) (by omega) energy
 
-theorem fScale_three_eleven : fScale 3 11 = 11 := by
-  have hvalid : ∀ (N : ℕ) (A : Finset ℕ), A.card = 11 →
-      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (3 * (N : ℝ)) 11 := by
+theorem fScale_three_of_le_twelve (m : ℕ) (hm : m ≤ 12) : fScale 3 m = m := by
+  have hvalid : ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
+      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (3 * (N : ℝ)) m := by
     intro N A hA hb x hx
     classical
     let k := ⌊x⌋₊
-    obtain ⟨f, hfi, hf⟩ := integer_matching A N k hA.le hb
-    let e : Fin 11 ≃ (↑A : Set ℕ) :=
+    obtain ⟨f, hfi, hf⟩ := integer_matching A N k (hA.le.trans hm) hb
+    let e : Fin m ≃ (↑A : Set ℕ) :=
       (Fintype.equivFinOfCardEq (by simpa using hA)).symm
     refine ⟨fun i => (e i).val, f ∘ e, Subtype.val_injective.comp e.injective,
       hfi.comp e.injective, fun i => (e i).property, ?_, fun i => (hf (e i)).2.2⟩
@@ -317,22 +532,31 @@ theorem fScale_three_eleven : fScale 3 11 = 11 := by
     · have hh : (f (e i) : ℝ) < ((k+3*N : ℕ) : ℝ) := by exact_mod_cast hhi
       push_cast at hh
       linarith
-  have hupper (r : ℕ) (hr : ∀ (N : ℕ) (A : Finset ℕ), A.card = 11 →
-      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (3 * (N : ℝ)) r) : r ≤ 11 := by
-    let A : Finset ℕ := Finset.Icc 1 11
-    have hA : A.card = 11 := by decide
+  have hupper (r : ℕ) (hr : ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
+      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (3 * (N : ℝ)) r) : r ≤ m := by
+    let A : Finset ℕ := Finset.Icc 1 m
+    have hA : A.card = m := by simp [A, Nat.card_Icc]
     obtain ⟨a,b,hai,hbi,ha,hb,hab⟩ :=
-      hr 11 A hA (by intro a ha; exact Finset.mem_Icc.mp ha) 1 (by norm_num)
+      hr m A hA (by intro a ha; exact Finset.mem_Icc.mp ha) 1 (by norm_num)
     have hi : Function.Injective (fun i => (⟨a i, ha i⟩ : (↑A : Set ℕ))) :=
       fun _ _ eq => hai (congrArg Subtype.val eq)
     have hc := Fintype.card_le_of_injective _ hi
     simpa [hA] using hc
   unfold fScale
   apply le_antisymm
-  · exact csSup_le ⟨11,hvalid⟩ (fun r hr => hupper r hr)
-  · exact le_csSup ⟨11,fun r hr => hupper r hr⟩ hvalid
+  · exact csSup_le ⟨m,hvalid⟩ (fun r hr => hupper r hr)
+  · exact le_csSup ⟨m,fun r hr => hupper r hr⟩ hvalid
+
+theorem fScale_three_ten : fScale 3 10 = 10 := fScale_three_of_le_twelve 10 (by decide)
+theorem fScale_three_eleven : fScale 3 11 = 11 := fScale_three_of_le_twelve 11 (by decide)
+theorem fScale_three_twelve : fScale 3 12 = 12 := fScale_three_of_le_twelve 12 (by decide)
 
 #print axioms profile
+#print axioms opposite_corners
+#print axioms twelve_profile
+#print axioms fScale_three_of_le_twelve
+#print axioms fScale_three_ten
 #print axioms fScale_three_eleven
-end Erdos650HalfCut
+#print axioms fScale_three_twelve
 
+end Erdos650HalfCut

@@ -1,4 +1,4 @@
-name: Erdős 650 eleven half cut
+name: Erdős 650 through twelve
 on:
   pull_request:
     paths:
@@ -33,7 +33,7 @@ jobs:
           git remote add origin https://github.com/leanprover-community/mathlib4.git
           git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
           git checkout --detach FETCH_HEAD
-          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Int/Interval.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Real/Basic.lean Mathlib/Order/Antichain.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Positivity.lean
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Int/Interval.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Data/Real/Basic.lean Mathlib/Order/Antichain.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Positivity.lean
       - name: Check declarations and transitive axioms
         run: |
           set -euo pipefail
@@ -51,7 +51,9 @@ jobs:
           text = open(os.environ['RUNNER_TEMP'] + '/axioms.txt').read()
           rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text)
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
-          expected = {'Erdos650HalfCut.profile', 'Erdos650HalfCut.fScale_three_eleven'}
+          expected = {'Erdos650HalfCut.' + name for name in (
+              'profile', 'opposite_corners', 'twelve_profile', 'fScale_three_of_le_twelve',
+              'fScale_three_ten', 'fScale_three_eleven', 'fScale_three_twelve')}
           assert len(rows) == len(expected) and {name for name, _ in rows} == expected
           assert all(set(axioms.split(', ')) <= allowed for _, axioms in rows)
           PY
