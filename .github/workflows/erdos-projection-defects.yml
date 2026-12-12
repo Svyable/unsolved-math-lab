@@ -1,0 +1,36 @@
+name: Erdős projection and incidence bridges
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-projection-defects/**'
+      - '.github/workflows/erdos-projection-defects.yml'
+  push:
+    paths:
+      - 'research/erdos-projection-defects/**'
+      - '.github/workflows/erdos-projection-defects.yml'
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Combinatorics/Additive/PluenneckeRuzsa.lean Mathlib/Data/Finset/Powerset.lean Mathlib/Data/Finset/Prod.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean
+      - name: Kernel check and axiom audit at exact head
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 research/erdos-projection-defects/verify.py --mathlib "$RUNNER_TEMP/mathlib"
