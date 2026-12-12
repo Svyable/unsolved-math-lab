@@ -72,20 +72,21 @@ jobs:
           set -euo pipefail
           export LEAN_PATH="$RUNNER_TEMP"
           timeout 120s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/CharacterAlignment.olean" research/erdos-307-character/CharacterAlignment.lean 2>&1 | tee "$RUNNER_TEMP/CharacterAlignment.experiment.log"
+          timeout 120s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/NumeratorObstruction.olean" research/erdos-307-character/NumeratorObstruction.lean 2>&1 | tee "$RUNNER_TEMP/NumeratorObstruction.experiment.log"
           python3 - <<'PY'
           import os, pathlib, re
           logs = list(pathlib.Path(os.environ["RUNNER_TEMP"]).glob("*.experiment.log"))
           text = "\n".join(p.read_text() for p in logs)
           audits = [line for line in text.splitlines() if " depends on axioms:" in line or " does not depend on any axioms" in line]
-          if len(audits) != 333:
-              raise SystemExit(f"Expected 333 experimental axiom audits, found {len(audits)}")
+          if len(audits) != 343:
+              raise SystemExit(f"Expected 343 experimental axiom audits, found {len(audits)}")
           for match in re.finditer(r"depends on axioms: \[([^\]]*)\]", text):
               axioms = {item.strip() for item in match.group(1).split(",") if item.strip()}
               if not axioms <= {"propext", "Quot.sound"}:
                   raise SystemExit(f"Unexpected axioms: {axioms}")
           if "sorryAx" in text or "Lean.ofReduceBool" in text:
               raise SystemExit("Untrusted proof bridge found")
-          print("PASS: 333 experimental declarations, only propext and Quot.sound")
+          print("PASS: 343 experimental declarations, only propext and Quot.sound")
           PY
       - name: Independent exact certificate replay
         run: |

@@ -91,7 +91,7 @@ theorem checkFrom_sound (p mask : Nat) :
     simp at hi
   | cons q qs ih =>
     intro k i h hi
-    rcases Bool.and_eq_true.mp h with ⟨hq, ht⟩
+    rcases Bool.and_eq_true_iff.mp h with ⟨hq, ht⟩
     cases i with
     | zero =>
       simpa only [nthPrime, Nat.add_zero] using (beq_iff_eq.mp hq)
