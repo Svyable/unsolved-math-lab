@@ -6,10 +6,11 @@ Research date: 2026-12-12.
 
 **Written proof complete, independently reviewed in this session.** The exact
 coprime-set theorem below is not yet an end-to-end Lean theorem. The existing
-Integration.lean candidate states the earlier coefficient-18 bound and is
-still awaiting its complete pinned build. SharpBridges.lean concerns partial
-interfaces for the new proof. Neither those interfaces nor the independently
-checked CoreGeometry.lean (Lean 4.36.0) certify the full arithmetic theorem.
+Integration.lean proves the earlier coefficient-18 bound and has completed its
+pinned Lean 4.33.1 build with standard-axiom audits. The three SharpBridges.lean
+floor/scalar interfaces have also passed. Neither those interfaces nor the
+independently checked CoreGeometry.lean (Lean 4.36.0) certify the full
+coefficient-four arithmetic theorem.
 
 Let N be a positive integer and A a finite set of positive pairwise-coprime
 integers. Define
@@ -249,7 +250,7 @@ The remaining Lean obligation is to connect the actual finite energy,
 the strict pair remainder budget, triple charging, and weighted canonical
 repair identity. Partial scalar/floor interfaces and checked unweighted
 geometry must not be presented as that completed integration. The older
-coefficient-18 proof remains mapped to its existing Lean source as a donor.
+coefficient-18 proof is verified in its existing Lean source and remains a donor.
 
 No external proof text was copied. The mechanism was derived and independently
 audited in this session. A bounded literature search is not a novelty or

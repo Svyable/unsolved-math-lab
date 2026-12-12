@@ -41,7 +41,7 @@ theorem small_second_moment_le {N : ℕ} (A : Finset ℕ) (hN : 0 < N)
     unfold reciprocalMoment
     apply Finset.sum_nonneg
     intro U _
-    positivity
+    exact div_nonneg zero_le_one (Finset.prod_nonneg fun a _ => Nat.cast_nonneg a)
   have hthree : 3 * reciprocalMoment (small N A) 3 ≤
       harmonic (small N A) * reciprocalMoment (small N A) 2 := by
     simpa only [harmonic] using moment_three_le (small N A)

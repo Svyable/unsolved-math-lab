@@ -14,19 +14,20 @@ most 2*sqrt(N/(N+1))*sqrt(D_N(A)), and the universal squared coefficient 4 is
 optimal. The complete elementary proof, exact lower-wall family, and
 N+1/N+2 boundary are in [SharpRepair.md](SharpRepair.md).
 
-The existing Integration.lean still states the coefficient-18 theorem and
-has not completed its full pinned build. The coefficient-four arithmetic
+The existing Integration.lean proves the coefficient-18 theorem and has now
+completed its pinned local Lean build with standard-axiom audits. The coefficient-four arithmetic
 theorem has not yet been connected end to end in Lean. Partial SharpBridges.lean
 interfaces and the separately checked CoreGeometry.lean (Lean 4.36.0) have their own
 verification scope; they do not certify the complete coprime-set result.
 The older coefficient-18 proof below is retained as a mapped formalization donor.
 
-## Current Lean candidate: coefficient eighteen
+## Verified Lean theorem: coefficient eighteen
 
-**Written proof complete; Lean source candidate pending completed build and named
-axiom audit at the exact commit.** The local execution host disconnected repeatedly
-before returning the first #783 compilation result. No certification is inherited
-from a different project, earlier file, compiler process, or mathematical analogy.
+**Locally verified in Lean 4.33.1 with warnings fatal and standard-axiom audits.**
+All six arithmetic source modules have completed their builds at the source blobs
+recorded below. The separate core geometry gate uses Lean 4.36.0. The full
+coefficient-four arithmetic integration remains open; no certificate is transferred
+to it from the verified coefficient-eighteen theorem.
 
 Let N be a positive integer and A any finite set of positive pairwise-coprime
 integers. Put
@@ -46,7 +47,7 @@ Thus the deletion cost is at most sqrt(18 D_N(A)). This strengthens the earlier
 There is no restriction a<=N, and denominators exceeding N may be retained.
 The statement contains no unproved sieve estimate or asymptotic input.
 
-The main intended Lean declaration is
+The checked Lean declaration is
 Erdos783.exists_separated_repair_sq_le in Integration.lean.
 Its total-budget corollary is exists_separated_repair_total_budget.
 
@@ -77,7 +78,7 @@ when translating product separation into literal disjointness of multiples.
 This finite optimizer is useful even when the defect estimate is not available.
 It turns optimization over all subsets of A into at most |T|+1 explicit choices.
 
-## Coefficient-eighteen proof mapped to the current Lean candidate
+## Coefficient-eighteen proof mapped to the current Lean theorem
 
 Let e2 and e3 be the elementary symmetric sums of degrees two and three in
 the reciprocals of T, and write s=mu(T).
@@ -185,7 +186,7 @@ The squared coefficient cannot be less than **4**, even under the total
 reciprocal budget and with every denominator small. This is a written
 elementary obstruction, separate from the Lean certification status above.
 The matching coefficient-four upper bound is proved in SharpRepair.md. This
-section does not change the coefficient 18 in the existing Lean candidate.
+section does not change the coefficient 18 in the existing Lean theorem.
 
 Fix an integer k>=2, and put
 
@@ -217,7 +218,7 @@ Also mu(A)<=k/m<1. For fixed k, as t tends to infinity,
 Letting k grow proves that any universal squared repair coefficient K must
 satisfy K>=4. Together with the sharp written theorem in SharpRepair.md, this obstruction
 establishes the optimal universal squared coefficient 4. The existing Lean
-integration remains the separate, pending coefficient-18 candidate.
+integration is the separate, verified coefficient-18 theorem.
 
 A compact finite falsifier already rules out K=3: take k=5, L=12, t=100,
 m=1201, and therefore
@@ -258,11 +259,28 @@ The independent core gate is:
 
     bash check-core.sh
 
-SharpBridges.lean adds three proposed interfaces to the arithmetic build:
+SharpBridges.lean adds three checked interfaces to the arithmetic build:
 floor_compensation_sum_le_pred, compensated_pair_floor_bound, and
-threshold_vertex_step. They retain their pending Lean status; the full arithmetic
-gate requires 44 named export reports. Core geometry is verified by a separate
-job and does not supply a certificate for these interfaces.
+threshold_vertex_step. They compiled with all three standard-axiom reports.
+Their log SHA-256 is
+1e05ca8bdb4d3009790df003512f6736b9321f0af5c8f6188a5e37ab48431019.
+
+The complete arithmetic source closure has 44 named exports. Each source below
+has a successful warning-as-error build under the pinned Lean 4.33.1 environment:
+
+| Module | Exact source blob | Named axiom reports |
+|---|---|---:|
+| ScalarRepair | 6b148387588759805da89475dee78ec084eecb02 | 4 |
+| Incidence | 8aab02cd99a65c5e6c55302a843ae3a5a68feed8 | 15 |
+| SharpBridges | b4db16395750d911d4d212a8aad9147f742dd9f1 | 3 |
+| WeightMoments | e0e6abbf1c9758b3ef38644d390d2b0dc09bc5b8 | 8 |
+| RepairGeometry | a8c1ac066a51c80e262ede239649379d1db85088 | 10 |
+| Integration | 69251b93ced96a1d9930e351f966c768b0a160e4 | 4 |
+
+All reported axioms belong to propext, Classical.choice, and Quot.sound.
+Core geometry has its own eight reports and separate CI job. The dedicated
+workflow always checks the current exact push SHA; remote CI status must be
+read from that run rather than inferred from these local receipts.
 
 The dedicated workflow checks out the exact push SHA, restores pinned
 dependencies, compiles the source closure with warnings fatal, requires a

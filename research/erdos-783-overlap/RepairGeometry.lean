@@ -81,8 +81,16 @@ theorem small_disjoint_large (N : ℕ) (A : Finset ℕ) :
 theorem small_union_large (N : ℕ) (A : Finset ℕ) :
     small N A ∪ large N A = A := by
   ext a
-  simp only [Finset.mem_union, mem_small, mem_large]
-  omega
+  constructor
+  · intro h
+    rcases Finset.mem_union.mp h with hs | hl
+    · exact small_subset N A hs
+    · exact large_subset N A hl
+  · intro ha
+    by_cases hs : a ^ 2 ≤ N
+    · exact Finset.mem_union.mpr (Or.inl (mem_small.mpr ⟨ha, hs⟩))
+    · exact Finset.mem_union.mpr
+        (Or.inr (mem_large.mpr ⟨ha, Nat.lt_of_not_ge hs⟩))
 
 theorem harmonic_small_add_large (N : ℕ) (A : Finset ℕ) :
     harmonic (small N A) + harmonic (large N A) = harmonic A := by
@@ -148,8 +156,14 @@ theorem pivotRepair_separated (N : ℕ) (A : Finset ℕ) (d : ℕ) :
 theorem large_complement (N : ℕ) (A : Finset ℕ) :
     A \ large N A = small N A := by
   ext a
-  simp only [Finset.mem_sdiff, mem_large, mem_small]
-  omega
+  constructor
+  · intro h
+    obtain ⟨ha, hn⟩ := Finset.mem_sdiff.mp h
+    refine mem_small.mpr ⟨ha, ?_⟩
+    exact le_of_not_gt (fun hl => hn (mem_large.mpr ⟨ha, hl⟩))
+  · intro h
+    obtain ⟨ha, hs⟩ := mem_small.mp h
+    exact Finset.mem_sdiff.mpr ⟨ha, fun hl => (not_lt_of_ge hs) (mem_large.mp hl).2⟩
 
 theorem large_repair_cost (N : ℕ) (A : Finset ℕ) :
     harmonic (A \ large N A) = harmonic (small N A) := by
@@ -162,11 +176,31 @@ theorem pivot_complement {N d : ℕ} {A : Finset ℕ} (hd : d ∈ small N A) :
   by_cases had : a = d
   · subst a
     simp [pivotRepair, pivotConflicts, not_lt_of_ge hds]
-  · simp only [Finset.mem_sdiff, pivotRepair, Finset.mem_insert,
-      Finset.mem_filter, mem_large, Finset.mem_union, Finset.mem_erase,
-      mem_small, pivotConflicts, had, false_or, ne_eq, not_false_eq_true,
-      true_and]
-    omega
+  · constructor
+    · intro h
+      obtain ⟨ha, hn⟩ := Finset.mem_sdiff.mp h
+      by_cases hs : a ^ 2 ≤ N
+      · exact Finset.mem_union.mpr (Or.inl
+          (Finset.mem_erase.mpr ⟨had, mem_small.mpr ⟨ha, hs⟩⟩))
+      · have hl : a ∈ large N A := mem_large.mpr ⟨ha, Nat.lt_of_not_ge hs⟩
+        have hp : d * a ≤ N := le_of_not_gt (fun hp => hn
+          (Finset.mem_insert.mpr (Or.inr (Finset.mem_filter.mpr ⟨hl, hp⟩))))
+        exact Finset.mem_union.mpr (Or.inr (Finset.mem_filter.mpr ⟨hl, hp⟩))
+    · intro h
+      rcases Finset.mem_union.mp h with hs | hc
+      · have haS : a ∈ small N A := Finset.mem_of_mem_erase hs
+        refine Finset.mem_sdiff.mpr ⟨small_subset N A haS, ?_⟩
+        intro hp
+        rcases Finset.mem_insert.mp hp with heq | hf
+        · exact had heq
+        · exact (not_lt_of_ge (mem_small.mp haS).2)
+            (mem_large.mp (Finset.mem_filter.mp hf).1).2
+      · obtain ⟨hl, hprod⟩ := Finset.mem_filter.mp hc
+        refine Finset.mem_sdiff.mpr ⟨large_subset N A hl, ?_⟩
+        intro hp
+        rcases Finset.mem_insert.mp hp with heq | hf
+        · exact had heq
+        · exact (not_lt_of_ge hprod) (Finset.mem_filter.mp hf).2
 
 theorem small_erase_disjoint_conflicts (N : ℕ) (A : Finset ℕ) (d : ℕ) :
     Disjoint ((small N A).erase d) (pivotConflicts N A d) := by
@@ -233,7 +267,7 @@ theorem star_incidence_le_overlap {N d : ℕ} {A C : Finset ℕ}
     (hCA : C ⊆ A) (hdA : d ∈ A) (hdC : d ∉ C) :
     (∑ b ∈ C, ((Finset.range N).filter
       (fun k => d ∣ k + 1 ∧ b ∣ k + 1)).card) ≤
-      ∑ k ∈ Finset.range N, (A.filter (· ∣ k + 1)).card - 1 := by
+      ∑ k ∈ Finset.range N, ((A.filter (· ∣ k + 1)).card - 1) := by
   classical
   have hswap :
       (∑ b ∈ C, ((Finset.range N).filter
@@ -248,7 +282,7 @@ theorem star_incidence_le_overlap {N d : ℕ} {A C : Finset ℕ}
   by_cases hd : d ∣ k + 1
   · have heq : (∑ b ∈ C, if d ∣ k + 1 ∧ b ∣ k + 1 then 1 else 0) =
         (C.filter (· ∣ k + 1)).card := by
-      simp [hd, Finset.card_eq_sum_ones, Finset.sum_filter]
+      simp only [hd, true_and, Finset.card_eq_sum_ones, Finset.sum_filter]
     rw [heq]
     have hsub : insert d (C.filter (· ∣ k + 1)) ⊆ A.filter (· ∣ k + 1) := by
       intro b hb
@@ -258,7 +292,7 @@ theorem star_incidence_le_overlap {N d : ℕ} {A C : Finset ℕ}
         exact Finset.mem_filter.mpr ⟨hCA hbC, hbdiv⟩
     have hdn : d ∉ C.filter (· ∣ k + 1) := by simp [hdC]
     have hc := Finset.card_le_card hsub
-    rw [Finset.card_insert_of_not_mem hdn] at hc
+    rw [Finset.card_insert_of_notMem hdn] at hc
     omega
   · simp [hd]
 
@@ -272,7 +306,7 @@ theorem star_weight_le_twice_defect {N d : ℕ} {A C : Finset ℕ}
     harmonic C * (1 / (d : ℝ)) ≤ 2 * defect N A := by
   classical
   have hcountNat : (∑ b ∈ C, N / (d * b)) ≤
-      ∑ k ∈ Finset.range N, multiplicity A (k + 1) - 1 := by
+      ∑ k ∈ Finset.range N, (multiplicity A (k + 1) - 1) := by
     calc
       _ = ∑ b ∈ C, ((Finset.range N).filter
           (fun k => d ∣ k + 1 ∧ b ∣ k + 1)).card := by
@@ -298,7 +332,7 @@ theorem star_weight_le_twice_defect {N d : ℕ} {A C : Finset ℕ}
     have heq : (N : ℝ) * (1 / (b : ℝ) * (1 / (d : ℝ))) =
         2 * ((N : ℝ) / (2 * (d * b : ℕ))) := by
       push_cast
-      field_simp [hdR, hbR] <;> ring
+      field_simp [hdR, hbR]
     rw [heq]
     exact mul_le_mul_of_nonneg_left hhalf (by norm_num)
   have hweight : (N : ℝ) * (harmonic C * (1 / (d : ℝ))) ≤
@@ -309,12 +343,14 @@ theorem star_weight_le_twice_defect {N d : ℕ} {A C : Finset ℕ}
       _ ≤ ∑ b ∈ C, 2 * ((N / (d * b) : ℕ) : ℝ) := Finset.sum_le_sum hpoint
       _ = 2 * ∑ b ∈ C, ((N / (d * b) : ℕ) : ℝ) := by rw [Finset.mul_sum]
       _ ≤ _ := mul_le_mul_of_nonneg_left hcount (by norm_num)
-  apply (mul_le_mul_left (by exact_mod_cast hN : (0 : ℝ) < N)).mp
-  calc
-    _ ≤ _ := hweight
-    _ = (N : ℝ) * (2 * defect N A) := by
-      rw [← defect_mul N A (Nat.ne_of_gt hN)]
-      ring
+  have hscale : (N : ℝ) * (harmonic C * (1 / (d : ℝ))) ≤
+      (N : ℝ) * (2 * defect N A) := by
+    calc
+      _ ≤ _ := hweight
+      _ = (N : ℝ) * (2 * defect N A) := by
+        rw [← defect_mul N A (Nat.ne_of_gt hN)]
+        ring
+  exact le_of_mul_le_mul_left hscale (by exact_mod_cast hN : (0 : ℝ) < N)
 
 theorem pivot_conflict_budget {N d : ℕ} {A : Finset ℕ}
     (hN : 0 < N) (hpos : ∀ a ∈ A, 0 < a)
