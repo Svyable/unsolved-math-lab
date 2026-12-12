@@ -1,0 +1,5 @@
+WINDOW PASS 17850 first-two multiples, 8771 third multiples, 154 exact endpoint exclusions
+FINGERPRINT COVER PASS 80 nine-denominator exact neighborhoods
+SHARPNESS PASS eight-point B supports all steps 1..8,but does not cover full a=1 neighborhood
+EXHAUSTIVE FINITE SCAN 170544 translated eight-point sets in [0,22]: best distinct AP steps 8 witness (0, 2, 4, 5, 8, 9, 10, 16)
+ALL PASS, global EightPointAPRigidity N remains unproved

@@ -1,0 +1,47 @@
+name: Erdos650 open 3N AP fingerprint variant
+on:
+  push:
+    paths:
+      - 'research/erdos650-3N-fingerprint/**'
+      - '.github/workflows/erdos650-3N-fingerprint.yml'
+  pull_request:
+    paths:
+      - 'research/erdos650-3N-fingerprint/**'
+      - '.github/workflows/erdos650-3N-fingerprint.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean-and-exact-search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Pure Lean4 proof and axiom audit
+        run: |
+          set -euo pipefail
+          bash research/erdos650-3N-fingerprint/check.sh | tee /tmp/check.log
+          python3 - <<'PY'
+          import re
+          log=open('/tmp/check.log').read()
+          rows=re.findall(r'depends on axioms: \[([^\]]*)\]',log)
+          assert len(rows)>=10,len(rows)
+          for row in rows:
+              assert set(t.strip() for t in row.split(',')) <= {
+                  'propext','Classical.choice','Quot.sound'},row
+          assert 'sorryAx' not in log
+          for f in ['Window.lean','Fingerprint.lean']:
+              src=open('research/erdos650-3N-fingerprint/'+f).read()
+              assert not re.search(r'^\s*(sorry|admit|axiom)(\s|$)',src,re.M)
+          PY
+      - name: Independent integer 3N-neighborhood and AP-search regression
+        run: python3 research/erdos650-3N-fingerprint/replay.py
+      - name: Fail closed if Python assertions are stripped
+        run: |
+          if python3 -O research/erdos650-3N-fingerprint/replay.py; then exit 1; fi
