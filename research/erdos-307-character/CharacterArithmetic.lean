@@ -54,7 +54,12 @@ def optionalArray : Array Nat := #[
   15461, 15467, 15473, 15493, 15497, 15511, 15527, 15541, 15551, 15559, 15569, 15581, 15583
 ]
 
-def optionalAt (i : Nat) : Nat := optionalArray[i]!
+def nthPrime : List Nat → Nat → Nat
+  | [], _ => 0
+  | q :: _, 0 => q
+  | _ :: qs, i + 1 => nthPrime qs i
+
+def optionalAt (i : Nat) : Nat := nthPrime optionalPrimes i
 
 theorem optional_array_checked : optionalArray.toList = optionalPrimes := by decide
 
@@ -66,17 +71,49 @@ def fixedBit (p : Nat) : Bool :=
 def targetBit (p : Nat) : Bool :=
   Nat.powMod (p - 4) (characterExponent p) p == p - 1
 
-/-- A proof-free Boolean pass over the coefficient coordinates. -/
+/-- Traverse the actual prime list once, without repeatedly normalizing an
+array value for indexed lookups. All operations remain kernel computations. -/
+def checkFrom (p mask : Nat) : Nat → List Nat → Bool
+  | _, [] => true
+  | k, q :: qs =>
+    (Nat.powMod (q % p) (characterExponent p) p ==
+      signResidue p (mask.testBit k)) && checkFrom p mask (k + 1) qs
+
+theorem checkFrom_sound (p mask : Nat) :
+    ∀ qs : List Nat, ∀ k i : Nat,
+      checkFrom p mask k qs = true → i < qs.length →
+      Nat.powMod (nthPrime qs i % p) (characterExponent p) p =
+        signResidue p (mask.testBit (k + i)) := by
+  intro qs
+  induction qs with
+  | nil =>
+    intro k i h hi
+    simp at hi
+  | cons q qs ih =>
+    intro k i h hi
+    rcases Bool.and_eq_true.mp h with ⟨hq, ht⟩
+    cases i with
+    | zero =>
+      simpa only [nthPrime, Nat.add_zero] using (beq_iff_eq.mp hq)
+    | succ i =>
+      have hi' : i < qs.length := by simpa using hi
+      have hh := ih (k + 1) i ht hi'
+      have hindex : (k + 1) + i = k + (i + 1) := by omega
+      simpa only [nthPrime, hindex] using hh
+
 def coefficientCheck (p mask : Nat) : Bool :=
-  (List.range 643).all (fun i =>
-    Nat.powMod (optionalAt i % p) (characterExponent p) p ==
-      signResidue p (mask.testBit i))
+  checkFrom p mask 0 optionalPrimes
 
 theorem coefficientCheck_sound (p mask : Nat) (h : coefficientCheck p mask = true) :
     ∀ i ∈ List.range 643,
       Nat.powMod (optionalAt i % p) (characterExponent p) p =
         signResidue p (mask.testBit i) := by
-  simpa only [coefficientCheck, List.all_eq_true, beq_iff_eq] using h
+  intro i hi
+  have hi' : i < optionalPrimes.length := by
+    rw [certificate_dimensions.1]
+    exact List.mem_range.mp hi
+  have hh := checkFrom_sound p mask optionalPrimes 0 i h hi'
+  simpa only [optionalAt, Nat.zero_add] using hh
 
 /-- Every entry is connected to an ordinary modular power through
 `Nat.powMod_def`. In particular, zero or non-sign residues cannot pass. -/
