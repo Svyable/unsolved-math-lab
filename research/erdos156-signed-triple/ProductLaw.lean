@@ -30,8 +30,17 @@ theorem product_expect_eq (s : Finset α) (w : α → ℚ)
     (F : α → β → γ → ℚ) :
     expect (jointSupport s t u) (jointWeight w v r)
       (fun p ↦ F p.1 p.2.1 p.2.2) = tripleExpect s w t v u r F := by
-  simp only [expect, jointSupport, jointWeight, tripleExpect,
-    Finset.sum_product, Finset.mul_sum, mul_assoc]
+  calc
+    _ = ∑ a ∈ s, ∑ bc ∈ t.product u,
+        w a * v bc.1 * r bc.2 * F a bc.1 bc.2 :=
+      Finset.sum_product' s (t.product u)
+        (fun a bc ↦ w a * v bc.1 * r bc.2 * F a bc.1 bc.2)
+    _ = ∑ a ∈ s, ∑ b ∈ t, ∑ c ∈ u, w a * v b * r c * F a b c := by
+      apply Finset.sum_congr rfl
+      intro a _ha
+      exact Finset.sum_product' t u (fun b c ↦ w a * v b * r c * F a b c)
+    _ = tripleExpect s w t v u r F := by
+      simp only [tripleExpect, expect, Finset.mul_sum, mul_assoc]
 
 theorem jointWeight_nonneg (s : Finset α) (w : α → ℚ)
     (t : Finset β) (v : β → ℚ) (u : Finset γ) (r : γ → ℚ)
