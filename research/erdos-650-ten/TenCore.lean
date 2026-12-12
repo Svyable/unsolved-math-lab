@@ -72,7 +72,7 @@ end Erdos650Ten
 namespace Erdos650Ten
 
 /-- Integer crossing at a cut. For a real start x, the integer window
-    (floor x, floor x + 3*N) is contained in (x,x+3*N). This lemma
+    has integer points contained in (x,x+3*N). This lemma
     needs only the integer cut; the real-floor transport is separate. -/
 def floorCross (t a : Nat) : Nat := t - t % a
 
