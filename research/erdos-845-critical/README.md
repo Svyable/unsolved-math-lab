@@ -12,4 +12,12 @@ Prior art: van Doorn–Everts https://arxiv.org/html/2511.04585v1 (density zero 
 
 Local exact Python checks, both normal and -O: 2500 windows, 500 full residue bijections, 55 separated-band replays. Closed-window residue collision (1,3 modulo 4) and even-p duplicate [2,2] at p=t=2. These are finite controls only.
 
-Lean candidate Critical.lean is unbuilt. Remaining walls: window/exponent correspondence, variance, greedy separated centers, finite bound and asymptotic transfer. Target Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 (existing lab pin); require warning-as-error build, zero admissions and #print axioms. Exact-head CI not configured or run. No claim of PURE.
+## Formal progress
+
+The first-principles implementation now uses Lean 4.33.1 core alone, without Mathlib. Window.lean constructs the actual dyadic columns and proves their unique half-open-window correspondence, injectivity, exact doubling, actual center travel, and actual unit-step bound. Packing.lean certifies a deterministic separated sublist and its count budget. Both modules passed local warning-as-error replay with standard axioms. Concentration.lean develops exact finite second-moment and concentration identities. Critical.lean supplies the binary-residue injection.
+
+The complete finite lower bound and asymptotic transfer remain WRITTEN: the new components must still be joined to an actual list of distinct represented integers. No priority, main-conjecture resolution, or full-density certification is claimed.
+
+Run bash replay.sh from this directory. Dedicated CI checks out the exact source commit, compiles with warnings as errors, checks a complete named axiom inventory, and runs the independent checker in normal and optimized modes. Exact-head CI status must be read at the current commit; workflow existence is not a passing result.
+
+The local execution environment disconnected during integration. Component checks with returned exit0 are recorded above; pending checks are left to exact-head replay.
