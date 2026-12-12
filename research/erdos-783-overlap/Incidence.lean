@@ -1,6 +1,8 @@
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Nat.GCD.BigOperators
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -53,6 +55,7 @@ theorem half_floor_lower {N d : ℕ} (hd : 0 < d) (hdN : d ≤ N) :
   have hq : 1 ≤ N / d := Nat.div_pos hdN hd
   have hr : N % d < d := Nat.mod_lt N hd
   have he : d * (N / d) + N % d = N := Nat.div_add_mod N d
+  have hmul : d ≤ d * (N / d) := by simpa using Nat.mul_le_mul_left d hq
   have hnat : N ≤ (N / d) * (2 * d) := by nlinarith
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd
   apply (div_le_iff₀ (mul_pos (by norm_num) hdR)).2
