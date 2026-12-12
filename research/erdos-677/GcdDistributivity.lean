@@ -30,7 +30,8 @@ private theorem gcd_absorb_quotient (g c l : Nat) (hc : 0 < c) (hg : g ∣ l) :
   calc
     Nat.gcd ((g / d) * l) c =
         Nat.gcd ((g / d) * (d * (l / d))) (d * (c / d)) :=
-      congrArg₂ Nat.gcd (congrArg (fun x => (g / d) * x) hl) hce
+      (congrArg (fun x => Nat.gcd ((g / d) * x) c) hl).trans
+        (congrArg (fun y => Nat.gcd ((g / d) * (d * (l / d))) y) hce)
     _ = Nat.gcd (d * ((g / d) * (l / d))) (d * (c / d)) := by
       congr 1
       ac_rfl
