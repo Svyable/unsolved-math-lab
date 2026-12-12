@@ -89,6 +89,7 @@ theorem pair_choose_le_excess_add_triple (r : ℕ) :
   | zero => simp
   | succ r =>
     simp only [Nat.succ_sub_one, Nat.choose_succ_succ, Nat.choose_one_right]
+    change r + r.choose 2 ≤ r + (r.choose 2 + r.choose 3)
     omega
 
 private theorem powersetCard_filter_relation {α : Type*} [DecidableEq α]
@@ -154,7 +155,8 @@ private theorem coprime_prod_of_forall (d : ℕ) :
   induction V using Finset.induction_on with
   | empty =>
     intro _
-    simpa using Nat.coprime_one_right d
+    rw [Finset.prod_empty]
+    exact Nat.coprime_one_right d
   | @insert b V hb ih =>
     intro h
     rw [Finset.prod_insert hb]
@@ -249,7 +251,7 @@ theorem moment_bonferroni_lower {N : ℕ} (hN : 0 < N) (A : Finset ℕ)
   have hNR : (0 : ℝ) < N := by exact_mod_cast hN
   have hscale : (N : ℝ) * (reciprocalMoment A 2 / 2) ≤
       (N : ℝ) * (defect N A + reciprocalMoment A 3) := by nlinarith
-  have h := (mul_le_mul_left hNR).mp hscale
+  have h := le_of_mul_le_mul_left hscale hNR
   linarith
 
 end Erdos783
