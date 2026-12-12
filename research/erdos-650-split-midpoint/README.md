@@ -24,7 +24,7 @@ t ≤ jr+a,  t ≤ li+b.
 ```
 The lower midpoint inventory has size i. The upper has size at most j−(13−t), since a lost right crossing forces the upper boundary mark and a single-middle-hit row cannot use it.
 
-The split energy family excludes nineteen of the fifty-one profiles that passed the old pooled cost. SplitProfile lists all nineteen and uses one exact tangent witness per row. The accompanying checker derives the old frontier independently and verifies that thirty-two profiles remain. For example (t,l,m,r,i,j,c)=(13,4,4,4,2,2,10) survives; it is a relaxed count profile, not an arithmetic counterexample.
+The split energy family excludes nineteen of the fifty-one profiles that passed the old pooled cost. SplitProfile lists all nineteen and uses one exact tangent witness per row. The accompanying checker derives the old frontier independently and verifies that thirty-two profiles remain. For example (t,l,m,r,i,j,c)=(13,4,4,4,2,2,10) survives this scalar relaxation. The new [saturation argument](SymmetricSaturation.md) excludes that profile in the actual crossing geometry using intermediate-multiple closure on both fully occupied grids. This exclusion is written and independently reviewed, but not yet formalized; the scalar negative control and the checker result of thirty-two remain unchanged.
 
 A simple new exclusion is (12,3,7,2,4,3,6). All six single-hit rows must lie in the lower midpoint half, which has only four marks. All six outer cells are already occupied by distinct differences, so the opposite-corner map leaves zero midpoint collisions. This would inject six rows into four marks.
 
