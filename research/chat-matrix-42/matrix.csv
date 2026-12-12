@@ -1,0 +1,6 @@
+date,contribution,owner,status,I,D,F,N,R,L,A,evidence,novel_mechanism,residual,next_flip
+2026-12-11,Bellman contraction,ours,merged,4.2,4.1,4.3,2.5,4.2,4.8,4.4,upstream merged,none classical,adoption done,compound into Shapley synthesis
+2026-12-11,Shapley synthesis minimax-contraction-error,ours,merged-fork,4.4,4.3,4.4,3.6,4.4,4.9,3.8,matheconlib PR22 df0d4bf Lean4.36 exit0 standard axioms,dynamic matching pennies values 2/3 and 2 certificate,upstream PR not opened,enable fork Actions then upstream shape with Sven
+2026-12-11,Sidon anchored-window statistic,ours,draft-green,4.3,4.2,4.2,4.2,4.3,4.6,3.6,erdos-30 PR36 CI green standard axioms,location-sensitive anchored count homometric witness 3 vs 2,naive budget loose Joint2 open,sharper spent-lag multiplicity budget
+2026-12-11,Hofstadter loop ledger validator,ours,merged,3.9,4.0,3.8,4.3,4.2,4.7,3.5,unsolved-math-lab PR81 merged,reflect-reconstruct step-matrix anti-circularity gates,frozen-sampler test not run,run frozen sampler vs uniform
+2026-12-11,Holonomy Z4 state Lean,ours,merged,3.8,3.9,4.5,4.1,4.6,4.2,3.4,unsolved-math-lab PR84 merged zero axioms,bend-count mod4 spinor-sheet lift kills naive bridge,Seifert candidate open,exceptional fiber fractional lift test
