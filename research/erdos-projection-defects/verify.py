@@ -17,7 +17,8 @@ EXPECTED = {
         "total_defect_projection_bound", "relaxed_grid_falsifier"]),
     "ShadowIncidence.lean": ("Erdos644.ShadowIncidence", [
         "shadow_moment", "four_of_pair_cover", "p7_fourth_moment",
-        "p7_incidence_bound", "seven_guard_needed"]),
+        "p7_incidence_bound", "seven_guard_needed", "sharp_stars_supported",
+        "sharp_rank_two", "sharp_pair_cover", "coefficient_35_sharp"]),
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 parser = argparse.ArgumentParser()
@@ -64,4 +65,4 @@ with tempfile.TemporaryDirectory(prefix="erdos-projection-audit-") as temp:
                 raise SystemExit("nonstandard axiom in " + name + ": " + axioms)
 if failed:
     raise SystemExit("one or more Lean files failed")
-print("PASS 15 exact declaration audits; standard axioms only", flush=True)
+print("PASS 19 exact declaration audits; standard axioms only", flush=True)
