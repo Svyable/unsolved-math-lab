@@ -40,3 +40,9 @@ to #149, not a historical priority claim. Candidate until exact-head Lean 4.33.1
 with Mathlib 0df444a360eaa60ab8c11dca51a86af692955474 compiles and
 all thirteen named axiom reports pass. The parent's core must also compile; no
 proof status transfers.
+
+Independent Python diagnostic replay: 403 actual three-middle-hit cases and
+1,764 missing-cell controls. At N=10,k=72,A={5,6,7}, there are four marks per
+third and exactly three occupied middle-grid corners, but only three rows;
+the crossing grids are not saturated and the left gap 6-5 equals 13-12.
+This falsifies removal of the saturation/count requirement, not the target.
