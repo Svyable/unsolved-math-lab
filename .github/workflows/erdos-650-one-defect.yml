@@ -1,0 +1,54 @@
+name: Erdos 650 one-defect track audit
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-one-defect/**'
+      - '.github/workflows/erdos-650-one-defect.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Pinned dependencies
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Data/Int/Basic.lean Mathlib/Tactic/LinearCombination.lean
+      - name: Replay finite core and test witnesses
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          mkdir "$RUNNER_TEMP/proof"
+          cd "$RUNNER_TEMP/proof"
+          cp "$GITHUB_WORKSPACE/research/erdos-650-one-defect/"{TrackPair.lean,check.py} .
+          export LEAN_PATH="$PWD:$(printf '%s:' "$RUNNER_TEMP/mathlib"/.lake/build/lib/lean "$RUNNER_TEMP/mathlib"/.lake/packages/*/.lake/build/lib/lean)"
+          python3 check.py
+          python3 -O check.py
+          lean -DwarningAsError=true TrackPair.lean | tee audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names = {"track_pair_injective", "arbitrary_marks_not_unique"}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          if re.search(r"\b(sorry|admit|native_decide|axiom|unsafe)\b", Path("TrackPair.lean").read_text()):
+              raise SystemExit("unexpected proof escape")
+          rows = re.findall(r"^'Erdos650\.OneDefect\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$", Path("audit.log").read_text(), re.M)
+          if len(rows) != len(names) or {name for name, _ in rows} != names:
+              raise SystemExit("missing or duplicate audit")
+          for name, axs in rows:
+              if not {a.strip() for a in axs.split(",") if a.strip()} <= allowed:
+                  raise SystemExit("nonstandard axiom in " + name)
+          PY
