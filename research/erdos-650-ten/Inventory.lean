@@ -438,7 +438,17 @@ theorem f3_upper (m : ℕ) : Erdos650Three.f3 m ≤ m := by
   apply csSup_le
   · refine ⟨0,?_⟩
     intro N A hA hcard x hx
-    exact ⟨Fin.elim0,Fin.elim0,Fin.elim0,Fin.elim0,Fin.elim0,Fin.elim0,Fin.elim0⟩
+    refine ⟨Fin.elim0,Fin.elim0,?_,?_,?_,?_,?_⟩
+    · intro i j h
+      exact Fin.elim0 i
+    · intro i j h
+      exact Fin.elim0 i
+    · intro i
+      exact Fin.elim0 i
+    · intro i
+      exact Fin.elim0 i
+    · intro i
+      exact Fin.elim0 i
   · exact fun _ h => good_upper h
 
 theorem rank_le_f3 (m r : ℕ) (hr : r ≤ m)
