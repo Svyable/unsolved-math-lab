@@ -8,7 +8,7 @@ before a local build. Until the workflow passes, the Lean source is **unverified
 
 The source's main declaration is:
 
-**THEOREM** \`Erdos708.prod_dvd_of_bundled_repairs\`.
+**THEOREM** `Erdos708.prod_dvd_of_bundled_repairs`.
 
 Let \(A,B\) be finite sets of positive integers. Assume each prime divides at
 most two members of \(A\). Assign each \(a\in A\) an anchor \(f(a)\in B\) divisible
@@ -28,11 +28,11 @@ cover, an injective assignment, or a global matching.
 **FALSIFIER** if the prime multiplicity hypothesis is dropped:
 \(A=\{2,4,8\}\), all anchors \(8\), all three pair repairs \(4\), \(B=\{4,8\}\).
 Every required gcd divides \(4\), but \(64\nmid32\). The finite arithmetic is
-recorded as \`rank_three_deduplication_falsifier\`.
+recorded as `rank_three_deduplication_falsifier`.
 
 **FALSIFIER** if a repair may equal its own anchor:
 \(A=\{2,4\}\), anchor and repair \(4\), \(B=\{4\}\), and \(8\nmid4\).
-The finite arithmetic is \`own_anchor_falsifier\`.
+The finite arithmetic is `own_anchor_falsifier`.
 
 **EXACT WALL**: the interval witness construction, the cardinality bound for
 the union of anchor and repair images, and the graph cycle-rank corollary below
@@ -125,19 +125,19 @@ that repository; no reliance on that license is needed for copied code here.
 
 Pinned dependencies:
 
-- Lean: \`leanprover/lean4:v4.33.1\`.
-- mathlib: \`0df444a360eaa60ab8c11dca51a86af692955474\`.
-- source baseline: \`Svyable/unsolved-math-lab\` at
-  \`08e1023caf56e657e2186db0e979c67dd6842f20\`.
+- Lean: `leanprover/lean4:v4.33.1`.
+- mathlib: `0df444a360eaa60ab8c11dca51a86af692955474`.
+- source baseline: `Svyable/unsolved-math-lab` at
+  `08e1023caf56e657e2186db0e979c67dd6842f20`.
 
 The workflow fetches only the needed mathlib import cache, compiles this file,
 prints axioms for all public declarations, and rejects admitted or
 evaluation-bypass proof assumptions. The finite falsifiers are proved with
-kernel computation (\`decide\`), not native evaluation.
+kernel computation (`decide`), not native evaluation.
 
 To reproduce from the pinned mathlib checkout:
 
-\`\`\`sh
+```sh
 lake exe cache get Mathlib/Data/Nat/Factorization/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean
 lake env lean /path/to/CollisionCover.lean
-\`\`\`
+```
