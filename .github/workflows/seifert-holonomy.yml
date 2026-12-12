@@ -1,0 +1,41 @@
+name: Seifert holonomy Lean + exact replay
+
+on:
+  pull_request:
+    paths:
+      - 'research/seifert-holonomy/**'
+      - '.github/workflows/seifert-holonomy.yml'
+  push:
+    branches: ['research/seifert-holonomy']
+    paths:
+      - 'research/seifert-holonomy/**'
+      - '.github/workflows/seifert-holonomy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Exact computation replay (no floats)
+        run: python3 research/seifert-holonomy/replay.py
+      - name: Install pinned Lean release
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.35.0-rc2/lean-4.35.0-rc2-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Lean kernel check and axiom audit
+        shell: bash
+        run: |
+          set -o pipefail
+          lean --version
+          cd research/seifert-holonomy
+          lean SeifertHolonomy.lean | tee "$RUNNER_TEMP/seifert-axioms.log"
+          if grep -Eq 'sorryAx|ofReduceBool|ofReduceNat|declaration uses .sorry.' "$RUNNER_TEMP/seifert-axioms.log"; then
+            echo "Unaccepted proof assumption"
+            exit 1
+          fi
