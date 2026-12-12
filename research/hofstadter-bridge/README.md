@@ -221,3 +221,16 @@ numbers, but a measured improvement in how theorems get found.
 
 Either way, proof status is never inherited. The mirror reflects;
 Lean decides.
+
+## 9. Upstairs (Dec. 11, 20:01 CST)
+
+`UPSTAIRS.md` explores candidate coordinates above GRH / ZFC /
+Collatz: typed (symmetry action, curvature/strength poset,
+singularity budget, reflection rank), read in spectral, logical,
+and dynamical shadows. Wrapping made exact (2-adic shift; symmetric
+profinite analogy killed), circle-vs-square as curvature
+concentration, Mandelbrot overlap symbolic only, spectral
+self-reference killed, million-line Lean point bounded by Goedel
+II. Nine promotion tests, three auditable now (character-sum
+coefficients, pressure roots, absoluteness encodings). No
+equivalence claimed; ledger rows B16-B21 candidate-analogy/killed.
