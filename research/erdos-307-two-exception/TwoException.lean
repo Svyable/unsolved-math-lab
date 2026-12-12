@@ -66,9 +66,9 @@ theorem slot_loss (s : RankedSlot) (hm : s.p ∈ primePrefix)
       exact of_decide_eq_true (List.all_eq_true.mp hgate s.p hm)
     have hx : rounded s.q ≤ max (rounded (s.p*s.p)) (rounded escapeCutoff) := by
       rcases hs.2.2 hb with hsq | hesc
-      · exact (rounded_antitone (Nat.mul_pos hs.1 hs.1) hsq).trans
+      · exact Nat.le_trans (rounded_antitone (Nat.mul_pos hs.1 hs.1) hsq)
           (Nat.le_max_left _ _)
-      · exact (rounded_antitone (by decide : 0 < escapeCutoff) hesc).trans
+      · exact Nat.le_trans (rounded_antitone (by decide : 0 < escapeCutoff) hesc)
           (Nat.le_max_right _ _)
     simp only [observed, base, penalty, hb, ite_true]
     omega
