@@ -66,6 +66,18 @@ def fixedBit (p : Nat) : Bool :=
 def targetBit (p : Nat) : Bool :=
   Nat.powMod (p - 4) (characterExponent p) p == p - 1
 
+/-- A proof-free Boolean pass over the coefficient coordinates. -/
+def coefficientCheck (p mask : Nat) : Bool :=
+  (List.range 643).all (fun i =>
+    Nat.powMod (optionalAt i % p) (characterExponent p) p ==
+      signResidue p (mask.testBit i))
+
+theorem coefficientCheck_sound (p mask : Nat) (h : coefficientCheck p mask = true) :
+    ∀ i ∈ List.range 643,
+      Nat.powMod (optionalAt i % p) (characterExponent p) p =
+        signResidue p (mask.testBit i) := by
+  simpa only [coefficientCheck, List.all_eq_true, beq_iff_eq] using h
+
 /-- Every entry is connected to an ordinary modular power through
 `Nat.powMod_def`. In particular, zero or non-sign residues cannot pass. -/
 def ArithmeticChecked (p : Nat) (r : Row) : Prop :=
