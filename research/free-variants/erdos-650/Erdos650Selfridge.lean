@@ -101,8 +101,8 @@ theorem gcd_lcm_dvd {x y m d : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) (hm : m ≠ 0)
     Nat.gcd_ne_zero_left (Nat.lcm_ne_zero hx hy)
   rw [← Nat.factorization_prime_le_iff_dvd hgcd hd]
   intro p hp
-  have e1 := (Nat.factorization_prime_le_iff_dvd (Nat.gcd_ne_zero_left hx) hd).mp h1 p hp
-  have e2 := (Nat.factorization_prime_le_iff_dvd (Nat.gcd_ne_zero_left hy) hd).mp h2 p hp
+  have e1 := (Nat.factorization_prime_le_iff_dvd (Nat.gcd_ne_zero_left hx) hd).mpr h1 p hp
+  have e2 := (Nat.factorization_prime_le_iff_dvd (Nat.gcd_ne_zero_left hy) hd).mpr h2 p hp
   rw [Nat.factorization_gcd (Nat.lcm_ne_zero hx hy) hm, Nat.factorization_lcm hx hy]
   rw [Nat.factorization_gcd hx hm] at e1
   rw [Nat.factorization_gcd hy hm] at e2
@@ -162,7 +162,7 @@ theorem exists_int_crt {ι : Type*} [DecidableEq ι] (S : Finset ι)
       refine ⟨Int.gcdA (L : ℤ) (n i), Int.gcdB (L : ℤ) (n i), ?_⟩
       have h := Int.gcd_eq_gcd_ab (L : ℤ) ((n i : ℕ) : ℤ)
       simp only [Int.gcd_natCast_natCast] at h
-      rw [← h]
+      rw [h]
       push_cast
       ring
     obtain ⟨c, hc⟩ := hgcd
@@ -175,7 +175,7 @@ theorem exists_int_crt {ι : Type*} [DecidableEq ι] (S : Finset ι)
         Int.natCast_dvd_natCast.mpr (Finset.dvd_lcm hjS)
       have h1 : ((n j : ℕ) : ℤ) ∣ x₁ - a j := hx₁ j hjS
       have h2 : ((n j : ℕ) : ℤ) ∣ u * L * c :=
-        dvd_mul_of_dvd_right (dvd_mul_of_dvd_right hLj u) c
+        dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hLj u) c
       convert dvd_sub h1 h2 using 1
       ring
 
@@ -184,7 +184,7 @@ all `-(i + jD)`, `1 ≤ i, j ≤ m` (at most `m^2` forbidden classes). -/
 theorem exists_residue_avoid {m D p : ℕ} (hp : p.Prime) (hpm : m ^ 2 < p) :
     ∃ r : ℕ, ∀ i j : ℕ, 1 ≤ i → i ≤ m → 1 ≤ j → j ≤ m →
       ¬ ((p : ℤ) ∣ (r : ℤ) + i + j * D) := by
-  haveI : NeZero p := ⟨hp.pos.ne'⟩
+  letI : NeZero p := ⟨hp.pos.ne'⟩
   set F := Finset.image
     (fun q : Fin m × Fin m => -(((q.1.val + 1 : ℕ) : ZMod p))
       - (((q.2.val + 1) * D : ℕ) : ZMod p)) Finset.univ with hF
@@ -193,7 +193,7 @@ theorem exists_residue_avoid {m D p : ℕ} (hp : p.Prime) (hpm : m ^ 2 < p) :
       _ = m ^ 2 := by simp [pow_two]
   have hex : ∃ z : ZMod p, z ∉ F := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have huniv : (Finset.univ : Finset (ZMod p)).card = p := by
       rw [Finset.card_univ, ZMod.card p]
     have hsub : (Finset.univ : Finset (ZMod p)) ⊆ F :=
@@ -203,7 +203,7 @@ theorem exists_residue_avoid {m D p : ℕ} (hp : p.Prime) (hpm : m ^ 2 < p) :
   obtain ⟨z, hz⟩ := hex
   refine ⟨z.val, fun i j hi hi' hj hj' hdvd => hz ?_⟩
   have h0 : ((z.val : ℤ) + i + j * D : ZMod p) = 0 :=
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (by exact_mod_cast hdvd)
+    (ZMod.intCast_zmod_eq_zero_iff_dvd ((z.val : ℤ) + i + j * D) p).mpr hdvd
   rw [hF]
   apply Finset.mem_image.mpr
   refine ⟨(⟨i - 1, by omega⟩, ⟨j - 1, by omega⟩), Finset.mem_univ _, ?_⟩
@@ -218,15 +218,15 @@ theorem exists_residue_avoid {m D p : ℕ} (hp : p.Prime) (hpm : m ^ 2 < p) :
 `p > m^2` (dividing some `q + rD`, `0 < |q| < m`, `|r| < m`) and all
 `1 ≤ i, j ≤ m`. -/
 theorem exists_M {m : ℕ} (hm : 2 ≤ m) :
-    ∃ M D : ℕ, D = (m ^ 2)! ∧ 2 * m + 2 * m * D < M ∧
+    ∃ M D : ℕ, D = Nat.factorial (m ^ 2) ∧ 2 * m + 2 * m * D < M ∧
       ∀ p : ℕ, p.Prime → m ^ 2 < p →
         (∃ q r : ℤ, 0 < |q| ∧ |q| < m ∧ |r| < m ∧ (p : ℤ) ∣ q + r * D) →
         ∀ i j : ℕ, 1 ≤ i → i ≤ m → 1 ≤ j → j ≤ m →
           ¬ ((p : ℤ) ∣ (M : ℤ) + i + j * D) := by
-  set D := (m ^ 2)! with hD
+  set D := Nat.factorial (m ^ 2) with hD
   have hDm : m < D := by
     have h1 : m < m ^ 2 := by nlinarith
-    have h2 : m ^ 2 ≤ (m ^ 2)! := Nat.le_factorial _
+    have h2 : m ^ 2 ≤ Nat.factorial (m ^ 2) := Nat.le_factorial _
     omega
   -- The finite set of bad primes.
   set P := (Finset.range (m + m * D + 1)).filter (fun p =>
@@ -342,7 +342,7 @@ theorem exists_M {m : ℕ} (hm : 2 ≤ m) :
     exact hr₀ p hp hpm i j hi hi' hj hj' hfinal
 
 /-- Key gcd estimate: `gcd (M+i+jD) (M+k+lD) ∣ i - k`. -/
-theorem gcd_alpha_dvd {m M D : ℕ} (hm : 2 ≤ m) (hD : D = (m ^ 2)!)
+theorem gcd_alpha_dvd {m M D : ℕ} (hm : 2 ≤ m) (hD : D = Nat.factorial (m ^ 2))
     (hMav : ∀ p : ℕ, p.Prime → m ^ 2 < p →
       (∃ q r : ℤ, 0 < |q| ∧ |q| < m ∧ |r| < m ∧ (p : ℤ) ∣ q + r * D) →
       ∀ i j : ℕ, 1 ≤ i → i ≤ m → 1 ≤ j → j ≤ m →
@@ -389,10 +389,10 @@ theorem gcd_alpha_dvd {m M D : ℕ} (hm : 2 ≤ m) (hD : D = (m ^ 2)!)
         push_cast
         ring
   · -- Small prime: `v_p(D) > v_p(i-k)`, so `p^(e+1) ∤ gcd`.
-    push_neg at hpm
+    push Not at hpm
     set e := qnat.factorization p with he
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have hpow_gcd : p ^ (e + 1) ∣ Nat.gcd (M + i + j * D) (M + k + l * D) :=
       (hp.prime.pow_dvd_iff_le_factorization hgcd_ne).mpr hcon
     have hpow_α : ((p ^ (e + 1) : ℕ) : ℤ) ∣ (M : ℤ) + i + j * D := by
@@ -426,7 +426,7 @@ theorem gcd_alpha_dvd {m M D : ℕ} (hm : 2 ≤ m) (hD : D = (m ^ 2)!)
         have hp2e : p ^ (2 * e) ∣ qnat ^ 2 := by
           have h := pow_dvd_pow_of_dvd hpe 2
           rwa [← pow_mul, mul_comm e 2] at h
-        have hq2 : qnat ^ 2 ∣ (m ^ 2)! := by
+        have hq2 : qnat ^ 2 ∣ Nat.factorial (m ^ 2) := by
           apply Nat.dvd_factorial (by positivity)
           nlinarith [hqnat_lt, hm]
         exact dvd_trans (pow_dvd_pow p (by omega)) (dvd_trans hp2e hq2)
@@ -463,8 +463,7 @@ theorem alpha_injective {m M D : ℕ} (hDm : m < D) :
         exact_mod_cast h
       push_cast at hZ
       linear_combination hZ
-    have hnat : D ∣ ((i : ℤ) - i').natAbs := by
-      rwa [← Int.natCast_dvd] at hdvd
+    have hnat : D ∣ ((i : ℤ) - i').natAbs := Int.natCast_dvd.mp hdvd
     by_contra hne
     have hpos : 0 < ((i : ℤ) - i').natAbs := Int.natAbs_pos.mpr (by
       simp only [sub_ne_zero]
@@ -491,7 +490,7 @@ theorem f_sq_le_of_ge_two {m : ℕ} (hm : 2 ≤ m) : f (m ^ 2) ≤ 2 * m := by
   have hDm : m < D := by
     rw [hD]
     have h1 : m < m ^ 2 := by nlinarith
-    have h2 : m ^ 2 ≤ (m ^ 2)! := Nat.le_factorial _
+    have h2 : m ^ 2 ≤ Nat.factorial (m ^ 2) := Nat.le_factorial _
     omega
   set A := Finset.image
     (fun q : Fin m × Fin m => M + (q.1.val + 1) + (q.2.val + 1) * D)
