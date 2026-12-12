@@ -1,6 +1,6 @@
 # Projection and incidence bridges
 
-This branch develops three finite mechanisms for the Erdős variants program.
+This branch develops finite projection, reflection, and incidence mechanisms for the Erdős variants program.
 The landing point is a named theorem with its exact assumptions. None of these
 files asserts a resolution of Erdős #650, #1143, or #644. A bridge transfers its
 proof plan only until the target hypotheses have themselves been established.
@@ -98,6 +98,57 @@ One surviving profile is
 The next bridge must use the arithmetic of consecutive multiples, including
 successor/predecessor closure and shared cut positions. The rectangle's
 cardinalities alone cannot finish that bridge.
+
+### A reflection obstruction beyond projection counts
+
+The next mechanism uses actual continuation of progressions. Put four middle
+marks a < b < c < d between two finite outer blocks L and R, and write
+rho_z(x) = 2z-x. Let l_min, l_max, r_min, r_max denote their endpoints.
+Assume |L| >= |R| >= 4 and the two strict span inequalities
+
+```text
+l_max - l_min < r_min - b,
+r_max - r_min < c - l_max.
+```
+
+The three closure conditions
+
+```text
+rho_a(L) subset R union {b,c,d},
+rho_b(L) subset R union {c,d},
+rho_d(R) subset L union {a,b,c}
+```
+
+are then inconsistent. The written statement works for finite real sets.
+[The complete proof](SATURATION-PROOF.md) first removes exceptional middle
+marks, then composes reflections into two positive translates. Both translates
+would have to fill the same four-point tail; a second composition leaves a
+three-point tail. The resulting containments force a positive translate of a
+finite set to lie inside itself.
+
+The compact natural-coordinate specialization with exactly four outer marks
+on each side is `Erdos650ReflectionSaturation.saturation_obstruction`.
+Its three endpoint/width lemmas are in `ReflectionCuts650.lean`.
+These four declarations use core Lean, independently of Mathlib. Their
+certification belongs to the separate core gate.
+
+In the balanced thirteen-stride profile above, equality in the pair capacities
+forces both crossing rectangles to be full. Consecutive multiples then give
+the three reflection closures; the shared stride bound supplies the strict
+spans. The remaining formal work is to construct the sorted carriers and
+transport these facts to the core theorem. The other scalar profiles remain
+separate obligations.
+
+The cardinality guard is sharp: L={0,1,2}, middle marks (3,4,5,6),
+R={7,8,9} satisfy every geometric hypothesis except the lower bound four.
+Replacing both strict spans by non-strict ones is also false: use
+L={0,1,2,3}, middle marks (4,5,6,7), R={8,9,10,11}.
+
+A stronger projection-only null uses N=24, L={14,16,20,22},
+M={33,36,37,40}, R={50,52,58,60}. It supports ten distinct bounded
+half-gaps and eight distinct bounded crossing gaps at each cut, but the
+required next mark 46 and preceding mark 30 are missing. This is why actual
+closure must be proved on the target side.
 
 ## 2. A partially deleted grid and a third projection
 
@@ -221,11 +272,12 @@ Run:
 
 ```sh
 node research/erdos-projection-defects/check.mjs
+python3 research/erdos-projection-defects/verify.py --scope core
 python3 research/erdos-projection-defects/verify.py --mathlib /path/to/pinned/mathlib
 ```
 
 The verifier copies the exact sources into a fresh directory, compiles each
-with warnings treated as errors, and checks all 19 named transitive axiom
+with warnings treated as errors, and checks all 23 named transitive axiom
 reports. The allowlist is only `propext`, `Classical.choice`, and
 `Quot.sound`; no proof holes, custom axioms, native decision evaluation,
 or unsafe definitions are accepted in these sources.
@@ -243,7 +295,8 @@ argument is elementary double counting. These exact formulations have not
 been cleared for a global novelty claim; do not label this branch a literature
 record or submit it as a resolution.
 
-CI checks out the PR's exact head and prints that SHA. Consult the PR's
+CI checks out the PR's exact head and prints that SHA. Independent jobs check
+the four core declarations and the nineteen Mathlib declarations. Consult the PR's
 verification record for the actual exit status; the existence of this workflow
 is not evidence that a run passed.
 

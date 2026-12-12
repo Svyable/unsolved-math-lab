@@ -62,6 +62,38 @@ function runControls() {
   const nondistinct=grid([0,1,2,3],[10,11,12,13]);
   check(4*nondistinct.length>6*card(nondistinct.map(([x,y])=>x+y)),"gap deletion control");
 
+  // Same-window null: projection data and individually distinct bounded
+  // crossing strides still do not imply consecutive-multiple closure.
+  const gL=[14,16,20,22], gM=[33,36,37,40], gR=[50,52,58,60], gN=24;
+  const gCells=grid(gL,gR).filter(([u,z])=>gM.includes((u+z)/2)&&z-u<=2*gN);
+  const gP=grid(gL,gM.filter(v=>2*v<=3*gN));
+  const gQ=grid(gM.filter(v=>2*v>3*gN),gR);
+  const gMarks=[...gL,...gM,...gR];
+  check(gCells.length===10&&card(gCells.map(([u,z])=>(z-u)/2))===10,"bounded ten-track null");
+  check(gP.length===8&&card(gP.map(([u,v])=>v-u))===8&&gP.every(([u,v])=>0<v-u&&v-u<=gN),"first cut null");
+  check(gQ.length===8&&card(gQ.map(([w,z])=>z-w))===8&&gQ.every(([w,z])=>0<z-w&&z-w<=gN),"second cut null");
+  check(gL.every(x=>0<x&&x<=gN)&&gM.every(x=>gN<x&&x<=2*gN)&&gR.every(x=>2*gN<x&&x<3*gN),"same open window");
+  check(!gMarks.includes(2*33-20)&&!gMarks.includes(2*40-50),"closure deletion must fail");
+
+  function reflect(a,L){return L.map(x=>2*a-x)}
+  const eL=[1,2,3,4], eR=[16,17,18,19];
+  check(reflect(10,eL).every(x=>eR.includes(x))&&4+12<1+16,"positive lower reflection cut");
+  check(reflect(10,eR).every(x=>eL.includes(x))&&4+19<8+16,"positive upper reflection cut");
+  const edgeR=[11,12,13,14];
+  check(reflect(6,eL).every(x=>[8,9,10,...edgeR].includes(x))&&reflect(6,eL).includes(8)&&4+8===1+11,"lower strict-span falsifier");
+  check(reflect(9,edgeR).every(x=>[...eL,5,6,7].includes(x))&&reflect(9,edgeR).includes(7)&&4+14===7+11,"upper strict-span falsifier");
+  const threeL=[0,1,2], threeR=[7,8,9];
+  check(reflect(3,threeL).every(x=>[4,5,6,...threeR].includes(x))&&
+    reflect(4,threeL).every(x=>[5,6,...threeR].includes(x))&&
+    reflect(6,threeR).every(x=>[...threeL,3,4,5].includes(x))&&
+    2-0<7-4&&9-7<5-2,"three-point cardinality-guard falsifier");
+
+  const weakL=[0,1,2,3], weakR=[8,9,10,11];
+  check(reflect(4,weakL).every(x=>[5,6,7,...weakR].includes(x))&&
+    reflect(5,weakL).every(x=>[6,7,...weakR].includes(x))&&
+    reflect(7,weakR).every(x=>[...weakL,4,5,6].includes(x))&&
+    3-0===8-5&&11-8===6-3,"both weak spans full-theorem falsifier");
+
   function energyCases(s) {
     const out=[];
     for(let g=0;g<s;g++)for(let l=0;l<=g;l++)for(let r=0;r<=g-l;r++) {
@@ -120,6 +152,7 @@ function runControls() {
     status:"PASS",
     projection:{structured,seeded:randomProjection,boundaries:3,injectivity_falsifier:{lhs:1000,rhs:784}},
     midpoint:{subsets_tested:65536,admitted_distinct_gap_four_midpoint_subsets:admitted,max_capacity:maxSize,moments_q:"0..5"},
+    reflection:{positive_controls:2,strict_span_falsifiers:2,cardinality_guard_falsifiers:1,weak_span_full_falsifiers:1,bounded_window_null:{N:24,tracks:10,missing_successor:46,missing_predecessor:30}},
     scalar_profiles:{old_q2:old.length,all_integer_moments:newer.length,sharp_4x4:sharpened.length,interpretation:"computational relaxation, not a Hall proof"},
     incidence:{sharp_rank:2,sharp_edges:7,sharp_coefficient:35,seeded:200,nonvacuous_seeded_P7:randomP7,negative_controls:3}
   };

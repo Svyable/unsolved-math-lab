@@ -11,19 +11,27 @@ permissions:
   contents: read
 jobs:
   proof:
+    name: proof (${{ matrix.scope }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [core, mathlib]
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Positive, boundary, and hypothesis-deletion controls
         run: node research/erdos-projection-defects/check.mjs
-      - name: Install pinned Lean and Mathlib
+      - name: Install pinned Lean
         run: |
           set -euo pipefail
           curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
-          export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install pinned Mathlib
+        if: matrix.scope == 'mathlib'
+        run: |
+          set -euo pipefail
           git init "$RUNNER_TEMP/mathlib"
           cd "$RUNNER_TEMP/mathlib"
           git remote add origin https://github.com/leanprover-community/mathlib4.git
@@ -31,7 +39,13 @@ jobs:
           git checkout --detach FETCH_HEAD
           lake exe cache get Mathlib/Combinatorics/Additive/PluenneckeRuzsa.lean Mathlib/Data/Finset/Powerset.lean Mathlib/Data/Finset/Prod.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean
       - name: Kernel check and axiom audit at exact head
+        env:
+          VERIFY_SCOPE: ${{ matrix.scope }}
         run: |
           set -euo pipefail
           git rev-parse HEAD
-          python3 research/erdos-projection-defects/verify.py --mathlib "$RUNNER_TEMP/mathlib"
+          if [ "$VERIFY_SCOPE" = core ]; then
+            python3 research/erdos-projection-defects/verify.py --scope core
+          else
+            python3 research/erdos-projection-defects/verify.py --scope mathlib --mathlib "$RUNNER_TEMP/mathlib"
+          fi
