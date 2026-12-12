@@ -1,0 +1,38 @@
+Lean (version 4.35.0-rc2, arm64-apple-darwin24.6.0, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+13c3ad2faf85ccd9cb1279f511b857efab558744
+Base command: lean +leanprover/lean4:v4.35.0-rc2 -DwarningAsError=true -o "$tmp/OwnedOverlapMatching.olean" OwnedOverlapMatching.lean
+'OwnedOverlap.overlap_matching' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.packing_coordinate_unique' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.mem_overlap' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.difference_unique' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.row_order' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_labels' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_owner' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_left_lower' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_left_upper' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_right_lower' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_right_upper' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.row_of_mem' depends on axioms: [propext, Quot.sound]
+BASE_EXIT=0
+Rectangle command: LEAN_PATH="$tmp" lean +leanprover/lean4:v4.35.0-rc2 -DwarningAsError=true OwnershipRectangle.lean
+'OwnedOverlap.Rectangle.forward_edge_iff' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.bulk_avoids_outside' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.cross_avoids_seam' does not depend on any axioms
+'OwnedOverlap.Rectangle.cross_seam_forces_branch' does not depend on any axioms
+'OwnedOverlap.Rectangle.rectangle_mask' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.rectangle_slot_injective' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.all_slot_injective' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.all_slot_avoids_mask' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.rectangle_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OwnedOverlap.Rectangle.selected_slot_injective' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.selected_slot_in_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OwnedOverlap.Rectangle.selected_rectangle_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OwnedOverlap.Rectangle.pattern_slots' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.mask_cover_excludes_pair' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.Rectangle.separation_mask_cover' depends on axioms: [propext, Quot.sound]
+RECTANGLE_EXIT=0
+901ebdd6d7c1621732b8de927592755d8f1c19e00a6c6d0204c728320f3a6823  OwnedOverlapMatching.lean
+a8d5cdf84478c566328ec0dfb9f9b4540e20bd5cc2f95af2bba18c1dfdc3761f  OwnershipRectangle.lean
+890d031f45a7279ddc6fdb1e30de1d8321f869314a39051ade531cae80cead37  ownership-rectangle-replay.py
+06ec2e0fc32b09cb4e665fc62da17aa85ceff57db9faf0ac8bdfedd8de6b4fb3  ownership-rectangle-replay.json
+REPLAY_EXIT=0
