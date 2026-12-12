@@ -170,6 +170,7 @@ theorem hall_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
   have hsurj : S.image F = L ×ˢ M := by
     apply Finset.eq_of_subset_of_card_le hFsub
     rw [Finset.card_product,Finset.card_image_of_injective _ hFi,hsc,hl,hm]
+    <;> decide
   let le := L.orderEmbOfFin hl
   let me := M.orderEmbOfFin hm
   let re := R.orderEmbOfFin hr
@@ -216,12 +217,19 @@ theorem hall_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
           rw [show Set.range me = (M : Set ℕ) from Finset.range_orderEmbOfFin M hm]
           exact hz
         obtain ⟨i,hi⟩ := he
-        fin_cases i <;> aesop
+        fin_cases i <;> first
+        | exact Or.inr (Or.inr (Or.inl hi.symm))
+        | exact Or.inr (Or.inr (Or.inr (Or.inl hi.symm)))
+        | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hi.symm))))
+        | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hi.symm)))))
+        | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hi.symm))))))
     · have he : z ∈ Set.range re := by
         rw [show Set.range re = (R : Set ℕ) from Finset.range_orderEmbOfFin R hr]
         exact hz
       obtain ⟨i,hi⟩ := he
-      fin_cases i <;> aesop
+      fin_cases i <;> first
+      | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hi.symm)))))))
+      | exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hi.symm)))))))
   have hpair (w t : ℕ) (hw : w ∈ L) (ht' : t ∈ M) :
       ∃ a ∈ S, t = w+a ∧ a ∣ w := by
     have hmem : (w,t) ∈ S.image F := by
@@ -321,7 +329,14 @@ theorem matching_ten {N : ℕ} {x : ℝ} (hx : 1 ≤ x)
     have hc := hall_ten hx B hbs (by omega)
     have he : B.biUnion (neighbors N x) = S.biUnion t := by
       ext z
-      simp [B,t,Finset.mem_biUnion,Finset.mem_image]
+      constructor
+      · intro hz
+        obtain ⟨b,hb,hz⟩ := Finset.mem_biUnion.mp hz
+        obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hb
+        exact Finset.mem_biUnion.mpr ⟨a,ha,hz⟩
+      · intro hz
+        obtain ⟨a,ha,hz⟩ := Finset.mem_biUnion.mp hz
+        exact Finset.mem_biUnion.mpr ⟨a.val,Finset.mem_image.mpr ⟨a,ha,rfl⟩,hz⟩
     rwa [hbc,he] at hc
   obtain ⟨f,hf,hm⟩ := (Finset.all_card_le_biUnion_card_iff_exists_injective t).mp hh
   exact ⟨f,hf,fun a => mem_neighbors.mp (hm a)⟩
