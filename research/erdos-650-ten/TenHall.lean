@@ -179,11 +179,13 @@ theorem hall_integer_ten {b N : ℕ} {A : Finset ℕ}
       · have hz : z∈M := Finset.mem_filter.mpr ⟨hzG,by omega,hzM⟩
         obtain ⟨i,hi⟩ := hcover M hMc hz
         change m i=z at hi
-        fin_cases i <;> omega
+        have hcase : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 := by omega
+        rcases hcase with rfl|rfl|rfl|rfl|rfl <;> omega
       · have hz : z∈R := Finset.mem_filter.mpr ⟨hzG,by omega⟩
         obtain ⟨i,hi⟩ := hcover R hRc hz
         change r i=z at hi
-        fin_cases i <;> omega
+        have hcase : i=0 ∨ i=1 := by omega
+        rcases hcase with rfl|rfl <;> omega
   exact saturated_grid_impossible b N (l 0) (l 1) (m 0) (m 1) (m 2)
     (m 3) (m 4) (r 0) (r 1) (fun a => ∃ c : A, c∈S ∧ c.val=a)
     (l.strictMono (by decide : (0 : Fin 2)<1)) (by omega)
