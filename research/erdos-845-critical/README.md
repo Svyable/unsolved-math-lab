@@ -49,7 +49,7 @@ The dedicated workflow checks out the exact source SHA for either a push or a pu
 
 The checker includes a genuine closed-window collision, 3 = 1+2 inside [1,3]; an even-multiplier indexed-column collision [2,2]; missing energy and positivity assumptions; touching bands; duplicate entries within a band; and a missing step bound. A paired test keeps both individual band counts fixed while changing overlap and hence the union count.
 
-Small arithmetic examples select one band at the conservative constants. The checker reports that limitation explicitly; generic multi-band tests and the checked arithmetic center theorem have separate evidence. Finite tests do not imply the universal theorem.
+Small complete subset enumerations select one band at the conservative constants. The checker reports that limitation explicitly. A separate sparse event test at p=3, T=2^4096 has 2586 changes and four actual selected centers, checked by five direct window recomputations; it enumerates no subsets at that scale. Its exact arithmetic was independently replayed with JavaScript BigInt. The Python checker now includes that case, but the expanded normal / -O runs await CI after a local execution timeout. The earlier 2500-window regression suite passed both modes before this extension. Finite tests do not imply the universal theorem.
 
 ## Prior art and attribution
 

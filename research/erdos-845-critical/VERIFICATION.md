@@ -59,7 +59,9 @@ The regular checker at Git blob 298fdd149e29d9ca566d612b7d7c8b2fa5cf3a32 passed 
 
 The zero in the small arithmetic multi-band row is intentional. It must never be reported as successful testing of multiple actual bands.
 
-An additional exact event experiment at p=3,T=2^4096 found k=4098,q=65,2586 distinct jump events, and four selected actual centers. Each selected center was checked by reconstructing its arithmetic window. This independent JavaScript BigInt experiment is evidence about actual centers, motion, and packing only; no subset enumeration was attempted at that scale. Its fast-window algorithm also matched direct exponent-pair enumeration on all 2500 small windows. It does not supply a successful Python replay of a later expanded checker.
+An additional exact event experiment at p=3,T=2^4096 found k=4098,q=65,2586 distinct jump events, and four selected actual centers. Each selected center was checked by reconstructing its arithmetic window. This independent JavaScript BigInt experiment is evidence about actual centers, motion, and packing only; no subset enumeration was attempted at that scale. Its fast-window algorithm also matched direct exponent-pair enumeration on all 2500 small windows.
+
+The current Python checker is Git blob 21d17a935a9383593179e5c70381a260bc841554. It adds the sparse giant-center case and the fast-window comparisons. Its normal run reached a 45-second timeout without output during the execution-service disruption; a standalone true command also stalled. Normal and optimized execution of this expanded checker remain pending. Its Python syntax check did return exit 0. The prior verified Python checker is preserved at commit 8ef8768d5245b5d49c4362d2d1857639dc1ccd76. The independent BigInt replay is not substituted for a passing Python job.
 
 ## Exact remaining wall
 
