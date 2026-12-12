@@ -3,7 +3,6 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Finset.Interval
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.IntervalCases
 
 /-!
 Full four-block transport for Erdős #650's scaled open-interval variant.
@@ -50,64 +49,48 @@ theorem pair_sum_lower {a b q r : ℕ} (hr : 0 < r)
     (show 0 ≤ (r : ℤ)-1+((a : ℤ)+b) by omega)
   nlinarith [sq_nonneg ((a : ℤ)-b)]
 
+/-- A uniform square bound for two disjoint cuts. This statement has no
+restriction on the size of the Hall subset. -/
+theorem four_capacity_square (s a b c d : ℕ)
+    (hleft : s ≤ a*b) (hright : s-1 ≤ c*d) :
+    16*s ≤ (a+b+c+d)^2+12 := by
+  have hab : (s : ℤ) ≤ (a : ℤ)*b := by exact_mod_cast hleft
+  have hcd : (s : ℤ)-1 ≤ (c : ℤ)*d := by
+    have h : s ≤ c*d+1 := by omega
+    have h' : (s : ℤ) ≤ (c : ℤ)*d+1 := by exact_mod_cast h
+    omega
+  have habsq : 4*(s : ℤ) ≤ ((a : ℤ)+b)^2 := by
+    nlinarith [sq_nonneg ((a : ℤ)-b)]
+  have hcdsq : 4*((s : ℤ)-1) ≤ ((c : ℤ)+d)^2 := by
+    nlinarith [sq_nonneg ((c : ℤ)-d)]
+  have hcross : 4*((s : ℤ)-1) ≤ ((a : ℤ)+b)*((c : ℤ)+d) := by
+    rcases le_total ((a : ℤ)+b) ((c : ℤ)+d) with hle | hle
+    · have hm := mul_nonneg
+        (show 0 ≤ (a : ℤ)+b by omega) (sub_nonneg.mpr hle)
+      nlinarith only [hm,habsq]
+    · have hm := mul_nonneg
+        (show 0 ≤ (c : ℤ)+d by omega) (sub_nonneg.mpr hle)
+      nlinarith only [hm,hcdsq]
+  have hbound : 16*(s : ℤ) ≤ ((a : ℤ)+b+c+d)^2+12 := by
+    nlinarith only [habsq,hcdsq,hcross]
+  exact_mod_cast hbound
+
 /-- Two disjoint cuts suffice through eighteen, even after the final-boundary loss. -/
 theorem four_capacity (s a b c d : ℕ) (hs : s ≤ 18)
     (hleft : s ≤ a*b) (hright : s-1 ≤ c*d) : s ≤ a+b+c+d := by
-  interval_cases s
-  · omega
-  · have h₁ := pair_sum_lower (r := 2) (by decide) hleft (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 3) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 2) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 4) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 3) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 4) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 4) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 5) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 4) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 5) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 5) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 6) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 5) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 6) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 6) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 6) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 6) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 7) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 6) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 7) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 7) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 7) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 7) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 8) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 7) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 8) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 8) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 8) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 8) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 8) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 8) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 9) (by decide) hleft (by decide)
-    have h₂ := pair_sum_lower (r := 8) (by decide) hright (by decide)
-    omega
-  · have h₁ := pair_sum_lower (r := 9) (by decide) hleft (by decide)
+  by_cases h18 : s = 18
+  · subst s
+    have h₁ := pair_sum_lower (r := 9) (by decide) hleft (by decide)
     have h₂ := pair_sum_lower (r := 9) (by decide) hright (by decide)
     omega
+  · by_contra! hbad
+    have hsize : (a : ℤ)+b+c+d ≤ 16 := by omega
+    have hfail : (a : ℤ)+b+c+d ≤ (s : ℤ)-1 := by omega
+    have hbound : 16*(s : ℤ) ≤ ((a : ℤ)+b+c+d)^2+12 := by
+      exact_mod_cast four_capacity_square s a b c d hleft hright
+    have hmul := mul_nonneg (sub_nonneg.mpr hsize)
+      (show 0 ≤ (a : ℤ)+b+c+d by omega)
+    nlinarith only [hbound,hmul,hfail]
 
 /-- Necessary cut counts alone permit nineteen strides and only eighteen marks. -/
 theorem nineteen_occupancy_wall :
@@ -306,6 +289,7 @@ theorem fScale_four_eighteen : fScale 4 18 = 18 :=
 end Erdos650.WeightedMulticut
 
 #print axioms Erdos650.WeightedMulticut.pair_sum_lower
+#print axioms Erdos650.WeightedMulticut.four_capacity_square
 #print axioms Erdos650.WeightedMulticut.four_capacity
 #print axioms Erdos650.WeightedMulticut.nineteen_occupancy_wall
 #print axioms Erdos650.WeightedMulticut.integer_matching_four
