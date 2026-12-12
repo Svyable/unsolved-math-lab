@@ -300,7 +300,37 @@ The original2N problem was resolved by van Doorn–Li–Tang:
 https://arxiv.org/html/2603.28636v1 .
 Neither its port nor another ten-stride result is a novelty target here.
 
-## Storage, licence and promotion boundary
+## Completed regression checks at this source state
+
+Both Python scripts below ran normally and with python3 -O, with exit0 in
+all four executions. Their checks use explicit exceptions, so optimization
+does not remove the tests.
+
+* check_quasi_sidon.py: factorial step certificates, prime-field address
+  certificates, both finite constructions, exact sumset cardinalities,
+  attained Sidon-core witnesses, and the coprimality/composite-modulus
+  falsifiers. The corrected source blob is
+  197e08125bd5450f83d2dec2b77949dc4f0cb8c9.
+* check_two_cut.py:858991 exact crossing configurations,286840 with
+  separated cuts, and four boundary/falsifier controls. Source blob
+  9b1e52a8cd31d63dff4a718a570bd1a037a1da0e.
+
+The original check.py already uses explicit exceptions. Its previous
+exact-head normal/optimized success remains evidence for that unchanged
+checker. None of these finite runs supplies the missing kernel build.
+
+Additional bounded #840 prior-art review found substantial ingredient
+overlap: Shkredov's higher-energy paper includes small-Sidon-core
+constructions and sumset extraction bounds; Alon–Erdos1985 already supplies
+bounded-multiplicity examples with sublinear Sidon cores. These kill novelty
+claims for small cores alone. The exact conjunction of quadratic ambient
+size, asymptotically maximal sums and vanishing relative core was not
+located in this bounded review. Its priority remains unverified.
+
+https://arxiv.org/html/2103.14670v1
+https://www.tau.ac.il/~nogaa/PDFS/Publications2/An%20application%20of%20graph%20theory%20to%20additive%20number%20theory.pdf
+
+## Licence and promotion boundary
 
 All research is consolidated in the existing draft PR. No main-branch merge,
 Palomar registration or external message has been made.
