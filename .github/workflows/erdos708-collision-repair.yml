@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Install pinned Lean release
         shell: bash
         run: |
@@ -40,13 +42,27 @@ jobs:
           cd "$RUNNER_TEMP/collision708-mathlib"
           lean --version
           lake exe cache get Mathlib/Data/Nat/Factorization/Basic.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Order/Interval/Finset/Nat.lean
-      - name: Kernel check, falsifiers, and axiom audit
+      - name: Source guard and audit gate tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 research/erdos708-collision-repair/audit.py --self-test
+          python3 research/erdos708-collision-repair/audit.py --check-source
+      - name: Kernel check and named axiom receipts
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/collision708-mathlib"
-          lake env lean "$GITHUB_WORKSPACE/research/erdos708-collision-repair/CollisionCover.lean" 2>&1 | tee "$GITHUB_WORKSPACE/collision708-audit.txt"
-          if grep -Eq 'sorryAx|ofReduceBool|ofReduceNat|declaration uses .sorry.' "$GITHUB_WORKSPACE/collision708-audit.txt"; then
-            echo "Unaccepted proof assumption"
-            exit 1
-          fi
+          lake env lean -DwarningAsError=true "$GITHUB_WORKSPACE/research/erdos708-collision-repair/CollisionCover.lean" 2>&1 | tee "$GITHUB_WORKSPACE/collision708-audit.txt"
+          cd "$GITHUB_WORKSPACE"
+          python3 research/erdos708-collision-repair/audit.py --log collision708-audit.txt --manifest collision708-manifest.json --mathlib-repo "$RUNNER_TEMP/collision708-mathlib"
+      - name: Preserve exact source and audit artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: collision708-proof-audit
+          if-no-files-found: warn
+          path: |
+            research/erdos708-collision-repair/CollisionCover.lean
+            collision708-audit.txt
+            collision708-manifest.json

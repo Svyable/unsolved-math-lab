@@ -10,9 +10,8 @@ A repair may coincide with other repairs or unrelated anchors. When each
 prime divides at most two inputs, it only needs to differ from its own
 collided anchor.
 
-Status: candidate proof awaiting the pinned CI build. Do not report this
-file as kernel-checked until that build succeeds. The graph cycle-count
-bound is not yet formalized here.
+Verification status and exact source receipts are recorded in README.md
+and the build manifest. The graph cycle-count bound is not yet formalized here.
 -/
 
 namespace Erdos708
@@ -125,7 +124,7 @@ theorem prod_dvd_of_bundled_repairs
             (fun hpb => hex2 ⟨b, hb, hba, hpb⟩)
         · exact fun hnot => (hnot ha).elim
       rw [hsum]
-      exact hfa.trans (single_le_sum (fun c hc => Nat.zero_le _) (hf_mem a ha))
+      exact hfa.trans (single_le_sum (fun c hc => Nat.zero_le (c.factorization p)) (hf_mem a ha))
   · have hz : (∑ a ∈ A, a.factorization p) = 0 := by
       apply sum_eq_zero
       intro a ha
