@@ -600,11 +600,11 @@ theorem certificate_unsat :
 #print axioms certificate_unsat
 
 /-!
-## Computed-character appendix
+## Verified modular-power helper
 
-This appendix was added while the local executor was unavailable. Its status
-is pending a successful full-file CI compile at the exact commit being reviewed.
-The earlier literal matrix theorem remains the previously compiled checkpoint.
+The helper below was compiled separately with warnings treated as errors.
+The larger concrete-character alignment is kept outside this stable module
+until its complete kernel reduction has passed within bounded resources.
 -/
 
 /-- Bounded repeated-squaring evaluation. The exponent bound needed for ordinary
@@ -635,7 +635,7 @@ theorem modPow_correct (fuel p a e : Nat) (he : e < 2 ^ fuel) :
         calc
           a ^ e = a ^ (e / 2 + e / 2) := congrArg (fun n => a ^ n) heq
           _ = a ^ (e / 2) * a ^ (e / 2) := Nat.pow_add a (e / 2) (e / 2)
-      rw [if_pos hz, Nat.mul_one, Nat.mod_mod, hm]
+      rw [ite_eq_left hz, Nat.mul_one, Nat.mod_mod, hm]
       exact congrArg (fun n => n % p) hp.symm
     | inr ho =>
       have heq : e = (e / 2 + e / 2) + 1 := by omega
@@ -646,37 +646,13 @@ theorem modPow_correct (fuel p a e : Nat) (he : e < 2 ^ fuel) :
           _ = a ^ (e / 2 + e / 2) * a := Nat.pow_succ a (e / 2 + e / 2)
           _ = (a ^ (e / 2) * a ^ (e / 2)) * a :=
             congrArg (fun n => n * a) (Nat.pow_add a (e / 2) (e / 2))
-      rw [if_neg hn, hm]
+      rw [ite_eq_right hn, hm]
       calc
         ((a ^ (e / 2) * a ^ (e / 2)) % p * (a % p)) % p =
             ((a ^ (e / 2) * a ^ (e / 2)) * a) % p :=
           (Nat.mul_mod _ _ _).symm
         _ = a ^ e % p := congrArg (fun n => n % p) hp.symm
 
-def characterBit (p q : Nat) : Bool :=
-  modPow 12 p q ((p - 1) / 2) == p - 1
-
-def packBits : List Bool → Nat
-  | [] => 0
-  | b :: bs => b.toNat + 2 * packBits bs
-
-def characterRow (p : Nat) : Row :=
-  ⟨packBits (optionalPrimes.map (characterBit p)),
-    characterBit p (p - 4) ^^ characterBit p (forcedProduct / p)⟩
-
-def characterRows : List Row := certificatePrimes.map characterRow
-
-/-- Every computed coefficient and right-hand side equals the explicit witness.
-This checks modular arithmetic, not merely the witness's aggregate parity. -/
-theorem character_alignment : characterRows = certificateRows := by decide
-
-theorem character_system_unsat :
-    ¬ ∃ x : Nat → Bool, ∀ r ∈ characterRows, Holds 643 x r := by
-  rw [character_alignment]
-  exact certificate_unsat
-
 #print axioms modPow_correct
-#print axioms character_alignment
-#print axioms character_system_unsat
 
 end Erdos307.SupportParity
