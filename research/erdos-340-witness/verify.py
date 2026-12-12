@@ -68,9 +68,11 @@ def main():
             for module, text in sources.items():
                 (directory / (module + ".lean")).write_text(text)
             (directory / "Audit.lean").write_text(audit)
-            env = dict(os.environ, LEAN_PATH=str(directory))
+            env = dict(os.environ, LEAN_PATH=str(directory),
+                       ELAN_TOOLCHAIN="leanprover/lean4:v4.36.0")
             log = ""
             for module in MODULES:
+                print(f"Replay {attempt}: compiling {module}", flush=True)
                 log += run([lean, "-j1", "-DwarningAsError=true", "-o",
                             module + ".olean", module + ".lean"], cwd=directory, env=env)
             axlog = run([lean, "-j1", "-DwarningAsError=true", "Audit.lean"],

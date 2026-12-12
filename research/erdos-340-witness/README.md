@@ -26,8 +26,10 @@ pair sums; x exceeds every old element. A witness is a normalized triple
 
 The minimum-cover/matching identity is a general classical combinatorial
 mechanism; no novelty is claimed for that identity. The arithmetic ownership,
-cycle exclusion, and insertion transport are the research contribution here.
-Exact-statement mathematical priority is not established.
+cycle exclusion, and insertion transport are the formalization developed here.
+Bounded-frequency deletion arguments already occur in Sidon research. The
+exact forest/matching/repair statement still needs an exhaustive priority audit;
+no new-mathematics claim is made by a successful build.
 
 ## Certification
 
@@ -66,6 +68,8 @@ Sources read for fidelity:
 - https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/340.lean
 - https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjecturesForMathlib/Combinatorics/Basic.lean
 - https://www.sciencedirect.com/science/article/pii/S0022314X24001768
+- https://arxiv.org/abs/2505.20851 (related extremal deletion/replacement work)
+- https://itsdavis.com/solved-conjectures/docs/erdos-kruckeberg-research/ (related bounded-frequency deletion argument)
 
 No parent-conjecture solved status, Palomar registration, or novelty priority
 is asserted. The local source uses the full unordered-pair definition,
