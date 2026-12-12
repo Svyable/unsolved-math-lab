@@ -34,7 +34,7 @@ jobs:
           lake update
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "0df444a360eaa60ab8c11dca51a86af692955474"
           cd .lake/packages/mathlib
-          lake exe cache get Mathlib/Data/Real/Basic.lean Mathlib/Data/Finset/Powerset.lean Mathlib/Data/Finset/Card.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Nat/GCD/BigOperators.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/GroupWithZero/Finset.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Positivity.lean
+          lake exe cache get Mathlib/Data/Real/Basic.lean Mathlib/Data/Finset/Powerset.lean Mathlib/Data/Finset/Card.lean Mathlib/Data/Finset/Max.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/GroupWithZero/Finset.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Positivity.lean
       - name: Build, audit and replay
         run: bash research/erdos-783-overlap/check.sh
       - name: Preserve verification log

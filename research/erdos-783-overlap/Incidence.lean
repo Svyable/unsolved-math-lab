@@ -1,6 +1,5 @@
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Nat.GCD.BigOperators
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -149,6 +148,18 @@ theorem defect_mono {N : ℕ} {A B : Finset ℕ} (hAB : A ⊆ B) :
   exact_mod_cast Nat.sub_le_sub_right
     (Finset.card_le_card (Finset.filter_subset_filter _ hAB)) 1
 
+private theorem coprime_prod_of_forall (d : ℕ) :
+    ∀ V : Finset ℕ, (∀ b ∈ V, Nat.Coprime d b) → Nat.Coprime d (∏ b ∈ V, b) := by
+  intro V
+  induction V using Finset.induction_on with
+  | empty =>
+    intro _
+    simpa using Nat.coprime_one_right d
+  | @insert b V hb ih =>
+    intro h
+    rw [Finset.prod_insert hb]
+    exact (h b (by simp)).mul_right (ih fun c hc => h c (by simp [hc]))
+
 /-- Pairwise coprimality turns simultaneous divisibility into product divisibility. -/
 theorem coprime_product_dvd_iff (U : Finset ℕ) (m : ℕ)
     (hcop : (U : Set ℕ).Pairwise Nat.Coprime) :
@@ -167,7 +178,7 @@ theorem coprime_product_dvd_iff (U : Finset ℕ) (m : ℕ)
         intro hV hdiv
         rw [Finset.prod_insert ha]
         have hcap : Nat.Coprime a (∏ b ∈ V, b) :=
-          Nat.Coprime.prod_right fun b hb =>
+          coprime_prod_of_forall a V fun b hb =>
             hV (by simp) (by simp [hb]) (by rintro rfl; exact ha hb)
         apply hcap.mul_dvd_of_dvd_of_dvd (hdiv a (by simp))
         apply ih

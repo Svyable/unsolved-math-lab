@@ -180,8 +180,15 @@ the valid empty-axiom report. Four mutation controls ensure missing, duplicate,
 renamed and nonstandard reports are rejected.
 
 The persistent replay uses actual divisor scans for D, and separately enumerates
-all subsets for small cases to check the canonical optimizer. Computation is
-falsification evidence, not a substitute for the unbounded theorem.
+all subsets for small cases to check the canonical optimizer. Both ordinary and
+optimized Python completed successfully on the committed replay: 23,405 families,
+including 1,290 whose total reciprocal mass exceeds one, 1,281 independent subset
+optimizations, 297 boundary pairs, and 198 endpoint perturbation pairs. Computation
+is falsification evidence, not a substitute for the unbounded theorem.
+
+The product-coprimality step is a local finite-set induction using Lean's core
+multiplication closure. This removes the extra Nat.GCD.BigOperators dependency;
+it changes neither the theorem statement nor the mathematical assumptions.
 
 No merge, Palomar registration, upstream theorem claim, or external submission
 is part of this work.
