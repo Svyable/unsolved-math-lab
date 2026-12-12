@@ -6,25 +6,29 @@ MSC2020 primary), not recovered from Tao schema. Candidate scan: Tao prose,
 fc sparse clone (`ErdosProblems` + `OptimizationConstants`, 5 files), Palomar
 title/theorem-name scan over 2,562 entries refetched 11 Dec 2026 (matrix
 snapshot had 2,559). `exact` = fc OptimizationConstants file for that
-constant, or Palomar candidate statement-audited exact in PROSE-AUDIT-7.md
-(11 Dec 2026); `prose` = title/keyword candidate, statement equivalence
-**not** verified; `none` = no candidate found by that scan (incl. audited
-false friends). Full rows:
+constant, or Palomar/fc candidate statement-audited exact in
+PROSE-AUDIT-7.md + PROSE-AUDIT-40.md (11 Dec 2026); `prose` = candidate
+plausibly on-target but statement equivalence **not** verified (ID not
+recorded, or extraction lemma missing); `none` = no candidate found by
+that scan, incl. audited false friends / killed adjacent statements. Full rows:
 `classification-116.csv` (generator `classify_unmatched.py`, asserts 116).
 
 ## Counts
 
 | Axis | Counts |
 |---|---|
-| Candidate | exact 8 (C6a, C7a, C14a fc; C11a, C85a, C20c, C49a, C75a audited) · prose 40 · none 68 |
+| Candidate | exact 19 (C6a, C7a, C14a fc; 16 audited in PROSE-AUDIT-7/40) · prose 7 · none 90 |
 | Tier (leverage) | A 15 · B 49 · C 47 · D 5 |
 | arXiv primary | math.CO 24 · math.NT 24 · math.MG 14 · math.CA 11 · math.PR 10 · math.CV 7 · math.FA 6 · cs.CC 6 · cs.DS 3 · math.GT 3 · math.AG 2 · math.LO/math.OC/math.AP/cs.IT/math.GR/quant-ph 1 each |
 | Prize | `prize_erdos` blank for all 116 in matrix; only candidate prize is C90a via Erdős 2 ($1,000, yaml status disproved) |
 | Matrix flags | Lean mention 55/116 · cert SHA present 30/116 |
 
-Headline correction to "unmatched": 48/116 (41%) already have an exact
-statement/bound lock (8) or a prose Palomar/fc candidate (40). The join gap
-is mostly **statement-equivalence audit**, not absence of formalization.
+Headline after PROSE-AUDIT-40 (remaining 40 audited 11 Dec 2026):
+19/116 (16%) have an exact statement/bound lock, 7 prose-unresolved
+(6 missing candidate ID, C20b extraction lemma), 90 none. The join gap is
+now mostly **absence of formalization**, not audit debt: 22 of the 40
+prose candidates were adjacent false friends (wrong direction, wrong
+object, restricted class, or conditional/aspect mismatch).
 Audit of the 7 strongest prose candidates (PROSE-AUDIT-7.md, 11 Dec 2026):
 C11a EXACT-VALUE `√(π/2)`, C85a EXACT-BOUND `≤3`, C20c EXACT-BOUND
 `≥√(2π)` (one-way inclusion caveat), C49a EXACT-IMPLICATION weak
@@ -56,8 +60,9 @@ leverage proxy, not a difficulty proof. Each row names its flip lemma.
 
 ## Residual queue
 
-1. Audit next prose candidates (40 remain) with the PROSE-AUDIT-7 protocol.
+1. Record candidate IDs for 6 prose-unresolved rows (C23a, C100a, C44a,
+   C55a, C69a, C62a) and audit; C20b Poincaré⇒isotropic extraction lemma.
+   See PROSE-AUDIT-40.md.
 2. fc OptimizationConstants statements for tier-A `none` rows (C93a, C97a)
    then certificate formalization.
-3. Pin C15a definition; re-scan Palomar daily (registry 2,564 at audit
-   fetch; Ramsey lock PALOMAR-2026-12-11-000041, see BEHREND-RAMSEY.md).
+3. Pin C15a definition; re-scan Palomar daily (registry 2,568 at PROSE-AUDIT-40 fetch; Ramsey lock PALOMAR-2026-12-11-000041, see BEHREND-RAMSEY.md).
