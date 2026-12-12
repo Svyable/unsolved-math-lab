@@ -43,12 +43,15 @@ jobs:
               'theorem fScale_three_ten : fScale 3 10 = 10 :=',
               'theorem fScale_three_eq_of_le_ten (m : ℕ) (hm : m ≤ 10) : fScale 3 m = m :=',
               'theorem fScale_three_zero : fScale 3 0 = 0 :=',
+              'theorem f3_ten : f3 10 = 10 :=',
+              'theorem f3_eq_of_le_ten (m : ℕ) (hm : m ≤ 10) : f3 m = m :=',
           ]:
               if declaration not in p:
                   raise SystemExit('statement drift: '+declaration)
           t=Path(os.environ['RUNNER_TEMP'],'transport.log').read_text()
           names={'floor_open_window','matching_le_ten','fScale_three_eq_of_le_ten',
-                 'fScale_three_ten','fScale_three_zero'}
+                 'fScale_three_ten','fScale_three_zero','good_iff',
+                 'f3_eq_fScale_three','f3_eq_of_le_ten','f3_ten'}
           rows=re.findall(r"^'Erdos650TenTransport\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",t,re.M)
           if len(rows)!=len(names) or {name for name,_ in rows}!=names:
               raise SystemExit('missing or duplicate named axiom audit')

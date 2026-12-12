@@ -12,6 +12,21 @@ set_option warningAsError true
 set_option maxHeartbeats 4000000
 namespace Erdos650TenTransport
 
+/- These Good/f3 definitions reproduce the statement at
+   Svyable/formal-conjectures PR #39, commit
+   493c3e827a32acf1d48e3c0b4da81e5c98a88cff,
+   research/erdos-triple/Triple.lean (namespace Erdos650Three).
+   The adapter below proves equivalence; no proof status is imported. -/
+def Good (m r : ℕ) : Prop :=
+  ∀ N : ℕ, ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 N → A.card = m →
+  ∀ x : ℝ, 1 ≤ x →
+  ∃ a b : Fin r → ℕ, Function.Injective a ∧ Function.Injective b ∧
+    (∀ i, a i ∈ A) ∧
+    (∀ i, (b i : ℝ) ∈ Set.Ioo x (x + 3 * (N : ℝ))) ∧
+    (∀ i, a i ∣ b i)
+
+noncomputable def f3 (m : ℕ) : ℕ := sSup {r : ℕ | Good m r}
+
 def HasMatching (A : Finset ℕ) (x L : ℝ) (r : ℕ) : Prop :=
   ∃ a b : Fin r → ℕ, Function.Injective a ∧ Function.Injective b ∧
     (∀ i, a i ∈ A) ∧ (∀ i, x < (b i : ℝ) ∧ (b i : ℝ) < x + L) ∧
@@ -20,6 +35,23 @@ def HasMatching (A : Finset ℕ) (x L : ℝ) (r : ℕ) : Prop :=
 noncomputable def fScale (c : ℝ) (m : ℕ) : ℕ :=
   sSup {r : ℕ | ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
     (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x → HasMatching A x (c * (N : ℝ)) r}
+
+/-- Certified statement bridge, including the quantifier order and open ends. -/
+theorem good_iff (m r : ℕ) :
+    Good m r ↔ ∀ (N : ℕ) (A : Finset ℕ), A.card = m →
+      (∀ a ∈ A, 1 ≤ a ∧ a ≤ N) → ∀ x : ℝ, 1 ≤ x →
+      HasMatching A x (3 * (N : ℝ)) r := by
+  constructor
+  · intro h N A hm hA x hx
+    exact h N A (fun a ha => Finset.mem_Icc.mpr (hA a ha)) hm x hx
+  · intro h N A hA hm x hx
+    exact h N A hm (fun a ha => Finset.mem_Icc.mp (hA ha)) x hx
+
+theorem f3_eq_fScale_three (m : ℕ) : f3 m = fScale 3 m := by
+  unfold f3 fScale
+  congr 1
+  ext r
+  exact good_iff m r
 
 private def lastMultiple (k a : ℕ) : ℕ := k - k % a
 
@@ -345,6 +377,15 @@ theorem fScale_three_ten : fScale 3 10 = 10 :=
 theorem fScale_three_zero : fScale 3 0 = 0 :=
   fScale_three_eq_of_le_ten 0 (by decide)
 
+theorem f3_eq_of_le_ten (m : ℕ) (hm : m ≤ 10) : f3 m = m := by
+  rw [f3_eq_fScale_three, fScale_three_eq_of_le_ten m hm]
+
+theorem f3_ten : f3 10 = 10 := f3_eq_of_le_ten 10 (by decide)
+
+#print axioms good_iff
+#print axioms f3_eq_fScale_three
+#print axioms f3_eq_of_le_ten
+#print axioms f3_ten
 #print axioms floor_open_window
 #print axioms matching_le_ten
 #print axioms fScale_three_eq_of_le_ten
