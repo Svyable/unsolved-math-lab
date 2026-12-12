@@ -203,7 +203,7 @@ private theorem ordered_at_mark (A : Finset ℕ) (m : ℕ) :
     · simp only [had,true_and,if_true]
       have he : A.filter (fun b => a ≠ b ∧ b ∣ m) = D.erase a := by
         ext b
-        simp only [D,Finset.mem_filter,Finset.mem_erase]
+        simp only [D,Finset.mem_filter,Finset.mem_erase,ne_comm]
         tauto
       have hmem : a ∈ D := Finset.mem_filter.mpr ⟨ha,had⟩
       rw [← Finset.sum_filter, ← Finset.card_eq_sum_ones, he, Finset.card_erase_of_mem hmem]
@@ -250,7 +250,7 @@ theorem energy_le_twice_orderedHits (N : ℕ) (A : Finset ℕ)
     have he : ((N:ℝ)+1)*edgeCost N (fun x => 1/(x:ℝ)) a b =
         ((N:ℝ)+1)/((a*b:ℕ):ℝ) := by
       simp only [edgeCost,hab,if_true,Nat.cast_mul]
-      field_simp [haR,hbR]
+      field_simp [haR,hbR] <;> ring
     rw [he]
     have hcR : (∑ k ∈ Finset.range N,
         (↑(if a ≠ b ∧ a ∣ k+1 ∧ b ∣ k+1 then (1:ℕ) else 0) : ℝ)) =
@@ -295,7 +295,9 @@ theorem sharp_repair_no_triple (N : ℕ) (A : Finset ℕ)
     ∃ B : Finset ℕ, B ⊆ A ∧ separated N B ∧
       ((N:ℝ)+1)*harmonic (A \ B)^2 ≤
         4*∑ k ∈ Finset.range N, ((multiplicity A (k+1)-1:ℕ):ℝ) := by
-  convert repair_of_multiplicity_cap N 2 A hpos hcop hcap using 4 <;> norm_num
+  obtain ⟨B,hB,hsep,hcost⟩ := repair_of_multiplicity_cap N 2 A hpos hcop hcap
+  refine ⟨B,hB,hsep,?_⟩
+  simpa using hcost
 
 #print axioms edgeCost_comm
 #print axioms energy_insert
