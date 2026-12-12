@@ -1,0 +1,59 @@
+name: Erdos 677 actual LCM correction
+on:
+  pull_request:
+    paths:
+      - 'research/erdos677/**'
+      - '.github/workflows/erdos-677-seven-lcm.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-seven:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean core
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Exact-head theorem and axiom audit
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          mkdir "$RUNNER_TEMP/677"
+          cd "$RUNNER_TEMP/677"
+          cp "$GITHUB_WORKSPACE/research/erdos677/"{SevenPeriod60.lean,SevenLcmBridge.lean} .
+          export LEAN_PATH="$PWD"
+          if grep -En '(^|[^[:alnum:]_])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(axiom|constant)[[:space:]]' SevenPeriod60.lean SevenLcmBridge.lean; then exit 1; fi
+          lean -DwarningAsError=true -o SevenPeriod60.olean SevenPeriod60.lean | tee SevenPeriod60.log
+          lean -DwarningAsError=true SevenLcmBridge.lean | tee SevenLcmBridge.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+            "SevenPeriod60": {"defect_periodic", "defect_table", "ratio_table", "root_cover"},
+            "SevenLcmBridge": {
+              "gcd_lcm_distrib", "blockLcm_dvd_iff", "product_eq_correction_mul_lcm",
+              "pairwise_gcd_periodic", "correction_periodic", "correction_table",
+              "correction_eq_defect", "product_eq_defect_mul_lcm", "defect_pos",
+              "collision_iff", "defect_mem_values", "nonvacuous_boundary",
+              "period_thirty_falsifier", "length_eight_falsifier"
+            },
+          }
+          for module, names in expected.items():
+              s = Path(module + ".log").read_text()
+              rows = re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$", s, re.M)
+              if len(rows) != len(names) or {n.rsplit(".", 1)[1] for n, _ in rows} != names:
+                  raise SystemExit("missing or duplicated named axiom audit: " + module)
+              for name, axioms in rows:
+                  used = {a.strip() for a in axioms.split(",") if a.strip()}
+                  if not used <= allowed:
+                      raise SystemExit("unexpected axiom: " + name + " " + repr(used))
+          print("PASS: exact-head seven-term LCM correction, 18 named axiom reports")
+          PY
