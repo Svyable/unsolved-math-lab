@@ -25,6 +25,73 @@ both starts of a putative collision by integer roots. The executable
 would settle just one of the 22 length-seven ratios. No finite calculation
 here supplies that missing quantifier.
 
+## Prime powers excluded at every height
+
+At revision f981188 the unresolved variable was q. The next result is
+`Seven.Gap.primePowerExcluded` in [FivePower.lean](FivePower.lean).
+For every natural prime p and every natural k, including zero,
+
+\[
+  \mathrm{hit}(p^k)=\mathrm{false}.
+\]
+
+Primality is written as \(1<p\) and every natural divisor of p equals
+1 or p. All proofs use Lean's Init library. The theorem `remaining`
+reduces the exact ratio-five question to denominators admitting two
+divisors incomparable under divisibility. The general case remains open.
+
+### Why the denominator has to split
+
+1. If q divides both \(X-i\) and \(Y-j\), for \(i=\pm2\) and
+   \(-3\le j\le3\), expand F about i and j. The remainders after the
+   linear terms are multiples of \(q^2\). Since \(F'(i)=-120\), the
+   integer \(600(X-i)+F'(j)(Y-j)\) is divisible by \(q^2\).
+   The four possible derivative values at j are −120, −36, 48 and 720.
+   For \(X\ge1200\) and \(X<Y\le2X\) this integer is positive and at
+   most \(3000X\). See `link`.
+2. Every collision has \(q^2>3000X\) by `exceeds`. The argument below
+   supplies a uniform bound with a checked finite base. Thus the entire
+   denominator cannot divide two such entries simultaneously.
+3. In fact \(q\mid\mathrm{lcm}(X-2,X+2)\). The gcd of these two entries
+   divides 4. If X is odd this gcd is 1. If X is even the correction ratio
+   forces Y even, so the gcd divides both s and t. Either way it divides g.
+   Cancel it from \(gq=(X-2)(X+2)\) to obtain `dividesPair`.
+4. If the divisors of q form a chain, divisibility by q of an LCM of
+   positive integers forces one member divisible by q. Apply this first
+   to the two entries, then to the equal LCM of the later block. This
+   contradicts step 2. Prime powers have the chain property. The example
+   \(12=\mathrm{lcm}(3,4)\) explains why the argument stops for split
+   denominators.
+
+### Closing the height range
+
+[FiveSmall.lean](FiveSmall.lean) checks 1200 strict brackets
+\(P(j)<5P(n)<P(j+1)\) for \(0\le n<1200\). Monotonicity excludes
+**all** later starts for these n. The rest uses exact integers.
+
+Suppose \(q^2\le3000X\). Squaring and using \(X^2=gq+4\) gives
+\(q^3\le9200000g\). Since \(q\le p\le2q\) for the recovered numerator
+p and \(g\mid900(25q^2-p^2)\), one has \(g\le22500q^2\) and hence
+\(q\le210000000000\).
+
+The lemma `cap` uses a rational c/d strictly above the seventh root of
+25. If \(q\le Q\) and \(2(c^7-25d^7)Q\le d^6\), then
+\(cq-dp\ge1\) and
+\[
+ (dq)^6\le(cq)^7-(dp)^7=(c^7-25d^7)q^7+d^7 A_7.
+\]
+The first term consumes at most half the left side. Using
+\(g^2 A_7\le1100q^5\) gives \(g^2q\le2200d\). Consequently
+\(q^7\le9200000^2\cdot2200d\). Two applications suffice.
+
+| Q | c | d | resulting q bound |
+|---:|---:|---:|---:|
+| 210000000000 | 10488621994078 | 6622358970695 | 30000 |
+| 30000 | 147924 | 93397 | 2000 |
+
+Now \((gq)^2\le2200\cdot93397\cdot2000\), impossible since
+\(gq=X^2-4\ge1400000\). No external search cutoff is assumed.
+
 ## Pinned statements and attribution
 
 - [FC 677](https://github.com/google-deepmind/formal-conjectures/blob/9bc65daced6ad17f08f3fada894af359ce75c38b/FormalConjectures/ErdosProblems/677.lean)

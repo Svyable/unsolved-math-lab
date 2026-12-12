@@ -94,3 +94,27 @@ def check_blocks():
 if __name__ == '__main__':
     check_coefficients()
     check_blocks()
+
+
+def verify_split():
+    # Regenerate every cut without trusting the table.
+    src = Path('FiveSmall.lean').read_text()
+    cuts = ast.literal_eval(src.split('private def cuts : List Nat :=', 1)[1].split('theorem smallBlocks', 1)[0].strip())
+    require(len(cuts) == 1200, 'cut count')
+    j = 0
+    for n, cut in enumerate(cuts):
+        target = 5 * block(n)[0]
+        while block(j+1)[0] < target:
+            j += 1
+        require(j == cut and block(j)[0] < target < block(j+1)[0], n)
+    for c, d, limit in [(10488621994078, 6622358970695, 210000000000),
+                        (147924, 93397, 30000)]:
+        delta = c**7 - 25*d**7
+        require(0 < 2*delta*limit <= d**6, 'upper bound')
+        require(2*delta*(1+d**6//(2*delta)) > d**6, 'perturbed endpoint')
+    require(math.lcm(3, 4) == 12 and 3 % 12 and 4 % 12, 'split control')
+    print('1200 strict brackets, two exact upper bounds and splitting control passed')
+
+
+if __name__ == '__main__':
+    verify_split()
