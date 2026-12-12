@@ -120,15 +120,15 @@ theorem periodic_reduce (f : Nat → Nat) (hf : ∀ n, f (n+60) = f n) (n : Nat)
     induction q with
     | zero => simp only [Nat.zero_mul, Nat.add_zero]
     | succ q ih =>
-      rw [Nat.succ_mul, Nat.add_assoc, hf, ih]
+      rw [Nat.succ_mul, ← Nat.add_assoc, hf, ih]
   calc
     f n = f (n%60 + (n/60)*60) := congrArg f (by omega)
     _ = f (n%60) := hadd _ _
 
-/-- Kernel evaluation compares the actual GCD recurrence and the four
-prime-power layer expression on one complete period. -/
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+/-- Kernel evaluation compares the actual GCD recurrence and the four
+prime-power layer expression on one complete period. -/
 theorem correction_table : ∀ r : Fin 60, correction r.val 7 = defect r.val := by
   decide
 
