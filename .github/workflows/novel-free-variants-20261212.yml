@@ -1,0 +1,38 @@
+name: Novel free variants arithmetic replay
+on:
+  pull_request:
+    paths:
+      - 'research/novel-free-variants-20261212/**'
+      - '.github/workflows/novel-free-variants-20261212.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact-head finite checks
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 research/novel-free-variants-20261212/check.py
+          python3 -O research/novel-free-variants-20261212/check.py
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check arithmetic spine and record axioms
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/leanprover-community/mathlib4.git "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git checkout 0df444a360eaa60ab8c11dca51a86af692955474
+          lean --version
+          lake exe cache get
+          lake env lean -DwarningAsError=true "$GITHUB_WORKSPACE/research/novel-free-variants-20261212/Core.lean" | tee "$RUNNER_TEMP/axioms.log"
+          if grep -q 'sorryAx' "$RUNNER_TEMP/axioms.log"; then exit 1; fi
