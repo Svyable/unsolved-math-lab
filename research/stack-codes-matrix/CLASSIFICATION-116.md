@@ -6,28 +6,33 @@ MSC2020 primary), not recovered from Tao schema. Candidate scan: Tao prose,
 fc sparse clone (`ErdosProblems` + `OptimizationConstants`, 5 files), Palomar
 title/theorem-name scan over 2,562 entries refetched 11 Dec 2026 (matrix
 snapshot had 2,559). `exact` = fc OptimizationConstants file for that
-constant; `prose` = title/keyword candidate, statement equivalence **not**
-verified; `none` = no candidate found by that scan. Full rows:
+constant, or Palomar candidate statement-audited exact in PROSE-AUDIT-7.md
+(11 Dec 2026); `prose` = title/keyword candidate, statement equivalence
+**not** verified; `none` = no candidate found by that scan (incl. audited
+false friends). Full rows:
 `classification-116.csv` (generator `classify_unmatched.py`, asserts 116).
 
 ## Counts
 
 | Axis | Counts |
 |---|---|
-| Candidate | exact 3 (C6a, C7a, C14a) · prose 46 · none 67 |
+| Candidate | exact 8 (C6a, C7a, C14a fc; C11a, C85a, C20c, C49a, C75a audited) · prose 40 · none 68 |
 | Tier (leverage) | A 15 · B 49 · C 47 · D 5 |
 | arXiv primary | math.CO 24 · math.NT 24 · math.MG 14 · math.CA 11 · math.PR 10 · math.CV 7 · math.FA 6 · cs.CC 6 · cs.DS 3 · math.GT 3 · math.AG 2 · math.LO/math.OC/math.AP/cs.IT/math.GR/quant-ph 1 each |
 | Prize | `prize_erdos` blank for all 116 in matrix; only candidate prize is C90a via Erdős 2 ($1,000, yaml status disproved) |
 | Matrix flags | Lean mention 55/116 · cert SHA present 30/116 |
 
-Headline correction to "unmatched": 49/116 (42%) already have an exact fc
-statement (3) or a prose Palomar/fc candidate (46). The join gap is mostly
-**statement-equivalence audit**, not absence of formalization. Strongest
-prose candidates (theorem name or title names the constant): C11a
-PALOMAR-2026-12-03-000034 (`C11a_eq`), C85a PALOMAR-2026-11-28-000109
-(`c85a_le_three`), C20c PALOMAR-2026-11-28-000105, C10c
-PALOMAR-2026-11-29-000042, C49a PALOMAR-2026-10-22-000016, C75a
-PALOMAR-2026-09-26-000005, C6a PALOMAR-2026-11-29-000025 (plus exact fc).
+Headline correction to "unmatched": 48/116 (41%) already have an exact
+statement/bound lock (8) or a prose Palomar/fc candidate (40). The join gap
+is mostly **statement-equivalence audit**, not absence of formalization.
+Audit of the 7 strongest prose candidates (PROSE-AUDIT-7.md, 11 Dec 2026):
+C11a EXACT-VALUE `√(π/2)`, C85a EXACT-BOUND `≤3`, C20c EXACT-BOUND
+`≥√(2π)` (one-way inclusion caveat), C49a EXACT-IMPLICATION weak
+`≤2−1/144`, C75a EXACT-BOUND `≤3/2−2.05522e-30`, C6a EXACT-BOUND `≥0.38234`,
+C10c **KILLED** (Spencer subsets only, no implication for general matrices).
+Ramsey C17a bracket extraction (limsup `≤4e^{−δ}` from
+PALOMAR-2026-12-11-000041, √2 lower conditional on Erdős input) is in
+PROSE-AUDIT-7.md + `ramsey-bracket/RamseyBracket.lean`.
 False-friend warnings: fc Erdős 504 is minimax angle, **not** Sendov C69a;
 fc Erdős 742 (diameter-critical) is only adjacent to Caccetta–Häggkvist C96a;
 C15a title is bare "15a" in the snapshot — definition pin before any work.
@@ -51,10 +56,8 @@ leverage proxy, not a difficulty proof. Each row names its flip lemma.
 
 ## Residual queue
 
-1. Audit the 7 strongest prose candidates for statement equivalence
-   (C11a, C85a, C20c, C10c, C49a, C75a, C6a) — cheapest matrix flips.
+1. Audit next prose candidates (40 remain) with the PROSE-AUDIT-7 protocol.
 2. fc OptimizationConstants statements for tier-A `none` rows (C93a, C97a)
    then certificate formalization.
-3. Pin C15a definition; re-scan Palomar daily (registry grew 2,559 → 2,562
-   during this classification; Ramsey lock landed same day, see
-   BEHREND-RAMSEY.md).
+3. Pin C15a definition; re-scan Palomar daily (registry 2,564 at audit
+   fetch; Ramsey lock PALOMAR-2026-12-11-000041, see BEHREND-RAMSEY.md).

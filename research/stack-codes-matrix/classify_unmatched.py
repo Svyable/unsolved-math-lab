@@ -5,7 +5,9 @@ Labels are exact about provenance:
 - stack codes are ASSIGNED here (arXiv primary;secondary x MSC2020 primary),
   not recovered from Tao/Palomar schema, except where candidate cites a
   Palomar classification.
-- candidate match: exact = fc OptimizationConstants file for that constant;
+- candidate match: exact = fc OptimizationConstants file for that constant,
+  or Palomar candidate statement-audited exact (PROSE-AUDIT-7.md, 11 Dec 2026:
+  C11a/C85a/C20c/C49a/C75a; C10c audited KILLED -> none);
   prose = title/keyword candidate in fc ErdosProblems or Palomar registry
   (statement equivalence NOT verified); none = no candidate found in
   Tao prose, fc sparse clone (ErdosProblems+OptimizationConstants), or
@@ -26,8 +28,8 @@ S = {
 "C100a":("math.MG;math.CO","52C15","B","prose","Palomar title-adjacent planar triangle entries only","finite unit-distance graph / density certificate replay"),
 "C10a":("math.FA;math.PR","46B20","C","prose","PALOMAR-2026-08-26-000002 GrothendieckBessel (unverified)","SDP dual certificate beating current interval"),
 "C10b":("math.FA;math.PR","46B20","C","none","","complex SDP dual certificate"),
-"C10c":("math.CO;math.PR","05D40","A","prose","PALOMAR-2026-11-29-000042 Spencer six standard deviations","verify Spencer bound statement = Tao constant definition"),
-"C11a":("math.PR;math.FA","60E15","A","prose","PALOMAR-2026-12-03-000034 C11a_eq (theorem name exact)","statement-equivalence audit vs Tao definition"),
+"C10c":("math.CO;math.PR","05D40","A","none","PALOMAR-2026-11-29-000042 Spencer subsets only (audited KILLED, PROSE-AUDIT-7.md)","general [-1,1] matrix discrepancy formalization"),
+"C11a":("math.PR;math.FA","60E15","A","exact","PALOMAR-2026-12-03-000034 C11a_eq = sqrt(pi/2) (audited EXACT-VALUE)","none: value locked; Tao prose ID join only"),
 "C11b":("math.CO;math.PR","05D99","B","prose","PALOMAR-2026-11-23-000002 sharp Hamming isoperimetric","exponent extraction from sharp inequality"),
 "C12a":("math.PR;math.OC","60D05","C","none","","subadditivity rate lemma"),
 "C13a":("math.MG","52A40","B","none","","explicit cover certificate + area lower bound"),
@@ -42,7 +44,7 @@ S = {
 "C1d":("math.CA;math.CO","42A85","A","prose","fc 1a autocorrelation family only","signed kernel certificate"),
 "C20a":("math.PR;math.MG","60E15","C","none","","thin-shell variance bound lemma"),
 "C20b":("math.PR;math.MG","52A23","C","prose","PALOMAR-2026-11-01-000014 KLS Poincare (adjacent)","isotropic constant extremal body"),
-"C20c":("math.PR;math.MG","52A23","B","prose","PALOMAR-2026-11-28-000105 KLS C_20c lower bound","statement audit + improve explicit lower bound"),
+"C20c":("math.PR;math.MG","52A23","B","exact","PALOMAR-2026-11-28-000105 C_20c >= sqrt(2pi) (audited EXACT-BOUND one-way)","definition-equality lemma for upper-bound use; improve lower bound"),
 "C21a":("math.NT;math.CV","11M26","C","none","","zero-free / Newman constant computation certificate"),
 "C21b":("math.NT;math.CV","11M36","C","prose","Palomar Epstein zeta entry (adjacent)","Epstein zeta zero location lemma"),
 "C21c":("math.NT;math.CV","11M26","C","none","","Davenport-Heilbronn zero lemma"),
@@ -82,7 +84,7 @@ S = {
 "C44a":("cs.CC;math.CO","68Q15","B","prose","Palomar Boolean-function entries (adjacent)","relevant-variables extremal function"),
 "C46a":("math.CA","42B10","C","prose","PALOMAR-2026-11-19-000026 sphere restriction (adjacent)","L-infinity extension extremizer"),
 "C48a":("math.PR","60E15","B","none","","sub-Gaussian comparison extremal distribution"),
-"C49a":("math.CO","05D05","A","prose","PALOMAR-2026-10-22-000016 Erdos-Szemeredi sunflower; fc Erdos 857/20 adjacent","capacity extraction: sunflower conjecture statement = C49a audit"),
+"C49a":("math.CO","05D05","A","exact","PALOMAR-2026-10-22-000016 set_bound k=3 (audited EXACT-IMPLICATION weak: C49 <= 2-1/144)","competitive capacity bound formalization (NS2017 1.8899)"),
 "C4a":("math.CO;math.NT","11B30","C","none","","cap-set slice-rank / construction lemma"),
 "C50a":("quant-ph;cs.CC","81P68","B","none","","quantum Max Cut rounding lemma"),
 "C52a":("cs.CC;math.PR","68Q15","C","none","","3-SAT threshold second-moment lemma"),
@@ -104,13 +106,13 @@ S = {
 "C67a":("math.CV","30C35","C","none","","Brennan exponent extremal map"),
 "C68a":("math.CV;math.FA","30H20","B","none","","Korenblum extremal function certificate"),
 "C69a":("math.CV","30C15","B","prose","Palomar Sendov entries; fc Erdos 504 is minimax angle, NOT Sendov","Sendov radius polynomial certificate"),
-"C6a":("math.CO","05D05","A","exact","fc OptimizationConstants/6a.lean; PALOMAR-2026-11-29-000025 Yu bound (prose)","entropy lemma improving 0.38272 toward 1/2; statement already pinned"),
+"C6a":("math.CO","05D05","A","exact","fc OptimizationConstants/6a.lean; PALOMAR-2026-11-29-000025 Yu 0.38234 (audited EXACT-BOUND)","entropy lemma improving 0.382885 toward 1/2; statement already pinned"),
 "C70a":("math.MG;math.FA","52A40","C","none","","reverse Brunn-Minkowski extremal body"),
 "C71a":("cs.CC;math.PR","68Q15","C","none","","Fourier entropy-influence lemma"),
 "C72a":("math.NT","11N37","B","none","","Polya-Vinogradov squarefree constant lemma"),
 "C73a":("math.MG;math.NT","52A40","C","none","","flatness width extremal body in dim 3"),
 "C74a":("math.AG","14C20","B","none","","Seshadri constant curve certificate"),
-"C75a":("cs.DS;math.OC","90C27","A","prose","PALOMAR-2026-09-26-000005 metric TSP subtour-LP gap","gap value audit vs Tao definition"),
+"C75a":("cs.DS;math.OC","90C27","A","exact","PALOMAR-2026-09-26-000005 song_gap 3/2-2.05522e-30 (audited EXACT-BOUND)","improve saving toward 4/3 conjecture"),
 "C76a":("math.AG","14J70","C","none","","line-count extremal surface lemma"),
 "C77a":("math.CA","42B15","C","none","","Bochner-Riesz exponent lemma"),
 "C78a":("math.CO;math.MG","05C10","B","none","","thrackle construction certificate"),
@@ -120,7 +122,7 @@ S = {
 "C81a":("math.NT","11N05","C","none","","Brun constant twin-prime lemma"),
 "C82a":("math.NT;math.AG","11G50","B","none","","Zhang-Zagier height minimizer certificate"),
 "C83a":("math.NT","11N37","C","prose","fc Wirsing mentions only","Wirsing constant lemma"),
-"C85a":("math.FA;math.OA","47B47","A","prose","PALOMAR-2026-11-28-000109 C_85<=3 (theorem c85a_le_three)","statement audit; lower-bound lemma is next flip"),
+"C85a":("math.FA;math.OA","47B47","A","exact","PALOMAR-2026-11-28-000109 c85a_le_three (audited EXACT-BOUND)","lower-bound exponent lemma (Popa 1) or improve upper below 3"),
 "C86a":("math.NT","11R29","B","none","","trace constant extremal field certificate"),
 "C87a":("math.NT","11R29","B","none","","Martinet constant field certificate"),
 "C88a":("math.NT","11N05","C","none","","bounded prime gap constant lemma"),
