@@ -265,45 +265,96 @@ theorem remainder_hits (N : ℕ) (A U : Finset ℕ)
       simp_rw [he]
       rw [hh,Nat.div_div_eq_div_mul,Nat.mul_comm c d]
 
-/-- Every pair receives its main floor mass minus the exact correction;
-truncating the local credit can only increase this lower bound. -/
+/-- Exact floor-only lower bound for twice the allocated credit. -/
+theorem halfFlow_corrected_lower (N : ℕ) (A U : Finset ℕ)
+    (hsub : U ⊆ A) (hcop : (A : Set ℕ).Pairwise Nat.Coprime) :
+    2*(N/(∏ a∈U,a)) ≤
+      (∑ k∈Finset.range N, halfFlow N A k U) +
+        ∑ c∈small N A \ U,(N/(∏ a∈U,a))/c := by
+  classical
+  have hcopU : (U : Set ℕ).Pairwise Nat.Coprime :=
+    fun a ha b hb hab => hcop (hsub ha) (hsub hb) hab
+  calc
+    _ = ∑ k∈Finset.range N, 2*(if ∀ a∈U,a∣k+1 then (1:ℕ) else 0) := by
+      rw [← Finset.mul_sum, common_count N U hcopU]
+    _ ≤ ∑ k∈Finset.range N, (halfFlow N A k U +
+        if ∀ a∈U,a∣k+1 then ((small N A \ U).filter (· ∣ k+1)).card else 0) := by
+      apply Finset.sum_le_sum
+      intro k _
+      by_cases h : ∀ a∈U,a∣k+1
+      · simp only [halfFlow,if_pos h,halfCredit,other_small_eq]
+        omega
+      · simp [halfFlow,h]
+    _ = _ := by rw [Finset.sum_add_distrib,remainder_hits N A U hsub hcop]
+
+/-- Direct integer demand gate; no reciprocal estimate is needed
+when the floor correction is already strictly below the main floor. -/
+theorem halfFlow_demand_of_floor {N : ℕ} (A U : Finset ℕ)
+    (hpos : ∀ a∈A,0<a) (hcop : (A : Set ℕ).Pairwise Nat.Coprime)
+    (hU : U∈A.powersetCard 2) (hprod : (∏ a∈U,a)≤N)
+    (hslack : (∑ c∈small N A \ U,(N/(∏ a∈U,a))/c) < N/(∏ a∈U,a)) :
+    ((N:ℝ)+1)*edgeWeight N U ≤
+      ((∑ k∈Finset.range N, halfFlow N A k U : ℕ):ℝ) := by
+  let d := ∏ a∈U,a
+  have hsub := (Finset.mem_powersetCard.mp hU).1
+  have hd : 0<d := Finset.prod_pos fun a ha => hpos a (hsub ha)
+  have hh := halfFlow_corrected_lower N A U hsub hcop
+  change 2*(N/d) ≤ (∑ k∈Finset.range N, halfFlow N A k U) +
+    ∑ c∈small N A \ U,(N/d)/c at hh
+  change (∑ c∈small N A \ U,(N/d)/c) < N/d at hslack
+  have hsum : N/d+1 ≤ ∑ k∈Finset.range N, halfFlow N A k U := by omega
+  have hupper : N+1 ≤ (N/d+1)*d := by
+    have he := Nat.div_add_mod N d
+    have hr := Nat.mod_lt N hd
+    rw [Nat.add_mul,Nat.one_mul,Nat.mul_comm (N/d) d]
+    omega
+  have htotal := hupper.trans (Nat.mul_le_mul_right d hsum)
+  have hdR : 0<(d:ℝ) := by exact_mod_cast hd
+  simp only [edgeWeight,if_pos hprod,mul_one_div]
+  have he : (d:ℝ)=∏ a∈U,(a:ℝ) := by simp only [d,Nat.cast_prod]
+  rw [← he]
+  apply (div_le_iff₀ hdR).mpr
+  exact_mod_cast htotal
+
 theorem halfFlow_demand {N : ℕ} (A U : Finset ℕ)
     (hpos : ∀ a∈A,0<a) (hcop : (A : Set ℕ).Pairwise Nat.Coprime)
     (hU : U∈A.powersetCard 2) (hprod : (∏ a∈U,a)≤N)
     (hbudget : harmonic (small N A \ U)<1) :
     ((N:ℝ)+1)*edgeWeight N U ≤
       ((∑ k∈Finset.range N, halfFlow N A k U : ℕ):ℝ) := by
-  classical
-  have hsub := (Finset.mem_powersetCard.mp hU).1
   let d := ∏ a∈U,a
-  let C := small N A \ U
+  have hsub := (Finset.mem_powersetCard.mp hU).1
   have hd : 0<d := Finset.prod_pos fun a ha => hpos a (hsub ha)
-  have hcopU : (U : Set ℕ).Pairwise Nat.Coprime :=
-    fun a ha b hb hab => hcop (hsub ha) (hsub hb) hab
-  have hnat : 2*(N/d) ≤
-      (∑ k∈Finset.range N, halfFlow N A k U) +
-        ∑ c∈C,(N/d)/c := by
-    rw [← common_count N U hcopU,← remainder_hits N A U hsub hcop,
-      Finset.mul_sum,← Finset.sum_add_distrib]
-    apply Finset.sum_le_sum
-    intro k _
-    by_cases h : ∀ a∈U,a∣k+1
-    · simp only [halfFlow,if_pos h,halfCredit,other_small_eq]
-      omega
-    · simp [halfFlow,h]
-  have hfloor := compensated_pair_floor_bound N d C hd hprod
+  have hq : 0<N/d := Nat.div_pos hprod hd
+  have h := floor_compensation_sum_le_pred (N/d) (small N A \ U) hq
     (fun c hc => hpos c (small_subset N A (Finset.mem_sdiff.mp hc).1)) hbudget
-  have hR : (2:ℝ)*(N/d:ℕ) ≤
-      ((∑ k∈Finset.range N, halfFlow N A k U : ℕ):ℝ)+
-        ((∑ c∈C,(N/d)/c : ℕ):ℝ) := by exact_mod_cast hnat
-  simp only [edgeWeight,if_pos hprod,mul_one_div]
-  have he : (d:ℝ)=∏ a∈U,(a:ℝ) := by simp [d,Nat.cast_prod]
-  rw [← he]
-  linarith only [hfloor,hR]
+  apply halfFlow_demand_of_floor A U hpos hcop hU hprod
+  change (∑ c∈small N A \ U,(N/d)/c) < N/d
+  omega
 
-noncomputable def compensatedAllocation {N : ℕ} (A : Finset ℕ)
+/-- Retain the discrete floor condition rather than its stronger
+harmonic sufficient condition. -/
+def FloorBudget (N : ℕ) (A : Finset ℕ) : Prop :=
+  ∀ U∈A.powersetCard 2, (∏ a∈U,a)≤N →
+    (∑ c∈small N A \ U,(N/(∏ a∈U,a))/c) < N/(∏ a∈U,a)
+
+theorem floorBudget_of_remainder {N : ℕ} {A : Finset ℕ}
+    (hpos : ∀ a∈A,0<a) (hbudget : RemainderBudget N A) :
+    FloorBudget N A := by
+  intro U hU hprod
+  let d := ∏ a∈U,a
+  have hsub := (Finset.mem_powersetCard.mp hU).1
+  have hd : 0<d := Finset.prod_pos fun a ha => hpos a (hsub ha)
+  have hq : 0<N/d := Nat.div_pos hprod hd
+  have h := floor_compensation_sum_le_pred (N/d) (small N A \ U) hq
+    (fun c hc => hpos c (small_subset N A (Finset.mem_sdiff.mp hc).1))
+    (hbudget U hU hprod)
+  change (∑ c∈small N A \ U,(N/d)/c) < N/d
+  omega
+
+noncomputable def compensatedAllocationOfFloor {N : ℕ} (A : Finset ℕ)
     (hpos : ∀ a∈A,0<a) (hcop : (A : Set ℕ).Pairwise Nat.Coprime)
-    (hbudget : RemainderBudget N A) : Allocation N A where
+    (hbudget : FloorBudget N A) : Allocation N A where
   flow := fun k U => (halfFlow N A k U:ℝ)/2
   nonneg := by intro k _ U _; positivity
   support := by intro k _ U _ h; simp [halfFlow,h]
@@ -317,12 +368,26 @@ noncomputable def compensatedAllocation {N : ℕ} (A : Finset ℕ)
   demand := by
     intro U hU
     by_cases hp : (∏ a∈U,a)≤N
-    · have h := halfFlow_demand A U hpos hcop hU hp (hbudget U hU hp)
+    · have h := halfFlow_demand_of_floor A U hpos hcop hU hp (hbudget U hU hp)
       unfold pairDemand
       rw [← Finset.sum_div,← Nat.cast_sum]
       linarith
     · simp only [pairDemand,edgeWeight,if_neg hp,mul_zero,zero_div]
       exact Finset.sum_nonneg fun k _ => by positivity
+
+noncomputable def compensatedAllocation {N : ℕ} (A : Finset ℕ)
+    (hpos : ∀ a∈A,0<a) (hcop : (A : Set ℕ).Pairwise Nat.Coprime)
+    (hbudget : RemainderBudget N A) : Allocation N A :=
+  compensatedAllocationOfFloor A hpos hcop (floorBudget_of_remainder hpos hbudget)
+
+/-- Stronger sharp repair from actual floor slack alone. -/
+theorem sharp_repair_of_floorBudget {N : ℕ} (A : Finset ℕ)
+    (hpos : ∀ a∈A,0<a) (hcop : (A : Set ℕ).Pairwise Nat.Coprime)
+    (hbudget : FloorBudget N A) :
+    ∃ B ⊆ A, separated N B ∧
+      ((N:ℝ)+1)*harmonic (A\B)^2 ≤
+        4*∑ k∈Finset.range N, ((multiplicity A (k+1)-1:ℕ):ℝ) :=
+  repair_of_allocation (compensatedAllocationOfFloor A hpos hcop hbudget)
 
 /-- Sharp coefficient four under the strict pair-remainder condition. -/
 theorem sharp_repair_of_remainderBudget {N : ℕ} (A : Finset ℕ)
@@ -357,7 +422,12 @@ theorem triple_boundary :
 #print axioms halfFlow_capacity
 #print axioms remainderBudget_of_small_mass
 #print axioms remainder_hits
+#print axioms halfFlow_corrected_lower
+#print axioms halfFlow_demand_of_floor
 #print axioms halfFlow_demand
+#print axioms floorBudget_of_remainder
+#print axioms compensatedAllocationOfFloor
+#print axioms sharp_repair_of_floorBudget
 #print axioms compensatedAllocation
 #print axioms sharp_repair_of_remainderBudget
 #print axioms sharp_repair_small_mass

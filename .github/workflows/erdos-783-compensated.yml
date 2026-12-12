@@ -53,13 +53,13 @@ jobs:
           from pathlib import Path
           root=Path(sys.argv[1])
           s=(root/'CompensatedAllocation.log').read_text()
-          names=set('halfCredit_capacity active_large_card_le_one halfFlow_capacity remainderBudget_of_small_mass remainder_hits halfFlow_demand compensatedAllocation sharp_repair_of_remainderBudget sharp_repair_small_mass two_large_falsifier triple_boundary'.split())
+          names=set('halfCredit_capacity active_large_card_le_one halfFlow_capacity remainderBudget_of_small_mass remainder_hits halfFlow_corrected_lower halfFlow_demand_of_floor halfFlow_demand floorBudget_of_remainder compensatedAllocationOfFloor sharp_repair_of_floorBudget compensatedAllocation sharp_repair_of_remainderBudget sharp_repair_small_mass two_large_falsifier triple_boundary'.split())
           rows=re.findall(r"'Erdos783\.CompensatedCredit\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s)
           if len(rows)!=len(names) or {n for n,_ in rows}!=names: raise SystemExit('missing or duplicate named reports')
           for p in root.glob('*.log'):
               for a in re.findall(r'depends on axioms: \[([^\]]*)\]',p.read_text()):
                   if set(filter(None,a.split(', ')))-{'propext','Classical.choice','Quot.sound'}: raise SystemExit('nonstandard axioms in '+p.name)
-          print('PASS 11 named compensated-allocation audits')
+          print('PASS 16 named compensated-allocation audits')
           PY
           if command -v leanchecker >/dev/null; then leanchecker -v CompensatedAllocation; fi
       - name: Independent exact arithmetic replay
