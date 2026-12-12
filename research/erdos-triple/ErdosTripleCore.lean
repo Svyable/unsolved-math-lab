@@ -227,3 +227,98 @@ Erdos123.IsSnug:
   The bridge into FormalConjectures' Real-valued IsSnug Finset
   is not built here.
 -/
+
+namespace Erdos1005WXZ
+
+/-- A reduced Farey fraction as numerator and positive denominator. -/
+def farey (n : Nat) : List (Nat × Nat) :=
+  (List.range (n+1)).flatMap fun d =>
+    (List.range (d+1)).filterMap fun a =>
+      if 0 < d && Nat.Coprime a d then some (a,d) else none
+
+/-- Strict comparison of two nonnegative fractions by cross products. -/
+def fracLT (x y : Nat × Nat) : Bool :=
+  x.1 * y.2 < y.1 * x.2
+
+/-- Numerator and denominator orders disagree for a pair x < y. -/
+def discordant (x y : Nat × Nat) : Bool :=
+  fracLT x y && x.1 < y.1 && y.2 < x.2
+
+/-- Exactly count the reduced Farey fractions strictly in (x,y). -/
+def between (xs : List (Nat × Nat)) (x y : Nat × Nat) : Nat :=
+  (xs.filter fun z => fracLT x z && fracLT z y).length
+
+/-- Independent, executable Mayer–Erdős Farey invariant.
+For n >= 4 a discordant pair exists; the initial list length
+is only a fallback when no discordant pair is present. -/
+def fareyMinimum (n : Nat) : Nat := Id.run do
+  let xs := farey n
+  let mut best := xs.length
+  for x in xs do
+    for y in xs do
+      if discordant x y then
+        best := min best (between xs x y)
+  return best
+
+#eval (List.range 13).map fun n => (n, fareyMinimum n)
+end Erdos1005WXZ
+
+namespace Erdos1005WXZ
+
+theorem farey_four_exact : fareyMinimum 4 = expected 4 := by decide
+theorem farey_five_exact : fareyMinimum 5 = expected 5 := by decide
+set_option maxRecDepth 8192 in
+theorem farey_six_exact : fareyMinimum 6 = expected 6 := by decide
+set_option maxRecDepth 8192 in
+theorem farey_seven_exact : fareyMinimum 7 = expected 7 := by decide
+
+#print axioms farey_four_exact
+#print axioms farey_five_exact
+#print axioms farey_six_exact
+#print axioms farey_seven_exact
+
+end Erdos1005WXZ
+
+namespace Erdos1005WXZ
+
+set_option maxRecDepth 16384 in
+theorem farey_eight_exact : fareyMinimum 8 = expected 8 := by decide
+set_option maxRecDepth 16384 in
+theorem farey_nine_exact : fareyMinimum 9 = expected 9 := by decide
+set_option maxRecDepth 16384 in
+theorem farey_ten_exact : fareyMinimum 10 = expected 10 := by decide
+
+#print axioms farey_eight_exact
+#print axioms farey_nine_exact
+#print axioms farey_ten_exact
+
+end Erdos1005WXZ
+
+namespace Erdos1005WXZ
+
+/-- The executable enumerator is exactly the list of reduced fractions
+0 ≤ a/d ≤ 1 with positive denominator d ≤ n. -/
+theorem mem_farey_iff (n a d : Nat) :
+    (a,d) ∈ farey n ↔
+      0 < d ∧ d ≤ n ∧ a ≤ d ∧ Nat.Coprime a d := by
+  simp [farey, List.mem_flatMap, List.mem_filterMap, List.mem_range]
+  constructor
+  · rintro ⟨d', hd', a', ha', ⟨hdpos,hcop⟩, rfl, rfl⟩
+    exact ⟨hdpos, by omega, by omega, hcop⟩
+  · rintro ⟨hdpos,hd,ha,hcop⟩
+    exact ⟨d, by omega, a, by omega, ⟨hdpos,hcop⟩, rfl, rfl⟩
+
+#print axioms mem_farey_iff
+end Erdos1005WXZ
+
+namespace Erdos1005WXZ
+
+set_option maxRecDepth 32768 in
+theorem farey_eleven_exact : fareyMinimum 11 = expected 11 := by decide
+set_option maxRecDepth 32768 in
+theorem farey_twelve_exact : fareyMinimum 12 = expected 12 := by decide
+
+#print axioms farey_eleven_exact
+#print axioms farey_twelve_exact
+
+end Erdos1005WXZ
