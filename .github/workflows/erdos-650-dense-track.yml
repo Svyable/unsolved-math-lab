@@ -1,0 +1,66 @@
+name: Erdős 650 dense-track hole-pair audit
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-minimal-dual/**'
+      - '.github/workflows/erdos-650-dense-track.yml'
+  push:
+    branches: ['research/650-dense-track-hole-injection-dec12']
+    paths:
+      - 'research/erdos-650-minimal-dual/**'
+      - '.github/workflows/erdos-650-dense-track.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/erdos-650-minimal-dual
+          build: false
+          test: false
+      - name: Pinned kernel and axiom audit
+        working-directory: research/erdos-650-minimal-dual
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git hash-object MinimalDual.lean)" = 10ec723cfe778ee4e59d10350fc4eb77fec27e7f
+          lake env lean --version | grep -F 'version 4.35.0-rc2,'
+          python3 - <<'PY'
+          import json
+          m=json.load(open('lake-manifest.json'))
+          assert any(p['name']=='mathlib' and p['rev']=='065356127b1dc0016f66b7283ce0ce2c4055aa55' for p in m['packages'])
+          PY
+          build_dir=$(mktemp -d)
+          export LEAN_PATH="$build_dir:$(lake env printenv LEAN_PATH)"
+          lean -DwarningAsError=true -o "$build_dir/MinimalDual.olean" MinimalDual.lean
+          lean -DwarningAsError=true DenseTrack.lean 2>&1 | tee dense-track.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          s=Path('DenseTrack.lean').read_text()
+          if re.search(r'\b(sorry|admit|sorryAx|native_decide)\b',s) or re.search(r'^\s*(axiom|constant)\s',s,re.M):
+              raise SystemExit('admission/custom axiom token')
+          expected=set(re.findall(r'^#print axioms (\w+)',s,re.M))
+          log=Path('dense-track.log').read_text()
+          prefix=r'Erdos650\.MinimalDual\.DenseTrack\.'
+          rows=dict(re.findall(r"'"+prefix+r"(\w+)' depends on axioms: \[([^\]]*)\]",log))
+          for k in re.findall(r"'"+prefix+r"(\w+)' does not depend on any axioms",log):rows[k]=''
+          if len(expected)!=19 or set(rows)!=expected:raise SystemExit(('receipt mismatch',set(rows)^expected))
+          for k,v in rows.items():
+              if set(filter(None,map(str.strip,v.split(','))))-{'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit((k,v))
+          print('PASS 19 named standard-axiom audits')
+          PY
+      - name: Exact independent computational controls
+        working-directory: research/erdos-650-minimal-dual
+        run: |
+          set -euo pipefail
+          python3 dense_track_replay.py
+          python3 -O dense_track_replay.py
