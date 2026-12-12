@@ -46,7 +46,7 @@ theorem hitCount_mod (n d : ℕ) (hd : d=2 ∨ d=3 ∨ d=4 ∨ d=5) :
   apply congrArg Finset.card
   ext j
   have hval : (n+j+1)%d = (n%60+j+1)%d := by
-    simp only [Nat.add_mod, hmod]
+    simp [Nat.add_mod, hmod]
   simp only [Finset.mem_filter, hval]
 
 theorem occ_mod (n : ℕ) : occ n = occ (n%60) := by
