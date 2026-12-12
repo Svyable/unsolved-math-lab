@@ -1,0 +1,101 @@
+attack,status,evidence_or_residual
+1,DONE,"prior-art.md FC exact n=0,d=k allowed"
+2,EXTERNAL,"prior-art coverage k<=6 claims, not original"
+3,DONE,checker controls overlapping rejected
+4,DONE,checker controls one-way rejected
+5,DONE,checker split-owner control
+6,DONE,checker gcd vs direct + Lean blockLcm_eq_iff_gcd
+7,DONE,checker first_missing both directions
+8,DONE,exact checker no hash trust; fingerprint only filter
+9,KILLED,14/5 not found live; 22 ratios recomputed prior-art
+10,DONE,"certificate {length,start,gap} checker"
+11,PROVED,math-attacks Thm3 gcd constraints
+12,PROVED,math-attacks Thm1 q<=d+k-1
+13,PROVED,math-attacks Thm3 site-indexed
+14,OPEN,site choice optimization not executed
+15,OPEN,later-site completeness not separate
+16,OPEN,residue prefilter not benchmarked
+17,OPEN,two-site divisor pair count
+18,OPEN,two-list intersection timing
+19,PARTIAL,gap-band filter checker; full band cert open
+20,OPEN,analytic last-candidate reason
+21,PROVED,math-attacks Thm2 packets noncanonical noted
+22,PROVED,Thm2 Lij|gcd
+23,PROVED,Thm2 Ls|d+s
+24,PARTIAL,unique owner p>k argument §7.7
+25,OPEN,repeated ownership p<k split
+26,PROVED,displacement charging Thm2
+27,PROVED,L|shift-lcm Thm1 vs product
+28,OPEN,row/diagonal tightness
+29,OPEN,acyclic transport
+30,OPEN,relabeling invariant
+31,PROVED,cutoff Thm1
+32,EXTERNAL,"#961 bridge prior-art d,n>>k log k"
+33,OPEN,modern large-prime improvement
+34,OPEN,weakest short-interval input
+35,OPEN,many large primes vs labels
+36,PARTIAL,both windows Thm1 symmetric
+37,OPEN,prime lost in gap quantification
+38,PARTIAL,strip Thm5 regimes; d~n remains
+39,OPEN,first-block sharpening
+40,PROVED,collision-free strip Thm5
+41,PROVED,defect identity Thm4
+42,PROVED,mod d cancellation Thm4.6
+43,PROVED,mod k cancellation Thm4.6
+44,PROVED,defect ratio bounds Thm4.4
+45,PARTIAL,D7 values prior-art; sharp variation general open
+46,PROVED,m/n bound Thm5(iii) factorial form
+47,PROVED,period-aligned Qk|d kill Thm4.5
+48,OPEN,reflection equal defects
+49,PARTIAL,cancellations bound moving primes
+50,OPEN,carry incompatibility prescribed ratio
+51,PARTIAL,CRT wall Prop6; finite valuations prescribable only modulus dwarfs
+52,OPEN,CRT+defect classes
+53,OPEN,CRT+polynomial modulus
+54,OPEN,CRT open m/n interval
+55,PARTIAL,finite congruence disguise via Qk period
+56,OPEN,block-term modulus
+57,OPEN,d-dependent modulus
+58,OPEN,local vs integer points product curve
+59,DONE,overlapping negative control checker
+60,EXTERNAL,Danesh-Bianchetti three-site prior-art
+61,DONE,22 ratios recomputed
+62,OPEN,centered septic audit
+63,KILLED,14/5 threshold not in live sources
+64,OPEN,ratio expansions
+65,OPEN,extra denominator divisor
+66,OPEN,divisor controls
+67,OPEN,ratio symmetry
+68,OPEN,effective measure <14/5
+69,OPEN,multiple approximation
+70,DONE,narrowest L7 prior-art
+71,OPEN,target LCM divisor runs construction
+72,PARTIAL,search exact disjoint scan
+73,OPEN,highly divisible seeds
+74,OPEN,near-equal seeds missing mass
+75,OPEN,gap mutation transport
+76,OPEN,defect-ratio mutation
+77,PARTIAL,CRT lift wall Prop6
+78,DONE,unequal-length control checker
+79,PARTIAL,padding obstruction defect period
+80,OPEN,one moved packet construction
+81,PROVED,product ratio geometric mean Thm4.4
+82,OPEN,transport-weighted correlation
+83,KILLED,order preservation false §7.3
+84,OPEN,positive paid quantity
+85,PARTIAL,prime-power vs count charging Thm2
+86,OPEN,occupied displacements bound
+87,OPEN,minimal collision deletion
+88,OPEN,smaller length reduction
+89,OPEN,extension obstruction
+90,PARTIAL,global inequality candidate false form §5
+91,DONE,ranked synthesis README
+92,DONE,positive controls checker
+93,DONE,false statements §7 + checker rejects
+94,DONE,this ledger killed vs tested
+95,PARTIAL,independent checker routes agree; external checker owed
+96,DONE,prior-art novelty audit
+97,DONE,Lean gcd equivalence exit0 standard axioms
+98,PARTIAL,strip certificate Thm5; standalone shortest owed
+99,DONE,flip lemma L7 / three-site moved packet
+100,DONE,synthesis PR
