@@ -1,0 +1,21 @@
+import MomentCore
+import FiniteMoments
+import SidonCoverage
+
+#print axioms Erdos156MomentDeficit.rationalMomentGap
+#print axioms Erdos156MomentDeficit.rationalMomentSeparation
+#print axioms Erdos156MomentDeficit.expect_sq_ge_sq_expect
+#print axioms Erdos156MomentDeficit.expect_fourth_ge_sq_second
+#print axioms Erdos156MomentDeficit.independent_signed_mean
+#print axioms Erdos156MomentDeficit.independent_signed_second
+#print axioms Erdos156MomentDeficit.independent_signed_fourth
+#print axioms Erdos156MomentDeficit.independent_signed_fourth_lower
+#print axioms Erdos156MomentDeficit.independent_equal_variance_kurtosis
+#print axioms Erdos156MomentDeficit.iid_signed_triple_kurtosis
+#print axioms Erdos156MomentDeficit.iid_signed_triple_central_kurtosis
+#print axioms Erdos156MomentDeficit.insertionCollision
+#print axioms Erdos156MomentDeficit.subset_diagonalExceptions
+#print axioms Erdos156MomentDeficit.card_coverageExceptions_le
+#print axioms Erdos156MomentDeficit.distinctTriple_of_maximal
+#print axioms Erdos156MomentDeficit.mem_representationTriples
+#print axioms Erdos156MomentDeficit.two_le_card_representationTriples

@@ -1,10 +1,11 @@
-import Mathlib
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
 
 /-!
 # Candidate finite rational core of the signed-triple moment obstruction
 
-Unbuilt candidate. This is only the terminal rational contradiction, not the
-probabilistic identity, maximal-Sidon coverage lemma or the main theorem.
+This is only the terminal rational contradiction. The separate finite-moment
+and coverage modules supply other dependencies. Exact-head CI is the certifier.
 -/
 
 namespace Erdos156MomentDeficit
