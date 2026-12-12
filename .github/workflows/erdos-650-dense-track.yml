@@ -52,11 +52,11 @@ jobs:
           prefix=r'Erdos650\.MinimalDual\.DenseTrack\.'
           rows=dict(re.findall(r"'"+prefix+r"(\w+)' depends on axioms: \[([^\]]*)\]",log))
           for k in re.findall(r"'"+prefix+r"(\w+)' does not depend on any axioms",log):rows[k]=''
-          if len(expected)!=19 or set(rows)!=expected:raise SystemExit(('receipt mismatch',set(rows)^expected))
+          if len(expected)!=31 or set(rows)!=expected:raise SystemExit(('receipt mismatch',set(rows)^expected))
           for k,v in rows.items():
               if set(filter(None,map(str.strip,v.split(','))))-{'propext','Classical.choice','Quot.sound'}:
                   raise SystemExit((k,v))
-          print('PASS 19 named standard-axiom audits')
+          print('PASS 31 named standard-axiom audits')
           PY
       - name: Exact independent computational controls
         working-directory: research/erdos-650-minimal-dual
@@ -64,3 +64,6 @@ jobs:
           set -euo pipefail
           python3 dense_track_replay.py
           python3 -O dense_track_replay.py
+
+          python3 four_hole_replay.py
+          python3 -O four_hole_replay.py

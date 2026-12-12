@@ -71,7 +71,8 @@ theorem bad_triple_holes {k N a b x : Nat} {S : Finset Nat}
     (hb : b∈S) (hb0 : 0<b) (hbad : ¬a∣2*b)
     (h0 : x∈marks k N b) (h1 : x+b∈marks k N b) (h2 : x+2*b∈marks k N b) :
     ∃ u∈holes k N S a, ∃ v∈holes k N S a,
-      x≤u ∧ u<v ∧ v≤x+2*b ∧ (v-u=b ∨ v-u=2*b) := by
+      x≤u ∧ u<v ∧ v≤x+2*b ∧ (v-u=b ∨ v-u=2*b) ∧
+      u∈marks k N b ∧ v∈marks k N b := by
   by_cases hx : a∣x
   · have hn1 : ¬a∣x+b := fun h => hbad (adjacent_divides_double hx h)
     have hn2 : ¬a∣x+2*b := by
@@ -80,7 +81,7 @@ theorem bad_triple_holes {k N a b x : Nat} {S : Finset Nat}
       rw [show x+2*b-x=2*b by omega] at hd
       exact hbad hd
     exact ⟨x+b,hole_of_nondivisible hb h1 hn1,x+2*b,
-      hole_of_nondivisible hb h2 hn2,by omega,by omega,le_rfl,Or.inl (by omega)⟩
+      hole_of_nondivisible hb h2 hn2,by omega,by omega,le_rfl,Or.inl (by omega),h1,h2⟩
   · by_cases hy : a∣x+b
     · have hn2 : ¬a∣x+2*b := by
         intro h
@@ -89,9 +90,9 @@ theorem bad_triple_holes {k N a b x : Nat} {S : Finset Nat}
           exact h
         exact hbad (adjacent_divides_double hy hh)
       exact ⟨x,hole_of_nondivisible hb h0 hx,x+2*b,
-        hole_of_nondivisible hb h2 hn2,le_rfl,by omega,le_rfl,Or.inr (by omega)⟩
+        hole_of_nondivisible hb h2 hn2,le_rfl,by omega,le_rfl,Or.inr (by omega),h0,h2⟩
     · exact ⟨x,hole_of_nondivisible hb h0 hx,x+b,
-        hole_of_nondivisible hb h1 hy,le_rfl,by omega,by omega,Or.inl (by omega)⟩
+        hole_of_nondivisible hb h1 hy,le_rfl,by omega,by omega,Or.inl (by omega),h0,h1⟩
 
 theorem first_triple {k N b : Nat} (hb : 0<b) (hlt : b<N) :
     firstMark k b∈marks k N b ∧ firstMark k b+b∈marks k N b ∧
@@ -101,12 +102,13 @@ theorem first_triple {k N b : Nat} (hb : 0<b) (hlt : b<N) :
   have h2 := initial_run (k:=k) (N:=N) (i:=2) hb (by omega)
   exact ⟨by simpa using h0,by simpa using h1,h2⟩
 
-/-- A bad stride smaller than N/2 would contain two disjoint triples,
-forcing four distinct actual holes. The bound of three is essential. -/
-theorem bad_half_stride {k N a b : Nat} {S : Finset Nat}
+/-- Two disjoint triples give a four-point witness in the actual bad row.
+The position bound records exactly where this witness was obtained. -/
+theorem two_triple_holes {k N a b : Nat} {S : Finset Nat}
     (hb : b∈S) (hb0 : 0<b) (hbad : ¬a∣2*b)
-    (hH : (holes k N S a).card≤3) : N≤2*b := by
-  by_contra! hsmall
+    (hsmall : 2*b<N) :
+    ∃ Z : Finset Nat, Z⊆holes k N S a ∧ Z⊆marks k N b ∧ Z.card=4 ∧
+      ∀ z∈Z, z≤firstMark k b+5*b := by
   let x := firstMark k b
   have h0 : x∈marks k N b := by
     simpa [x] using (initial_run (k:=k) (N:=N) (i:=0) hb0 (by omega))
@@ -120,8 +122,8 @@ theorem bad_half_stride {k N a b : Nat} {S : Finset Nat}
   have h5 : (x+3*b)+2*b∈marks k N b := by
     rw [show (x+3*b)+2*b=x+5*b by omega]
     exact initial_run (i:=5) hb0 (by omega)
-  obtain ⟨u,hu,v,hv,hxu,huv,hvx,_⟩ := bad_triple_holes hb hb0 hbad h0 h1 h2
-  obtain ⟨w,hw,z,hz,hwx,hwz,hzx,_⟩ := bad_triple_holes hb hb0 hbad h3 h4 h5
+  obtain ⟨u,hu,v,hv,hxu,huv,hvx,_,hum,hvm⟩ := bad_triple_holes hb hb0 hbad h0 h1 h2
+  obtain ⟨w,hw,z,hz,hwx,hwz,hzx,_,hwm,hzm⟩ := bad_triple_holes hb hb0 hbad h3 h4 h5
   let X : Finset Nat := {u,v}
   let Y : Finset Nat := {w,z}
   have hd : Disjoint X Y := by
@@ -138,10 +140,30 @@ theorem bad_half_stride {k N a b : Nat} {S : Finset Nat}
     · exact hv
     · exact hw
     · exact hz
-  have hc := card_le_card hsub
   have hX : X.card=2 := Finset.card_pair (by omega : u≠v)
   have hY : Y.card=2 := Finset.card_pair (by omega : w≠z)
-  rw [Finset.card_union_of_disjoint hd,hX,hY] at hc
+  have hcard : (X∪Y).card=4 := by
+    rw [Finset.card_union_of_disjoint hd,hX,hY]
+  refine ⟨X∪Y,hsub,?_,hcard,?_⟩
+  · intro t ht
+    simp only [mem_union,X,Y,mem_insert,mem_singleton] at ht
+    rcases ht with (rfl|rfl)|(rfl|rfl)
+    · exact hum
+    · exact hvm
+    · exact hwm
+    · exact hzm
+  · intro t ht
+    simp only [mem_union,X,Y,mem_insert,mem_singleton] at ht
+    change t≤x+5*b
+    rcases ht with (rfl|rfl)|(rfl|rfl) <;> omega
+
+/-- Three holes cannot pay for a small bad stride. -/
+theorem bad_half_stride {k N a b : Nat} {S : Finset Nat}
+    (hb : b∈S) (hb0 : 0<b) (hbad : ¬a∣2*b)
+    (hH : (holes k N S a).card≤3) : N≤2*b := by
+  by_contra! hsmall
+  obtain ⟨Z,hsub,_,hc,_⟩ := two_triple_holes hb hb0 hbad hsmall
+  have hle := card_le_card hsub
   omega
 
 /-- Above N/2 a hole gap encodes at most one stride strictly below N.
@@ -162,9 +184,9 @@ def holePairs (H : Finset Nat) : Finset (Nat × Nat) :=
 
 /-- Actual bad strides inject into unordered pairs of actual holes.
 This uses the strict interval length to obtain the three-hit witness. -/
-theorem bad_card_le {k N a : Nat} {S : Finset Nat}
+theorem bad_card_le_of_half {k N a : Nat} {S : Finset Nat}
     (hstride : ∀ b∈S,0<b ∧ b≤N)
-    (hH : (holes k N S a).card≤3) :
+    (hhalf : ∀ b∈badStrides S N a,N≤2*b) :
     (badStrides S N a).card≤(holes k N S a).card.choose 2 := by
   classical
   let T := badStrides S N a
@@ -175,7 +197,7 @@ theorem bad_card_le {k N a : Nat} {S : Finset Nat}
     have hpos := (hstride b he.1).1
     have hlt : b<N := by have := (hstride b he.1).2; omega
     have h := first_triple (k:=k) hpos hlt
-    obtain ⟨u,hu,v,hv,_,huv,_,hg⟩ :=
+    obtain ⟨u,hu,v,hv,_,huv,_,hg,_,_⟩ :=
       bad_triple_holes he.1 hpos he.2.1 h.1 h.2.1 h.2.2
     exact ⟨(u,v),mem_filter.mpr ⟨mem_product.mpr ⟨hu,hv⟩,huv⟩,hg⟩
   let f : Nat → Nat×Nat := fun b =>
@@ -189,8 +211,8 @@ theorem bad_card_le {k N a : Nat} {S : Finset Nat}
     have hc' := mem_filter.mp (show c∈T from hc)
     have hbN : b<N := by have := (hstride b hb'.1).2; have := hb'.2.2; omega
     have hcN : c<N := by have := (hstride c hc'.1).2; have := hc'.2.2; omega
-    have hbh := bad_half_stride hb'.1 (hstride b hb'.1).1 hb'.2.1 hH
-    have hch := bad_half_stride hc'.1 (hstride c hc'.1).1 hc'.2.1 hH
+    have hbh := hhalf b hb
+    have hch := hhalf c hc
     have hfb := (hf b hb).2
     have hfc := (hf c hc).2
     rw [he] at hfb
@@ -201,6 +223,15 @@ theorem bad_card_le {k N a : Nat} {S : Finset Nat}
     exact Finset.card_product_filter_lt
   rw [hQ] at hcard
   exact hcard
+
+theorem bad_card_le {k N a : Nat} {S : Finset Nat}
+    (hstride : ∀ b∈S,0<b ∧ b≤N)
+    (hH : (holes k N S a).card≤3) :
+    (badStrides S N a).card≤(holes k N S a).card.choose 2 := by
+  apply bad_card_le_of_half hstride
+  intro b hb
+  have h := mem_filter.mp hb
+  exact bad_half_stride h.1 (hstride b h.1).1 h.2.1 hH
 
 /-- The ordinary tracks occupy a one-dimensional integer grid:
 each b is encoded by the positive integer 2b/a. -/
@@ -328,5 +359,196 @@ theorem four_hole_control :
 #print axioms half_gate_falsifier
 #print axioms endpoint_control
 #print axioms four_hole_control
+
+
+/-- With four holes, a small exceptional stride exhausts the entire hole
+inventory within its first six multiples. No arbitrary witness allocation
+can leave a hole elsewhere. -/
+theorem four_hole_saturation {k N a b : Nat} {S : Finset Nat}
+    (hb : b∈S) (hb0 : 0<b) (hbad : ¬a∣2*b)
+    (hsmall : 2*b<N) (hH : (holes k N S a).card≤4) :
+    (holes k N S a).card=4 ∧ holes k N S a⊆marks k N b ∧
+      ∀ z∈holes k N S a,z≤firstMark k b+5*b := by
+  obtain ⟨Z,hsub,hrow,hc,hbound⟩ := two_triple_holes hb hb0 hbad hsmall
+  have he : Z=holes k N S a :=
+    Finset.eq_of_subset_of_card_le hsub (by omega)
+  rw [he] at hc hrow hbound
+  exact ⟨hc,hrow,hbound⟩
+
+/-- The seventh and eighth positions would both be ordinary, contradicting
+badness. This gains the strict scale bound needed for the second grid. -/
+theorem saturated_small_stride_height {k N a b : Nat} {S : Finset Nat}
+    (hb : b∈S) (hb0 : 0<b) (hbad : ¬a∣2*b)
+    (hsmall : 2*b<N) (hH : (holes k N S a).card≤4) :
+    3*N≤8*b := by
+  obtain ⟨_,_,hbound⟩ := four_hole_saturation hb hb0 hbad hsmall hH
+  by_contra! h8
+  have h6 : firstMark k b+6*b∈marks k N b :=
+    initial_run (i:=6) hb0 (by omega)
+  have h7 : firstMark k b+7*b∈marks k N b :=
+    initial_run (i:=7) hb0 (by omega)
+  have hd6 : a∣firstMark k b+6*b := by
+    by_contra hn
+    have hh := hbound _ (hole_of_nondivisible hb h6 hn)
+    omega
+  have hd7 : a∣firstMark k b+7*b := by
+    by_contra hn
+    have hh := hbound _ (hole_of_nondivisible hb h7 hn)
+    omega
+  have hd7' : a∣(firstMark k b+6*b)+b := by
+    rw [show (firstMark k b+6*b)+b=firstMark k b+7*b by omega]
+    exact hd7
+  exact hbad (adjacent_divides_double hd6 hd7')
+
+/-- All exceptional rows borrow a common divisibility grid from the
+saturated small row. This is a same-window arithmetic transport,
+not a bound on an arbitrary pair hypergraph. -/
+theorem saturated_bad_grid {k N a b : Nat} {S : Finset Nat}
+    (hstride : ∀ c∈S,0<c ∧ c≤N)
+    (hb : b∈badStrides S N a) (hsmall : 2*b<N)
+    (hH : (holes k N S a).card≤4) :
+    badStrides S N a⊆goodStrides S b := by
+  have hb' := mem_filter.mp hb
+  obtain ⟨_,hrow,_⟩ := four_hole_saturation hb'.1
+    (hstride b hb'.1).1 hb'.2.1 hsmall hH
+  intro c hc
+  have hc' := mem_filter.mp hc
+  obtain ⟨hc0,hcN⟩ := hstride c hc'.1
+  have hlt : c<N := by have := hc'.2.2; omega
+  obtain ⟨h0,h1,h2⟩ := first_triple (k:=k) hc0 hlt
+  obtain ⟨u,hu,v,hv,_,_,_,hg,_,_⟩ :=
+    bad_triple_holes hc'.1 hc0 hc'.2.1 h0 h1 h2
+  have hd := Nat.dvd_sub (mem_marks.mp (hrow hv)).2.2
+    (mem_marks.mp (hrow hu)).2.2
+  apply mem_filter.mpr
+  refine ⟨hc'.1,?_⟩
+  rcases hg with he|he
+  · rw [he] at hd
+    exact Nat.dvd_trans hd (Nat.dvd_mul_left c 2)
+  · rwa [he] at hd
+
+theorem saturated_bad_capacity {k N a b : Nat} {S : Finset Nat}
+    (hstride : ∀ c∈S,0<c ∧ c≤N)
+    (hb : b∈badStrides S N a) (hsmall : 2*b<N)
+    (hH : (holes k N S a).card≤4) :
+    (badStrides S N a).card≤5 := by
+  have hb' := mem_filter.mp hb
+  have hb0 := (hstride b hb'.1).1
+  have hh := saturated_small_stride_height hb'.1 hb0 hb'.2.1 hsmall hH
+  have hscale : 2*N<(5+1)*b := by omega
+  exact (card_le_card (saturated_bad_grid hstride hb hsmall hH)).trans
+    (good_card_le hb0 hstride hscale)
+
+theorem stride_cover_card (S : Finset Nat) (N a : Nat) :
+    S.card≤(goodStrides S a).card+(badStrides S N a).card+1 := by
+  have hsub : S⊆goodStrides S a ∪ badStrides S N a ∪ {N} := by
+    intro b hs
+    by_cases he : a∣2*b
+    · exact mem_union.mpr (Or.inl (mem_union.mpr (Or.inl (mem_filter.mpr ⟨hs,he⟩))))
+    · by_cases hn : b=N
+      · exact mem_union.mpr (Or.inr (mem_singleton.mpr hn))
+      · exact mem_union.mpr (Or.inl (mem_union.mpr (Or.inr (mem_filter.mpr ⟨hs,he,hn⟩))))
+  have hc := card_le_card hsub
+  have h1 := card_union_le (goodStrides S a) (badStrides S N a)
+  have h2 := card_union_le (goodStrides S a ∪ badStrides S N a) ({N}:Finset Nat)
+  rw [card_singleton] at h2
+  omega
+
+/-- If the endpoint stride is already ordinary, it cannot be charged
+as a thirteenth label. -/
+theorem stride_cover_card_no_extra (S : Finset Nat) {N a : Nat} (hN : a∣2*N) :
+    S.card≤(goodStrides S a).card+(badStrides S N a).card := by
+  have hsub : S⊆goodStrides S a ∪ badStrides S N a := by
+    intro b hs
+    by_cases he : a∣2*b
+    · exact mem_union.mpr (Or.inl (mem_filter.mpr ⟨hs,he⟩))
+    · have hn : b≠N := by
+        intro hh
+        subst b
+        exact he hN
+      exact mem_union.mpr (Or.inr (mem_filter.mpr ⟨hs,he,hn⟩))
+  exact (card_le_card hsub).trans (card_union_le _ _)
+
+/-- Four-hole dichotomy: either a small bad stride saturates the hole
+inventory and creates a secondary grid, or every bad stride injects into
+the six hole pairs. Equality N=3a absorbs the endpoint label. -/
+theorem four_hole_capacity {k N a : Nat} {S : Finset Nat}
+    (ha0 : 0<a) (hstride : ∀ c∈S,0<c ∧ c≤N)
+    (haN : N≤3*a) (hH : (holes k N S a).card≤4) :
+    S.card≤12 := by
+  classical
+  have hg6 : (goodStrides S a).card≤6 :=
+    good_card_le ha0 hstride (by omega : 2*N<(6+1)*a)
+  by_cases hs : ∃ b∈badStrides S N a,2*b<N
+  · obtain ⟨b,hb,hsmall⟩ := hs
+    have hb5 := saturated_bad_capacity hstride hb hsmall hH
+    have hc := stride_cover_card S N a
+    omega
+  · have hhalf : ∀ b∈badStrides S N a,N≤2*b := by
+      intro b hb
+      by_contra! hh
+      exact hs ⟨b,hb,hh⟩
+    have hb := bad_card_le_of_half (k:=k) hstride hhalf
+    have hchoose := Nat.choose_le_choose 2 hH
+    have hv : (4:Nat).choose 2=6 := by decide
+    by_cases he : N=3*a
+    · have hd : a∣2*N := ⟨6,by omega⟩
+      have hc := stride_cover_card_no_extra S hd
+      omega
+    · have hg5 : (goodStrides S a).card≤5 :=
+        good_card_le ha0 hstride (by omega : 2*N<(5+1)*a)
+      have hc := stride_cover_card S N a
+      omega
+
+/-- Stronger unconditional obstruction: every row in a thirteen-label
+configuration on at most twelve actual marks has at most seven hits
+and stride at least 3N/8. -/
+theorem thirteen_seven_hit_gate {k N a : Nat} {S : Finset Nat}
+    (hstride : ∀ b∈S,0<b ∧ b≤N) (ha : a∈S)
+    (hg : (Nbr (marks k N) S).card≤12) (hS : 13≤S.card) :
+    (marks k N a).card≤7 ∧ 3*N≤8*a := by
+  have ha0 := (hstride a ha).1
+  have h8 := no_dense_thirteen hstride ha hg hS
+  have hN : N≤3*a := by
+    by_contra! hh
+    have hr := run_card (k:=k) (N:=N) (L:=9) ha0 (by omega)
+    omega
+  have hc : (marks k N a).card≤7 := by
+    by_contra! hlarge
+    have hsum := holes_card_add (k:=k) (N:=N) ha
+    have hH : (holes k N S a).card≤4 := by omega
+    have hcap := four_hole_capacity ha0 hstride hN hH
+    omega
+  refine ⟨hc,?_⟩
+  by_contra! hh
+  have hr := run_card (k:=k) (N:=N) (L:=8) ha0 hh
+  omega
+
+theorem circuit_thirteen_seven_hit {k N a : Nat} {S : Finset Nat}
+    (h : Circuit (marks k N) S) (hS : S.card=13)
+    (hstride : ∀ b∈S,0<b ∧ b≤N) (ha : a∈S) :
+    (marks k N a).card≤7 ∧ 3*N≤8*a := by
+  have hcard := card_exact h
+  exact thirteen_seven_hit_gate hstride ha (by omega) (by omega)
+
+/-- Actual positive saturation control, not an abstract hole system.
+In (4,19) the row 3 misses exactly the four even nonmultiples of 3
+owned by the row 2. -/
+theorem actual_four_hole_control :
+    holes 4 5 ({2,3}:Finset Nat) 3 = ({8,10,14,16}:Finset Nat) ∧
+      2*2<5 ∧ ¬ (3:Nat)∣(2*2) := by decide
+
+#print axioms two_triple_holes
+#print axioms bad_card_le_of_half
+#print axioms four_hole_saturation
+#print axioms saturated_small_stride_height
+#print axioms saturated_bad_grid
+#print axioms saturated_bad_capacity
+#print axioms stride_cover_card
+#print axioms stride_cover_card_no_extra
+#print axioms four_hole_capacity
+#print axioms thirteen_seven_hit_gate
+#print axioms circuit_thirteen_seven_hit
+#print axioms actual_four_hole_control
 
 end Erdos650.MinimalDual.DenseTrack

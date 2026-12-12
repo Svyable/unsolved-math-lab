@@ -79,7 +79,7 @@ The exhaustive range N<=11 is a local mechanism test, not a thirteen-case
 certificate. The large samples are also not evidence of global UNSAT.
 
 The workflow rebuilds the exact parent source and new module with warnings
-fatal, checks all 19 named axiom receipts, no admission tokens or custom
+fatal, checks all 31 named axiom receipts, no admission tokens or custom
 axioms, then replays both Python modes. No local Lean executable available;
 new Lean status is pending the dedicated exact-head gate.
 
@@ -90,3 +90,48 @@ hits for every row. Derive analogous restrictions for four/five holes
 using shared-pair collisions rather than treating them as independent.
 Bridge into the actual remaining unaligned/empty-cut cases in #153.
 No merge, upstream or registry action.
+
+
+## Strengthened theorem: four-hole saturation and secondary grid
+
+The follow-up replaces the nine-hit gate with a seven-hit maximum:
+every thirteen-stride, at-most-twelve-mark actual configuration has
+each row of size at most 7, and every stride satisfies 3N<=8a.
+
+Proof. The earlier three-hole theorem already gives N<=3a.
+If row a has at least eight hits, H has at most four points.
+There are two cases.
+
+1. Some bad b<N/2. The first six b-multiples supply four distinct
+   holes. Hence H is exhausted, all in that row and no later than its
+   sixth multiple. If 8b<3N the seventh and eighth b-multiples both
+   belong to row a, impossible because a does not divide 2b.
+   Thus 3N<=8b. Every other bad c supplies a pair from H, both
+   divisible by b, whose gap is c or 2c. Hence b divides 2c.
+   The bad set injects into {1,...,5} via 2c/b since 2N<6b.
+   Ordinary strides number at most six since N<=3a. Even including
+   the separate possible endpoint gives 6+5+1=12.
+2. Every bad stride is >=N/2, so bad strides inject into the
+   at most six hole pairs. If N<3a, ordinary strides number at
+   most five; adding the endpoint gives at most twelve. If N=3a,
+   ordinary strides number at most six but a divides 2N, so the
+   endpoint is already ordinary. Again at most twelve.
+
+This excludes eight-hit rows. If 8a<3N the first eight strict
+multiples are in the window, contradiction. The lemma transfers
+unchanged to minimal Hall circuits using the parent's card_exact.
+
+The strengthened Lean source is still a candidate pending a fresh
+kernel receipt. It retains the original result as an intermediate lemma.
+The exact four-hole replay executed normally and with -O: 138771
+actual windows, 11662 dense tracks, 157 small-exception saturation
+cases, 11505 all-large cases, and 212 secondary-grid transfers.
+An actual positive control is k=4,N=5,S={2,3},a=3,b=2:
+H={8,10,14,16}. With a=3,b=2 two disjoint triples can indeed
+pay exactly four holes, so the three-hole hypothesis cannot simply be
+weakened; saturation must be used instead.
+
+**Updated remaining frontier:** actual thirteen-stride minimal Hall
+circuits, strides >=3N/8 and no row with >=8 hits. The full f3(13)
+theorem and checked exact-LRA exclusion are still owed. No claim of
+historical priority or external submission.
