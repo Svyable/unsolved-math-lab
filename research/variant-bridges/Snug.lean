@@ -740,6 +740,349 @@ theorem exact_band {q U L : Nat} (hq : 1 < q) (ho : q%2 = 1)
 
 #print axioms count_rows
 #print axioms exact_band
+/-! Counting by total for q = 3. Normalize the shell U ≤ m < 3U
+to [4U,8U). In a normalized subset of size s, mark one of its s elements
+as the normalized minimum. Two possible lifts suffice for that mark. -/
+
+def liftTo (U x : Nat) : Nat :=
+  if x < 2*U then 4*x else if x < 4*U then 2*x else x
+
+def recover (m z : Nat) : Nat :=
+  if 4*m ≤ z then z/4 else if 2*m ≤ z then z/2 else z
+
+theorem unlift {U m x : Nat} (h : m ≤ x) (h' : x < 2*m) :
+    recover m (liftTo U x) = x := by
+  unfold liftTo
+  split
+  · unfold recover; split <;> omega
+  · split <;> unfold recover <;> split <;> try split
+    all_goals omega
+
+private theorem lift_smooth {U x : Nat} (hx : Smooth 3 x) : Smooth 3 (liftTo U x) := by
+  unfold liftTo
+  obtain ⟨a,b,e⟩ := hx
+  split
+  · refine ⟨a+2,b,?_⟩
+    rw [e,Nat.pow_add,Nat.mul_comm (2^a) (2^2),Nat.mul_assoc]
+  · split
+    · exact ⟨a+1,b,by rw [e,Nat.pow_succ',Nat.mul_assoc]⟩
+    · exact ⟨a,b,e⟩
+
+def subsets : List Nat → List (List Nat)
+  | [] => [[]]
+  | x::M => subsets M ++ (subsets M).map (x :: ·)
+
+private theorem subset_size (M : List Nat) : (subsets M).length = 2^M.length := by
+  induction M with
+  | nil => rfl
+  | cons x M ih =>
+    rw [subsets,List.length_append,List.length_map,ih,List.length_cons,Nat.pow_succ]
+    omega
+
+private theorem sub_perm {A M : List Nat} (hn : A.Nodup) (hs : A ⊆ M) :
+    ∃ B ∈ subsets M, A.Perm B := by
+  induction M generalizing A with
+  | nil =>
+    rw [List.eq_nil_of_subset_nil hs]
+    exact ⟨[],by simp [subsets],.refl _⟩
+  | cons x M ih =>
+    by_cases h : x ∈ A
+    · have hsub : A.erase x ⊆ M := by
+        intro y hy
+        rcases List.mem_cons.mp (hs (List.mem_of_mem_erase hy)) with e|e
+        · exact False.elim (hn.not_mem_erase (e ▸ hy))
+        · exact e
+      obtain ⟨B,hb,hp⟩ := ih (hn.erase x) hsub
+      exact ⟨x::B,List.mem_append_right _ (List.mem_map.mpr ⟨B,hb,rfl⟩),
+        (List.perm_cons_erase h).trans (hp.cons _)⟩
+    · have hsub : A ⊆ M := by
+        intro y hy
+        rcases List.mem_cons.mp (hs hy) with e|e
+        · exact False.elim (h (e ▸ hy))
+        · exact e
+      obtain ⟨B,hb,hp⟩ := ih hn hsub
+      exact ⟨B,List.mem_append_left _ hb,hp⟩
+
+private theorem flat_bound {α β : Type} {f : α → List β} {k : Nat}
+    (h : ∀ a, (f a).length ≤ k) (L : List α) : (L.flatMap f).length ≤ k*L.length := by
+  induction L with
+  | nil => simp
+  | cons a L ih =>
+    rw [List.flatMap_cons,List.length_append,List.length_cons,Nat.mul_succ]
+    have := h a
+    omega
+
+def readings (B : List Nat) (z : Nat) : List Nat :=
+  [(B.map (recover (z/4))).sum, (B.map (recover (z/2))).sum]
+
+def decode (t : Nat) (B : List Nat) : List Nat :=
+  (B.take t).flatMap (readings B)
+
+private theorem short (t : Nat) (B : List Nat) : (decode t B).length ≤ 2*t := by
+  have := flat_bound (f:=readings B) (k:=2) (fun _ => Nat.le_refl _) (B.take t)
+  rw [List.length_take] at this
+  unfold decode
+  omega
+
+private theorem recover_sum {U t m : Nat} {A B : List Nat} (ha : Window 3 m A)
+    (hm : m < 3*U) (hp : (A.map (liftTo U)).Perm B) (ht : A.length ≤ t) :
+    A.sum ∈ decode t B := by
+  have hlen := hp.length_eq
+  rw [List.length_map] at hlen
+  have he : (B.map (recover m)).sum = A.sum := by
+    rw [← (hp.map (recover m)).sum_nat, List.map_map]
+    have hc : A.map (recover m ∘ liftTo U) = A.map id :=
+      List.map_congr_left (fun x hx => unlift (ha.2.2 x hx).2.1 (ha.2.2 x hx).2.2)
+    rw [hc,List.map_id]
+  have hz := hp.mem_iff.mp (List.mem_map.mpr ⟨m,ha.2.1,rfl⟩ :
+    liftTo U m ∈ A.map (liftTo U))
+  unfold decode
+  rw [List.take_of_length_le (by omega : B.length ≤ t)]
+  refine List.mem_flatMap.mpr ⟨_,hz,?_⟩
+  have h : liftTo U m / 4 = m ∨ liftTo U m / 2 = m := by
+    unfold liftTo; split <;> try split
+    all_goals omega
+  rcases h with h|h
+  · unfold readings; rw [h,he]; simp
+  · unfold readings; rw [h,he]; simp
+
+#print axioms unlift
+/-- A shell with minimum in [3^j,3^(j+1)). The list may overcount.
+Its length is linear in the permitted number of summands t. -/
+theorem shell (j t : Nat) :
+    ∃ C : List Nat, C.length ≤ 8*t*2^j ∧
+      ∀ m A, Window 3 m A → 3^j ≤ m → m < 3^(j+1) →
+        (A.length ≤ t ∨ j+2 ≤ t) → A.sum ∈ C := by
+  have hpos := Nat.one_le_pow j 3 (by decide)
+  have h1 : 3^(j+1) < 2*(4*3^j) := by rw [Nat.pow_succ]; omega
+  have h2 : 2*(4*3^j) ≤ 3^(j+1+1) := by rw [Nat.pow_succ,Nat.pow_succ]; omega
+  obtain ⟨M,hM,hn⟩ := full_window (q:=3) (by decide) (by decide) h1 h2
+  refine ⟨(subsets M).flatMap (decode t),?_,?_⟩
+  · have := flat_bound (short t) (subsets M)
+    rw [subset_size,hn,Nat.pow_succ,Nat.pow_succ] at this
+    have he : 2*t*(2^j*2*2) = 8*t*2^j := by grind
+    rwa [he] at this
+  · intro m A ha hm hhi ht
+    rw [Nat.pow_succ] at hhi
+    have hl : (A.map (liftTo (3^j))).Nodup := by
+      refine map_unique ha.1 (fun x hx y hy he => ?_)
+      have := congrArg (recover m) he
+      rwa [unlift (ha.2.2 x hx).2.1 (ha.2.2 x hx).2.2,
+        unlift (ha.2.2 y hy).2.1 (ha.2.2 y hy).2.2] at this
+    have hs : A.map (liftTo (3^j)) ⊆ M := by
+      intro z hz
+      obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hz
+      obtain ⟨hsm,hlo,hup⟩ := ha.2.2 x hx
+      apply hM.2 _ (lift_smooth hsm) <;> unfold liftTo <;> split <;> try split
+      all_goals omega
+    have hlen := hl.length_le_of_subset hs
+    rw [List.length_map,hn] at hlen
+    obtain ⟨B,hb,hp⟩ := sub_perm hl hs
+    exact List.mem_flatMap.mpr ⟨B,hb,recover_sum ha (by omega) hp (by omega)⟩
+
+private theorem min_sum {m : Nat} {A : List Nat} (ha : Window 3 m A) :
+    m ≤ A.sum ∧ A.length*m ≤ A.sum := by
+  have aux (C : List Nat) (h : ∀ x ∈ C, m ≤ x) : C.length*m ≤ C.sum := by
+    induction C with
+    | nil => simp
+    | cons x C ih =>
+      have := ih (fun y hy => h y (by simp [hy]))
+      have := h x (by simp)
+      rw [List.length_cons,Nat.succ_mul,List.sum_cons]
+      omega
+  have h := (List.perm_cons_erase ha.2.1).sum_nat
+  rw [List.sum_cons] at h
+  exact ⟨by omega,aux A (fun x hx => (ha.2.2 x hx).2.1)⟩
+
+private theorem small (n : Nat) :
+    ∃ C : List Nat, C.length ≤ 8*(n+1)*2^n ∧
+      ∀ m A, Window 3 m A → m < 3^n → A.sum ∈ C := by
+  induction n with
+  | zero =>
+    refine ⟨[],by simp,fun m A ha hm => ?_⟩
+    have := (ha.2.2 m ha.2.1).2.2
+    rw [Nat.pow_zero] at hm
+    omega
+  | succ n ih =>
+    obtain ⟨C,hc,ec⟩ := ih
+    obtain ⟨B,hb,eb⟩ := shell n (n+2)
+    refine ⟨C++B,?_,fun m A ha hm => ?_⟩
+    · rw [List.length_append,Nat.pow_succ]
+      have h := Nat.mul_le_mul_right (2^n) (show 8*(n+1) ≤ 8*(n+2) by omega)
+      rw [← Nat.mul_assoc (8*(n+1+1)),show n+1+1 = n+2 by omega]
+      omega
+    · by_cases h : m < 3^n
+      · exact List.mem_append_left _ (ec m A ha h)
+      · exact List.mem_append_right _ (eb m A ha (by omega) hm (Or.inr (by omega)))
+
+private theorem large (b : Nat) : ∀ j : Nat,
+    ∃ C : List Nat, C.length ≤ 24*b*2^j ∧
+      ∀ m A, Window 3 m A → 3^j ≤ m → A.sum < (b+1)*3^j → A.sum ∈ C := by
+  induction b using Nat.strongRecOn with
+  | ind b ih =>
+    intro j
+    by_cases hz : b = 0
+    · refine ⟨[],by simp,fun m A ha hm hx => ?_⟩
+      rw [hz,Nat.zero_add,Nat.one_mul] at hx
+      have := (min_sum ha).1
+      omega
+    obtain ⟨C,hc,ec⟩ := ih (b/3) (by omega) (j+1)
+    obtain ⟨B,hb,eb⟩ := shell j b
+    refine ⟨B++C,?_,fun m A ha hm hx => ?_⟩
+    · rw [List.length_append]
+      rw [Nat.pow_succ,← Nat.mul_assoc (24*(b/3))] at hc
+      have h := Nat.mul_le_mul_right (2^j) (show 8*b + 2*(24*(b/3)) ≤ 24*b by omega)
+      rw [Nat.add_mul,Nat.mul_assoc 2] at h
+      omega
+    · by_cases hu : m < 3^(j+1)
+      · have hlt := Nat.lt_of_le_of_lt (Nat.le_trans (Nat.mul_le_mul_left A.length hm)
+          (min_sum ha).2) hx
+        exact List.mem_append_left _ (eb m A ha hm hu
+          (Or.inl (by have := Nat.lt_of_mul_lt_mul_right hlt; omega)))
+      · apply List.mem_append_right
+        apply ec m A ha (by omega)
+        have h := Nat.mul_le_mul_right (3^j) (show b+1 ≤ (b/3+1)*3 by omega)
+        rw [Nat.pow_succ',← Nat.mul_assoc]
+        exact Nat.lt_of_lt_of_le hx h
+
+#print axioms shell
+def Represented (v : Nat) : Prop := ∃ m A, Window 3 m A ∧ A.sum = v
+
+open Classical in
+noncomputable def support (X : Nat) : List Nat :=
+  (List.range (X+1)).filter (fun v => decide (Represented v))
+
+theorem support_spec {v X : Nat} :
+    v ∈ support X ↔ v ≤ X ∧ Represented v := by
+  simp [support,List.mem_filter,List.mem_range,Nat.lt_succ_iff]
+
+noncomputable def count (X : Nat) : Nat := (support X).length
+
+private theorem support_unique (X : Nat) : (support X).Nodup :=
+  List.nodup_range.sublist List.filter_sublist
+
+theorem monotone {X Y : Nat} (h : X ≤ Y) : count X ≤ count Y := by
+  apply (support_unique X).length_le_of_subset
+  intro v hv
+  obtain ⟨h1,h2⟩ := support_spec.mp hv
+  exact support_spec.mpr ⟨by omega,h2⟩
+
+/-- Explicit finite growth along a sequence with bounded consecutive ratios. -/
+def scale (J : Nat) := 4*3^J*(J+1)
+def mass (J : Nat) := (J+1)*2^J
+
+theorem lower (J : Nat) : mass J ≤ count (scale J) := by
+  have := Nat.one_le_pow J 3 (by decide)
+  obtain ⟨S,hn,hl,hs⟩ := many (q:=3) (U:=3^J) (L:=J)
+    (by decide) (by decide) (by omega)
+  have hsub : S ⊆ support (scale J) := by
+    intro v hv
+    obtain ⟨_,h,m,A,_,_,ha,he⟩ := hs v hv
+    exact support_spec.mpr ⟨h,m,A,ha,he⟩
+  unfold mass count
+  rw [← hl]
+  exact hn.length_le_of_subset hsub
+
+theorem upper (J : Nat) : count (scale J) ≤ 104*mass J := by
+  obtain ⟨C,hc,ec⟩ := small J
+  obtain ⟨B,hb,eb⟩ := large (4*(J+1)) J
+  have hsub : support (scale J) ⊆ C++B := by
+    intro v hv
+    obtain ⟨hx,m,A,ha,rfl⟩ := support_spec.mp hv
+    by_cases h : m < 3^J
+    · exact List.mem_append_left _ (ec m A ha h)
+    · have e : scale J = 4*(J+1)*3^J := by unfold scale; grind
+      rw [e] at hx
+      have hlt := Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self (4*(J+1)))
+        (show 0 < 3^J from Nat.pow_pos (by decide))
+      exact List.mem_append_right _ (eb m A ha (by omega) (Nat.lt_of_le_of_lt hx hlt))
+  have hle := (support_unique _).length_le_of_subset hsub
+  rw [List.length_append] at hle
+  unfold count mass
+  rw [Nat.mul_assoc 8] at hc
+  rw [Nat.mul_assoc 24,Nat.mul_assoc 4] at hb
+  omega
+
+theorem two_sided (J : Nat) :
+    (J+1)*2^J ≤ count (4*3^J*(J+1)) ∧
+    count (4*3^J*(J+1)) ≤ 104*((J+1)*2^J) :=
+  ⟨lower J,upper J⟩
+
+theorem between {X J : Nat} (h1 : scale J ≤ X) (h2 : X ≤ scale (J+1)) :
+    mass J ≤ count X ∧ count X ≤ 416*mass J := by
+  refine ⟨Nat.le_trans (lower J) (monotone h1),?_⟩
+  have h := Nat.le_trans (monotone h2) (upper (J+1))
+  have ht := Nat.mul_le_mul_right (2^J) (show (J+1+1) ≤ 2*(J+1) by omega)
+  rw [Nat.mul_assoc 2] at ht
+  unfold mass at *
+  rw [Nat.pow_succ,← Nat.mul_assoc (J+1+1)] at h
+  omega
+
+#print axioms support_spec
+#print axioms monotone
+#print axioms lower
+#print axioms upper
+#print axioms two_sided
+#print axioms between
+theorem count_spec (v X : Nat) :
+    v ∈ support X ↔ 0 < v ∧ v ≤ X ∧
+      ∃ A : List Nat, A ≠ [] ∧ A.Nodup ∧
+        (∀ x ∈ A, ∃ a b : Nat, x = 2^a*3^b) ∧
+        (∀ x ∈ A, ∀ y ∈ A, x < 2*y) ∧ A.sum = v := by
+  rw [support_spec]
+  constructor
+  · rintro ⟨hv,m,A,ha,rfl⟩
+    have ht := tight_of_window ha
+    have := (min_sum ha).1
+    have := (ha.2.2 m ha.2.1).2.2
+    exact ⟨by omega,hv,A,by intro e; have := ha.2.1; rw [e] at this; simp at this,
+      ht.1,ht.2.1,ht.2.2,rfl⟩
+  · rintro ⟨_,hv,A,hne,hn,hs,ht,he⟩
+    have least : ∀ B : List Nat, B ≠ [] → ∃ m ∈ B, ∀ x ∈ B, m ≤ x := by
+      intro B
+      induction B with
+      | nil => simp
+      | cons b B ih =>
+        intro _
+        by_cases hz : B = []
+        · exact ⟨b,by simp,by simp [hz]⟩
+        obtain ⟨m,hm,hmin⟩ := ih hz
+        by_cases hb : b ≤ m
+        · refine ⟨b,by simp,fun x hx => ?_⟩
+          rcases List.mem_cons.mp hx with h|h
+          · omega
+          · exact Nat.le_trans hb (hmin x h)
+        · refine ⟨m,by simp [hm],fun x hx => ?_⟩
+          rcases List.mem_cons.mp hx with h|h
+          · omega
+          · exact hmin x h
+    obtain ⟨m,hm,hmin⟩ := least A hne
+    exact ⟨hv,m,A,⟨hn,hm,fun x hx => ⟨hs x hx,hmin x hx,ht x hx m hm⟩⟩,he⟩
+
+/-- All cutoffs, including the first one. The growth parameter J is
+determined by X alone. -/
+theorem all_cutoffs (X : Nat) (hx : 4 ≤ X) :
+    ∃ J : Nat, 4*3^J*(J+1) ≤ X ∧ X < 4*3^(J+1)*(J+2) ∧
+      (J+1)*2^J ≤ count X ∧ count X ≤ 416*((J+1)*2^J) := by
+  have h : ∀ n : Nat, scale n ≤ X → ∃ J, scale J ≤ X ∧ X < scale (J+1) := by
+    suffices ∀ d n : Nat, X-n = d → scale n ≤ X →
+        ∃ J, scale J ≤ X ∧ X < scale (J+1) from fun n hn => this _ n rfl hn
+    intro d
+    induction d using Nat.strongRecOn with
+    | ind d ih =>
+      intro n hd hn
+      by_cases he : scale (n+1) ≤ X
+      · have h1 := Nat.one_le_pow n 3 (by decide)
+        have h2 := Nat.mul_le_mul_right (n+1) (show 1 ≤ 4*3^n by omega)
+        rw [Nat.one_mul] at h2
+        unfold scale at hn
+        exact ih (X-(n+1)) (by omega) (n+1) rfl he
+      · exact ⟨n,hn,by omega⟩
+  obtain ⟨j,h1,h2⟩ := h 0 hx
+  exact ⟨j,h1,h2,between h1 (Nat.le_of_lt h2)⟩
+
+#print axioms count_spec
+#print axioms all_cutoffs
 #print axioms default_gap
 #print axioms digit
 #print axioms same_column

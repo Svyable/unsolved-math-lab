@@ -68,3 +68,59 @@ threshold. The per-minimum counts add by simultaneous uniqueness.
 in [U,2U). At each minimum m, double each smaller candidate, keep the larger
 ones and take any subset of these L alternatives. The separate bound on the
 total matters because the exact support formula restricts only the minimum.
+
+### Two-sided count by total at q = 3
+
+Let R(X) count the positive integers at most X having a representation.
+The Lean declaration `count_spec` spells out the nonempty list, distinctness,
+two-base terms and strict ratio. Each represented integer counts once even
+if other representations exist far outside its original band.
+
+**Theorem** (`two_sided`, `all_cutoffs`). Write Xⱼ = 4·3ʲ·(j+1) and
+Bⱼ = (j+1)·2ʲ. For every j ≥ 0,
+
+    Bⱼ ≤ R(Xⱼ) ≤ 104 Bⱼ.
+
+For every integer X ≥ 4 there is j with Xⱼ ≤ X < Xⱼ₊₁ and
+
+    Bⱼ ≤ R(X) ≤ 416 Bⱼ.
+
+**Upper bound.** Suppose U=3ʲ and U ≤ m < 3U. Every term x lies between U
+and 6U, excluding 6U. Double it until it enters [4U,8U). Exactly j+2
+possible values live there. No two terms of one representation coincide
+after this operation, since their original ratio was strictly below two.
+
+Given the resulting subset, mark the image z of m. Only z/4 and z/2
+can be the minimum. Given m, divide each normalized value by four if
+it reaches 4m, by two if it lies in [2m,4m), and otherwise keep it.
+This recovers every original term. Thus if at most t terms are allowed,
+it suffices to try the first t possible marks in each subset, in any fixed
+order, with two readings per mark. The list covers every sum and has
+length at most 2t·2ʲ⁺². Duplicates and inadmissible readings are harmless
+in this direction. The proof does not assume globally unique representations.
+
+For j < J take t = j+2. Their combined cost is bounded by 8(J+1)·2ᴶ.
+For j ≥ J and total less than (b+1)·3ᴶ start at t = b and replace b
+by ⌊b/3⌋ after each step. At most 24b·2ᴶ readings suffice, since the
+next shell contributes at most two thirds of the previous budget. Put
+b = 4(J+1). The lower bound is `many` at U = 3ᴶ and L = J.
+
+**Real-variable corollary, on paper.** Put β = log(2)/log(3).
+For Xⱼ ≤ X < Xⱼ₊₁ the ratio X/Xⱼ is bounded by 6, and log X is comparable
+to j+1. Thus Xᵝ(log X)¹⁻ᵝ is comparable to 2ʲ(j+1) and
+
+    R(X) = Θ(Xᵝ(log X)¹⁻ᵝ).
+
+Only the conversion to real powers and logarithms remains outside Lean.
+No leading constant, three-base density or global uniqueness is claimed.
+
+### Replay scope
+
+* 32,697 square-block inputs, 499,015 band checks and both polygon families
+  through k = 180, with 1,154 distinct width-three failures.
+* 1,310 minimum bands at odd bases 3, 5, 7, 9 and 15. The direct enumeration
+  checks the exact size and the bounded-total lower bound independently.
+* All 236,193 integer cutoffs from 4 through 236,196. The direct counts at
+  X₀ through X₈ are 4, 20, 68, 193, 506, 1,248, 2,944, 6,813 and 15,498.
+  The replay also checks the normalization and its inverse on the generated
+  terms. These finite tests are separate from the proofs for all cutoffs.

@@ -94,6 +94,46 @@ def snug_tests():
     print("snug bands:", bands, "sum incidences:", sums)
 
 
+def count_tests():
+    # Count all representations up to a cutoff by their actual minima.
+    # Test the shell decoder on the same sets without using its output as data.
+    from bisect import bisect_right
+
+    limit = 4*3**8*9
+    xs = terms(3, limit+1)
+    support = set()
+    decoded = 0
+    for m in xs:
+        U = 1
+        while U*3 <= m:
+            U *= 3
+        window = [x for x in xs if m <= x < 2*m]
+        normalized = [4*x if x < 2*U else 2*x if x < 4*U else x for x in window]
+        check(all(4*U <= z < 8*U for z in normalized), (U, m))
+        check(len(normalized) == len(set(normalized)), ("normalized", m))
+        check(m in (normalized[0]//4, normalized[0]//2), ("mark", m))
+        inverse = [z//4 if 4*m <= z else z//2 if 2*m <= z else z for z in normalized]
+        check(inverse == window, ("recover", m))
+        decoded += len(window)
+        sums = [m]
+        for x in window[1:]:
+            sums += [x+s for s in sums if x+s <= limit]
+        support.update(sums)
+    values = sorted(support)
+    check(values[0] == 1 and 0 not in support, "empty sum")
+    sizes = []
+    for j in range(9):
+        lo, hi = 4*3**j*(j+1), 4*3**(j+1)*(j+2)
+        mass = (j+1)*2**j
+        n = bisect_right(values, lo)
+        sizes.append(n)
+        check(mass <= n <= 104*mass, ("two-sided", j, n))
+        for x in range(lo, min(hi, limit+1)):
+            check(mass <= bisect_right(values, x) <= 416*mass, ("cutoff", x))
+    print("decoded terms:", decoded, "cutoffs:", limit-3, "counts:", sizes)
+
+
 if __name__ == "__main__":
     square_tests(180)
     snug_tests()
+    count_tests()
