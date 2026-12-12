@@ -35,4 +35,12 @@ jobs:
           lean --version
           lake exe cache get
           lake env lean -DwarningAsError=true "$GITHUB_WORKSPACE/research/novel-free-variants-20261212/Core.lean" | tee "$RUNNER_TEMP/axioms.log"
-          if grep -q 'sorryAx' "$RUNNER_TEMP/axioms.log"; then exit 1; fi
+          python3 - <<'PY'
+          import os, pathlib, re
+          s = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "axioms.log").read_text()
+          entries = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", s, re.S)
+          assert len(entries) + s.count("does not depend on any axioms") == 5, s
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for entry in entries:
+              assert {a.strip() for a in entry.split(",") if a.strip()} <= allowed, entry
+          PY
