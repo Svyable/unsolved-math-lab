@@ -1,0 +1,36 @@
+'ThreeNWindow.three_consecutive_multiples' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.two_consecutive_multiples' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.endpoint_third_multiple' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.cover_forces_three_step' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.third_multiple_excluded_at_boundary' depends on axioms: [propext]
+'ThreeNWindow.third_multiple_boundary_iff' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.supportedStep_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.full_cover_implies_fingerprint_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.eight_points_support_eight_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.exact_eight_point_fingerprint' does not depend on any axioms
+'ThreeNWindow.ap_fingerprint_not_sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.nine_small_denominators_force_nine_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.rigidity_seven_falsifier' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.cover_forces_three_step_general' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.nine_full_denominators_nonboundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.canonical_multiple_in_window' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.nine_canonical_length' depends on axioms: [propext]
+'ThreeNWindow.nine_canonical_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.nine_canonical_full_cover' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.nine_multiple_degree_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.eight_neighbor_forces_large_denominators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.no_eight_neighbors_with_small_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.eight_multiples_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.eight_multiples_sharp_boundary' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.nine_degree_strict_boundary_falsifier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.degree_allowed_denominator_count' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.full_nine_denominators_force_nine_neighbors_small_N' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ThreeNWindow.threshold_N12_single_degree_fails' does not depend on any axioms
+'ThreeNWindow.eight_canonical_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.eight_canonical_cover' depends on axioms: [propext, Quot.sound]
+'ThreeNWindow.incompatible_companion_nine_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeNWindow.nine_denominators_force_nine_neighbors_N_le_twelve' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

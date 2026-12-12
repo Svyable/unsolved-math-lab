@@ -1,0 +1,5 @@
+PASS N=9 all integer-start residue classes mod 27720, 27720 nine-denominator subsets, min distinct actual neighbors=26 at x=0, denominators=1,2,3,4,5,6,7,8,9,
+PASS N=10 all integer-start residue classes mod 27720, 277200 nine-denominator subsets, min distinct actual neighbors=21 at x=8, denominators=2,3,4,5,6,7,8,9,10,
+PASS N=11 all integer-start residue classes mod 27720, 1524600 nine-denominator subsets, min distinct actual neighbors=19 at x=15, denominators=3,4,5,6,7,8,9,10,11,
+PASS N=12 all integer-start residue classes mod 27720, 6098400 nine-denominator subsets, min distinct actual neighbors=18 at x=27, denominators=4,5,6,7,8,9,10,11,12,
+PASS total 7927920 exact nine-subset / integer-start CRT residue checks

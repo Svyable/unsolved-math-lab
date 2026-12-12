@@ -1,0 +1,46 @@
+name: Erdős 650 3N nine-multiple degree obstruction
+on:
+  push:
+    paths:
+      - 'research/erdos650-3N-nine-multiple/**'
+      - '.github/workflows/erdos650-3N-nine-multiple.yml'
+  pull_request:
+    paths:
+      - 'research/erdos650-3N-nine-multiple/**'
+      - '.github/workflows/erdos650-3N-nine-multiple.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean-and-residue-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Clean pinned Lean core compilation and axioms
+        run: |
+          set -euo pipefail
+          bash research/erdos650-3N-nine-multiple/check.sh | tee /tmp/check.log
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/check.log').read()
+          rows=re.findall(r'depends on axioms: \[([^\]]*)\]',s)
+          assert len(rows)>=25,len(rows)
+          for row in rows:
+              assert {x.strip() for x in row.split(',')} <= {
+                  'propext','Classical.choice','Quot.sound'},row
+          assert 'sorryAx' not in s
+          source=open('research/erdos650-3N-nine-multiple/Nine.lean').read()
+          assert not re.search(r'^\s*(sorry|admit|axiom)(\s|$)',source,re.M)
+          PY
+      - name: Exhaustive exact integer CRT residue and nine-subset enumeration
+        run: |
+          set -euo pipefail
+          c++ -std=c++17 -O3 -Wall -Wextra -Werror research/erdos650-3N-nine-multiple/replay.cpp -o /tmp/erdos650-nine-check
+          /tmp/erdos650-nine-check
