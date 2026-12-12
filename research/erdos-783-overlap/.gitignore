@@ -4,3 +4,5 @@
 *.c
 build.log
 lake-manifest.json
+
+core-build.log

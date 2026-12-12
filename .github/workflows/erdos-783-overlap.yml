@@ -12,6 +12,29 @@ concurrency:
   group: erdos-783-overlap-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  core-geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check exact revision
+        run: test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+      - name: Install pinned core Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check independent core geometry
+        run: bash research/erdos-783-overlap/check-core.sh
+      - name: Preserve core verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: overlap-core-geometry-${{ github.sha }}
+          path: research/erdos-783-overlap/core-build.log
+          if-no-files-found: ignore
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 35

@@ -5,7 +5,7 @@ import re
 import sys
 
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-MODULES = ["ScalarRepair", "Incidence", "WeightMoments", "RepairGeometry", "Integration"]
+MODULES = ["ScalarRepair", "Incidence", "SharpBridges", "WeightMoments", "RepairGeometry", "Integration"]
 
 def check(log, expected):
     reports = {}

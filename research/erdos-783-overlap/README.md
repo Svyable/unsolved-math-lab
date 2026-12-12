@@ -1,9 +1,27 @@
 # Erdős #783: finite overlap repair
 
-Research date: 2026-12-12. Proposed finite structural theorem, separate from the
+Research date: 2026-12-12. A finite structural variant, separate from the
 known asymptotic value theorem for #783.
 
-## Status and exact claim
+## Latest written result and separate Lean status
+
+The sharp written theorem is now
+
+    (N+1) * mu(A\B)^2 <= 4 * sum_{n=1}^N max(r_A(n)-1,0),
+
+under the same local small-denominator budget. Thus the deletion cost is at
+most 2*sqrt(N/(N+1))*sqrt(D_N(A)), and the universal squared coefficient 4 is
+optimal. The complete elementary proof, exact lower-wall family, and
+N+1/N+2 boundary are in [SharpRepair.md](SharpRepair.md).
+
+The existing Integration.lean still states the coefficient-18 theorem and
+has not completed its full pinned build. The coefficient-four arithmetic
+theorem has not yet been connected end to end in Lean. Partial SharpBridges.lean
+interfaces and the separately checked CoreGeometry.lean (Lean 4.36.0) have their own
+verification scope; they do not certify the complete coprime-set result.
+The older coefficient-18 proof below is retained as a mapped formalization donor.
+
+## Current Lean candidate: coefficient eighteen
 
 **Written proof complete; Lean source candidate pending completed build and named
 axiom audit at the exact commit.** The local execution host disconnected repeatedly
@@ -59,7 +77,7 @@ when translating product separation into literal disjointness of multiples.
 This finite optimizer is useful even when the defect estimate is not available.
 It turns optimization over all subsets of A into at most |T|+1 explicit choices.
 
-## Written proof of the uniform defect bound
+## Coefficient-eighteen proof mapped to the current Lean candidate
 
 Let e2 and e3 be the elementary symmetric sums of degrees two and three in
 the reciprocals of T, and write s=mu(T).
@@ -111,7 +129,7 @@ Hence a canonical repair has squared cost at most 18D.
 No limit, prime-distribution theorem, probabilistic independence, or imported
 structural stability conjecture is used.
 
-## Stronger scalar interface, with its arithmetic obligation visible
+## Superseded scalar route retained as a donor
 
 ScalarRepair.lean also proposes
 
@@ -121,9 +139,9 @@ ScalarRepair.lean also proposes
 This follows by completing the square:
 24zr+144(z-r)^2 = 23z^2+(12r-11z)^2, with z=min(w+r,r+t).
 
-The stronger additive arithmetic budget is a written next step. It is not
-assumed by the constant-18 main theorem, and this directory does not promote
-the stronger coprime-set constant without a separate completed integration.
+The sharper coefficient-four proof bypasses this intermediate route. It is not
+assumed by the constant-18 main theorem, and no coprime-set certification is
+inherited from this standalone scalar interface.
 Sharpness fixtures in ScalarRepair concern only the displayed scalar budgets;
 they do not assert the optimal constant for arithmetic families.
 
@@ -135,8 +153,10 @@ There is the exact identity
     U_N(A)-1+mu(A)
       = D_N(A) + sum_{a in A}(1/a - floor(N/a)/N) >= D_N(A).
 
-Thus if mu(A)<=C<=1 and U_N(A)<=1-C+epsilon, a separated repair costs at most
-sqrt(18 epsilon). For fixed C<=log 2, the linear value 1-C is the known asymptotic
+Thus the sharp written theorem implies that if mu(A)<=C<=1 and
+U_N(A)<=1-C+epsilon, a separated repair costs at most
+2*sqrt(N/(N+1))*sqrt(epsilon). This is a written consequence, not a completed
+Lean corollary. For fixed C<=log 2, the linear value 1-C is the known asymptotic
 extremal value, so this is a quantitative structural statement in that regime.
 The proof of the finite implication needs no prime number theorem.
 
@@ -159,12 +179,90 @@ different structural problem.
 4. Positive-integer, empty-family, unit-denominator, exact-product boundary,
    outside-interval, and neighboring-endpoint controls are explicit.
 
+## An unconditional lower wall for the coefficient: four
+
+The squared coefficient cannot be less than **4**, even under the total
+reciprocal budget and with every denominator small. This is a written
+elementary obstruction, separate from the Lean certification status above.
+The matching coefficient-four upper bound is proved in SharpRepair.md. This
+section does not change the coefficient 18 in the existing Lean candidate.
+
+Fix an integer k>=2, and put
+
+    L = lcm(1,...,k-1),
+    m = L*t+1, where t>=3k,
+    A = {m+i*L : 0<=i<k},
+    N = 2*m^2-1.
+
+Each member of A is congruent to 1 modulo L. A common divisor of the i-th
+and j-th members divides L*(j-i). Since it is coprime to L, it must divide
+j-i; but j-i divides L. The common divisor is therefore 1.
+
+The largest denominator is at most 4m/3, so its square is strictly below
+2m^2 and hence at most N. Every pair product belongs to (N/2,N], and every
+triple product exceeds N. Thus each pair has exactly one common multiple
+through N, and no integer through N has three divisors from A. Consequently,
+
+    D_N(A) = choose(k,2) / N.
+
+All pairs conflict geometrically, so every separated subset has at most
+one member. Retaining the smallest denominator m is optimal, with exact cost
+
+    tau = sum_{i=1}^{k-1} 1/(m+i*L).
+
+Also mu(A)<=k/m<1. For fixed k, as t tends to infinity,
+
+    tau^2 / D_N(A) -> 4*(k-1)/k.
+
+Letting k grow proves that any universal squared repair coefficient K must
+satisfy K>=4. Together with the sharp written theorem in SharpRepair.md, this obstruction
+establishes the optimal universal squared coefficient 4. The existing Lean
+integration remains the separate, pending coefficient-18 candidate.
+
+A compact finite falsifier already rules out K=3: take k=5, L=12, t=100,
+m=1201, and therefore
+
+    A = {1201,1213,1225,1237,1249},  N = 2,884,801,
+    D_N(A) = 10 / 2,884,801,
+    tau = 1/1213 + 1/1225 + 1/1237 + 1/1249,
+    tau^2 > 3*D_N(A).
+
+The independent exact-rational replay is constant_wall.py. It also performs the independent strengthened energy scan
+and the strict-budget and N+1/N+2 negative controls described in SharpRepair.md.
+For the lower-wall family it verifies all gcd and pair/triple thresholds, checks the optimum by enumerating every
+subset of the five-element fixture, and includes a literal divisor scan on
+a smaller control. The optional --scan flag additionally scans all 2,884,801
+integers for the five-element fixture. Its checks use explicit exceptions,
+so they remain active under optimized Python.
+
+    python3 constant_wall.py
+    python3 -O constant_wall.py
+    python3 constant_wall.py --scan
+
 ## Reproducibility
 
-Pins:
+The two proof gates have separate pins and scopes:
 
-- Lean: leanprover/lean4:v4.33.1
-- Mathlib: 0df444a360eaa60ab8c11dca51a86af692955474
+- Core geometry: Lean 4.36.0, compiler commit
+  611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, importing only Init.
+- Arithmetic source: Lean 4.33.1 and Mathlib
+  0df444a360eaa60ab8c11dca51a86af692955474.
+
+CoreGeometry.lean completed with warnings fatal and eight named axiom reports:
+six depend on no axioms; small_members_equal and separated_subset_canonical
+use only propext, Classical.choice, and Quot.sound. The exact checked source is
+Git blob b727c9170f18f48f9658d3cc8f65d3e5661ad647, SHA-256
+cb2eec4ef121bc83e4dbe720f3c76fcfca84f9aaf961978b12ba313715bc6fc5.
+
+The independent core gate is:
+
+    bash check-core.sh
+
+SharpBridges.lean adds three proposed interfaces to the arithmetic build:
+floor_compensation_sum_le_pred, compensated_pair_floor_bound, and
+threshold_vertex_step. They retain their pending Lean status; the full arithmetic
+gate requires 44 named export reports. Core geometry is verified by a separate
+job and does not supply a certificate for these interfaces.
 
 The dedicated workflow checks out the exact push SHA, restores pinned
 dependencies, compiles the source closure with warnings fatal, requires a
@@ -189,6 +287,12 @@ is falsification evidence, not a substitute for the unbounded theorem.
 The product-coprimality step is a local finite-set induction using Lean's core
 multiplication closure. This removes the extra Nat.GCD.BigOperators dependency;
 it changes neither the theorem statement nor the mathematical assumptions.
+
+The separate constant_wall.py replay also passed ordinary and optimized Python:
+36,861 admissible families passed the strengthened energy inequality, including
+19,691 with nonzero energy. Its coefficient-three falsifier, strict-budget
+counterexample, and N+1/N+2 endpoint controls all behaved as specified. The
+optional complete scan of the five-denominator fixture gave raw defect exactly 10.
 
 No merge, Palomar registration, upstream theorem claim, or external submission
 is part of this work.
