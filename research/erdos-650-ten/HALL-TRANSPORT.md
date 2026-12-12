@@ -1,10 +1,10 @@
 # Ten-point Hall transport
 
-**Candidate full formalization; exact-head CI pending.** The local executor disconnected while dependencies were being loaded. The finite TenCore donor was replayed before that failure; no compilation status is inherited by this new transport.
+**THEOREM, locally kernel checked.** The complete Hall transport and all-real open-window theorem compile in a fresh proof directory on Lean 4.33.1 / Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, with warnings as errors. All ten named declarations use standard axioms only. No certification is inherited from the donor branches. Consult PR #124's exact-head workflow for the separate CI result.
 
 ## Exact statement
 
-The candidate declaration `Erdos650.Ten.fScale_three_ten` has type
+The declaration `Erdos650.Ten.fScale_three_ten` has type
 `Erdos650.fScale 3 10 = 10`. The stronger declaration
 `fScale_three_eq_self_of_le_ten` states this for every natural `m ≤ 10`.
 

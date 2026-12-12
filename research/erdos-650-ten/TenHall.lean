@@ -132,6 +132,7 @@ theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 10)
     refine Finset.card_le_card_of_injOn Subtype.val (fun a _ => a.property) ?_
     exact Subtype.val_injective.injOn
   by_contra hbad
+  change ¬ s.card ≤ G.card at hbad
   have hdef : M.card + L.card + R.card < s.card := by omega
   obtain ⟨hs10, hm5, hl2, hr2⟩ := Erdos650Ten.unique_deficiency
     s.card M.card L.card R.card (hcard.trans hA) hdef
