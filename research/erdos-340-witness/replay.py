@@ -148,7 +148,66 @@ def main():
             actual,_ = repair(A,(x,))
             check(predicted == actual, ("arbitrary repair",A,x,predicted,actual))
             interior_cases += 1
+    packing_cases = history_cases = greedy_steps = missing_shadows = 0
+    for A in powerset(tuple(range(1,15))):
+        if not sidon(A):
+            continue
+        M = max(A,default=0)
+        for x in range(M+1,2*M+2):
+            W = witnesses(A,x)
+            V = list(W)
+            P = []
+            while V:
+                v = max(V,key=lambda w:w[0])
+                P.append(v)
+                V = [w for w in V if v[0] not in w]
+            D = {w[0] for w in P}
+            check(all(not(set(a)&set(b)) for a,b in combinations(P,2)), ("packing",A,x,P))
+            check(all(set(w)&D for w in W), ("cover",A,x,D))
+            check(len(P)==len(D)==repair(A,(x,))[0], ("packing optimum",A,x,P))
+            packing_cases += 1
+            if not sidon(set(A)|{x}):
+                continue
+            B = tuple(sorted(set(A)|{x}))
+            diff = {b-a for a,b in combinations(B,2)}
+            for y in range(x+1,x+7):
+                check(bool(witnesses(B,y)) == (bool(witnesses(A,y)) or y-x in diff),
+                      ("history",A,x,y))
+                check(sidon(set(B)|{y}) == (not witnesses(A,y) and y-x not in diff),
+                      ("admission mask",A,x,y))
+                history_cases += 1
+    A = (1,)
+    used = set()
+    while len(A)<65:
+        x = A[-1]+1
+        while not sidon(set(A)|{x}):
+            x+=1
+        B = A+(x,)
+        used.update(x-a for a in A)
+        y=x+1
+        while not sidon(set(B)|{y}):
+            if y-x not in used:
+                check(bool(witnesses(A,y)), ("greedy shadow",A,x,y))
+                missing_shadows+=1
+            y+=1
+        greedy_steps+=1
+        A=B
+    # Exact obstruction to unrestricted packing duality: two triple
+    # supports and the diagonal support form a triangle.
+    A,x=(1,3,8,17),10
+    V=[set(w) for w in witnesses(A,x)]+[{3,17}]
+    check(len(V)==3 and all(a&b for a,b in combinations(V,2)), "interior packing triangle")
+    check(repair(A,(x,))[0]==2, "packing gap interior")
+    A,x=(0,2,3,7),4
+    W=witnesses(A,x)
+    check(sidon(A) and all(u+v!=2*x for u,v in combinations_with_replacement(A,2)),
+          "no diagonal boundary")
+    check(W==[(0,2,2),(2,3,3),(3,0,7)], "three triple-only witnesses")
+    check(all(set(a)&set(b) for a,b in combinations(W,2)), "triple-only triangle")
+    check(repair(A,(x,))[0]==2, "triple-only packing gap")
     print(json.dumps({
+        "packing_duality_cases":packing_cases, "history_update_cases":history_cases,
+        "greedy_steps":greedy_steps,"missing_difference_shadows":missing_shadows,
         "arbitrary_insertion_sets":interior_sets, "arbitrary_insertion_cases":interior_cases,
         "single_universe":"1..14", "single_sidon_sets":single_sets,
         "single_candidate_cases":single_cases,
