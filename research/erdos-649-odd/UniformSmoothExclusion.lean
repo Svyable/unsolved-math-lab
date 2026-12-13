@@ -34,6 +34,7 @@ theorem small_prime_jacobi_one {P q p : ℕ} (hp : p.Prime)
   have hqo : Odd q := Nat.odd_iff.mpr h2q
   by_cases hp2 : p = 2
   · subst p
+    change jacobiSym (2 : ℤ) q = 1
     rw [jacobiSym.at_two hqo, ZMod.χ₈_nat_eq_if_mod_eight, h2q, h8q] <;> decide
   have hpo := hp.odd_of_ne_two hp2
   have hpM : p ∣ 8 * primorial P :=
@@ -50,10 +51,10 @@ theorem small_prime_jacobi_one {P q p : ℕ} (hp : p.Prime)
 theorem small_prime_power_one {P q p : ℕ} (hq : q.Prime)
     (hp : p.Prime) (hpP : p ≤ P) (hM : 8 * primorial P ∣ q + 1) :
     p ^ (q / 2) % q = 1 := by
-  letI : Fact q.Prime := ⟨hq⟩
+  let _ : Fact q.Prime := ⟨hq⟩
   have hJ := small_prime_jacobi_one hp hpP hM
   have hL : legendreSym q (p : ℤ) = 1 := by
-    rw [legendreSym.to_jacobiSym]
+    rw [jacobiSym.legendreSym.to_jacobiSym]
     exact hJ
   have hE := legendreSym.eq_pow q (p : ℤ)
   rw [hL] at hE
@@ -65,7 +66,7 @@ theorem small_prime_power_one {P q p : ℕ} (hq : q.Prime)
 /-- The negative residue fails the same exponent test. -/
 theorem negative_power_not_one {q : ℕ} (hq : q.Prime) (h8q : q % 8 = 7) :
     (q - 1) ^ (q / 2) % q ≠ 1 := by
-  letI : Fact q.Prime := ⟨hq⟩
+  let _ : Fact q.Prime := ⟨hq⟩
   have h4q : q % 4 = 3 := by omega
   have hq2 : q ≠ 2 := by omega
   have hneg : ((q - 1 : ℕ) : ZMod q) = -1 := by
@@ -105,7 +106,7 @@ theorem infinite_uniform_smooth_exclusion (P : ℕ) :
       ∀ n : ℕ, n ≠ 0 → n.maxPrimeFac ≤ P → ¬ q ∣ n + 1}.Infinite := by
   let M := 8 * primorial P
   have hMpos : 0 < M := Nat.mul_pos (by decide) (primorial_pos P)
-  letI : NeZero M := ⟨hMpos.ne'⟩
+  let _ : NeZero M := ⟨hMpos.ne'⟩
   have hinf := Nat.infinite_setOfPred_prime_and_eq_mod
     (q := M) (a := (-1 : ZMod M)) (isUnit_one.neg)
   apply hinf.mono
@@ -138,7 +139,12 @@ theorem tong (p : ℕ) (hp : p.Prime) :
 of multiples of 839, since 8*primorial 7 = 1680 and 1679 is composite.
 Use 3359 instead, a prime in that class. -/
 theorem concrete_class :
-    Nat.Prime 3359 ∧ 8 * primorial 7 ∣ 3359 + 1 := by decide +kernel
+    Nat.Prime 3359 ∧ 8 * primorial 7 ∣ 3359 + 1 := by
+  constructor
+  · norm_num
+  · have hprim : primorial 7 = 210 := by decide +kernel
+    rw [hprim]
+    decide
 
 #print axioms successor_congruence
 #print axioms small_prime_jacobi_one
