@@ -25,7 +25,62 @@ both starts of a putative collision by integer roots. The executable
 would settle just one of the 22 length-seven ratios. No finite calculation
 here supplies that missing quantifier.
 
-## Both rows must split
+## Eight distinct primes and four large coprime divisors
+
+For centers X=n+4, Y=m+4 write (Y²−4)/(X²−4)=p/q in lowest terms.
+For every ratio-five collision [bothSplit and threePowers](FiveEight.lean)
+exclude a product of three prime powers on **either** side, even with
+exponents zero. Lean proves the stronger chain version plus coprimality.
+By ordinary prime factorization this forces at least four distinct primes
+per side, eight in total. The count is a corollary of the formal statement.
+
+For Q=q use rows a=X±2. For Q=p use a=Y±2. Define
+
+    R(Q,a) = Q / gcd(Q,a²).
+
+[completes](FiveResidual.lean) proves Q divides a²d exactly when R divides d.
+[disjoint](FiveResidual.lean) proves the two R's for a given Q are coprime
+since Q divides the LCM of its rows. Each R divides its Q, so the four
+are pairwise coprime. The theorem `Seven.Gap.Mirror.bothPass` proves
+**R² > 4000X for all four**. This applies to groups of factors distributed
+across several columns. Earlier cell size arguments could exclude only
+one column at a time.
+
+### Reverse proof
+
+* The [reverse polynomial](FiveMirrorPoly.lean) uses u=Y−2, t=X²−4.
+  Reduce modulo X²=t+4, starting from 5Xt(t+3)(t−5)−F(u+2).
+  The same 154 equations on 156 coefficients as below, with the
+  multiplier 5 moved to the opposite term, give a new integer certificate.
+  Lean checks divisibility by h¹³ when h divides Y−2 and X²−4.
+* [cone](FiveMirror.lean) uses the seventh-power error bound to prove
+  5X ≤ 4Y and 3Y ≤ 4X. In [the signed bounds](FiveMirrorBounds.lean)
+  expand in A=4X−3Y, B=4Y−5X, so X=4A+3B and Y=5A+4B.
+  This gives h¹³ ≤ 10¹⁵⁰ X⁶ for X>10⁸, also for Y+2 by reflection.
+* If p divides (Y+i)²d for i=±2 and 0<d with d² ≤ 4000X,
+  [the shared estimate](FiveRow.lean) gives X ≤ Y ≤ 10⁷h² for
+  h=gcd(Y−i,g), g=gcd(X²−4,Y²−4). The same bound and descent as
+  in the forward proof yield a contradiction. Two of three prime
+  powers must share a row. The third has square at most 4000X by
+  `reverseCap`, which uses all seven earlier positions.
+
+### Controls and remaining theorem
+
+[Kernel tests](FiveMirrorTest.lean) reject the previous two-way grid
+example (62830,80342) on both sides, with residuals 119 and 913.
+Centers (104960,179828) have q=3·7·11·13 and p=5·41·43. The
+forward grid passes but the reverse side has a one-cell completion.
+Conversely, (10395,13083) passes both new residual tests with correction
+ratio five and four distinct primes on each side, yet the LCMs differ.
+These controls concern actual centers. No control claims a successful hit.
+
+**Exact wall.** `Seven.Gap.Mirror.remaining` makes the ratio-five case
+equivalent to `∀ q, Mirror.candidates q → hit q = false` in Seven.Gap.
+The next case is two prime powers per row on both sides. Each pair must
+exceed the new threshold while its factors obey the shared-position
+bounds. An additional constraint is needed to exclude every such candidate.
+
+## Earlier forward exclusion
 
 Write X=n+4, Y=m+4, g=gcd(X²−4,Y²−4), q=(X²−4)/g and p=(Y²−4)/g.
 For any ratio-five collision, [Three-factor exclusion](FiveTriple.lean)
@@ -84,7 +139,7 @@ by one cell times a squared row. Yet the products fail the septic equation
 and the LCMs differ. A contradiction needs additional information, for
 example the accuracy forced by the septic, beyond these two grids.
 
-**Exact wall.** `Seven.Gap.Row.tripleRemaining` reduces the ratio-five
+**Earlier reduction.** `Seven.Gap.Row.tripleRemaining` reduces the ratio-five
 case to proving `∀ q, Survives q → FourRequired q → hit q = false`.
 The first remaining distribution to attack has two factors in each row.
 The argument above permits this distribution. Other ratios remain separate.

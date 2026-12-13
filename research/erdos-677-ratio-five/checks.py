@@ -169,9 +169,9 @@ def verify_grid():
     print(f'{len(windows)} windows, {cells} cells, coverage through {last}')
 
 
-def verify_rows():
+def verify_rows(file, left, right):
     from collections import Counter
-    src = Path('FiveRowPoly.lean').read_text()
+    src = Path(file).read_text()
 
     def terms(name, variables):
         body = src.split('def ' + name + ' ', 1)[1].split(':=', 1)[1].split('\n\n', 1)[0]
@@ -185,7 +185,7 @@ def verify_rows():
             yield tuple(powers[v] for v in variables), int(c)
 
     # Work in Z[u,t,y]/(y^2-t-4), with u=X-2 and t=Y^2-4.
-    a = [-5]
+    a = [-left]
     for shift in range(-1, 6):
         a = [shift*b+c for b, c in zip(a+[0], [0]+a)]
     diff = Counter()
@@ -193,7 +193,7 @@ def verify_rows():
         for (i, j), c in terms('k'+str(r), 'xt'):
             for e, b in enumerate(a):
                 diff[i+e, j, r] += c*b
-            for e, b in enumerate([0, -15, -2, 1]):
+            for e, b in enumerate([0, -15*right, -2*right, right]):
                 if r:
                     diff[i, j+e, 0] += 4*c*b
                     diff[i, j+e+1, 0] += c*b
@@ -206,12 +206,16 @@ def verify_rows():
             require(i+j == k+13, 'row contact')
             diff[i, j, r] -= c
     require(not any(diff.values()), 'row identity')
+    print(file, 'identity passed')
+
+
+def probe():
     q, p = 18419912968496053762303845494, 29173819351277855503491551771
     delta = 25*q**7-p**7
     require(math.gcd(q, p) == 1 and 0 < delta and 25*q**7 < (p+1)**7, 'probe root')
     require(delta <= 42*(25*q**5-p**5) < 4*delta <= 1100*q**5, 'probe scale')
     require(math.isqrt(2*q+4)**2 != 2*q+4, 'probe square')
-    print('Row identity and failed square reconstruction passed')
+    print('Failed square reconstruction passed')
 
 
 if __name__ == '__main__':
@@ -219,4 +223,6 @@ if __name__ == '__main__':
     check_blocks()
     verify_split()
     verify_grid()
-    verify_rows()
+    verify_rows('FiveRowPoly.lean', 5, 1)
+    verify_rows('FiveMirrorPoly.lean', 1, 5)
+    probe()
