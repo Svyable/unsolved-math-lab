@@ -109,14 +109,17 @@ private theorem pack_aux {A : Nat → Prop} {x : Nat}
       exact hno v h ⟨v.1,hvhit,hvhit⟩
     refine ⟨v :: P, ⟨List.nodup_cons.mpr ⟨hvP,hP.1⟩, ?_⟩, ?_, ?_⟩
     · intro u hu w hw hne
-      rcases List.mem_cons.mp hu with rfl | hu
-      · rcases List.mem_cons.mp hw with rfl | hw
-        · exact False.elim (hne rfl)
-        · exact hno w hw
-      · rcases List.mem_cons.mp hw with rfl | hw
+      rcases List.mem_cons.mp hu with he | hu'
+      · rcases List.mem_cons.mp hw with he' | hw'
+        · exact False.elim (hne (he.trans he'.symm))
         · intro ho
-          exact hno u hu (overlap_symm ho)
-        · exact hP.2 u hu w hw hne
+          rw [he] at ho
+          exact hno w hw' ho
+      · rcases List.mem_cons.mp hw with he | hw'
+        · intro ho
+          rw [he] at ho
+          exact hno u hu' (overlap_symm ho)
+        · exact hP.2 u hu' w hw' hne
     · intro w hw
       rcases List.mem_cons.mp hw with rfl | hw
       · exact hv
