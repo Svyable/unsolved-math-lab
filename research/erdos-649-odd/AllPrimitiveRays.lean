@@ -410,7 +410,8 @@ theorem all_primitive_rays (u v : ℕ) (hc : Nat.Coprime u v) :
       have hvE : v=2*b+1 := by dsimp [b]; omega
       have he : X Kind.three t=2^u*3^v := by
         rw [huE,hvE]
-        simp only [X,D,ht,s,pow_add,pow_mul,pow_one,mul_pow,← pow_mul]
+        simp only [X,D,ht,s,pow_add,pow_one,mul_pow,← pow_mul]
+        rw [Nat.mul_comm 2 a, Nat.mul_comm 2 b]
         ring
       simpa only [he] using infinite_missing_for_kind Kind.three t
   · rcases hv2 with hv0 | hv1
@@ -418,14 +419,16 @@ theorem all_primitive_rays (u v : ℕ) (hc : Nat.Coprime u v) :
       have hvE : v=2*b := by dsimp [b]; omega
       have he : X Kind.two t=2^u*3^v := by
         rw [huE,hvE]
-        simp only [X,D,ht,s,pow_add,pow_mul,pow_one,mul_pow,← pow_mul]
+        simp only [X,D,ht,s,pow_add,pow_one,mul_pow,← pow_mul]
+        rw [Nat.mul_comm 2 a, Nat.mul_comm 2 b]
         ring
       simpa only [he] using infinite_missing_for_kind Kind.two t
     · have huE : u=2*a+1 := by dsimp [a]; omega
       have hvE : v=2*b+1 := by dsimp [b]; omega
       have he : X Kind.six t=2^u*3^v := by
         rw [huE,hvE]
-        simp only [X,D,ht,s,pow_add,pow_mul,pow_one,mul_pow,← pow_mul]
+        simp only [X,D,ht,s,pow_add,pow_one,mul_pow,← pow_mul]
+        rw [Nat.mul_comm 2 a, Nat.mul_comm 2 b]
         ring
       simpa only [he] using infinite_missing_for_kind Kind.six t
 
