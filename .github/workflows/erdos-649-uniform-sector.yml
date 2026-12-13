@@ -1,0 +1,76 @@
+name: Erdos 649 uniform full order sector
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-649-odd/AllPrimitiveRays.lean'
+      - 'research/erdos-649-odd/UniformOrderSector.lean'
+      - 'research/erdos-649-odd/vendor/**'
+      - '.github/workflows/erdos-649-uniform-sector.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean and fetch only the Mathlib import closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Data/Nat/PrimeFin.lean Mathlib/Order/Lattice/Nat.lean Mathlib/NumberTheory/PrimesCongruentOne.lean Mathlib/NumberTheory/PowModTotient.lean Mathlib/GroupTheory/OrderOfElement.lean Mathlib/Tactic.lean Mathlib/NumberTheory/Multiplicity.lean Mathlib/Data/Nat/Factorization/Basic.lean
+      - name: Compile exact API and proof, reject escapes, audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          git -C "$RUNNER_TEMP/mathlib" rev-parse HEAD
+          api=research/erdos-649-odd/vendor/FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+          proof=research/erdos-649-odd/AllPrimitiveRays.lean
+          sector=research/erdos-649-odd/UniformOrderSector.lean
+          git hash-object "$api" "$proof" "$sector"
+          test "$(git hash-object "$api")" = e1f06e7ed167c0fc4adf0a9624340d370402c2be
+          if grep -En '\b(sorry|admit|native_decide|axiom)\b' "$api" "$proof" "$sector"; then exit 1; fi
+          build="$RUNNER_TEMP/checked"
+          mkdir -p "$build/FormalConjecturesForMathlib/Data/Nat"
+          cd "$RUNNER_TEMP/mathlib"
+          export LEAN_PATH="$build:$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          cd "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE/research/erdos-649-odd/vendor"
+          lean -DwarningAsError=true -o "$build/FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.olean" FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+          cd "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE/research/erdos-649-odd"
+          lean -DwarningAsError=true -o "$build/AllPrimitiveRays.olean" AllPrimitiveRays.lean | tee "$RUNNER_TEMP/649-parent.txt"
+          lean -DwarningAsError=true UniformOrderSector.lean | tee "$RUNNER_TEMP/649-axioms.txt"
+          lean -DwarningAsError=true UniformOrderSector.lean > "$RUNNER_TEMP/649-replay.txt"
+          diff -u "$RUNNER_TEMP/649-axioms.txt" "$RUNNER_TEMP/649-replay.txt"
+          python3 - <<'PY'
+          import os, pathlib, re
+          log = pathlib.Path(os.environ["RUNNER_TEMP"],"649-axioms.txt").read_text()
+          expected = {"old_support_divides","fresh_of_large_factor","two_power_growth","power_beats_old","factor_lower","order_bound","uniform_order_pair","full_order_sector","sector_53","sector_79","sector_373","lower_order_control"}
+          allowed = {"propext","Classical.choice","Quot.sound"}
+          reports = re.findall(r"'Erdos649UniformSector\.(\w+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",log)
+          assert len(reports) == len(expected) and {x[0] for x in reports} == expected, reports
+          for name, axioms in reports:
+              assert {a.strip() for a in axioms.split(",") if a.strip()} <= allowed, (name,axioms)
+          parent = pathlib.Path(os.environ["RUNNER_TEMP"],"649-parent.txt").read_text()
+          old = {"split_identity","fresh_factor","cyclo_annihilates","root_exact_order","fresh_order","distinct_factors","equal_order_excludes","infinite_missing_for_kind","all_primitive_rays"}
+          old_reports = re.findall(r"'Erdos649AllRays\.(\w+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",parent)
+          assert len(old_reports) == len(old) and {x[0] for x in old_reports} == old
+          for name, axioms in old_reports:
+              assert {a.strip() for a in axioms.split(",") if a.strip()} <= allowed, (name,axioms)
+          print("ERDOS649_UNIFORM_SECTOR_KERNEL_EXIT=0; twelve new and nine parent audits passed")
+          PY
