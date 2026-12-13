@@ -137,8 +137,9 @@ theorem ray_minimal (p x d : ℕ) (hp : p.Prime) (hx : 2 ≤ x)
     rw [hz, zero_pow hd.ne'] at hpow
     exact zero_ne_one hpow
   have hep : e ∣ p - 1 := ZMod.orderOf_dvd_card_sub_one hxne
-  have hxd : x ^ e - 1 ∣ x ^ d - 1 :=
-    (Nat.pow_sub_one_dvd_pow_sub_one_iff (by omega : 1 < x)).mpr hed
+  have hxd : x ^ e - 1 ∣ x ^ d - 1 := by
+    apply Nat.dvd_of_mod_eq_zero
+    rw [Nat.pow_sub_one_mod_pow_sub_one, Nat.mod_eq_zero_of_dvd hed, pow_zero, Nat.sub_self]
   have hxe : x ≤ x ^ e := by
     have h := Nat.pow_le_pow_right (by omega : 0 < x) (by omega : 1 ≤ e)
     simpa only [pow_one] using h
@@ -171,8 +172,8 @@ theorem realization_iff_primitive_ray (p : ℕ) (hp : p.Prime) :
     have heq : base u v ^ d = n + 1 := by
       rw [base_pow, haeq, hbeq, ← hab]
     have hmax : (base u v ^ d - 1).maxPrimeFac = p := by
-      rw [heq, Nat.add_sub_cancel]
-      exact hn
+      have hsub : base u v ^ d - 1 = n := by omega
+      rw [hsub, hn]
     have h := ray_minimal p (base u v) d hp ((by decide : 2 ≤ 3).trans (base_ge_three u v hv)) hd hmax
     exact ⟨u, v, hv, hc, h.1, h.2.2.1, h.2.2.2⟩
   · rintro ⟨u, v, hv, _, he, _, hm⟩
