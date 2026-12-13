@@ -9,7 +9,9 @@
     "MomentRigidity",
     "ChebyshevGap",
     "SharpThreshold",
-    "CubeStability"
+    "CubeStability",
+    "CubeOccupancy",
+    "RefinedCubeFamily"
   ],
   "allowed_axioms": [
     "propext",
@@ -45,6 +47,15 @@
     "NovelFreeVariants.near_extremal_cube_structure",
     "NovelFreeVariants.cube_loss_proximity",
     "NovelFreeVariants.cube_upper_loss_proximity",
-    "NovelFreeVariants.cube_lower_loss_proximity"
+    "NovelFreeVariants.cube_lower_loss_proximity",
+    "NovelFreeVariants.cube_label_square_error",
+    "NovelFreeVariants.cube_upper_cell",
+    "NovelFreeVariants.cube_lower_cell",
+    "NovelFreeVariants.cube_close_label_order",
+    "NovelFreeVariants.cube_extremal_occupancy",
+    "NovelFreeVariants.refined_cube_defect",
+    "NovelFreeVariants.refined_cube_family",
+    "NovelFreeVariants.refined_cube_quadratic_upper",
+    "NovelFreeVariants.refined_cube_first_witness"
   ]
 }

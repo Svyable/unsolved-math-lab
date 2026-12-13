@@ -41,7 +41,7 @@ jobs:
           done
           cd "$RUNNER_TEMP/mathlib"
           : > "$RUNNER_TEMP/axioms.log"
-          for module in CubicCollision ChebyshevDistinct ChebyshevFamily MomentFreeze MomentRigidity ChebyshevGap SharpThreshold CubeStability; do
+          for module in CubicCollision ChebyshevDistinct ChebyshevFamily MomentFreeze MomentRigidity ChebyshevGap SharpThreshold CubeStability CubeOccupancy RefinedCubeFamily; do
             lean -j2 -M4096 -DwarningAsError=true -R "$source_dir" -o "$source_dir/$module.olean" "$source_dir/$module.lean" 2>&1 | tee -a "$RUNNER_TEMP/axioms.log"
             echo "$module: Lean exit 0"
           done
