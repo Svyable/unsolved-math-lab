@@ -1,0 +1,35 @@
+name: Charge budget excess Lean
+
+on:
+  push:
+    paths:
+      - "research/charge-budget-excess/**"
+      - ".github/workflows/charge-budget-excess.yml"
+  pull_request:
+    paths:
+      - "research/charge-budget-excess/**"
+      - ".github/workflows/charge-budget-excess.yml"
+
+jobs:
+  lean-and-checker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Lean 4.36.0 (core-only, no Mathlib)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build spine (warningAsError, axiom audit in output)
+        run: |
+          lean --version
+          lean -DwarningAsError=true research/charge-budget-excess/ChargeBudgetExcess.lean | tee /tmp/axioms.log
+          if grep -q sorryAx /tmp/axioms.log; then echo "sorryAx found"; exit 1; fi
+          if grep -rn "sorry" research/charge-budget-excess/ChargeBudgetExcess.lean; then echo "sorry found"; exit 1; fi
+      - name: Exact checker (python3 and -O)
+        run: |
+          python3 research/charge-budget-excess/check_charge_budget_excess.py
+          python3 -O research/charge-budget-excess/check_charge_budget_excess.py
