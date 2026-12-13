@@ -20,3 +20,9 @@ For each n>=4 coprime to 3 the classical Euler/Binet seed (n³+n²+3n,n³−n²+
 
 ## Exact remaining wall
 Count primitive large-gcd solutions at a common height M in the critical band, uniformly, or prove a different covering bound. A new parameter count alone cannot establish the unrestricted claim. The June entropy sieve controls higher sum multiplicities; no transfer to pair-cube Sidon collisions has been justified. Novelty of the restricted count and primitive obstruction remains to be independently reviewed. AI-assisted.
+
+## Stronger density-one consequence of the published collision count (written, not a new exponent)
+For every fixed 0<eta<1/6, there is A⊂N with |[1,X]\\A|=O_eta(X^(1-3eta)) such that no nontrivial cube collision in A has all four roots in an interval [n,n+n^(2/3-eta)], where n is their minimum. Indeed for minimum n in [M,2M), use H=(2M)^(2/3-eta) and T=H²/M=O(M^(1/3-2eta)). GGK Section 7 counts O_eta(T³ M^(3eta))=O_eta(M^(1-3eta)) collisions in the whole dyadic band, not merely disjoint intervals. Delete their minimum roots and sum the geometric dyadic bounds. Each deleted minimum belongs to its own band; this prevents any double-counting issue. By a diagonal choice of eta→0 and sufficiently large band cutoffs one can attain density one and an allowed diameter n^(2/3-o(1)). This is a direct consequence of the published theorem's proof and is NOT a new bound for entirely consecutive intervals, not a positive-density global Sidon set, and not independently Lean-formalized. It supplies a stronger local pruning objective while the uniform primitive large-gcd counting wall remains.
+
+## Dec 13 verification repair
+Run 49159837866 failed on a redundant tactic, unused argument warning and a finset product cardinal normalization. The revised source fixes these and adds the dual Pell-frame identity. Await a fresh exact-head audit; earlier arithmetic regression success does not certify the new source.

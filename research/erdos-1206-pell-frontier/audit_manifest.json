@@ -21,6 +21,7 @@
     "Erdos1206.PellFrontier.collision_parameter_count",
     "Erdos1206.PellFrontier.euler_seed_identity",
     "Erdos1206.PellFrontier.euler_seed_pell",
-    "Erdos1206.PellFrontier.pell_transport"
+    "Erdos1206.PellFrontier.pell_transport",
+    "Erdos1206.PellFrontier.dual_pell_frame"
   ]
 }

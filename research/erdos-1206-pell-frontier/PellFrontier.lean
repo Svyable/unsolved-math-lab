@@ -28,7 +28,7 @@ theorem cube_pell_parameters (x y z t k : ℤ)
   let a := D^2-6*k*C-36*k^2-B^2
   have hmid : (C+6*k)^3+3*(C+6*k)*B^2=C^3+3*C*D^2 := by
     calc
-      _ = (x+y)^3+3*(x+y)*(x-y)^2 := by rw [hsum]; rfl
+      _ = (x+y)^3+3*(x+y)*(x-y)^2 := by rw [hsum]
       _ = 4*(x^3+y^3) := by ring
       _ = 4*(z^3+t^3) := by rw [hcol]
       _ = C^3+3*C*D^2 := by dsimp [C,D]; ring
@@ -56,7 +56,7 @@ theorem printed_equation_falsifier :
 
 /-- Divisibility compression with the exact original gcd. -/
 theorem gcd_quotient_factor (k C B a : ℕ)
-    (hk : 0<k) (hC : 0<C) (ha : 0<a)
+    (hk : 0<k) (_hC : 0<C) (ha : 0<a)
     (hA : a*C=6*k*(B^2+12*k^2)) :
     ∃ h b : ℕ, 0<h ∧ 0<b ∧
       Nat.gcd (6*k) C*h=6*k ∧ a=h*b ∧
@@ -210,8 +210,13 @@ theorem small_gcd_parameter_count (T G : ℕ) (S : Finset (ℕ×ℕ))
     rw [h2,h3] at ha
     apply Subtype.ext
     exact Prod.ext (by omega) (ha.trans ha'.symm)
-  simpa only [R,Finset.card_product,Finset.card_range,Nat.mul_assoc] using
-    (Finset.card_le_card_of_injective hf)
+  calc
+    S.card ≤ R.card := Finset.card_le_card_of_injective hf
+    _ = (Finset.range G).card * ((Finset.range (6*T)).product (Finset.range T)).card :=
+      Finset.card_product _ _
+    _ = (Finset.range G).card * ((Finset.range (6*T)).card * (Finset.range T).card) :=
+      congrArg (fun z : ℕ => (Finset.range G).card*z) (Finset.card_product _ _)
+    _ = G*(6*T)*T := by simp only [Finset.card_range]; ring
 
 /-- Attach the count directly to actual arithmetic frames. -/
 theorem collision_parameter_count (M T G : ℕ) (S : Finset (ℕ×ℕ))
@@ -243,7 +248,15 @@ theorem pell_transport (P Q B D u v : ℤ)
     P*(u*D+Q*v*B)^2-Q*(P*v*D+u*B)^2=P*D^2-Q*B^2 := by
   linear_combination (P*D^2-Q*B^2)*hu
 
+/-- A second norm equation comes from the opposite pair sum. -/
+theorem dual_pell_frame (k a B C D : ℤ)
+    (hA : a*C=6*k*(B^2+12*k^2))
+    (hD : D^2=6*k*C+36*k^2+B^2+a) :
+    (a+36*k^2)*(C+6*k)=6*k*(D^2+12*k^2) := by
+  linear_combination hA-6*k*hD
+
 #print axioms corrected_pell
+#print axioms dual_pell_frame
 #print axioms cube_pell_parameters
 #print axioms printed_equation_falsifier
 #print axioms gcd_quotient_factor
