@@ -165,7 +165,7 @@ def verify_grid():
                 if x >= 1200:
                     require(block(y-4)[0] != 5*block(x-4)[0], (x, y))
         last = hi
-    require(last > 10**14, 'strip coverage')
+    require(last > 10**30, 'strip coverage')
     print(f'{len(windows)} windows, {cells} cells, coverage through {last}')
 
 
@@ -218,6 +218,40 @@ def probe():
     print('Failed square reconstruction passed')
 
 
+def lift_controls():
+    for a, b in [(20,44), (20,248), (21,19), (21,73), (22,94), (22,198)]:
+        for k in [0, 1, 2, 8, 32, 100]:
+            t = 5**k
+            n, m = 300000*t+a, 390300*t+b
+            p, l, d = block(n)
+            for j in range(k):
+                step = 900*5**j
+                modulus = 625*5**j
+                choices = [i for i in range(5)
+                           if (block(m+i*step)[0]-5*p) % modulus == 0]
+                require(len(choices) == 1, (n, m, j, choices))
+                m += choices[0]*step
+            q, r, e = block(m)
+            require(m >= n+7 and m % 300 == b and e == 5*d, (n, m))
+            require((q-5*p) % (125*t) == 0 and (l-r) % t == 0 and l != r, (n, m))
+            require(13*(n+4) <= 10*(m+4) and 3*(m+4) <= 4*(n+4), (n, m))
+            # Independent CRT choice of dilation, avoiding a huge fifth-power tower.
+            for other in (1, 12, 7*11*13, 2**30*3**20*101):
+                scale = 12*other*pow(12*other, -1, 125*t)
+                x, y = scale*(n+4), scale*(m+4)
+                _, first, left = block(x-4)
+                _, second, right = block(y-4)
+                require((left, right) == (36, 180), (left, right))
+                require((first-second) % (other*t) == 0 and first != second, (k, other))
+                require((x-4) % 25 == a and (y-4) % 25 == b % 25, (x, y))
+    for n in range(1, 3601):
+        vals = [i//math.gcd(i,3600) for i in range(n+1,n+8)]
+        require(all(math.gcd(x,y) == 1 for i,x in enumerate(vals) for y in vals[:i]), n)
+    require(math.gcd(16//4,20//4) == 1, 'boundary control')
+    require(math.gcd(8//2,12//2) != 1, 'insufficient stripping')
+    print('144 modulus controls, unique digit and row coprimality checks passed')
+
+
 if __name__ == '__main__':
     check_coefficients()
     check_blocks()
@@ -226,3 +260,4 @@ if __name__ == '__main__':
     verify_rows('FiveRowPoly.lean', 5, 1)
     verify_rows('FiveMirrorPoly.lean', 1, 5)
     probe()
+    lift_controls()

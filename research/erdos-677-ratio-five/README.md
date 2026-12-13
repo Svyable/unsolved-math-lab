@@ -25,6 +25,79 @@ both starts of a putative collision by integer roots. The executable
 would settle just one of the 22 length-seven ratios. No finite calculation
 here supplies that missing quantifier.
 
+## All seven positions and the shared multiplier
+
+The results here extend [a4cb214](https://github.com/Svyable/unsolved-math-lab/commit/a4cb214c696ec9128fe62b19826c1d93d30044bf).
+They concern disjoint length-seven intervals with equal LCM and
+product ratio five. Write X=n+4, Y=m+4 and (Y²−4)/(X²−4)=p/q in
+lowest terms. Set g=gcd(X²−4,Y²−4). As below, C(n)=p u and C(m)=5q u
+for the products off positions 2 and 6.
+
+### Fourteen prime witnesses
+
+[Seven.Gap.All.fourteen](FiveAll.lean) constructs an injection from
+Fin 7 × Bool to primes dividing the common LCM. Choose either block.
+Each position supplies its own two distinct primes. The two choices
+of block may reuse primes, so the lower bound is fourteen overall.
+
+1. For any divisor d of the LCM whose divisors form a chain, there are
+   positions X−i and Y−j both divisible by d. Taylor expansion of
+   F(Y)=5F(X) makes d² divide 5F′(i)(X−i)−F′(j)(Y−j).
+   The four slopes are −120, −36, 48 and 720. Checking their signs and
+   sizes within the cone gives 0 < |5F′(i)(X−i)−F′(j)(Y−j)| ≤ 5000X.
+2. Remove gcd(a,3600) from each entry a. If d divides two remainders,
+   then d divides the distance 1 through 6 and therefore divides 60.
+   It follows that d² divides both entries and hence both removed gcds.
+   Now d³ divides their distance, forcing d=1.
+3. Each remainder is too large to be a chain by step 1. Two incomparable
+   divisors yield distinct primes after dividing out their gcd. Lean
+   constructs the primes using strong induction with Init alone.
+
+### Six prime factors in the multiplier
+
+[Seven.Gap.All.six](FiveMass.lean) applies even to U=gcd(u,M(n)).
+Every list of chain factors whose product is divisible by U has length
+at least six. If six factors suffice, g ≤ 144000000000000. In particular
+u needs at least six distinct primes by ordinary factorization. This
+count and the fourteen witnesses can overlap.
+
+Indeed D(n) divides 144, since 5D(n) divides 720. Thus u divides
+144M(n) and u ≤ 144U. The bounds X⁵ ≤ 2C(n) and gp ≤ 4X² give
+
+    g X³ ≤ 1152 U,       U² ≤ (5000 X)^s
+
+for a cover by s chains. When s ≤ 5 this contradicts X > 10³⁰,
+proved by the extended [integer strip](FiveStrip.lean). For s=6
+cancel X⁶ to get the stated bound on g.
+
+### All six residue pairs survive every fixed LCM modulus
+
+[Seven.Gap.Lift.fixedModulus](FiveLift.lean) gives a limitation on this
+approach. For every B>0, every lower bound N and each of the six start
+pairs (n mod 25,m mod 25) in {20,21,22} × {19,23}, there are n≥N,
+m≥n+7 with correction ratio five, 13X ≤ 10Y, 3Y ≤ 4X, and unequal
+LCMs congruent modulo B. For a finite list of moduli take their product.
+This leaves tests at growing precision or with sharper real constraints
+open. The constructed examples do not satisfy the exact septic equation.
+
+* For Y ≡ ±2 modulo 25 the increment F(Y+25z)−F(Y) has the form
+  125z+625zb for an integer b. The lift adds 900·5^j times a digit to
+  the later center. It preserves residues modulo 300 and corrects the
+  next digit because 900/25 ≡ 1 modulo 5.
+* Write B=5^k t with 5 not dividing t. Dilate both centers by a common
+  positive multiple of 12t congruent to 1 modulo 125·5^k. This preserves
+  the lifted septic congruence, makes the correction factors 36 and 180
+  and makes both LCMs divisible by t. Cancellation gives the desired
+  LCM congruence modulo B. The selected real slope rules out equality.
+* Independent controls enumerate all five choices for each lifted digit
+  and use a modular inverse for the dilation. The Lean proof uses a
+  fifth-power induction.
+
+**Remaining problem.** Couple the fourteen prime witnesses with the
+same multiplier u and the sharp error 0 < 5X⁷−Y⁷ ≤ 70X⁵.
+The fixed-modulus construction deliberately violates this sharper bound.
+No contradiction for all ratio-five collisions follows yet.
+
 ## Eight distinct primes and four large coprime divisors
 
 For centers X=n+4, Y=m+4 write (Y²−4)/(X²−4)=p/q in lowest terms.
@@ -245,8 +318,8 @@ case, and each chain divisor of p has square at most \(4000X<p\).
    \(0<j\le (c^7-5d^7)u/d^6 + 70d/l\).
    If \(rc=1+zd\) then \(X=(rj\bmod d)+dk\) for \(k=\lfloor X/d\rfloor\).
    The kernel checks these integer cells including window endpoints.
-   Thirty-seven overlapping windows use 8,612 cells to cover centers from
-   1,200 through 104,857,600,000,000. The earlier strict product brackets cover
+   Seventy-one overlapping windows use 19,263 cells to cover centers from
+   1,200 through 1,667,718,169,966,656,900,000,000,000,000. The earlier strict product brackets cover
    smaller centers. The finite calculation is a component of the proof,
    not an extension of the much larger external search.
 
