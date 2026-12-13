@@ -97,7 +97,10 @@ theorem distinct_factor_primes (t : ℕ) (ht : 0 < t) :
     obtain ⟨v, hv⟩ := hrb
     rw [hv] at hbe
     omega
-  exact ⟨p, r, hp, hr, hp7, hr7, hpa, hbe ▸ dvd_mul_of_dvd_right hrb 7⟩
+  have hrB : r ∣ B t := by
+    rw [hbe]
+    exact dvd_mul_of_dvd_right hrb 7
+  exact ⟨p, r, hp, hr, hp7, hr7, hpa, hrB⟩
 
 theorem cyclotomic_relation (t s : ℕ) (hs : s ∣ A t * B t) :
     ((3 : ZMod s) ^ L t) ^ 2 + 1 = (3 : ZMod s) ^ L t := by
@@ -158,7 +161,7 @@ theorem full_order (t s : ℕ) (hl : (L t).Prime) (hs : s.Prime)
   have hx := order_six s h2 h3 _ (cyclotomic_relation t s hd)
   have hdL : orderOf (3 : ZMod s) ∣ 6 * L t := by
     apply orderOf_dvd_of_pow_eq_one
-    rw [mul_comm, pow_mul, ← hx, pow_orderOf_eq_one]
+    rw [mul_comm 6 (L t), pow_mul, ← hx, pow_orderOf_eq_one]
   have hd6 : 6 ∣ orderOf (3 : ZMod s) := hx ▸ orderOf_pow_dvd (x := (3 : ZMod s)) (L t)
   obtain ⟨k, hk⟩ := hd6
   obtain ⟨u, hu⟩ := hdL
@@ -185,7 +188,7 @@ theorem full_order (t s : ℕ) (hl : (L t).Prime) (hs : s.Prime)
       subst s
       have hh := orderOf_dvd_of_pow_eq_one (by decide : (3 : ZMod 13) ^ 3 = 1)
       rw [hord] at hh
-      exact False.elim (by decide : ¬ (6 : ℕ) ∣ 3) hh
+      exact False.elim ((by decide : ¬ (6 : ℕ) ∣ 3) hh)
   · rw [hk, hkL']
 
 theorem factor_primes_distinct (t s : ℕ) (hs : s.Prime)
@@ -247,7 +250,7 @@ theorem same_order_exclusion (p r : ℕ) (hr : r.Prime) (hpr : p < r)
   have hppow := sub_eq_zero.mp hpzero
   have hdiv := orderOf_dvd_of_pow_eq_one hppow
   rw [hord] at hdiv
-  have hrpow := orderOf_dvd_iff_pow_eq_one.mp hdiv
+  have hrpow : (3 : ZMod r) ^ b = 1 := orderOf_dvd_iff_pow_eq_one.mp hdiv
   have hrd : r ∣ 3 ^ b - 1 := by
     apply (ZMod.natCast_eq_zero_iff _ _).mp
     rw [Nat.cast_sub hle, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat, hrpow, sub_self]
@@ -269,7 +272,7 @@ theorem infinite_pure_three_missing :
     simpa using (ZMod.natCast_eq_natCast_iff' _ _ 84).mp he
   let t := l / 84
   have hL : L t = l := by
-    unfold L t
+    dsimp [L, t]
     have := Nat.mod_add_div l 84
     omega
   have ht : 0 < t := by dsimp [t]; omega
@@ -278,6 +281,13 @@ theorem infinite_pure_three_missing :
   refine ⟨p, ⟨hp, fun b hb => same_order_exclusion p r hr hpr (hpo.trans hro.symm) b hb⟩, ?_⟩
   rw [hL] at hpbound
   omega
+
+/-- Mixed exponent counterexample to transferring a same-order divisibility certificate.
+The smaller prime 43 actually is the largest prime factor of 2^3*3^3-1. -/
+theorem mixed_falsifier :
+    (2 ^ 3 * 3 ^ 3 - 1 : ℕ).maxPrimeFac = 43 ∧
+      (2 ^ 3 * 3 ^ 3 : ℕ).maxPrimeFac = 3 ∧
+      ¬ (2269 : ℕ) ∣ (2 ^ 3 * 3 ^ 3 - 1 : ℕ) := by decide +kernel
 
 #print axioms split_sum
 #print axioms factor_identity
@@ -292,5 +302,6 @@ theorem infinite_pure_three_missing :
 #print axioms order_pair
 #print axioms same_order_exclusion
 #print axioms infinite_pure_three_missing
+#print axioms mixed_falsifier
 
 end Erdos649ReverseThree
