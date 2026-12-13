@@ -29,7 +29,7 @@ jobs:
           git remote add origin https://github.com/leanprover-community/mathlib4.git
           git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
           git checkout --detach FETCH_HEAD
-          lake exe cache get Mathlib/Data/Nat/PrimeFin.lean Mathlib/Order/Lattice/Nat.lean Mathlib/NumberTheory/LSeries/PrimesInAP.lean Mathlib/NumberTheory/PowModTotient.lean Mathlib/GroupTheory/OrderOfElement.lean Mathlib/Tactic.lean
+          lake exe cache get Mathlib/Data/Nat/PrimeFin.lean Mathlib/Order/Lattice/Nat.lean Mathlib/NumberTheory/PrimesCongruentOne.lean Mathlib/NumberTheory/PowModTotient.lean Mathlib/GroupTheory/OrderOfElement.lean Mathlib/Tactic.lean
       - name: Compile exact API and proof, reject escapes, audit axioms
         shell: bash
         run: |
