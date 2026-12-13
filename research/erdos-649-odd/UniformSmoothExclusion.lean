@@ -35,7 +35,8 @@ theorem small_prime_jacobi_one {P q p : ℕ} (hp : p.Prime)
   by_cases hp2 : p = 2
   · subst p
     change jacobiSym (2 : ℤ) q = 1
-    rw [jacobiSym.at_two hqo, ZMod.χ₈_nat_eq_if_mod_eight, h2q, h8q] <;> decide
+    rw [jacobiSym.at_two hqo, ZMod.χ₈_nat_eq_if_mod_eight, h2q, h8q]
+    decide
   have hpo := hp.odd_of_ne_two hp2
   have hpM : p ∣ 8 * primorial P :=
     dvd_mul_of_dvd_right (hp.dvd_primorial_iff.mpr hpP) 8
@@ -45,7 +46,8 @@ theorem small_prime_jacobi_one {P q p : ℕ} (hp : p.Prime)
   · rw [jacobiSym.quadratic_reciprocity_one_mod_four h1 hqo,
       hj, jacobiSym.at_neg_one hpo, ZMod.χ₄_nat_one_mod_four h1]
   · rw [jacobiSym.quadratic_reciprocity_three_mod_four h3 h4q,
-      hj, jacobiSym.at_neg_one hpo, ZMod.χ₄_nat_three_mod_four h3] <;> decide
+      hj, jacobiSym.at_neg_one hpo, ZMod.χ₄_nat_three_mod_four h3]
+    decide
 
 /-- Euler's criterion feeds the exact modular lemma from PR 173. -/
 theorem small_prime_power_one {P q p : ℕ} (hq : q.Prime)
@@ -135,16 +137,18 @@ theorem tong (p : ℕ) (hp : p.Prime) :
     exact hp.ne_zero (by simpa using hn.symm)
   exact hq.2 n hn0 hn.le (hs ▸ Nat.maxPrimeFac_dvd)
 
-/-- Concrete nonvacuity: the same class excludes every 7-smooth predecessor
-of multiples of 839, since 8*primorial 7 = 1680 and 1679 is composite.
-Use 3359 instead, a prime in that class. -/
+/-- Counterexamples with both primes arbitrarily large and distinct. -/
+theorem arbitrarily_large_counterexamples (B : ℕ) :
+    ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ B < p ∧ p < q ∧
+      ¬ ∃ n : ℕ, n.maxPrimeFac = p ∧ (n + 1).maxPrimeFac = q := by
+  obtain ⟨p, hpB, hp⟩ := Nat.exists_infinite_primes (B + 1)
+  obtain ⟨q, hq, hpq⟩ := (tong p hp).exists_gt p
+  exact ⟨p, q, hp, hq.1, by omega, hpq, hq.2⟩
+
+/-- A concrete prime in the simultaneous 3-smooth exclusion class. -/
 theorem concrete_class :
-    Nat.Prime 3359 ∧ 8 * primorial 7 ∣ 3359 + 1 := by
-  constructor
-  · norm_num
-  · have hprim : primorial 7 = 210 := by decide +kernel
-    rw [hprim]
-    decide
+    Nat.Prime 47 ∧ 8 * primorial 3 ∣ 47 + 1 := by
+  decide +kernel
 
 #print axioms successor_congruence
 #print axioms small_prime_jacobi_one
