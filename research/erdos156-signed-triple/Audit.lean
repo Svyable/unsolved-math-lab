@@ -9,6 +9,8 @@ public import SidonProbability
 public import UniformGrid
 public import SidonGap
 public import AsymptoticGap
+public import HarmonicBridge
+public import SharpCoverage
 
 #print axioms Erdos156MomentDeficit.rationalMomentGap
 #print axioms Erdos156MomentDeficit.rationalMomentSeparation
@@ -107,3 +109,15 @@ public import AsymptoticGap
 #print axioms Erdos156MomentDeficit.maximalStrongSidon_eventual_explicit
 #print axioms Erdos156MomentDeficit.maximalStrongSidon_eventual_lower
 #print axioms Erdos156MomentDeficit.maximalStrongSidon_explicit_strict_two
+
+#print axioms Erdos156MomentDeficit.harmonicExpect_jensen_sq
+#print axioms Erdos156MomentDeficit.harmonic_second_sq_lower
+#print axioms Erdos156MomentDeficit.harmonic_cube_mono
+#print axioms Erdos156MomentDeficit.harmonic_scalar_gap
+#print axioms Erdos156MomentDeficit.card_sharpMidpoints_le
+#print axioms Erdos156MomentDeficit.card_sharpExceptions_le
+#print axioms Erdos156MomentDeficit.sharp_distinctTriple
+#print axioms Erdos156MomentDeficit.sharp_two_le_card
+#print axioms Erdos156MomentDeficit.sharp_normalized_mass_lower
+#print axioms Erdos156MomentDeficit.card_sdiff_sharp
+#print axioms Erdos156MomentDeficit.maximalStrongSidon_sharp_finite_gap
