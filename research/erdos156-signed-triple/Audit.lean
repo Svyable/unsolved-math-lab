@@ -11,6 +11,9 @@ public import SidonGap
 public import AsymptoticGap
 public import HarmonicBridge
 public import SharpCoverage
+public import ComplexBridge
+public import GridHarmonics
+public import FourierGap
 
 #print axioms Erdos156MomentDeficit.rationalMomentGap
 #print axioms Erdos156MomentDeficit.rationalMomentSeparation
@@ -121,3 +124,22 @@ public import SharpCoverage
 #print axioms Erdos156MomentDeficit.sharp_normalized_mass_lower
 #print axioms Erdos156MomentDeficit.card_sdiff_sharp
 #print axioms Erdos156MomentDeficit.maximalStrongSidon_sharp_finite_gap
+
+#print axioms Erdos156MomentDeficit.fourierPhase_add
+#print axioms Erdos156MomentDeficit.fourierPhase_neg
+#print axioms Erdos156MomentDeficit.fourierPhase_double
+#print axioms Erdos156MomentDeficit.fourierPhase_norm
+#print axioms Erdos156MomentDeficit.complexExpect_conj
+#print axioms Erdos156MomentDeficit.complexExpect_push
+#print axioms Erdos156MomentDeficit.complexExpect_joint_mul
+#print axioms Erdos156MomentDeficit.signed_fourier_factor
+#print axioms Erdos156MomentDeficit.signed_fourier_norm_cube
+#print axioms Erdos156MomentDeficit.complex_harmonic_link
+#print axioms Erdos156MomentDeficit.complexExpect_sub_le_two_tv
+#print axioms Erdos156MomentDeficit.grid_geometric_telescoping
+#print axioms Erdos156MomentDeficit.gridPhase_eq_power
+#print axioms Erdos156MomentDeficit.gridRoot_pow
+#print axioms Erdos156MomentDeficit.grid_fourier_on
+#print axioms Erdos156MomentDeficit.grid_fourier_second_zero
+#print axioms Erdos156MomentDeficit.grid_fourier_first_lower
+#print axioms Erdos156MomentDeficit.signed_grid_harmonic_separation

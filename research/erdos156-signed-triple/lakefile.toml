@@ -1,6 +1,6 @@
 name = "erdos156MomentDeficit"
 version = "0.1.0"
-defaultTargets = ["MomentCore", "FiniteMoments", "SidonCoverage", "FiniteTV", "MomentPolynomial", "ProductLaw", "SidonProbability", "UniformGrid", "SidonGap", "AsymptoticGap", "HarmonicBridge", "SharpCoverage"]
+defaultTargets = ["MomentCore", "FiniteMoments", "SidonCoverage", "FiniteTV", "MomentPolynomial", "ProductLaw", "SidonProbability", "UniformGrid", "SidonGap", "AsymptoticGap", "HarmonicBridge", "SharpCoverage", "ComplexBridge", "GridHarmonics", "FourierGap"]
 moreLeanArgs = ["-DwarningAsError=true"]
 
 [[require]]
@@ -43,3 +43,12 @@ name = "HarmonicBridge"
 
 [[lean_lib]]
 name = "SharpCoverage"
+
+[[lean_lib]]
+name = "ComplexBridge"
+
+[[lean_lib]]
+name = "GridHarmonics"
+
+[[lean_lib]]
+name = "FourierGap"
