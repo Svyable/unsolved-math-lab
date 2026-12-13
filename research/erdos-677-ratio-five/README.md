@@ -75,6 +75,15 @@ The forward divisibility holds but (Y²−4)/12=3·5·19·853 does not
 divide the earlier LCM. This example refutes sufficiency of the forward
 distribution and correction conditions. It fails the collision test.
 
+**Two-way control.** [twoWayControl](FiveBoth.lean) goes further. Centers
+62830 and 80342 have correction factors 24 and 120, g=1056,
+q=2·7·17·113·139 and p=5·11·13·83·103. Each reduced factor divides
+the other interval's LCM. In **both** orientations the fourteen cells
+have the required LCM, obey the cell size bound and escape every cover
+by one cell times a squared row. Yet the products fail the septic equation
+and the LCMs differ. A contradiction needs additional information, for
+example the accuracy forced by the septic, beyond these two grids.
+
 **Exact wall.** `Seven.Gap.Row.tripleRemaining` reduces the ratio-five
 case to proving `∀ q, Survives q → FourRequired q → hit q = false`.
 The first remaining distribution to attack has two factors in each row.
