@@ -44,43 +44,26 @@ theorem cube_positive_square_gap_four_impossible (x y : ℤ)
     have hh : 4 ≤ x+y := by omega
     nlinarith only [ht,hh,hg]
 
-theorem cube_scaled_offset_close (H k x : ℤ) (hH : 0 < H) (hk : 0 < k)
-    (hscale : 12*k^2 ≤ H) (hx : x^2 < 12*H) :
-    -H < k*x ∧ k*x < H := by
-  have hkk : 0 < k^2 := by nlinarith only [mul_pos hk hk]
-  have h1 := mul_lt_mul_of_pos_left hx hkk
-  have h2 := mul_nonneg (show 0 ≤ H-12*k^2 by omega) (le_of_lt hH)
-  have hsq : (k*x)^2 < H^2 := by nlinarith only [h1,h2]
-  constructor
-  · by_contra hn
-    have ht := mul_nonneg (show 0 ≤ -k*x-H by omega)
-      (show 0 ≤ -k*x+H by omega)
-    nlinarith only [ht,hsq]
-  · by_contra hn
-    have ht := mul_nonneg (show 0 ≤ k*x-H by omega)
-      (show 0 ≤ k*x+H by omega)
-    nlinarith only [ht,hsq]
-
-/-- Once the oriented slack is below 6H², strict interior pairs
-force a nonzero even imbalance and hence a quadratic loss. -/
+/-- Exact lower bounds in the oriented low-loss sector. -/
 set_option maxHeartbeats 4000000 in
-theorem cube_oriented_quadratic_lower (H k a b c d e f : ℤ)
-    (hk : 0 < k) (hH : 1572865 ≤ H) (hscale : 12*k^2 ≤ H)
+theorem cube_oriented_exact_bounds (N H a b c d e f : ℤ)
+    (hH : 1572865 ≤ H)
     (ha : 0 ≤ a ∧ a ≤ H) (hb : 0 ≤ b ∧ b ≤ H) (hc : 0 ≤ c ∧ c ≤ H)
     (hd : 0 ≤ d ∧ d ≤ H) (he : 0 ≤ e ∧ e ≤ H) (hf : 0 ≤ f ∧ f ≤ H)
-    (hab : a<b) (hbc : b<c) (hde : d<e) (hef : e<f)
+    (hab : a≤b) (hbc : b≤c) (hde : d≤e) (hef : e≤f)
     (hs : a+b+c=d+e+f) (hgap : cubeSecondGap a b c d e f = -2)
+    (hL : cubeShapeLoss H a b c d e f = 3*(H^3-32*N-16*H))
     (hsmall : cubeShapeLoss H a b c d e f < 6*H^2) :
-    3*(2*k-1)*H^2 ≤ k*cubeShapeLoss H a b c d e f+48*k*H := by
+    24*H ≤ H^3-32*N ∧
+      (a<b → e<f → 2*H^2+11*H+8 ≤ H^3-32*N) := by
   have hHp : 0 < H := by omega
   have hHs : 0 < H^2 := by nlinarith only [mul_pos hHp hHp]
   have hprod := mul_pos (show 0 < H-1572864 by omega) hHs
   have hocc : 64^3*cubeShapeLoss H a b c d e f < H^3 := by
     nlinarith only [hprod,hsmall]
-  obtain ⟨hca,hcb,hcc,hcd,hce,hcf⟩ := cube_extremal_occupancy H a b c d e f
-    (by omega) ha hb hc hd he hf (le_of_lt hab) (le_of_lt hbc)
-    (le_of_lt hde) (le_of_lt hef) hs hgap hocc
-  unfold cubeClose at hca hcb hcc hcd hce hcf
+  obtain ⟨hca,hcb,hcc,hcd,_hce,_hcf⟩ := cube_extremal_occupancy H a b c d e f
+    (by omega) ha hb hc hd he hf hab hbc hde hef hs hgap hocc
+  unfold cubeClose at hca hcb hcc hcd
   have hLa := cube_upper_loss_nonneg H a ha.2
   have hLb := cube_upper_loss_nonneg H b hb.2
   have hLc := cube_upper_loss_nonneg H c hc.2
@@ -103,164 +86,234 @@ theorem cube_oriented_quadratic_lower (H k a b c d e f : ℤ)
       nlinarith only [hdLoss])
   have hcH : c=H := by omega
   have hd0 : d=0 := hdz
-  let S : ℤ := (4*a-H)^2+(4*b-H)^2+(4*e-3*H)^2+(4*f-3*H)^2
-  have hHalfa := mul_nonneg (show 0 ≤ 2*(H-a)-H by nlinarith only [hca.2,hHp]) (sq_nonneg (4*a-H))
-  have hHalfb := mul_nonneg (show 0 ≤ 2*(H-b)-H by nlinarith only [hcb.2,hHp]) (sq_nonneg (4*b-H))
-  have hHalfe := mul_nonneg (show 0 ≤ 2*(e)-H by nlinarith only [hce.1,hHp]) (sq_nonneg (4*e-3*H))
-  have hHalff := mul_nonneg (show 0 ≤ 2*(f)-H by nlinarith only [hcf.1,hHp]) (sq_nonneg (4*f-3*H))
-  have hSL : H*S ≤ 2*cubeShapeLoss H a b c d e f := by
-    dsimp [S]
-    unfold cubeShapeLoss cubeUpperLoss cubeLowerLoss
-    unfold cubeUpperLoss at hLc
-    unfold cubeLowerLoss at hLd
-    nlinarith only [hHalfa,hHalfb,hHalfe,hHalff,hLc,hLd]
-  have hSupper : S < 12*H := by
-    by_contra hn
-    have ht := mul_nonneg (show 0 ≤ S-12*H by omega) (le_of_lt hHp)
-    nlinarith only [hSL,hsmall,ht]
-  have hSqa : (4*a-H)^2 < 12*H := by
-    have ht : (4*a-H)^2 ≤ S := by
-      dsimp [S]
-      nlinarith only [sq_nonneg (4*b-H), sq_nonneg (4*e-3*H), sq_nonneg (4*f-3*H)]
-    exact lt_of_le_of_lt ht hSupper
-  have hScaleda := cube_scaled_offset_close H k (4*a-H) hHp hk hscale hSqa
-  have hSqb : (4*b-H)^2 < 12*H := by
-    have ht : (4*b-H)^2 ≤ S := by
-      dsimp [S]
-      nlinarith only [sq_nonneg (4*a-H), sq_nonneg (4*e-3*H), sq_nonneg (4*f-3*H)]
-    exact lt_of_le_of_lt ht hSupper
-  have hScaledb := cube_scaled_offset_close H k (4*b-H) hHp hk hscale hSqb
-  have hSqe : (4*e-3*H)^2 < 12*H := by
-    have ht : (4*e-3*H)^2 ≤ S := by
-      dsimp [S]
-      nlinarith only [sq_nonneg (4*a-H), sq_nonneg (4*b-H), sq_nonneg (4*f-3*H)]
-    exact lt_of_le_of_lt ht hSupper
-  have hScalede := cube_scaled_offset_close H k (4*e-3*H) hHp hk hscale hSqe
-  have hSqf : (4*f-3*H)^2 < 12*H := by
-    have ht : (4*f-3*H)^2 ≤ S := by
-      dsimp [S]
-      nlinarith only [sq_nonneg (4*a-H), sq_nonneg (4*b-H), sq_nonneg (4*e-3*H)]
-    exact lt_of_le_of_lt ht hSupper
-  have hScaledf := cube_scaled_offset_close H k (4*f-3*H) hHp hk hscale hSqf
-  let T : ℤ := 4*(a+b)-2*H
+  let t : ℤ := 2*(a+b)-H
+  let U : ℤ := b-a
+  let V : ℤ := f-e
+  have htlo : -H < 16*t := by
+    dsimp [t]
+    nlinarith only [hca.1,hcb.1]
+  have hthi : 16*t < H := by
+    dsimp [t]
+    nlinarith only [hca.2,hcb.2]
+  have hU0 : 0≤U := by dsimp [U]; omega
+  have hV0 : 0≤V := by dsimp [V]; omega
   rw [hcH,hd0] at hs
   unfold cubeSecondGap at hgap
   rw [hcH,hd0] at hgap
-  have hTne : T≠0 := by
-    intro hz
-    have hx : 2*(a+b)=H := by dsimp [T] at hz; omega
-    have hy : 2*(e+f)=3*H := by omega
-    have hx2 := congrArg (fun z : ℤ => z^2) hx
-    have hy2 := congrArg (fun z : ℤ => z^2) hy
-    have hg : (f-e)^2-(b-a)^2=4 := by nlinarith only [hx2,hy2,hgap]
-    exact cube_positive_square_gap_four_impossible (b-a) (f-e) (by omega) (by omega) hg
-  have hTpar : T%2=0 := by dsimp [T]; omega
-  have hident : (4*a-H)^2+(4*b-H)^2-(4*e-3*H)^2-(4*f-3*H)^2 =
-      4*H*T-32 := by
-    dsimp [T]
-    linear_combination 16*hgap - 24*H*hs
-  have hSmin : 8*H-32 ≤ S := by
-    have hcases : T ≤ -2 ∨ 2 ≤ T := by omega
-    dsimp [S]
-    rcases hcases with hneg | hpos
-    · have ht := mul_nonneg (show 0 ≤ -T-2 by omega) (le_of_lt hHp)
-      nlinarith only [ht,hident,sq_nonneg (4*a-H),sq_nonneg (4*b-H)]
-    · have ht := mul_nonneg (show 0 ≤ T-2 by omega) (le_of_lt hHp)
-      nlinarith only [ht,hident,sq_nonneg (4*e-3*H),sq_nonneg (4*f-3*H)]
-  have hBiga := mul_nonneg (show 0 ≤ 4*k*(H-a)-(3*k-1)*H by nlinarith only [hScaleda.2]) (sq_nonneg (4*a-H))
-  have hBigb := mul_nonneg (show 0 ≤ 4*k*(H-b)-(3*k-1)*H by nlinarith only [hScaledb.2]) (sq_nonneg (4*b-H))
-  have hBige := mul_nonneg (show 0 ≤ 4*k*(e)-(3*k-1)*H by nlinarith only [hScalede.1]) (sq_nonneg (4*e-3*H))
-  have hBigf := mul_nonneg (show 0 ≤ 4*k*(f)-(3*k-1)*H by nlinarith only [hScaledf.1]) (sq_nonneg (4*f-3*H))
-  have hLcK := mul_nonneg (show 0 ≤ 4*k by omega) hLc
-  have hLdK := mul_nonneg (show 0 ≤ 4*k by omega) hLd
-  have hbig : (3*k-1)*H*S ≤ 4*k*cubeShapeLoss H a b c d e f := by
-    dsimp [S]
+  have hm : U^2-V^2=H*t-4 := by
+    dsimp [U,V,t]
+    linear_combination 2*hgap-(a+b+H+e+f)*hs
+  have hloss : cubeShapeLoss H a b c d e f =
+      3*(H*t^2+2*H*U^2+2*H*V^2-2*t*U^2+2*t*V^2) := by
+    rw [hcH,hd0]
     unfold cubeShapeLoss cubeUpperLoss cubeLowerLoss
-    unfold cubeUpperLoss at hLcK
-    unfold cubeLowerLoss at hLdK
-    nlinarith only [hBiga,hBigb,hBige,hBigf,hLcK,hLdK]
-  have hcoef := mul_nonneg (show 0 ≤ 3*k-1 by omega) (le_of_lt hHp)
-  have hmul := mul_le_mul_of_nonneg_left hSmin hcoef
-  nlinarith only [hbig,hmul,sq_nonneg H,mul_nonneg (le_of_lt hk) (le_of_lt hHp),hHp]
+    dsimp [t,U,V]
+    linear_combination
+      (-H^2+4*H*(a+b)+8*H*(e+f)-4*(a+b)^2-4*(a+b)*(e+f)
+        -16*(e^2-e*f+f^2))*hs
+  have hdef : H^3-32*N =
+      16*H+H*t^2+2*H*U^2+2*H*V^2-2*t*U^2+2*t*V^2 := by
+    nlinarith only [hloss,hL]
+  have hp : H^3-32*N = 2*H^2*t-H*t^2+4*H*V^2+8*H+8*t := by
+    linear_combination hdef+(2*H-2*t)*hm
+  have hn : H^3-32*N = -2*H^2*t-H*t^2+4*H*U^2+24*H+8*t := by
+    linear_combination hdef-(2*H+2*t)*hm
+  have hH9 : 9*H ≤ H^2 := by
+    have hh := mul_nonneg (show 0≤H-9 by omega) (le_of_lt hHp)
+    nlinarith only [hh]
+  by_cases htz : t=0
+  · have hg : V^2-U^2=4 := by
+      rw [htz] at hm
+      nlinarith only [hm]
+    have hn' : H^3-32*N=4*H*U^2+24*H := by
+      rw [htz] at hn
+      nlinarith only [hn]
+    refine ⟨?_,?_⟩
+    · nlinarith only [hn',mul_nonneg (le_of_lt hHp) (sq_nonneg U)]
+    · intro hab' hef'
+      have hUp : 0<U := by dsimp [U]; omega
+      have hVp : 0<V := by dsimp [V]; omega
+      exact (cube_positive_square_gap_four_impossible U V hUp hVp hg).elim
+  · by_cases htpos : 0<t
+    · have hterm : 2*H^2-H ≤ 2*H^2*t-H*t^2 := by
+        have hh := mul_nonneg (mul_nonneg (le_of_lt hHp) (show 0≤t-1 by omega))
+          (show 0≤2*H-t-1 by omega)
+        nlinarith only [hh]
+      refine ⟨?_,?_⟩
+      · nlinarith only [hp,hterm,hH9,htpos,
+          mul_nonneg (le_of_lt hHp) (sq_nonneg V)]
+      · intro _hab' hef'
+        have hV1 : 1≤V := by dsimp [V]; omega
+        have hv := mul_nonneg (le_of_lt hHp)
+          (mul_nonneg (show 0≤V-1 by omega) (show 0≤V+1 by omega))
+        have ht1 : 1≤t := by omega
+        nlinarith only [hp,hterm,hv,ht1]
+    · have htneg : t≤-1 := by omega
+      have hterm : 2*H^2-H ≤ -2*H^2*t-H*t^2 := by
+        have hh := mul_nonneg (mul_nonneg (le_of_lt hHp) (show 0≤-t-1 by omega))
+          (show 0≤2*H+t-1 by omega)
+        nlinarith only [hh]
+      have ht8 : -H ≤ 8*t := by omega
+      refine ⟨?_,?_⟩
+      · nlinarith only [hn,hterm,hH9,ht8,
+          mul_nonneg (le_of_lt hHp) (sq_nonneg U)]
+      · intro hab' _hef'
+        have hU1 : 1≤U := by dsimp [U]; omega
+        have hu := mul_nonneg (le_of_lt hHp)
+          (mul_nonneg (show 0≤U-1 by omega) (show 0≤U+1 by omega))
+        nlinarith only [hn,hterm,ht8,hu,hH]
 
+/-- Both exact bounds without a moment or geometry premise. -/
 set_option maxHeartbeats 4000000 in
-theorem strict_cube_quadratic_lower (N H k : ℤ) (hk : 0 < k)
-    (hN : 110656 ≤ N) (hH : 1572865 ≤ H) (hscale : 12*k^2 ≤ H)
-    (h : StrictThreeCubeCollision N H) :
-    (2*k-1)*H^2 ≤ k*(H^3-32*N) := by
-  by_cases hw : 2*H^2 ≤ H^3-32*N
-  · have hm := mul_le_mul_of_nonneg_left hw (le_of_lt hk)
-    nlinarith only [hm,sq_nonneg H]
-  have hlt : H^3-32*N < 2*H^2 := by omega
-  have hprod := mul_nonneg (show 0 ≤ H-4 by omega) (sq_nonneg H)
-  have hwidth : H^3 < 64*N := by nlinarith only [hprod,hlt]
+theorem cube_exact_offset_bounds (N H a b c d e f : ℤ)
+    (hN : 110656≤N) (hH : 1572865≤H)
+    (ha : 0≤a ∧ a≤H) (hb : 0≤b ∧ b≤H) (hc : 0≤c ∧ c≤H)
+    (hd : 0≤d ∧ d≤H) (he : 0≤e ∧ e≤H) (hf : 0≤f ∧ f≤H)
+    (hab : a≤b) (hbc : b≤c) (hde : d≤e) (hef : e≤f)
+    (hne : a≠d ∨ b≠e ∨ c≠f)
+    (hcol : (N+a)^3+(N+b)^3+(N+c)^3=(N+d)^3+(N+e)^3+(N+f)^3) :
+    24*H≤H^3-32*N ∧
+      (a<b → b<c → d<e → e<f → 2*H^2+11*H+8≤H^3-32*N) := by
+  have hHp : 0<H := by omega
+  have h8 : 8*H≤H^2 := by
+    have hh := mul_nonneg (show 0≤H-8 by omega) (le_of_lt hHp)
+    nlinarith only [hh]
+  by_cases hbig : 2*H^2+11*H+8≤H^3-32*N
+  · exact ⟨by nlinarith only [hbig,h8,hHp],fun _ _ _ _ => hbig⟩
+  have hlt : H^3-32*N<2*H^2+11*H+8 := by omega
+  have hcub := mul_nonneg (show 0≤H-8 by omega) (sq_nonneg H)
+  have hwidth : H^3<64*N := by nlinarith only [hcub,h8,hlt,hH]
+  obtain ⟨hs,_,hcases⟩ := near_extremal_cube_structure N H a b c d e f
+    hN hwidth ha hb hc hd he hf hab hbc hde hef hne hcol
+  rcases hcases with ⟨hg,hL⟩ | ⟨hg,hL⟩
+  · have hloss : cubeShapeLoss H a b c d e f < 6*H^2 := by
+      nlinarith only [hL,hlt,hH]
+    obtain ⟨hl,hr⟩ := cube_oriented_exact_bounds N H a b c d e f
+      hH ha hb hc hd he hf hab hbc hde hef hs hg hL hloss
+    exact ⟨hl,fun ha' _ _ hf' => hr ha' hf'⟩
+  · have hg' : cubeSecondGap d e f a b c = -2 := by
+      unfold cubeSecondGap at hg ⊢
+      omega
+    have hloss : cubeShapeLoss H d e f a b c < 6*H^2 := by
+      nlinarith only [hL,hlt,hH]
+    obtain ⟨hl,hr⟩ := cube_oriented_exact_bounds N H d e f a b c
+      hH hd he hf ha hb hc hde hef hab hbc hs.symm hg' hL hloss
+    exact ⟨hl,fun _ hb' hd' _ => hr hd' hb'⟩
+
+theorem cube_exact_width_cutoff (N H : ℤ)
+    (hN : 1000000000000000000≤N) (h : ThreeCubeCollision N H) :
+    1572865≤H := by
+  have hH0 : 0≤H := by
+    obtain ⟨a,b,c,d,e,f,ha,hab,hbc,hc,hd,hde,hef,hf,hne,hcol⟩ := h
+    omega
+  have hlower := cubic_collision_eventual_lower N H (by omega) h
+  by_contra hn
+  have hp := mul_nonneg (show 0≤(1572865:ℤ)-H by omega)
+    (show 0≤(1572865:ℤ)^2+1572865*H+H^2 by
+      nlinarith only [sq_nonneg H,hH0])
+  nlinarith only [hp,hlower,hN]
+
+theorem cube_exact_repeated_lower (N H : ℤ)
+    (hN : 1000000000000000000≤N) (h : ThreeCubeCollision N H) :
+    24*H≤H^3-32*N := by
+  have hH := cube_exact_width_cutoff N H hN h
   obtain ⟨a,b,c,d,e,f,ha,hab,hbc,hc,hd,hde,hef,hf,hne,hcol⟩ := h
   have hcollision : (N+(a-N))^3+(N+(b-N))^3+(N+(c-N))^3 =
       (N+(d-N))^3+(N+(e-N))^3+(N+(f-N))^3 := by
     convert hcol using 1 <;> ring
   have hnontriv : a-N≠d-N ∨ b-N≠e-N ∨ c-N≠f-N := by omega
-  obtain ⟨hs,_,hcases⟩ := near_extremal_cube_structure N H (a-N) (b-N) (c-N) (d-N) (e-N) (f-N)
-    hN hwidth (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hnontriv hcollision
-  rcases hcases with ⟨hg,hL⟩ | ⟨hg,hL⟩
-  · have hLoss : cubeShapeLoss H (a-N) (b-N) (c-N) (d-N) (e-N) (f-N) < 6*H^2 := by
-      nlinarith only [hL,hlt,hH]
-    have hr := cube_oriented_quadratic_lower H k (a-N) (b-N) (c-N) (d-N) (e-N) (f-N)
-      hk hH hscale (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hs hg hLoss
-    have hm := congrArg (fun z : ℤ => k*z) hL
-    nlinarith only [hr,hm]
-  · have hgap : cubeSecondGap (d-N) (e-N) (f-N) (a-N) (b-N) (c-N) = -2 := by
-      unfold cubeSecondGap at hg ⊢
-      omega
-    have hLoss : cubeShapeLoss H (d-N) (e-N) (f-N) (a-N) (b-N) (c-N) < 6*H^2 := by
-      nlinarith only [hL,hlt,hH]
-    have hr := cube_oriented_quadratic_lower H k (d-N) (e-N) (f-N) (a-N) (b-N) (c-N)
-      hk hH hscale (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hs.symm hgap hLoss
-    have hm := congrArg (fun z : ℤ => k*z) hL
-    nlinarith only [hr,hm]
+  exact (cube_exact_offset_bounds N H (a-N) (b-N) (c-N) (d-N) (e-N) (f-N)
+    (by omega) hH (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hnontriv hcollision).1
 
-/-- Uniform eventual lower coefficient for all strictly increasing
-nontrivial triple collisions, not just the explicit interleaving. -/
-theorem strict_cube_quadratic_eventual (k : ℤ) (hk : 0 < k) :
-    ∃ M : ℤ, 0 ≤ M ∧ ∀ N H : ℤ, M ≤ N → StrictThreeCubeCollision N H →
-      (2*k-1)*H^2 ≤ k*(H^3-32*N) := by
-  let T : ℤ := 1572865+12*k^2
-  have hT : 0 ≤ T := by dsimp [T]; nlinarith only [sq_nonneg k]
-  have hTc : 0 ≤ T^3 := pow_nonneg hT 3
-  refine ⟨T^3+110656,by omega,?_⟩
-  intro N H hM hc
-  have hN : 110656 ≤ N := by omega
-  have hH0 : 0 ≤ H := by
-    obtain ⟨a,b,c,d,e,f,ha,hab,hbc,hc,hd,hde,hef,hf,hne,hcol⟩ := hc
-    omega
-  have hlower := cubic_collision_eventual_lower N H (by omega) (strict_cube_to_three N H hc)
-  have hHT : T ≤ H := by
-    by_contra hn
-    have hp := mul_nonneg (show 0 ≤ T-H by omega)
-      (show 0 ≤ T^2+T*H+H^2 by
-        nlinarith only [sq_nonneg T,sq_nonneg H,mul_nonneg hT hH0])
-    nlinarith only [hp,hlower,hM,hTc]
-  dsimp [T] at hHT
-  exact strict_cube_quadratic_lower N H k hk hN
-    (by nlinarith only [hHT,sq_nonneg k]) (by omega) hc
+theorem cube_exact_strict_lower (N H : ℤ)
+    (hN : 1000000000000000000≤N) (h : StrictThreeCubeCollision N H) :
+    2*H^2+11*H+8≤H^3-32*N := by
+  have hH := cube_exact_width_cutoff N H hN (strict_cube_to_three N H h)
+  obtain ⟨a,b,c,d,e,f,ha,hab,hbc,hc,hd,hde,hef,hf,hne,hcol⟩ := h
+  have hcollision : (N+(a-N))^3+(N+(b-N))^3+(N+(c-N))^3 =
+      (N+(d-N))^3+(N+(e-N))^3+(N+(f-N))^3 := by
+    convert hcol using 1 <;> ring
+  have hnontriv : a-N≠d-N ∨ b-N≠e-N ∨ c-N≠f-N := by omega
+  exact (cube_exact_offset_bounds N H (a-N) (b-N) (c-N) (d-N) (e-N) (f-N)
+    (by omega) hH (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hnontriv hcollision).2
+      (by omega) (by omega) (by omega) (by omega)
 
-/-- Exact rational formulation of sharp quadratic correction 2.
-Lower class includes all six-distinct collisions; upper witnesses have
-all six distinct. No real-valued limit or premise about moments. -/
-theorem distinct_cube_second_order_threshold :
-    (∀ k : ℤ, 0 < k → ∃ M : ℤ, 0 ≤ M ∧ ∀ N H : ℤ,
-      M ≤ N → StrictThreeCubeCollision N H → (2*k-1)*H^2 ≤ k*(H^3-32*N)) ∧
-    (∀ k B : ℤ, 0 < k → 0 ≤ B → ∃ N H : ℤ, B < N ∧ 0 < N ∧
-      0 < H ∧ SixCubeCollision N H ∧ k*(H^3-32*N) ≤ (2*k+1)*H^2) := by
-  exact ⟨strict_cube_quadratic_eventual,refined_cube_quadratic_upper⟩
+def exactDistinctWidth (u : ℤ) : ℤ := 16*u^2+32*u+19
+
+def exactDistinctBase (u : ℤ) : ℤ :=
+  128*u^6+768*u^5+1976*u^4+2784*u^3+2258*u^2+996*u+185
+
+theorem exact_distinct_defect (u : ℤ) :
+    exactDistinctWidth u ^ 3-32*exactDistinctBase u =
+      2*exactDistinctWidth u ^ 2+11*exactDistinctWidth u+8 := by
+  unfold exactDistinctWidth exactDistinctBase
+  ring
+
+theorem exact_distinct_family (u : ℤ) (hu : 0≤u) :
+    u<exactDistinctBase u ∧ 0<exactDistinctBase u ∧
+      0<exactDistinctWidth u ∧ SixCubeCollision (exactDistinctBase u) (exactDistinctWidth u) := by
+  have hu2 : 0≤u^2 := sq_nonneg u
+  have hu3 : 0≤u^3 := pow_nonneg hu 3
+  have hu4 : 0≤u^4 := pow_nonneg hu 4
+  have hu5 : 0≤u^5 := pow_nonneg hu 5
+  have hu6 : 0≤u^6 := pow_nonneg hu 6
+  have hN : u<exactDistinctBase u := by
+    unfold exactDistinctBase
+    nlinarith only [hu,hu2,hu3,hu4,hu5,hu6]
+  have hH : 0<exactDistinctWidth u := by
+    unfold exactDistinctWidth
+    nlinarith only [hu,hu2]
+  refine ⟨hN,lt_of_le_of_lt hu hN,hH,?_⟩
+  let N := exactDistinctBase u
+  refine ⟨N,N+(4*u^2+6*u+3),N+(4*u^2+10*u+7),
+    N+(12*u^2+24*u+14),N+(12*u^2+24*u+15),N+exactDistinctWidth u,?_⟩
+  refine ⟨le_rfl,?_,?_,?_,?_,?_,le_rfl,?_⟩
+  · nlinarith only [hu,hu2]
+  · nlinarith only [hu]
+  · nlinarith only [hu,hu2]
+  · omega
+  · unfold exactDistinctWidth
+    nlinarith only [hu,hu2]
+  · dsimp [N,exactDistinctBase,exactDistinctWidth]
+    ring
+
+theorem exact_distinct_first_witness :
+    SixCubeCollision 185 19 ∧
+    (19:ℤ)^3-32*185=2*19^2+11*19+8 := by
+  have h := (exact_distinct_family 0 (by omega)).2.2.2
+  norm_num [exactDistinctBase,exactDistinctWidth] at h
+  exact ⟨h,by norm_num⟩
+
+/-- Sharp finite bounds and equality at arbitrarily large bases. -/
+theorem sharp_exact_cube_threshold :
+    (∀ N H : ℤ, 1000000000000000000≤N → ThreeCubeCollision N H →
+      24*H≤H^3-32*N) ∧
+    (∀ N H : ℤ, 1000000000000000000≤N → StrictThreeCubeCollision N H →
+      2*H^2+11*H+8≤H^3-32*N) ∧
+    (∀ B : ℤ, 0≤B → ∃ N H : ℤ, B<N ∧ 0<N ∧ 0<H ∧
+      ThreeCubeCollision N H ∧ H^3-32*N=24*H) ∧
+    (∀ B : ℤ, 0≤B → ∃ N H : ℤ, B<N ∧ 0<N ∧ 0<H ∧
+      SixCubeCollision N H ∧ H^3-32*N=2*H^2+11*H+8) := by
+  refine ⟨cube_exact_repeated_lower,cube_exact_strict_lower,?_,?_⟩
+  · intro B hB
+    obtain ⟨hBN,hN,hid,hcol⟩ := sharp_cubic_collision_family B hB
+    exact ⟨sharpCubeBase B,4*(B+2),hBN,hN,by omega,hcol,by omega⟩
+  · intro B hB
+    obtain ⟨hBN,hN,hH,hcol⟩ := exact_distinct_family B hB
+    exact ⟨exactDistinctBase B,exactDistinctWidth B,hBN,hN,hH,hcol,exact_distinct_defect B⟩
 
 #print axioms strict_cube_to_three
 #print axioms six_cube_to_strict
 #print axioms cube_loss_endpoint_zero
 #print axioms cube_positive_square_gap_four_impossible
-#print axioms cube_scaled_offset_close
-#print axioms cube_oriented_quadratic_lower
-#print axioms strict_cube_quadratic_lower
-#print axioms strict_cube_quadratic_eventual
-#print axioms distinct_cube_second_order_threshold
+#print axioms cube_oriented_exact_bounds
+#print axioms cube_exact_offset_bounds
+#print axioms cube_exact_width_cutoff
+#print axioms cube_exact_repeated_lower
+#print axioms cube_exact_strict_lower
+#print axioms exact_distinct_defect
+#print axioms exact_distinct_family
+#print axioms exact_distinct_first_witness
+#print axioms sharp_exact_cube_threshold
 
 end NovelFreeVariants

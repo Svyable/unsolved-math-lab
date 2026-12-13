@@ -163,6 +163,7 @@ theorem cube_extremal_occupancy (H a b c d e f : ℤ)
   rw [hm1] at hce
   rw [hn1] at hcf
   norm_num at hca hcb hcc hcd hce hcf
+  simp only [cubeClose, one_mul, zero_mul, sub_zero]
   exact ⟨hca,hcb,hcc,hcd,hce,hcf⟩
 
 #print axioms cube_label_square_error
