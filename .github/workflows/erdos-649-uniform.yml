@@ -59,7 +59,7 @@ jobs:
           python3 - <<'PY'
           import os, pathlib, re
           log = pathlib.Path(os.environ["RUNNER_TEMP"],"649-axioms.txt").read_text()
-          expected = {"successor_congruence","small_prime_jacobi_one","small_prime_power_one","negative_power_not_one","exclude_smooth_class","infinite_uniform_smooth_exclusion","tong","concrete_class"}
+          expected = {"successor_congruence","small_prime_jacobi_one","small_prime_power_one","negative_power_not_one","exclude_smooth_class","infinite_uniform_smooth_exclusion","tong","arbitrarily_large_counterexamples","concrete_class"}
           allowed = {"propext","Classical.choice","Quot.sound"}
           reports = re.findall(r"'Erdos649Uniform\.(\w+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",log)
           assert len(reports) == len(expected) and {x[0] for x in reports} == expected, reports
@@ -71,5 +71,5 @@ jobs:
           assert len(old_reports) == len(old_expected) and {x[0] for x in old_reports} == old_expected
           for name, axioms in old_reports:
               assert {a.strip() for a in axioms.split(",") if a.strip()} <= allowed, (name,axioms)
-          print("ERDOS649_UNIFORM_KERNEL_EXIT=0; eight new and seven parent audits passed")
+          print("ERDOS649_UNIFORM_KERNEL_EXIT=0; nine new and seven parent audits passed")
           PY
