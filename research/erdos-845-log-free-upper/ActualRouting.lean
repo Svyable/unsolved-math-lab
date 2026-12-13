@@ -194,7 +194,7 @@ theorem route_spec (S : Schedule) (s : Source) (h : Eligible S s) :
     | some (d,n) => (s.1+d,n,d)
     | none => (0,0,0))
   rw [hscan]
-  refine ⟨htime,hpos,hbound,by omega,rfl,hphys,?_⟩
+  refine ⟨htime,hpos,hbound,Nat.lt_of_succ_le hd,rfl,hphys,?_⟩
   change S.j s.1 s.2≤active S (s.1+pre.length) z
   simpa only [active,if_neg hmod] using hp
 

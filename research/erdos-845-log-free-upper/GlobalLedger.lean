@@ -37,7 +37,7 @@ theorem sumBy_const {α : Type} (c : Int) (xs : List α) :
 theorem sumBy_nonneg {α : Type} (f : α→Int) (xs : List α)
     (h : ∀ x∈xs, 0≤f x) : 0≤sumBy f xs := by
   induction xs with
-  | nil => decide
+  | nil => simp [sumBy]
   | cons a xs ih =>
     have ha := h a (by simp)
     have ht := ih (fun x hx=>h x (by simp [hx]))
@@ -47,7 +47,7 @@ theorem sumBy_nonneg {α : Type} (f : α→Int) (xs : List α)
 theorem sumBy_mono {α : Type} (f g : α→Int) (xs : List α)
     (h : ∀ x∈xs, f x≤g x) : sumBy f xs≤sumBy g xs := by
   induction xs with
-  | nil => decide
+  | nil => simp [sumBy]
   | cons a xs ih =>
     have ha := h a (by simp)
     have ht := ih (fun x hx=>h x (by simp [hx]))
