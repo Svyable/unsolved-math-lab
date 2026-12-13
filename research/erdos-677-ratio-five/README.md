@@ -86,6 +86,19 @@ powers. By ordinary factorization either 25 divides p or at least
 nine distinct primes occur across p and q. This counting corollary
 is not a separate Lean declaration.
 
+In fact every C is divisible by five and 5 does not divide q. Thus
+`sharedFive` proves t=5u and **C(n)=p u, C(m)=5q u** for one u.
+The exceptional case has only six ordered residue pairs modulo 25.
+If 25 divides p, `squareCase` forces n mod 25 in {20,21,22} and
+m mod 25 in {19,23}, with 25 not dividing C(m). In center coordinates
+X is 0 or ±1 and Y is ±2 modulo 25. These are necessary conditions only.
+
+Both p and q are odd by `odd`. On odd centers compare X²−4 and Y²−4
+modulo 2. For centers divisible by four use the same two factors
+modulo 8. For centers congruent to two modulo four compare C(n)
+and C(m) modulo 4 instead. The periodic correction ensures matching
+classes, and coprimality rules out both reduced terms being even.
+
 ### Controls and remaining theorem
 
 [Kernel tests](FiveMirrorTest.lean) reject the previous two-way grid

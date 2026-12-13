@@ -101,7 +101,116 @@ theorem fiveColumns {n m : Nat} (c : Five n m) :
   rw [h,Nat.mul_left_comm] at ht
   exact Nat.eq_of_mul_eq_mul_left (necessary hitq).1 ht.symm
 
+private theorem periodic (k n : Nat) :
+    core n % k = core (n%k) % k ∧
+    (n+2)*(n+6)%k = (n%k+2)*(n%k+6)%k := by
+  have mul {a b u v : Nat} (e : a%k=u%k) (f : b%k=v%k) :
+      a*b%k=u*v%k := by rw [Nat.mul_mod a,Nat.mul_mod u,e,f]
+  have t (j : Nat) := (Nat.mod_add_mod n k j).symm
+  exact ⟨mul (mul (mul (mul (t 1) (t 3)) (t 4)) (t 5)) (t 7),mul (t 2) (t 6)⟩
+
+private theorem coreFive (n : Nat) : 5 ∣ core n := by
+  have t : ∀ i : Fin 5, core i.val % 5 = 0 := by decide
+  rw [Nat.dvd_iff_mod_eq_zero,(periodic 5 n).1]
+  exact t ⟨_,by omega⟩
+
+theorem sharedFive {n m : Nat} (c : Five n m) :
+    ∃ u : Nat, core n = numerator (denominator n m)*u ∧
+      core m = 5*denominator n m*u := by
+  obtain ⟨_,_,_,t,hm,hn⟩ := fiveColumns c
+  have free : ¬ 5 ∣ denominator n m := by
+    intro h
+    have := Nat.dvd_gcd h (fiveDivides c)
+    rw [(dual ((hit_iff _).mpr ⟨n,m,c,rfl⟩)).2.2] at this
+    omega
+  have h := coreFive m
+  rw [hm] at h
+  obtain ⟨u,hu⟩ := cancelFive free h
+  refine ⟨u,?_,?_⟩
+  · rw [hn,hu,← Nat.mul_assoc,Nat.div_mul_cancel (fiveDivides c)]
+  · rw [hm,hu]; ac_rfl
+
+theorem squareCase {n m : Nat} (c : Five n m) (h : 25 ∣ numerator (denominator n m)) :
+    (n%25=20 ∨ n%25=21 ∨ n%25=22) ∧ (m%25=19 ∨ m%25=23) ∧ ¬ 25 ∣ core m := by
+  have hn : ¬ 5 ∣ D (n%60) 7 := by
+    intro u
+    apply (residue m).1
+    rw [c.ratio]
+    exact Nat.mul_dvd_mul (Nat.dvd_refl 5) u
+  have t : ∀ i : Fin 25,
+      (core i.val%25=0 → i.val%5 ≠ 3 → i.val%5 ≠ 4 →
+        i.val=20 ∨ i.val=21 ∨ i.val=22) ∧
+      ((i.val+2)*(i.val+6)%25=0 → (i.val=19 ∨ i.val=23) ∧ core i.val%25≠0) := by decide
+  obtain ⟨u,hu,_⟩ := sharedFive c
+  have a : 25 ∣ core n := hu ▸ Nat.dvd_trans h (Nat.dvd_mul_right ..)
+  have b : 25 ∣ (m+2)*(m+6) := by
+    rw [← (factor c).2]
+    exact Nat.dvd_trans h (Nat.dvd_mul_left ..)
+  have e := mt (residue n).2.mpr hn
+  rw [Nat.dvd_iff_mod_eq_zero,(periodic 25 n).1] at a
+  rw [Nat.dvd_iff_mod_eq_zero,(periodic 25 m).2] at b
+  rw [Nat.dvd_iff_mod_eq_zero,(periodic 25 m).1]
+  exact ⟨(t ⟨n%25,by omega⟩).1 a (by change n%25%5 ≠ 3; omega)
+    (by change n%25%5 ≠ 4; omega), (t ⟨m%25,by omega⟩).2 b⟩
+
+private theorem parityOf {a b p q : Nat} (k : Nat) (hk : 0<k)
+    (ha : a%(2*k)=k) (hb : b%(2*k)=k)
+    (e : a*p=b*q) : p%2=q%2 := by
+  have f (x v : Nat) (h : x%(2*k)=k) : x*v%(2*k) = k*(v%2) := by
+    rw [Nat.mul_mod x v,h,Nat.mul_mod_mod]
+    conv => lhs; rw [Nat.mul_comm k v]
+    rw [Nat.mul_mod_mul_right, Nat.mul_comm]
+  have t := congrArg (fun z => z%(2*k)) e
+  change a*p%(2*k) = b*q%(2*k) at t
+  rw [f a p ha,f b q hb] at t
+  exact Nat.eq_of_mul_eq_mul_left hk t
+
+theorem odd {n m : Nat} (c : Five n m) :
+    denominator n m % 2 = 1 ∧ numerator (denominator n m) % 2 = 1 := by
+  have typ (z : Nat) :
+      (z%4=0 ↔ ¬ 8 ∣ D (z%60) 7) ∧
+      (z%4=0 → (z+2)*(z+6)%8=4) ∧
+      (z%4=2 → core z%4=2) ∧
+      (z%2≠0 → (z+2)*(z+6)%2=1) := by
+    have s : ∀ i : Fin 60, i.val%4=0 ↔ ¬ 8 ∣ D i.val 7 := by decide
+    have t : ∀ i : Fin 8, (i.val%4=0 → (i.val+2)*(i.val+6)%8=4) ∧
+        (i.val%4=2 → core (i.val%4)%4=2) ∧
+        (i.val%2≠0 → (i.val%2+2)*(i.val%2+6)%2=1) := by decide
+    have w := s ⟨z%60,by omega⟩
+    change z%60%4=0 ↔ ¬ 8 ∣ D (z%60) 7 at w
+    rw [show z%60%4=z%4 by omega] at w
+    have zt := t ⟨z%8,by omega⟩
+    simp only [show z%8%4=z%4 by omega,show z%8%2=z%2 by omega] at zt
+    rw [(periodic 8 z).2,(periodic 4 z).1,(periodic 2 z).2]
+    exact ⟨w,zt⟩
+  obtain ⟨a,b⟩ := factor c
+  have e : (n+2)*(n+6)*numerator (denominator n m) = (m+2)*(m+6)*denominator n m := by
+    rw [← a,← b]; ac_rfl
+  have par := pairParity c
+  have four : n%4=0 ↔ m%4=0 := by
+    rw [(typ n).1,(typ m).1,c.ratio]
+    omega
+  have hp : numerator (denominator n m)%2=denominator n m%2 := by
+    by_cases u : n%2=0
+    · by_cases v : n%4=0
+      · exact parityOf 4 (by decide) ((typ n).2.1 v) ((typ m).2.1 (four.mp v)) e
+      obtain ⟨t,tn,tm⟩ := sharedFive c
+      have j : core m*numerator (denominator n m)=core n*(5*denominator n m) := by
+        rw [tm,tn]; ac_rfl
+      have h := parityOf 2 (by decide) ((typ m).2.2.1 (by omega)) ((typ n).2.2.1 (by omega)) j
+      omega
+    exact parityOf 1 (by decide) ((typ n).2.2.2 u) ((typ m).2.2.2 (by omega)) e
+  by_cases v : denominator n m%2=0
+  · have h := Nat.dvd_gcd (by omega : 2 ∣ denominator n m)
+      (by omega : 2 ∣ numerator (denominator n m))
+    rw [(dual ((hit_iff _).mpr ⟨n,m,c,rfl⟩)).2.2] at h
+    omega
+  omega
+
 #print axioms fiveDivides
 #print axioms transfer
 #print axioms fiveColumns
+#print axioms sharedFive
+#print axioms squareCase
+#print axioms odd
 end Seven.Gap.Mirror
