@@ -18,3 +18,7 @@ Apex: Sidon340.History.greedy_shadow, next_admissible_iff, rejection_update. The
 
 ## Replay
 The inherited verification pipeline compiles and audits the new modules and independently checks packing/cover optimality, the history mask, and missing-difference shadows along a finite greedy prefix. Only observed exact-head CI certifies the new scope. Stacked on PR #172, which itself is stacked on #147. No registry submission.
+
+## Sharper falsifier: no diagonal is necessary for an interior failure
+
+A={0,2,3,7} is Sidon and x=4 is fresh. There is no old pair summing to 8. The normalized witnesses are (0,2,2), (2,3,3), (3,0,7), giving a triangle in the triple-only overlap graph. Maximum disjoint packing is 1; deletion cost is 2 (delete 0 and 2 to leave {3,4,7}). Hence removing the diagonal does not restore packing duality. PackingBoundary.lean encodes these controls for kernel verification; replay.py checks the exact deletion optimum independently.

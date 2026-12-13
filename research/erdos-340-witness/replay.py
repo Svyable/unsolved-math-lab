@@ -198,6 +198,13 @@ def main():
     V=[set(w) for w in witnesses(A,x)]+[{3,17}]
     check(len(V)==3 and all(a&b for a,b in combinations(V,2)), "interior packing triangle")
     check(repair(A,(x,))[0]==2, "packing gap interior")
+    A,x=(0,2,3,7),4
+    W=witnesses(A,x)
+    check(sidon(A) and all(u+v!=2*x for u,v in combinations_with_replacement(A,2)),
+          "no diagonal boundary")
+    check(W==[(0,2,2),(2,3,3),(3,0,7)], "three triple-only witnesses")
+    check(all(set(a)&set(b) for a,b in combinations(W,2)), "triple-only triangle")
+    check(repair(A,(x,))[0]==2, "triple-only packing gap")
     print(json.dumps({
         "packing_duality_cases":packing_cases, "history_update_cases":history_cases,
         "greedy_steps":greedy_steps,"missing_difference_shadows":missing_shadows,

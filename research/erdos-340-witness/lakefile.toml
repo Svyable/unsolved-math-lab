@@ -1,6 +1,6 @@
 name = "Erdos340Witness"
 version = "0.1.0"
-defaultTargets = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample", "Interior", "PackingDual", "History"]
+defaultTargets = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample", "Interior", "PackingDual", "History", "PackingBoundary"]
 
 [leanOptions]
 autoImplicit = false
@@ -36,3 +36,6 @@ name = "PackingDual"
 
 [[lean_lib]]
 name = "History"
+
+[[lean_lib]]
+name = "PackingBoundary"
