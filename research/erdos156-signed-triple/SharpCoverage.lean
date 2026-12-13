@@ -28,7 +28,9 @@ theorem card_sharpExceptions_le (A : Finset ℤ) :
   have hd : (diagonalExceptions A).card ≤ A.card ^ 2 := by
     calc
       _ ≤ (A.product A).card := Finset.card_image_le
-      _ = _ := by rw [Finset.card_product, pow_two]
+      _ = _ := by
+        change (A ×ˢ A).card = A.card ^ 2
+        rw [Finset.card_product, pow_two]
   exact (Finset.card_union_le _ _).trans (Nat.add_le_add hd (card_sharpMidpoints_le A))
 
 theorem sharp_distinctTriple {N x : ℤ} {A : Finset ℤ}

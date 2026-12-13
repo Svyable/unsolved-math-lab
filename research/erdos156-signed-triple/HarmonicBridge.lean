@@ -8,7 +8,7 @@ namespace Erdos156MomentDeficit
 
 open scoped BigOperators
 
-variable {α K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+variable {α K : Type*} [Field K]
 
 /-- Finite weighted expectation over any linearly ordered field. -/
 def harmonicExpect (s : Finset α) (w f : α → K) : K :=
@@ -36,6 +36,8 @@ theorem harmonicExpect_const (s : Finset α) (w : α → K)
     (hm : ∑ a ∈ s, w a = 1) (c : K) :
     harmonicExpect s w (fun _ ↦ c) = c := by
   simp [harmonicExpect, ← Finset.sum_mul, hm]
+
+variable [LinearOrder K] [IsStrictOrderedRing K]
 
 theorem harmonicExpect_nonneg (s : Finset α) (w f : α → K)
     (hw : ∀ a ∈ s, 0 ≤ w a) (hf : ∀ a ∈ s, 0 ≤ f a) :
