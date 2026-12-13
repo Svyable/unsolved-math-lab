@@ -1,0 +1,24 @@
+name: Seven consecutive LCM unit lifts
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-677-units/**'
+      - '.github/workflows/erdos-677-units.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean and check the exact head
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          bash research/erdos-677-units/replay.sh
