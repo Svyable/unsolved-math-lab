@@ -12,7 +12,7 @@ def delayWeight : Nat → Nat → Nat
 
 theorem delayWeight_pos (r n : Nat) : 1≤delayWeight r n := by
   cases r with
-  | zero => decide
+  | zero => simp [delayWeight]
   | succ r =>
     unfold delayWeight
     split <;> omega
@@ -48,7 +48,7 @@ theorem weightSum_zero (b n : Nat) :
   induction n with
   | zero => simp [weightSum]
   | succ n ih =>
-    simp only [weightSum,delayWeight,Nat.mul_one,ih,Nat.mul_succ]
+    simp only [weightSum,delayWeight,ih,Nat.mul_succ]
     omega
 
 theorem weightSum_step (r b n : Nat) :
@@ -65,7 +65,7 @@ theorem weightSum_step (r b n : Nat) :
             (b+2)*delayWeight r (n/2+1)) := by grind only
       grind only
     · have hd : (n+1)/2=n/2 := by omega
-      simp only [weightSum,delayWeight,if_neg h,Nat.mul_one,ih,hd,Nat.mul_succ]
+      simp only [weightSum,delayWeight,if_neg h,ih,hd,Nat.mul_succ]
       omega
 
 /-- Exact finite layer-count identity: no use of a p-adic valuation library

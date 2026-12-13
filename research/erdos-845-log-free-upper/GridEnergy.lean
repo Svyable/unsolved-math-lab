@@ -181,8 +181,8 @@ theorem block_energy_loss (xs : List Int) (h : Down xs) :
       have hj := jump_range a b ys hd
       have hp := endpoint_energy a b ys
       have hl : ((a::(ys++[b])).length : Int) = (ys.length : Int)+2 := by
-        simp only [List.length_cons, List.length_append, List.length_singleton, Int.natCast_add, Int.natCast_one]
-        omega
+        simp [List.length_append]
+        <;> omega
       have hn : 0 ≤ (ys.length : Int)+2 := by omega
       have hm := Int.mul_le_mul_of_nonneg_left hj hn
       change ((a::(ys++[b])).length : Int)*jumpFrom a (ys++[b]) ≤
@@ -318,7 +318,7 @@ theorem group_energy_identity (m : Nat) (bs : List (List Int))
     unfold blockLoss
     rw [hl]
     simp only [Int.mul_add]
-    omega
+    grind only
 
 /-- Actual scaled grid loss pays for all internal jumps of all monotone blocks. -/
 theorem grid_energy_loss (m : Nat) (bs : List (List Int))
