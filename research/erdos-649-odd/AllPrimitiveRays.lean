@@ -353,7 +353,7 @@ theorem infinite_missing_for_kind (k : Kind) (t : ℕ) :
     cases k <;> simp only [A,Nat.cast_add,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one,hTm]
   have hbm : B k t ≡ B k T [MOD M] := by
     apply (ZMod.natCast_eq_natCast_iff _ _ M).mp
-    cases k <;> simp only [B,Nat.cast_add,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one,hTm]
+    cases k <;> simp only [B,Nat.cast_add,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat,hTm]
   have he : X k T = X k t ^ l := by
     calc
       X k T = x*(x^(c*j))^2 := by
@@ -372,12 +372,14 @@ theorem infinite_missing_for_kind (k : Kind) (t : ℕ) :
     exact distinct_factors k T p hp hp3 hpa hrb
   have hpbound : d k*l ≤ p := by
     let _ : NeZero p := ⟨hp.ne_zero⟩
-    rw [← hpo,← ZMod.card p]
-    exact orderOf_le_card_univ (x := (X k t : ZMod p))
+    have h := orderOf_le_card_univ (x := (X k t : ZMod p))
+    rw [ZMod.card p, hpo] at h
+    exact h
   have hrbound : d k*l ≤ r := by
     let _ : NeZero r := ⟨hr.ne_zero⟩
-    rw [← hro,← ZMod.card r]
-    exact orderOf_le_card_univ (x := (X k t : ZMod r))
+    have h := orderOf_le_card_univ (x := (X k t : ZMod r))
+    rw [ZMod.card r, hro] at h
+    exact h
   have hlH : H < l := (le_max_left _ _).trans_lt hlgt
   have hlprod : l ≤ d k*l := Nat.le_mul_of_pos_left l hd
   rcases lt_or_gt_of_ne hne with h | h
