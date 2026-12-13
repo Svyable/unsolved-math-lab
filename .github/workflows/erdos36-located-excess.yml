@@ -1,0 +1,37 @@
+name: Erdos36 located excess certificate
+on:
+  push:
+    paths:
+      - 'research/erdos36-located-excess/**'
+      - '.github/workflows/erdos36-located-excess.yml'
+  pull_request:
+    paths:
+      - 'research/erdos36-located-excess/**'
+      - '.github/workflows/erdos36-located-excess.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Lean core build and axiom audit
+        run: |
+          set -o pipefail
+          lean --version
+          source_file=research/erdos36-located-excess/LocatedExcessCertificate.lean
+          if grep -nE '^[[:space:]]*(axiom|sorry|admit)([[:space:]]|$)|native_decide' "$source_file"; then exit 1; fi
+          lean -DwarningAsError=true "$source_file" | tee /tmp/erdos36-lean.log
+          if grep -Eq 'sorryAx|ofReduceBool|ofReduceNat' /tmp/erdos36-lean.log; then exit 1; fi
+      - name: Exact checker (positive, falsifier, boundary)
+        run: |
+          python3 research/erdos36-located-excess/check_certificate.py
+          python3 -O research/erdos36-located-excess/check_certificate.py
