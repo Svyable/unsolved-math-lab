@@ -1,0 +1,52 @@
+{
+  "head": "bb059f37db5a369dd2ddb23496a44d462d71359d",
+  "toolchain": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "files": [
+    {
+      "path": "research/erdos677/SevenPeriod60.lean",
+      "blob_sha": "a948640929d333f896ba969c12601ca4d47370df",
+      "sha256": "6454d5af642af52460f4bd447338376257362d6d86d6dfdb400a04936a526563",
+      "command": [
+        "/workspace/scratch/42072c3d2095/lean-4.36.0-linux/bin/lean",
+        "-DwarningAsError=true",
+        "-o",
+        "SevenPeriod60.olean",
+        "SevenPeriod60.lean"
+      ],
+      "exit_code": 0,
+      "axioms_log": "'Erdos677.Seven.defect_periodic' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.defect_table' does not depend on any axioms\n'Erdos677.Seven.ratio_table' does not depend on any axioms\n'Erdos677.Seven.root_cover' depends on axioms: [propext, Quot.sound]\n",
+      "named_reports": 4
+    },
+    {
+      "path": "research/erdos677/SevenLcmBridge.lean",
+      "blob_sha": "c8e540403a54f01e837bd6d2542a3b7bb16d1c0a",
+      "sha256": "4f0d71497f1ef12d112460c3de6bdf5e0de548db52bf4734f19af1dd938b34bd",
+      "command": [
+        "/workspace/scratch/42072c3d2095/lean-4.36.0-linux/bin/lean",
+        "-DwarningAsError=true",
+        "-o",
+        "SevenLcmBridge.olean",
+        "SevenLcmBridge.lean"
+      ],
+      "exit_code": 0,
+      "axioms_log": "'Erdos677.Seven.gcd_lcm_distrib' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.blockLcm_dvd_iff' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.product_eq_correction_mul_lcm' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.pairwise_gcd_periodic' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.correction_periodic' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.correction_table' does not depend on any axioms\n'Erdos677.Seven.correction_eq_defect' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.product_eq_defect_mul_lcm' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.defect_pos' does not depend on any axioms\n'Erdos677.Seven.collision_iff' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.defect_mem_values' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Erdos677.Seven.nonvacuous_boundary' does not depend on any axioms\n'Erdos677.Seven.period_thirty_falsifier' does not depend on any axioms\n'Erdos677.Seven.length_eight_falsifier' does not depend on any axioms\n",
+      "named_reports": 14
+    },
+    {
+      "path": "research/erdos677/SevenCollisionRatios.lean",
+      "blob_sha": "d8bcba5531c95d71bc302af93dbb80c08e6ff220",
+      "sha256": "a807595ce3d99cc23edf5e394a1fe69ea94f825684311b2e9cf5e5d4ff60540f",
+      "command": [
+        "/workspace/scratch/42072c3d2095/lean-4.36.0-linux/bin/lean",
+        "-DwarningAsError=true",
+        "SevenCollisionRatios.lean"
+      ],
+      "exit_code": 0,
+      "axioms_log": "'Erdos677.Seven.blockProduct_strict' depends on axioms: [propext, Quot.sound]\n'Erdos677.Seven.collision_defect_strict' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Erdos677.Seven.same_defect_no_collision' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Erdos677.Seven.disjoint_collision_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "named_reports": 4
+    }
+  ],
+  "audit_status": "PASS",
+  "named_reports": 22,
+  "note": "Local exact-source replay. This is not a GitHub Actions receipt. Later documentation or receipt commits may have a different head with identical proof blobs."
+}
