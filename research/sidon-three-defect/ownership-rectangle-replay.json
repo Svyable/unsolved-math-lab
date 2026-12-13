@@ -1,0 +1,198 @@
+{
+  "counts": {
+    "correction_necessary": 0,
+    "nonseparated_rectangles": 2,
+    "ownership_graphs": 358,
+    "pair_rectangles": 134,
+    "partitions": 22984,
+    "pure_matching_cases": 134,
+    "seam_cross_slots": 0,
+    "selected_matchings": 134,
+    "separated_rectangles": 132,
+    "sidon_sets": 19552,
+    "span_budget_checks": 268,
+    "tight_budget": 14,
+    "zero_translation_tests": 4,
+    "zero_translation_witnesses": 2
+  },
+  "max_budget_ratio": [
+    4,
+    4
+  ],
+  "scope": "2 <= N <= 32; 0,N-1 in A; all valid sorted partitions with |B|>=4; all selected matchings with >=2 edges",
+  "witnesses": {
+    "branching_fixture": {
+      "A": [
+        0,
+        100,
+        101,
+        106,
+        125,
+        281,
+        295,
+        299
+      ],
+      "B": [
+        100,
+        101,
+        106,
+        125
+      ],
+      "L": [
+        0
+      ],
+      "N": 300,
+      "R": [
+        281,
+        295,
+        299
+      ],
+      "all_edges": [
+        [
+          100,
+          101
+        ],
+        [
+          101,
+          106
+        ],
+        [
+          106,
+          125
+        ]
+      ],
+      "cross_slots": [
+        5,
+        6,
+        24,
+        25
+      ],
+      "extra_seam_slot": 5,
+      "selected": [
+        [
+          100,
+          101
+        ],
+        [
+          106,
+          125
+        ]
+      ]
+    },
+    "mask_forbids_separation": {
+      "A": [
+        0,
+        4,
+        9,
+        10,
+        12,
+        23,
+        30
+      ],
+      "B": [
+        4,
+        9,
+        10,
+        12
+      ],
+      "H": 10,
+      "L": [
+        0
+      ],
+      "N": 31,
+      "R": [
+        23,
+        30
+      ],
+      "all_edges": [
+        [
+          4,
+          12
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "lengths": [
+        8,
+        1
+      ],
+      "masked": [
+        1,
+        4,
+        7,
+        8,
+        9,
+        10
+      ],
+      "selected": [
+        [
+          4,
+          12
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "slots": [
+        5,
+        6,
+        3,
+        2
+      ]
+    },
+    "pure_separated": {
+      "A": [
+        0,
+        2,
+        6,
+        7,
+        16,
+        19,
+        27
+      ],
+      "B": [
+        6,
+        7,
+        16,
+        19
+      ],
+      "L": [
+        0,
+        2
+      ],
+      "N": 28,
+      "R": [
+        27
+      ],
+      "all_edges": [
+        [
+          6,
+          7
+        ],
+        [
+          16,
+          19
+        ]
+      ],
+      "selected": [
+        [
+          6,
+          7
+        ],
+        [
+          16,
+          19
+        ]
+      ],
+      "slots": [
+        10,
+        13,
+        9,
+        12
+      ]
+    }
+  }
+}

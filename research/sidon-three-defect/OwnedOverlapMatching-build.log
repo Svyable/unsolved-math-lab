@@ -1,0 +1,17 @@
+'OwnedOverlap.overlap_matching' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.packing_coordinate_unique' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.mem_overlap' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.difference_unique' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.row_order' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_labels' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_owner' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_left_lower' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_left_upper' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_right_lower' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.fixed_right_upper' depends on axioms: [propext, Quot.sound]
+'OwnedOverlap.row_of_mem' depends on axioms: [propext, Quot.sound]
+LEAN_EXIT=0
+Lean (version 4.35.0-rc2, arm64-apple-darwin24.6.0, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+791642a0dad4a1f4c23c14151d443f537db1d6ec
+Enumerator text identical to parent definition
+901ebdd6d7c1621732b8de927592755d8f1c19e00a6c6d0204c728320f3a6823  research/sidon-three-defect/OwnedOverlapMatching.lean

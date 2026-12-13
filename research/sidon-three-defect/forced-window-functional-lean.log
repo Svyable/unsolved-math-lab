@@ -1,0 +1,22 @@
+/tmp/sidon/ForcedWindowFunctional-v2.lean:353:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:363:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:372:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:382:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:395:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:412:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:430:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:445:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:459:8: warning: declaration uses `sorry`
+/tmp/sidon/ForcedWindowFunctional-v2.lean:482:8: warning: declaration uses `sorry`
+'ForcedWindow.transport_comparison' depends on axioms: [propext, Quot.sound]
+'ForcedWindow.rigidity_assembly' does not depend on any axioms
+'ForcedWindow.window_forced_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.fillingCost_lower_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.fillingCost_upper_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.seamGap_uniform_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.triple_counting_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.triple_forcing_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.ownership_forced_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.ledger_partition_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.overlap_matching_SPEC' depends on axioms: [sorryAx]
+'ForcedWindow.multiscale_rigidity_SPEC' depends on axioms: [sorryAx]
