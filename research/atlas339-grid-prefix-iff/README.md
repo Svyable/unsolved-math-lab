@@ -7,7 +7,9 @@ Split the first `3r` vertices into consecutive three-point blocks, using indices
 - `MatchingGrid.packing_iff`: the packing exists exactly when each block has a label that allows its maximum.
 - `MatchingGrid.grid_matching_free_iff`: a family of grid generators has matching-free down-closure exactly when every three labels, repetitions allowed, share a decrement.
 
-The forward construction permutes three positions separately in each block. For the other direction, a common decrement in block `j` puts all `3(j+1)` row positions through that block among just `3j+2` vertices, contradicting injectivity. This gives a Lean bridge for deriving the layer cuts. It does not yet prove the sharp layer counts or an LP bound at rank 8.
+- `MatchingGrid.rank8_layer_cuts_of_noPacking`: a matching-free rank-eight grid family has at most seven 2-decrement labels and at most twenty-one 3-decrement labels.
+
+The forward construction permutes three positions separately in each block. For the other direction, a common decrement in block `j` puts all `3(j+1)` row positions through that block among just `3j+2` vertices, contradicting injectivity. For the layer cuts, a singleton pair intersection forces a common center; otherwise every label contains a pair from one fixed label, since repetitions are allowed. Counting these extensions gives the upper bounds. The full rank-eight LP still needs an exact threshold certificate.
 
 ## Replay
 
@@ -17,4 +19,4 @@ Use Lean `v4.33.1` and Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`
 lake env lean -DwarningAsError=true /absolute/path/to/MatchingGrid.lean
 ```
 
-Local verification on the stated pins: exit 0 with warnings as errors. Both target declarations print only `propext`, `Classical.choice`, and `Quot.sound`. No admitted or native proof steps.
+Local verification on the stated pins: exit 0 with warnings as errors. The audited declarations print only `propext`, `Classical.choice`, and `Quot.sound`. No admitted or native proof steps.
