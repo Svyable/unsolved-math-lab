@@ -11,7 +11,7 @@ This independently written file formalizes the counting core behind the written
 two-layer variant of Erdos #278. Cylinder refinement, inclusion-exclusion for
 arbitrary endpoint labels, and the CRT density transport are separate obligations.
 The initial source was prepared during a workspace outage; its verification
-status is determined by the exact-head CI and axiom audit, not this comment.
+status is determined by the exact-head CI and dependency audit, not this comment.
 -/
 
 set_option autoImplicit false
