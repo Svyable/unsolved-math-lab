@@ -10,6 +10,8 @@ import Mathlib.GroupTheory.OrderOfElement
 
 set_option autoImplicit false
 set_option warningAsError true
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
 
 namespace Erdos649Mixed
 
