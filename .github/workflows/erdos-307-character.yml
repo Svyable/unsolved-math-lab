@@ -1,0 +1,82 @@
+name: Erdos 307 character and cofactor certificates
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-307-character/**'
+      - '.github/workflows/erdos-307-character.yml'
+  push:
+    branches: ['research/307-two-factor-character']
+    paths:
+      - 'research/erdos-307-character/**'
+      - '.github/workflows/erdos-307-character.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: erdos-307-character-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  kernel-and-independent-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Record exact checkout
+        run: git rev-parse HEAD
+      - name: Install pinned Lean 4.36.0
+        run: |
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst --output "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Kernel check the two modules
+        shell: bash
+        run: |
+          set -o pipefail
+          lean --version
+          timeout 300s lean -DwarningAsError=true -o "$RUNNER_TEMP/CharacterCertificate.olean" research/erdos-307-character/CharacterCertificate.lean | tee "$RUNNER_TEMP/character.log"
+          timeout 120s lean -DwarningAsError=true -o "$RUNNER_TEMP/CofactorBridge.olean" research/erdos-307-character/CofactorBridge.lean | tee "$RUNNER_TEMP/cofactor.log"
+          python3 research/erdos-307-character/audit.py "$RUNNER_TEMP/character.log" "$RUNNER_TEMP/cofactor.log"
+      - name: Kernel check generic arithmetic bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP"
+          for module in ProductParity CharacterArithmetic; do
+            timeout 120s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/$module.olean" "research/erdos-307-character/$module.lean" 2>&1 | tee "$RUNNER_TEMP/$module.proof.log"
+          done
+      - name: Isolate kernel arithmetic microbenchmarks
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP"
+          for file in research/erdos-307-character/ArithmeticBenchmark[0-9][0-9].lean; do
+            module="$(basename "$file" .lean)"
+            echo "Benchmark $module"
+            timeout 20s lean -j 1 -M 2048 --profile -DwarningAsError=true "$file" 2>&1 | tee "$RUNNER_TEMP/$module.benchmark.log"
+          done
+      - name: Kernel check arithmetic entries in bounded chunks
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP"
+          for file in research/erdos-307-character/CharacterArithmetic[0-9][0-9].lean; do
+            module="$(basename "$file" .lean)"
+            echo "Checking $module"
+            timeout 90s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/$module.olean" "$file" 2>&1 | tee "$RUNNER_TEMP/$module.proof.log"
+          done
+      - name: Kernel check complete arithmetic obstruction
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP"
+          timeout 120s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/CharacterAlignment.olean" research/erdos-307-character/CharacterAlignment.lean 2>&1 | tee "$RUNNER_TEMP/CharacterAlignment.proof.log"
+          timeout 120s lean -j 1 -M 2048 --profile -DwarningAsError=true -o "$RUNNER_TEMP/NumeratorObstruction.olean" research/erdos-307-character/NumeratorObstruction.lean 2>&1 | tee "$RUNNER_TEMP/NumeratorObstruction.proof.log"
+          python3 research/erdos-307-character/audit_alignment.py "$RUNNER_TEMP"
+      - name: Independent exact certificate replay
+        run: |
+          python3 research/erdos-307-character/independent_check.py > "$RUNNER_TEMP/independent-normal.json"
+          python3 -O research/erdos-307-character/independent_check.py > "$RUNNER_TEMP/independent-optimized.json"
+          diff -u "$RUNNER_TEMP/independent-normal.json" "$RUNNER_TEMP/independent-optimized.json"
+          cat "$RUNNER_TEMP/independent-normal.json"
