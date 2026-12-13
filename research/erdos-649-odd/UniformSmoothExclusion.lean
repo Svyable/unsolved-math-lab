@@ -34,8 +34,7 @@ theorem small_prime_jacobi_one {P q p : ℕ} (hp : p.Prime)
   have hqo : Odd q := Nat.odd_iff.mpr h2q
   by_cases hp2 : p = 2
   · subst p
-    rw [jacobiSym.at_two hqo, ZMod.χ₈_nat_eq_if_mod_eight, h2q, h8q]
-    decide
+    rw [jacobiSym.at_two hqo, ZMod.χ₈_nat_eq_if_mod_eight, h2q, h8q] <;> decide
   have hpo := hp.odd_of_ne_two hp2
   have hpM : p ∣ 8 * primorial P :=
     dvd_mul_of_dvd_right (hp.dvd_primorial_iff.mpr hpP) 8
@@ -45,8 +44,7 @@ theorem small_prime_jacobi_one {P q p : ℕ} (hp : p.Prime)
   · rw [jacobiSym.quadratic_reciprocity_one_mod_four h1 hqo,
       hj, jacobiSym.at_neg_one hpo, ZMod.χ₄_nat_one_mod_four h1]
   · rw [jacobiSym.quadratic_reciprocity_three_mod_four h3 h4q,
-      hj, jacobiSym.at_neg_one hpo, ZMod.χ₄_nat_three_mod_four h3]
-    decide
+      hj, jacobiSym.at_neg_one hpo, ZMod.χ₄_nat_three_mod_four h3] <;> decide
 
 /-- Euler's criterion feeds the exact modular lemma from PR 173. -/
 theorem small_prime_power_one {P q p : ℕ} (hq : q.Prime)
@@ -149,6 +147,7 @@ theorem concrete_class :
 #print axioms exclude_smooth_class
 #print axioms infinite_uniform_smooth_exclusion
 #print axioms tong
+#print axioms arbitrarily_large_counterexamples
 #print axioms concrete_class
 
 end Erdos649Uniform
