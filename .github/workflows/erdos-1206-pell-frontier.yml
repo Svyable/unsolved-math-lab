@@ -35,7 +35,7 @@ jobs:
           git checkout 0df444a360eaa60ab8c11dca51a86af692955474
           test "$(git rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
           lean --version
-          lake exe cache get Mathlib/Data/Nat/GCD/Basic.lean Mathlib/Data/Finset/Prod.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/LinearCombination.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Ring.lean
+          lake exe cache get Mathlib/Data/Nat/GCD/Basic.lean Mathlib/Data/Nat/Prime/Basic.lean Mathlib/Data/Finset/Prod.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/LinearCombination.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Ring.lean
       - name: Compile and audit exact declarations
         run: |
           set -euo pipefail
