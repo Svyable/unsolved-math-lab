@@ -226,12 +226,14 @@ theorem order_pair (t : ℕ) (ht : 0 < t) (hl : (L t).Prime) :
   have hrord := full_order t r hl hr hr7 (dvd_mul_of_dvd_right hrb _)
   have hpbound : 6 * L t ≤ p := by
     let _ : NeZero p := ⟨hp.ne_zero⟩
-    rw [← hpord, ← ZMod.card p]
-    exact orderOf_le_card_univ (x := (3 : ZMod p))
+    have h := orderOf_le_card_univ (x := (3 : ZMod p))
+    rw [ZMod.card p, hpord] at h
+    exact h
   have hrbound : 6 * L t ≤ r := by
     let _ : NeZero r := ⟨hr.ne_zero⟩
-    rw [← hrord, ← ZMod.card r]
-    exact orderOf_le_card_univ (x := (3 : ZMod r))
+    have h := orderOf_le_card_univ (x := (3 : ZMod r))
+    rw [ZMod.card r, hrord] at h
+    exact h
   have hne : p ≠ r := by
     intro he
     subst r
