@@ -85,7 +85,7 @@ jobs:
           set -euo pipefail
           cd research/erdos-845-log-free-upper
           export LEAN_PATH="$PWD"
-          lean -j1 -DwarningAsError=true TraceCharge.lean | tee trace-axioms.log
+          lean -j1 -DwarningAsError=true -o TraceCharge.olean TraceCharge.lean | tee trace-axioms.log
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -112,7 +112,7 @@ jobs:
           set -euo pipefail
           cd research/erdos-845-log-free-upper
           export LEAN_PATH="$PWD"
-          lean -j1 -DwarningAsError=true DelayWeights.lean | tee weight-axioms.log
+          lean -j1 -DwarningAsError=true -o DelayWeights.olean DelayWeights.lean | tee weight-axioms.log
           python3 - <<'PY'
           import re
           from pathlib import Path
@@ -133,3 +133,32 @@ jobs:
           python3 -O weight_controls.py > weight-optimized.log
           cmp weight-normal.log weight-optimized.log
           cat weight-normal.log
+      - name: Actual routing and global ledger kernel audit
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          cd research/erdos-845-log-free-upper
+          export LEAN_PATH="$PWD"
+          lean -j1 -DwarningAsError=true -o ActualRouting.olean ActualRouting.lean | tee routing-axioms.log
+          lean -j1 -DwarningAsError=true GlobalLedger.lean | tee ledger-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          expected = {
+              'routing': ('Routing', {'prefix_mesh','prefix_odd','prefix_next','prefix_persist','route_spec','route_injective'}),
+              'ledger': ('Ledger', {'sumBy_subset','mem_slots','row_normA','ledger_dot','ledger_normA','ledger_normB','routed_mass','global_charge_bound'})
+          }
+          for mod, (ns, names) in expected.items():
+              log = Path(mod+'-axioms.log').read_text()
+              reports = {}
+              for full, ax in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log):
+                  reports[full] = {x.strip() for x in ax.split(',') if x.strip()}
+              for full in re.findall(r"'([^']+)' does not depend on any axioms", log):
+                  reports[full] = set()
+              assert set(reports) == {'Erdos845Upper.'+ns+'.'+n for n in names}
+              assert all(v <= {'propext','Classical.choice','Quot.sound'} for v in reports.values())
+              print(f'PASS: {len(names)} standard-only {mod} reports')
+          for name in ('ActualRouting.lean','GlobalLedger.lean'):
+              src = re.sub(r'/-.*?-/', '', Path(name).read_text(), flags=re.S)
+              assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe)\b',src)
+          PY
