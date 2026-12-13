@@ -36,6 +36,7 @@ EXPECTED = {
     "WindowBand": ["criticalValues_nodup", "criticalValues_mem", "criticalValues_energy",
         "criticalValues_count", "criticalValues_fixture"],
     "FiniteCount": ["critical_density_finite"],
+    "ActualSortedTail": ["total_perm", "subsetSums_of_sublist", "subsetSums_perm_mem", "choice_mem", "actual_sorted_tail_crossing"],
     "AdjacentSwap": ["packed_canonical", "packed_unique", "advance_or_packed", "advance_length", "advance_selected", "advance_value", "cross_fuel", "fixed_cardinality_crossing", "chooseSum_multiple", "fixed_cardinality_residue_crossing", "swap_fixture", "unbounded_gap_falsifier"],
     "LocalResidues": ["bitCode_surjective", "actual_prefix_residue", "choice_append", "fill_interval", "center_crossing", "local_scale", "residue_at_scale", "global_column_comparison", "critical_local_residue_coverage"],
 }
@@ -46,7 +47,7 @@ def main():
     total = 0
     for mod, names in EXPECTED.items():
         text = Path(mod + ".log").read_text()
-        prefix = "Erdos845Critical." + ("Swap." if mod == "AdjacentSwap" else ("Local." if mod == "LocalResidues" else (mod + "." if mod in NESTED else "")))
+        prefix = "Erdos845Critical." + ("SortedTail." if mod == "ActualSortedTail" else "Swap." if mod == "AdjacentSwap" else ("Local." if mod == "LocalResidues" else (mod + "." if mod in NESTED else "")))
         found = {}
         for full, ax in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text):
             if full in found:
