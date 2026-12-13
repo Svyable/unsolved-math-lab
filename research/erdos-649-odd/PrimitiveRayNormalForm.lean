@@ -148,8 +148,9 @@ theorem ray_minimal (p x d : ℕ) (hp : p.Prime) (hx : 2 ≤ x)
     simpa only [pow_one] using h
   have hm0 : x ^ e - 1 ≠ 0 := by omega
   have hp_le := Nat.le_of_dvd (Nat.pos_of_ne_zero hm0) hpmin
-  have hp2 := hp.two_le
-  exact ⟨he, hed, hep, retain_max_of_dvd p _ _ hp (by omega) (by omega) hxd hpmin hmax⟩
+  have hmgt : 1 < x ^ e - 1 := lt_of_lt_of_le hp.one_lt hp_le
+  have hn0 : x ^ d - 1 ≠ 0 := by omega
+  exact ⟨he, hed, hep, retain_max_of_dvd p (x ^ e - 1) (x ^ d - 1) hp hmgt hn0 hxd hpmin hmax⟩
 
 /-- Every actual q=3 realization reduces to a primitive direction,
 at exactly its first return to 1 modulo p. The converse is immediate. -/
@@ -198,6 +199,7 @@ theorem odd_three_exponent_excluded (p a b : ℕ) (hclass : p % 24 = 7)
   have hJp : jacobiSym (p : ℤ) 3 = 1 := by
     rw [jacobiSym.mod_left (p : ℤ) 3]
     have hc : (p : ℤ) % 3 = 1 := by omega
+    change jacobiSym ((p : ℤ) % 3) 3 = 1
     rw [hc, jacobiSym.one_left]
   have hJ3 : jacobiSym (3 : ℤ) p = -1 := by
     have h := jacobiSym.quadratic_reciprocity_three_mod_four (a := 3) (by decide) h4
