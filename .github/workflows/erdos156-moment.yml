@@ -59,3 +59,5 @@ jobs:
           python3 -O check156.py
           python3 check_bridges.py
           python3 -O check_bridges.py
+          python3 check_harmonic.py
+          python3 -O check_harmonic.py

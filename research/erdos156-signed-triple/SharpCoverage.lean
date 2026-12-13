@@ -21,7 +21,7 @@ theorem card_sharpMidpoints_le (A : Finset ℤ) :
     (sharpMidpoints A).card ≤ A.card.choose 2 := by
   calc
     _ ≤ (orderedMidpointPairs A).card := Finset.card_image_le
-    _ = A.card.choose 2 := Finset.card_product_filter_lt A
+    _ = A.card.choose 2 := Finset.card_product_filter_lt (s := A)
 
 theorem card_sharpExceptions_le (A : Finset ℤ) :
     (sharpExceptions A).card ≤ A.card ^ 2 + A.card.choose 2 := by
