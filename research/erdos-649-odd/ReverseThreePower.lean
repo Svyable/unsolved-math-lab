@@ -186,7 +186,11 @@ theorem full_order (t s : ℕ) (hl : (L t).Prime) (hs : s.Prime)
       · exact False.elim (hs7 ((Nat.prime_dvd_prime_iff_eq hs (by decide)).mp h7))
     · have he : s = 13 := (Nat.prime_dvd_prime_iff_eq hs (by decide)).mp h
       subst s
-      have hh := orderOf_dvd_of_pow_eq_one (by decide : (3 : ZMod 13) ^ 3 = 1)
+      have hpow3 : (3 : ZMod 13) ^ 3 = 1 := by
+        have hz : (((3 : ℕ) ^ 3 : ℕ) : ZMod 13) = ((1 : ℕ) : ZMod 13) :=
+          (ZMod.natCast_eq_natCast_iff' _ _ 13).mpr (by decide)
+        simpa only [Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] using hz
+      have hh := orderOf_dvd_of_pow_eq_one hpow3
       rw [hord] at hh
       exact False.elim ((by decide : ¬ (6 : ℕ) ∣ 3) hh)
   · rw [hk, hkL']
@@ -223,11 +227,11 @@ theorem order_pair (t : ℕ) (ht : 0 < t) (hl : (L t).Prime) :
   have hpbound : 6 * L t ≤ p := by
     let _ : NeZero p := ⟨hp.ne_zero⟩
     rw [← hpord, ← ZMod.card p]
-    exact orderOf_le_card_univ
+    exact orderOf_le_card_univ (x := (3 : ZMod p))
   have hrbound : 6 * L t ≤ r := by
     let _ : NeZero r := ⟨hr.ne_zero⟩
     rw [← hrord, ← ZMod.card r]
-    exact orderOf_le_card_univ
+    exact orderOf_le_card_univ (x := (3 : ZMod r))
   have hne : p ≠ r := by
     intro he
     subst r
