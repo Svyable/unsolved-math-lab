@@ -20,7 +20,7 @@ Suppose a|R, 0<a<f, and f≡a (mod R²). Write R=a k and f=a+R²j. Then f=a(1+Rk
 
 ## Construction
 
-Fix X=D s² and d from the table. Let R=X^d−1 and M=R². Because gcd(X,M)=1, Euler gives X^phi(M)≡1 (mod M). Choose arbitrarily large primes l≡1 (mod 2 phi(M)), using Dirichlet. Put z=s X^((l−1)/2). Then D z²=X^l, z≡s (mod M), and z>s.
+Fix X=D s² and d from the table. Let R=X^d−1 and M=R². Because gcd(X,M)=1, Euler gives X^phi(M)≡1 (mod M). Choose arbitrarily large primes l≡1 (mod 2 phi(M)), using the elementary cyclotomic theorem on arbitrarily large primes congruent to one (Mathlib `Nat.exists_prime_gt_modEq_one`). Put z=s X^((l−1)/2). Then D z²=X^l, z≡s (mod M), and z>s.
 
 Apply the fresh-factor lemma separately to a=F_-(s), f=F_-(z), and a=F_+(s), f=F_+(z), using their divisibility at s and polynomial congruence. Obtain distinct primes p,r outside R. Both divide C_d(X^l), hence X^(dl)−1. Neither is 2 or 3: if such a prime divides X^(dl)−1, X is nonzero there and Fermat gives X^d=1, since d is even, contradicting freshness.
 
@@ -36,4 +36,4 @@ Independent Python/SymPy: 300 exact identity, gcd, growth, and divisibility cont
 
 The same-order transfer is classical, as used for base 2 in RMM 2020 problem 6 and discussed in Erdős Problems #649. Aurifeuilian factorizations are classical. The explicit all-ray quantifier and fresh-factor argument were developed independently in this pass. Initial search did not establish historical novelty; no priority is claimed. The forward Tong theorem is known and certified in #177. The unresolved reverse problem requires a single infinite excluded set common to ALL primitive directions. The proof above gives a possibly different set on each ray and cannot be promoted to that common-set claim.
 
-Lean file AllPrimitiveRays.lean contains the exact universal ray statement, the three identities, the fresh-factor bridge, root-order argument and Dirichlet step. CI rebuilds the byte-pinned maxPrimeFac API and audits the nine exported proof declarations. No successful new Lean receipt yet.
+Lean file AllPrimitiveRays.lean contains the exact universal ray statement, the three identities, the fresh-factor bridge, root-order argument and elementary cyclotomic progression step. CI rebuilds the byte-pinned maxPrimeFac API and audits the nine exported proof declarations. No successful new Lean receipt yet.
