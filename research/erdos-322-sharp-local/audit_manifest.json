@@ -12,7 +12,8 @@
     "CubeStability",
     "CubeOccupancy",
     "RefinedCubeFamily",
-    "CubeSecondOrder"
+    "CubeSecondOrder",
+    "CubeEquality"
   ],
   "allowed_axioms": [
     "propext",
@@ -70,6 +71,9 @@
     "NovelFreeVariants.exact_distinct_defect",
     "NovelFreeVariants.exact_distinct_family",
     "NovelFreeVariants.exact_distinct_first_witness",
-    "NovelFreeVariants.sharp_exact_cube_threshold"
+    "NovelFreeVariants.sharp_exact_cube_threshold",
+    "NovelFreeVariants.cube_oriented_equality_shapes",
+    "NovelFreeVariants.cube_equality_shapes",
+    "NovelFreeVariants.strict_cube_equality_width"
   ]
 }
