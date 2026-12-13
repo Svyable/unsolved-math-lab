@@ -1,0 +1,30 @@
+name: Erdős 650 exact linear-real profile replay
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-thirteen/**'
+      - '.github/workflows/erdos-650-thirteen.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install Z3
+        run: sudo apt-get update && sudo apt-get install -y z3
+      - name: Replay all necessary systems, no unknown accepted
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 research/erdos-650-thirteen/solve.py --max 13 --output evidence-650
+          python3 -O research/erdos-650-thirteen/solve.py --max 13
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-linear-real-profiles
+          path: evidence-650
+          if-no-files-found: error
