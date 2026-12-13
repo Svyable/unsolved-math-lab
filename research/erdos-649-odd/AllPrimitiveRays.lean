@@ -49,7 +49,7 @@ def C {R : Type*} [Ring R] : Kind → R → R
 theorem degree_pos (k : Kind) : 0 < d k := by cases k <;> decide
 
 theorem base_ge_two (k : Kind) (t : ℕ) : 2 ≤ X k t := by
-  have hs : 1 ≤ (t+1)^2 := by positivity
+  have hs : 1 ≤ (t+1)^2 := one_le_pow₀ (by omega : 1 ≤ t+1)
   have hk : 2 ≤ D k := by cases k <;> decide
   unfold X
   calc
@@ -90,7 +90,7 @@ theorem predecessor_one_iff (r x e : ℕ) (hx : 1 ≤ x) :
 
 theorem old_factors_divide (k : Kind) (t : ℕ) :
     A k t ∣ X k t ^ d k - 1 ∧ B k t ∣ X k t ^ d k - 1 := by
-  have hx := (base_ge_two k t).trans' (by decide : 1 ≤ 2)
+  have hx := (by decide : 1 ≤ 2).trans (base_ge_two k t)
   constructor
   · apply (predecessor_one_iff (A k t) _ _ hx).mpr
     apply cyclo_annihilates k
@@ -100,7 +100,7 @@ theorem old_factors_divide (k : Kind) (t : ℕ) :
     rw [← split_identity, (ZMod.natCast_eq_zero_iff _ _).mpr (dvd_refl (B k t)), mul_zero]
 
 /-- New prime outside the entire old divisor supply, not just outside one factor. -/
-theorem fresh_factor {R a f : ℕ} (ha : 0 < a) (had : a ∣ R)
+theorem fresh_factor {R a f : ℕ} (had : a ∣ R)
     (hgt : a < f) (hm : a ≡ f [MOD R^2]) :
     ∃ p : ℕ, p.Prime ∧ p ∣ f ∧ ¬ p ∣ R := by
   obtain ⟨k,hk⟩ := had
@@ -173,14 +173,14 @@ theorem root_exact_order (k : Kind) {r : ℕ} [Fact r.Prime] (z : ZMod r)
     have hcases : ∀ n ≤ 12, n ∣ 12 → 6 ∣ n → n = 6 ∨ n = 12 := by decide +kernel
     change orderOf z = 12
     rcases hcases _ (Nat.le_of_dvd (by decide) hd) hd h6d with he | he
-    · have hp : z^6=1 := orderOf_dvd_iff_pow_eq_one.mp (he ▸ dvd_refl 6)
+    · have hp : z^6=1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [he])
       have hthree : (z^2)^3=1 := by rw [← pow_mul]; exact hp
       have hh := orderOf_dvd_of_pow_eq_one hthree
       rw [hs] at hh
       exact False.elim ((by decide : ¬ (6 : ℕ) ∣ 3) hh)
     · exact he
 
-theorem numeral_ne_zero {r c : ℕ} (hr : r.Prime) (hc : 0 < c) (hlt : c < r) :
+theorem numeral_ne_zero {r c : ℕ} (hc : 0 < c) (hlt : c < r) :
     (c : ZMod r) ≠ 0 := by
   intro hz
   have hd := (ZMod.natCast_eq_zero_iff c r).mp hz
@@ -217,9 +217,9 @@ theorem fresh_order (k : Kind) (t T l r : ℕ) (hl : l.Prime) (hr : r.Prime)
     have hh := dvd_trans (ZMod.orderOf_dvd_card_sub_one hz) hd
     exact hfresh ((predecessor_one_iff r _ _ hx).mpr (orderOf_dvd_iff_pow_eq_one.mp hh))
   have h2 : (2 : ZMod r) ≠ 0 := by
-    simpa only [Nat.cast_ofNat] using numeral_ne_zero hr (by decide : 0 < (2:ℕ)) (by omega : 2 < r)
+    simpa only [Nat.cast_ofNat] using numeral_ne_zero (r:=r) (by decide : 0 < (2:ℕ)) (by omega : 2 < r)
   have h3 : (3 : ZMod r) ≠ 0 := by
-    simpa only [Nat.cast_ofNat] using numeral_ne_zero hr (by decide : 0 < (3:ℕ)) hrgt
+    simpa only [Nat.cast_ofNat] using numeral_ne_zero (r:=r) (by decide : 0 < (3:ℕ)) hrgt
   have horder := root_exact_order k (z^l) h2 h3 hC
   have hdd : d k ∣ orderOf z := horder ▸ orderOf_pow_dvd (x := z) l
   have hdl : orderOf z ∣ d k*l := by
@@ -239,9 +239,9 @@ theorem distinct_factors (k : Kind) (T r : ℕ) (hr : r.Prime) (hrgt : 3 < r)
     (ha : r ∣ A k T) (hb : r ∣ B k T) : False := by
   let _ : Fact r.Prime := ⟨hr⟩
   have h2 : (2 : ZMod r) ≠ 0 := by
-    simpa only [Nat.cast_ofNat] using numeral_ne_zero hr (by decide : 0 < (2:ℕ)) (by omega : 2 < r)
+    simpa only [Nat.cast_ofNat] using numeral_ne_zero (r:=r) (by decide : 0 < (2:ℕ)) (by omega : 2 < r)
   have h3 : (3 : ZMod r) ≠ 0 := by
-    simpa only [Nat.cast_ofNat] using numeral_ne_zero hr (by decide : 0 < (3:ℕ)) hrgt
+    simpa only [Nat.cast_ofNat] using numeral_ne_zero (r:=r) (by decide : 0 < (3:ℕ)) hrgt
   have ha0 := (ZMod.natCast_eq_zero_iff _ _).mpr ha
   have hb0 := (ZMod.natCast_eq_zero_iff _ _).mpr hb
   have hC := split_identity k T (ZMod r)
@@ -339,7 +339,7 @@ theorem infinite_missing_for_kind (k : Kind) (t : ℕ) :
     simpa only [pow_one] using Nat.pow_le_pow_right (by omega : 0 < x) hjpos
   have hs : t+1 < s := by
     have h := Nat.mul_lt_mul_of_pos_left (show 1 < x^(c*j) by omega) (by omega : 0 < t+1)
-    simpa only [one_mul,s] using h
+    simpa only [mul_one,s] using h
   have hT : t < T := by dsimp [T]; omega
   have hTs : T+1=s := by dsimp [T]; omega
   have hpow : (x : ZMod M)^c=1 := by
@@ -363,11 +363,10 @@ theorem infinite_missing_for_kind (k : Kind) (t : ℕ) :
         simp only [X,hTs,s,mul_pow,x]
         ring
       _ = x^l := by rw [← pow_mul,← pow_succ']; congr 1; omega
-  obtain ⟨ha,hb⟩ := factor_positive k t
   obtain ⟨had,hbd⟩ := old_factors_divide k t
   obtain ⟨hag,hbg⟩ := factors_grow k hT
-  obtain ⟨p,hp,hpa,hpR⟩ := fresh_factor (R:=R) ha had hag ham
-  obtain ⟨r,hr,hrb,hrR⟩ := fresh_factor (R:=R) hb hbd hbg hbm
+  obtain ⟨p,hp,hpa,hpR⟩ := fresh_factor (R:=R) had hag ham
+  obtain ⟨r,hr,hrb,hrR⟩ := fresh_factor (R:=R) hbd hbg hbm
   obtain ⟨hpo,hp3⟩ := fresh_order k t T l p hl.1 hp he (dvd_mul_of_dvd_left hpa _) hpR
   obtain ⟨hro,hr3⟩ := fresh_order k t T l r hl.1 hr he (dvd_mul_of_dvd_right hrb _) hrR
   have hne : p ≠ r := by
