@@ -104,7 +104,7 @@ theorem fresh_factor {R a f : ℕ} (had : a ∣ R)
     (hgt : a < f) (hm : a ≡ f [MOD R^2]) :
     ∃ p : ℕ, p.Prime ∧ p ∣ f ∧ ¬ p ∣ R := by
   obtain ⟨k,hk⟩ := had
-  obtain ⟨j,hj⟩ := hm.dvd' hgt.le
+  obtain ⟨j,hj⟩ := hm.dvd'
   let w := 1 + R*k*j
   have hf : f = a*w := by
     calc
@@ -139,7 +139,7 @@ theorem root_order_six {r : ℕ} [Fact r.Prime] (z : ZMod r)
   have h3p : z^3 ≠ 1 := by
     intro he
     apply h2
-    linear_combination he-hcube
+    linear_combination hcube-he
   have hcases : ∀ n ≤ 6, n ∣ 6 → n ≠ 6 → n ∣ 2 ∨ n ∣ 3 := by decide +kernel
   by_contra hn
   rcases hcases _ (Nat.le_of_dvd (by decide) hd) hd hn with h | h
@@ -272,7 +272,7 @@ theorem distinct_factors (k : Kind) (T r : ℕ) (hr : r.Prime) (hrgt : 3 < r)
     exact (mul_ne_zero (mul_ne_zero h2 h3) hs) h
   · have h : (4 : ZMod r)*3*s*(6*s^2+1)=0 := by
       dsimp [s]
-      simp only [A,B,Nat.cast_add,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat,Nat.cast_one] at ha0 hb0
+      simp only [A,B,Nat.cast_add,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat] at ha0 hb0
       linear_combination hb0-ha0
     have hn : (6 : ZMod r)*s^2+1 ≠ 0 := by
       intro he
@@ -327,7 +327,7 @@ theorem infinite_missing_for_kind (k : Kind) (t : ℕ) :
   have hc2 : 0 < 2*c := by omega
   obtain ⟨l,hl,hlgt,hmod⟩ := Nat.exists_prime_gt_modEq_one (k := 2*c) (max H 3) hc2.ne'
   have hlg : 3 < l := (le_max_right _ _).trans_lt hlgt
-  obtain ⟨j,hj⟩ := hmod.symm.dvd' (by omega)
+  obtain ⟨j,hj⟩ := hmod.symm.dvd'
   have hle : l = 2*(c*j)+1 := by rw [Nat.mul_assoc] at hj; omega
   have hjpos : 0 < c*j := by omega
   let s := (t+1)*x^(c*j)
@@ -410,7 +410,7 @@ theorem all_primitive_rays (u v : ℕ) (hc : Nat.Coprime u v) :
       have hvE : v=2*b+1 := by dsimp [b]; omega
       have he : X Kind.three t=2^u*3^v := by
         rw [huE,hvE]
-        simp only [X,D,ht,s,pow_add,pow_mul,pow_one]
+        simp only [X,D,ht,s,pow_add,pow_mul,pow_one,mul_pow,← pow_mul]
         ring
       simpa only [he] using infinite_missing_for_kind Kind.three t
   · rcases hv2 with hv0 | hv1
@@ -418,14 +418,14 @@ theorem all_primitive_rays (u v : ℕ) (hc : Nat.Coprime u v) :
       have hvE : v=2*b := by dsimp [b]; omega
       have he : X Kind.two t=2^u*3^v := by
         rw [huE,hvE]
-        simp only [X,D,ht,s,pow_add,pow_mul,pow_one]
+        simp only [X,D,ht,s,pow_add,pow_mul,pow_one,mul_pow,← pow_mul]
         ring
       simpa only [he] using infinite_missing_for_kind Kind.two t
     · have huE : u=2*a+1 := by dsimp [a]; omega
       have hvE : v=2*b+1 := by dsimp [b]; omega
       have he : X Kind.six t=2^u*3^v := by
         rw [huE,hvE]
-        simp only [X,D,ht,s,pow_add,pow_mul,pow_one]
+        simp only [X,D,ht,s,pow_add,pow_mul,pow_one,mul_pow,← pow_mul]
         ring
       simpa only [he] using infinite_missing_for_kind Kind.six t
 
