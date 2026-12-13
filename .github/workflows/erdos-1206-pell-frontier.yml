@@ -1,0 +1,57 @@
+name: Erdős 1206 Pell gcd frontier
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-1206-pell-frontier/**'
+      - '.github/workflows/erdos-1206-pell-frontier.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact checkout and finite tests
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python3 research/erdos-1206-pell-frontier/check.py
+          python3 -O research/erdos-1206-pell-frontier/check.py
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Prepare pinned Mathlib
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none https://github.com/leanprover-community/mathlib4.git "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git checkout 0df444a360eaa60ab8c11dca51a86af692955474
+          test "$(git rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+          lean --version
+          lake exe cache get Mathlib/Data/Nat/GCD/Basic.lean Mathlib/Data/Finset/Prod.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/LinearCombination.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Ring.lean
+      - name: Compile and audit exact declarations
+        run: |
+          set -euo pipefail
+          source_dir="$GITHUB_WORKSPACE/research/erdos-1206-pell-frontier"
+          export LEAN_PATH="$source_dir:$RUNNER_TEMP/mathlib/.lake/build/lib/lean"
+          for package_dir in "$RUNNER_TEMP/mathlib/.lake/packages/"*; do
+            export LEAN_PATH="$LEAN_PATH:$package_dir/.lake/build/lib/lean"
+          done
+          cd "$RUNNER_TEMP/mathlib"
+          lean -j2 -M4096 -DwarningAsError=true -R "$source_dir" -o "$source_dir/PellFrontier.olean" "$source_dir/PellFrontier.lean" 2>&1 | tee "$RUNNER_TEMP/axioms.log"
+          echo "PellFrontier: Lean exit 0"
+          python3 "$source_dir/audit_axioms.py" "$RUNNER_TEMP/axioms.log"
+      - name: Preserve audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pell-gcd-audit-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/axioms.log
+          if-no-files-found: ignore

@@ -1,0 +1,26 @@
+{
+  "lean": "4.33.1",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "modules": [
+    "PellFrontier"
+  ],
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "declarations": [
+    "Erdos1206.PellFrontier.corrected_pell",
+    "Erdos1206.PellFrontier.cube_pell_parameters",
+    "Erdos1206.PellFrontier.printed_equation_falsifier",
+    "Erdos1206.PellFrontier.gcd_quotient_factor",
+    "Erdos1206.PellFrontier.small_gcd_frame",
+    "Erdos1206.PellFrontier.pack_bounds",
+    "Erdos1206.PellFrontier.pack_inj",
+    "Erdos1206.PellFrontier.small_gcd_parameter_count",
+    "Erdos1206.PellFrontier.collision_parameter_count",
+    "Erdos1206.PellFrontier.euler_seed_identity",
+    "Erdos1206.PellFrontier.euler_seed_pell",
+    "Erdos1206.PellFrontier.pell_transport"
+  ]
+}
