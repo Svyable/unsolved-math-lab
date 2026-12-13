@@ -67,6 +67,14 @@ the height, septic error, coprimality and scale divisibility tests in
 `probe`. Yet 2q+4 lies strictly between consecutive squares. The kernel
 computes a negative hit. This does not test every residual hypothesis.
 
+**Distribution control.** For centers X=1300, Y=1708, `splitControl`
+checks correction ratio five, g=12 and q=140833. The actual rows are
+[11,1,1,1,1,1,59] and [31,1,1,7,1,1,1]. Their LCM is q. Every cell
+passes the size bound and neither row squared times any cell covers q.
+The forward divisibility holds but (Y²−4)/12=3·5·19·853 does not
+divide the earlier LCM. This example refutes sufficiency of the forward
+distribution and correction conditions. It fails the collision test.
+
 **Exact wall.** `Seven.Gap.Row.tripleRemaining` reduces the ratio-five
 case to proving `∀ q, Survives q → FourRequired q → hit q = false`.
 The first remaining distribution to attack has two factors in each row.

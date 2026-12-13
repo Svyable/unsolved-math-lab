@@ -127,4 +127,25 @@ theorem rowEscape {n m : Nat} (c : Five n m) (r s j : Nat)
   exact h
 
 #print axioms rowEscape
+
+set_option maxHeartbeats 4000000 in
+/-- A 2+2 distribution on actual disjoint intervals survives the forward
+grid and the correction ratio. The reverse divisibility already fails. -/
+theorem splitControl :
+    let n : Nat := 1296
+    let m : Nat := 1704
+    let q := denominator n m
+    let cols : List Nat := [1,2,3,4,5,6,7]
+    let rows := [2,6].map (fun i => cols.map (cell n m i))
+    n+7 ≤ m ∧ D (m%60) 7 = 5*D (n%60) 7 ∧
+    common n m = 12 ∧ q = 11*59*31*7 ∧
+    rows = [[11,1,1,1,1,1,59],[31,1,1,7,1,1,1]] ∧
+    rows.flatten.foldl Nat.lcm 1 = q ∧ q ∣ M m 7 ∧
+    rows.flatten.all (fun d => decide (d^2 ≤ 3000*(n+4) ∧
+      ¬ q ∣ (n+2)^2*d ∧ ¬ q ∣ (n+6)^2*d)) = true ∧
+    ((m+4)^2-4)/12 = 3*5*19*853 ∧ ¬ (3*5*19*853) ∣ M n 7 ∧
+    M m 7 ≠ M n 7 := by
+  decide +kernel
+
+#print axioms splitControl
 end Seven.Gap.Row

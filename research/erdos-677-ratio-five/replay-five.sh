@@ -38,7 +38,7 @@ expected.update('Seven.Gap.' + n for n in (
     'tangent factorZ pairParity splitPair dividesReverse concentrate somewhere '
     'reverseHeight stripError farCenter farther wide grid cellCap noTwoCells chainCell '
     'twoChains twoPowers gridRemaining reverseLink reverseCap reverseWide dual dualRemaining gridControls').split())
-expected.update("Seven.Gap.Row." + n for n in "contact rowHeight descent noRowCover noThreeCells threeChains threePowers tripleRemaining probe rowEscape".split())
+expected.update("Seven.Gap.Row." + n for n in "contact rowHeight descent noRowCover noThreeCells threeChains threePowers tripleRemaining probe rowEscape splitControl".split())
 count = len(expected)
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
 for line in open(sys.argv[1], encoding='utf-8'):
