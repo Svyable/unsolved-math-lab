@@ -1,4 +1,5 @@
 import Mathlib.Data.Nat.GCD.Basic
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Data.Finset.Prod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -255,7 +256,153 @@ theorem dual_pell_frame (k a B C D : ℤ)
     (a+36*k^2)*(C+6*k)=6*k*(D^2+12*k^2) := by
   linear_combination hA-6*k*hD
 
+/-- Inert primes forbid the norm from vanishing when the gap is a unit.
+The proof constructs a nontrivial cube root of unity and contradicts
+Fermat's little theorem. -/
+theorem inert_norm_ne_zero {p : ℕ} [Fact p.Prime]
+    (hp : p%3=2) (h2 : (2:ZMod p)≠0) (h3 : (3:ZMod p)≠0)
+    (k B : ZMod p) (hk : k≠0) :
+    B^2+12*k^2≠0 := by
+  intro hz
+  have h44 : (4:ZMod p)=2*2 := by ring
+  have h4 : (4:ZMod p)≠0 := by rw [h44]; exact mul_ne_zero h2 h2
+  have h4k : 4*k≠0 := mul_ne_zero h4 hk
+  let w := (B-2*k)/(4*k)
+  have hw : w*(4*k)=B-2*k := div_mul_cancel₀ _ h4k
+  have hwB : 4*k*w+2*k=B := by linear_combination hw
+  have hprod : (4*k)^2*(w^2+w+1)=0 := by
+    calc
+      _ = (4*k*w+2*k)^2+12*k^2 := by ring
+      _ = B^2+12*k^2 := by rw [hwB]
+      _ = 0 := hz
+  have hroot : w^2+w+1=0 :=
+    (mul_eq_zero.mp hprod).resolve_left (pow_ne_zero 2 h4k)
+  have hw3 : w^3=1 := by linear_combination (w-1)*hroot
+  have hwnz : w≠0 := by
+    intro hwz
+    simp [hwz] at hw3
+  have hpow := ZMod.pow_card_sub_one_eq_one hwnz
+  have hpform : p-1=3*(p/3)+1 := by omega
+  rw [hpform,pow_add,pow_mul,hw3,one_pow,one_mul,pow_one] at hpow
+  rw [hpow] at hroot
+  have hzero : (3:ZMod p)=0 := by linear_combination hroot
+  exact h3 hzero
+
+theorem inert_dual_exclusion {p : ℕ} [Fact p.Prime]
+    (hp : p%3=2) (h2 : (2:ZMod p)≠0) (h3 : (3:ZMod p)≠0)
+    (k a B C D : ZMod p) (hk : k≠0)
+    (hA : a*C=6*k*(B^2+12*k^2))
+    (hD : D^2=6*k*C+36*k^2+B^2+a) :
+    a≠0 ∧ a+36*k^2≠0 := by
+  have h6eq : (6:ZMod p)=2*3 := by ring
+  have h6 : (6:ZMod p)≠0 := by rw [h6eq]; exact mul_ne_zero h2 h3
+  have hK := mul_ne_zero h6 hk
+  have hdual : (a+36*k^2)*(C+6*k)=6*k*(D^2+12*k^2) := by
+    linear_combination hA-6*k*hD
+  constructor
+  · intro ha
+    rw [ha,zero_mul] at hA
+    exact inert_norm_ne_zero hp h2 h3 k B hk
+      ((mul_eq_zero.mp hA.symm).resolve_left hK)
+  · intro ha
+    rw [ha,zero_mul] at hdual
+    exact inert_norm_ne_zero hp h2 h3 k D hk
+      ((mul_eq_zero.mp hdual.symm).resolve_left hK)
+
+/-- The exclusion is unconditional for integer frames, including the
+large-gcd sector. -/
+theorem inert_prime_frame_exclusion (p k a B C D : ℕ)
+    (hprime : p.Prime) (hp5 : 5≤p) (hp : p%3=2) (hpk : ¬p∣k)
+    (hA : a*C=6*k*(B^2+12*k^2))
+    (hD : D^2=6*k*C+36*k^2+B^2+a) :
+    ¬p∣a ∧ ¬p∣a+36*k^2 := by
+  letI : Fact p.Prime := ⟨hprime⟩
+  have h2 : (2:ZMod p)≠0 := by
+    intro hz
+    have hd : p∣(2:ℕ) := (ZMod.natCast_eq_zero_iff 2 p).mp hz
+    have hle := Nat.le_of_dvd (by decide : 0<(2:ℕ)) hd
+    omega
+  have h3 : (3:ZMod p)≠0 := by
+    intro hz
+    have hd : p∣(3:ℕ) := (ZMod.natCast_eq_zero_iff 3 p).mp hz
+    have hle := Nat.le_of_dvd (by decide : 0<(3:ℕ)) hd
+    omega
+  have hk : (k:ZMod p)≠0 := fun hz => hpk ((ZMod.natCast_eq_zero_iff k p).mp hz)
+  have hA' := congrArg (fun n:ℕ => (n:ZMod p)) hA
+  have hD' := congrArg (fun n:ℕ => (n:ZMod p)) hD
+  push_cast at hA' hD'
+  obtain ⟨ha,ha'⟩ := inert_dual_exclusion hp h2 h3
+    (k:ZMod p) (a:ZMod p) (B:ZMod p) (C:ZMod p) (D:ZMod p) hk hA' hD'
+  constructor
+  · intro hd
+    exact ha ((ZMod.natCast_eq_zero_iff a p).mpr hd)
+  · intro hd
+    have hz := (ZMod.natCast_eq_zero_iff (a+36*k^2) p).mpr hd
+    push_cast at hz
+    exact ha' hz
+
+/-- The exact residue count for excluding both classes. -/
+theorem dual_allowed_residue_count (p : ℕ) [Fact p.Prime]
+    (h36 : (36:ZMod p)≠0) :
+    ((Finset.univ : Finset (ZMod p × ZMod p)).filter
+      (fun r => r.1=0 ∨ (r.2≠0 ∧ r.2+36*r.1^2≠0))).card =
+      p*p-2*(p-1) := by
+  classical
+  let K := (Finset.univ : Finset (ZMod p)).erase 0
+  let F0 := K.image (fun k => (k,(0:ZMod p)))
+  let F1 := K.image (fun k => (k,-(36*k^2)))
+  have hK : K.card=p-1 := by
+    dsimp [K]
+    rw [Finset.card_erase_of_mem (Finset.mem_univ _),Finset.card_univ,ZMod.card]
+  have h0 : F0.card=K.card := Finset.card_image_of_injective K
+    (fun _ _ h => congrArg Prod.fst h)
+  have h1 : F1.card=K.card := Finset.card_image_of_injective K
+    (fun _ _ h => congrArg Prod.fst h)
+  have hmem0 (r : ZMod p × ZMod p) : r∈F0 ↔ r.1≠0 ∧ r.2=0 := by
+    constructor
+    · intro hr
+      obtain ⟨k,hk,heq⟩ := Finset.mem_image.mp hr
+      rw [←heq]
+      exact ⟨(Finset.mem_erase.mp hk).1,rfl⟩
+    · intro hr
+      exact Finset.mem_image.mpr ⟨r.1,Finset.mem_erase.mpr ⟨hr.1,Finset.mem_univ _⟩,
+        Prod.ext rfl hr.2.symm⟩
+  have hmem1 (r : ZMod p × ZMod p) :
+      r∈F1 ↔ r.1≠0 ∧ r.2+36*r.1^2=0 := by
+    constructor
+    · intro hr
+      obtain ⟨k,hk,heq⟩ := Finset.mem_image.mp hr
+      rw [←heq]
+      exact ⟨(Finset.mem_erase.mp hk).1,neg_add_cancel _⟩
+    · intro hr
+      refine Finset.mem_image.mpr ⟨r.1,Finset.mem_erase.mpr ⟨hr.1,Finset.mem_univ _⟩,
+        Prod.ext rfl ?_⟩
+      linear_combination -hr.2
+  have hdisj : Disjoint F0 F1 := by
+    rw [Finset.disjoint_left]
+    intro r hF0 hF1
+    obtain ⟨hk,ha⟩ := (hmem0 r).mp hF0
+    obtain ⟨_,hh⟩ := (hmem1 r).mp hF1
+    rw [ha,zero_add] at hh
+    exact (mul_ne_zero h36 (pow_ne_zero 2 hk)) hh
+  have hfilter :
+      (Finset.univ : Finset (ZMod p × ZMod p)) \ (F0∪F1) =
+        Finset.univ.filter (fun r : ZMod p × ZMod p =>
+          r.1=0 ∨ (r.2≠0 ∧ r.2+36*r.1^2≠0)) := by
+    ext r
+    simp only [Finset.mem_sdiff,Finset.mem_univ,true_and,Finset.mem_union,
+      hmem0,hmem1,Finset.mem_filter]
+    by_cases hk : r.1=0 <;> simp [hk]
+  rw [←hfilter,Finset.card_sdiff_of_subset (Finset.subset_univ _),
+    Finset.card_union_of_disjoint hdisj,h0,h1,hK,
+    Finset.card_univ,Fintype.card_prod,ZMod.card,ZMod.card]
+  omega
+
 #print axioms corrected_pell
+#print axioms inert_norm_ne_zero
+#print axioms inert_dual_exclusion
+#print axioms inert_prime_frame_exclusion
+#print axioms dual_allowed_residue_count
 #print axioms dual_pell_frame
 #print axioms cube_pell_parameters
 #print axioms printed_equation_falsifier
