@@ -1,0 +1,3 @@
+name = "erdos845critical"
+version = "0.2.0"
+# Core Lean proof components; replay.sh is the audited entry point.
