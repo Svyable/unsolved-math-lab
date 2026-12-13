@@ -40,7 +40,7 @@ jobs:
           MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
           git diff --exit-code -- lake-manifest.json
-          lake exe cache get Mathlib.Tactic.NormNum Mathlib.Tactic.Linarith Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Data.Rat.Cast.Order Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Int.Interval Mathlib.Tactic.Ring Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Tactic.FieldSimp Mathlib.Algebra.Order.Archimedean.Basic
+          lake exe cache get Mathlib.Tactic.NormNum Mathlib.Tactic.Linarith Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Data.Rat.Cast.Order Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Int.Interval Mathlib.Tactic.Ring Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Tactic.FieldSimp Mathlib.Algebra.Order.Archimedean.Basic Mathlib.Analysis.Real.Pi.Bounds Mathlib.Analysis.Complex.Basic
       - name: Build exact checkout
         run: |
           set -euo pipefail
@@ -59,3 +59,5 @@ jobs:
           python3 -O check156.py
           python3 check_bridges.py
           python3 -O check_bridges.py
+          python3 check_harmonic.py
+          python3 -O check_harmonic.py
