@@ -11,7 +11,8 @@
     "SharpThreshold",
     "CubeStability",
     "CubeOccupancy",
-    "RefinedCubeFamily"
+    "RefinedCubeFamily",
+    "CubeSecondOrder"
   ],
   "allowed_axioms": [
     "propext",
@@ -56,6 +57,15 @@
     "NovelFreeVariants.refined_cube_defect",
     "NovelFreeVariants.refined_cube_family",
     "NovelFreeVariants.refined_cube_quadratic_upper",
-    "NovelFreeVariants.refined_cube_first_witness"
+    "NovelFreeVariants.refined_cube_first_witness",
+    "NovelFreeVariants.strict_cube_to_three",
+    "NovelFreeVariants.six_cube_to_strict",
+    "NovelFreeVariants.cube_loss_endpoint_zero",
+    "NovelFreeVariants.cube_positive_square_gap_four_impossible",
+    "NovelFreeVariants.cube_scaled_offset_close",
+    "NovelFreeVariants.cube_oriented_quadratic_lower",
+    "NovelFreeVariants.strict_cube_quadratic_lower",
+    "NovelFreeVariants.strict_cube_quadratic_eventual",
+    "NovelFreeVariants.distinct_cube_second_order_threshold"
   ]
 }
