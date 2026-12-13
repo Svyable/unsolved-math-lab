@@ -1,0 +1,49 @@
+name: Erdős 677 seven correction audit
+on:
+  push:
+    paths:
+      - 'research/erdos-677-seven/**'
+      - '.github/workflows/erdos-677-seven.yml'
+  pull_request:
+    paths:
+      - 'research/erdos-677-seven/**'
+      - '.github/workflows/erdos-677-seven.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Tactic.lean Mathlib/Data/Nat/ModEq.lean
+      - name: Kernel and axiom audit at exact head
+        run: |
+          set -euo pipefail
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD
+          cd "$RUNNER_TEMP/mathlib"
+          export LEAN_PATH="$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          lean -DwarningAsError=true "$GITHUB_WORKSPACE/research/erdos-677-seven/SevenCorrection.lean" | tee "$RUNNER_TEMP/audit.log"
+          python3 - <<'PY'
+          import os, re
+          t=open(os.environ['RUNNER_TEMP']+'/audit.log').read()
+          for n in ['no_two_hits','hit_small','occ_eq_correction','period60','mixed_210','mixed_420','first_dvd_blockLCM','large_zero_in_residue','separated_zero_residues']:
+              m=re.search(r"'Erdos677Seven\."+n+r"' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",t)
+              if m is None:
+                  raise SystemExit('missing axiom report: '+n)
+              axioms=set(x.strip() for x in (m.group(1) or '').split(',') if x.strip())
+              if not axioms <= {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit('unexpected axioms: '+n+': '+repr(axioms))
+          PY
