@@ -6,7 +6,6 @@ import sys
 
 def verify(path: str) -> None:
     data = pathlib.Path(path).read_text()
-    rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", data)
     expected = {
         "Erdos278K3b." + x for x in (
             "pairs_at_baseline_iff_no_triples",
@@ -17,15 +16,16 @@ def verify(path: str) -> None:
             "strictness_boundary_falsifier",
         )
     }
-    actual = [name for name, _ in rows]
-    if len(actual) != len(expected) or set(actual) != expected:
-        raise SystemExit(f"missing/duplicate axiom reports: expected {expected}, got {actual}")
     allowed = {"propext", "Classical.choice", "Quot.sound"}
-    for name, quoted in rows:
-        deps = set(filter(None, quoted.split(", ")))
+    for name in sorted(expected):
+        pattern = rf"'{re.escape(name)}' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+        found = list(re.finditer(pattern, data))
+        if len(found) != 1:
+            raise SystemExit(f"{name}: expected one axiom report, got {len(found)}")
+        deps = {x.strip() for x in (found[0].group(1) or "").split(",") if x.strip()}
         if not deps <= allowed:
             raise SystemExit(f"{name}: nonstandard axioms {deps - allowed}")
-    print(f"PASS: {len(rows)} exact Lean reports, standard axioms only")
+    print(f"PASS: {len(expected)} exact Lean reports, standard axioms only")
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
