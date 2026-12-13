@@ -1,0 +1,40 @@
+{
+  "lean": "4.33.1",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "modules": [
+    "CubicCollision",
+    "ChebyshevDistinct",
+    "ChebyshevFamily",
+    "MomentFreeze",
+    "MomentRigidity",
+    "ChebyshevGap",
+    "SharpThreshold"
+  ],
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "declarations": [
+    "NovelFreeVariants.cubic_collision_family",
+    "NovelFreeVariants.cubic_collisions_above",
+    "NovelFreeVariants.distinct_cubic_width_defect",
+    "NovelFreeVariants.chebyshev_distinct_collision_family",
+    "NovelFreeVariants.chebyshev_distinct_collisions_above",
+    "NovelFreeVariants.distinct_cubic_first_witness",
+    "NovelFreeVariants.sharp_cubic_collision_family",
+    "NovelFreeVariants.cubic_first_moment_freeze",
+    "NovelFreeVariants.interval_square_cube_bounds",
+    "NovelFreeVariants.cubic_offset_sum_freeze",
+    "NovelFreeVariants.three_moments_sorted_unique",
+    "NovelFreeVariants.cubic_collision_eventual_lower",
+    "NovelFreeVariants.chebCubic_bounds",
+    "NovelFreeVariants.square_mod_two",
+    "NovelFreeVariants.cubic_chebyshev_gap",
+    "NovelFreeVariants.cubic_collision_width_gap",
+    "NovelFreeVariants.cubic_collision_width_dichotomy",
+    "NovelFreeVariants.stronger_linear_term_falsifier",
+    "NovelFreeVariants.cubic_collision_sharp_upper",
+    "NovelFreeVariants.sharp_local_cube_threshold"
+  ]
+}
