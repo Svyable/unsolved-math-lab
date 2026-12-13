@@ -42,7 +42,7 @@ For Q=q use rows a=X±2. For Q=p use a=Y±2. Define
 [disjoint](FiveResidual.lean) proves the two R's for a given Q are coprime
 since Q divides the LCM of its rows. Each R divides its Q, so the four
 are pairwise coprime. The theorem `Seven.Gap.Mirror.bothPass` proves
-**R² > 4000X for all four**. This applies to groups of factors distributed
+**R² > 576000X for all four**. This applies to groups of factors distributed
 across several columns. Earlier cell size arguments could exclude only
 one column at a time.
 
@@ -57,12 +57,34 @@ one column at a time.
   5X ≤ 4Y and 3Y ≤ 4X. In [the signed bounds](FiveMirrorBounds.lean)
   expand in A=4X−3Y, B=4Y−5X, so X=4A+3B and Y=5A+4B.
   This gives h¹³ ≤ 10¹⁵⁰ X⁶ for X>10⁸, also for Y+2 by reflection.
-* If p divides (Y+i)²d for i=±2 and 0<d with d² ≤ 4000X,
+* If p divides (Y+i)²d for i=±2 and 0<d with d² ≤ 576000X,
   [the shared estimate](FiveRow.lean) gives X ≤ Y ≤ 10⁷h² for
   h=gcd(Y−i,g), g=gcd(X²−4,Y²−4). The same bound and descent as
   in the forward proof yield a contradiction. Two of three prime
   powers must share a row. The third has square at most 4000X by
   `reverseCap`, which uses all seven earlier positions.
+
+### Removing the forced factor of five
+
+Cancel one row before taking the gcd. For either center z, this gives
+z−i dividing 4hd and 100z ≤ 404hd. Since 404²·576000 < 100²·10⁷,
+the shared descent works up to d² ≤ 576000X. The individual cell
+bound is at most 4000X, and 12²·4000 = 576000. Thus even multiplying
+a single cell divisor by any integer through 12 cannot complete a
+squared row. [padded](FiveEight.lean) proves neither p nor q equals
+a·b·d·w with a,b,d chain divisors and 0 ≤ w ≤ 12.
+
+[Five-column transfer](FiveCofactor.lean) proves 5 divides p using
+the exact correction residues. Put r=p/5. Write C(n) for the product
+of n+j over j=1,3,4,5,7. Cancelling the two distinguished factors in
+the septic gives r C(m) = q C(n). Since gcd(q,r)=1, Lean obtains
+
+    C(m) = q t,     C(n) = r t
+
+with one common natural t. Both q and r still exclude three prime
+powers. By ordinary factorization either 25 divides p or at least
+nine distinct primes occur across p and q. This counting corollary
+is not a separate Lean declaration.
 
 ### Controls and remaining theorem
 
@@ -70,8 +92,8 @@ one column at a time.
 example (62830,80342) on both sides, with residuals 119 and 913.
 Centers (104960,179828) have q=3·7·11·13 and p=5·41·43. The
 forward grid passes but the reverse side has a one-cell completion.
-Conversely, (10395,13083) passes both new residual tests with correction
-ratio five and four distinct primes on each side, yet the LCMs differ.
+Conversely, (600069,755187) passes both new residual tests with correction
+ratio five and at least four distinct primes on each side, yet the LCMs differ.
 These controls concern actual centers. No control claims a successful hit.
 
 **Exact wall.** `Seven.Gap.Mirror.remaining` makes the ratio-five case
@@ -92,8 +114,8 @@ by coprimality. This count uses ordinary prime factorization. Lean proves
 the product exclusions directly.
 
 1. [Row obstruction](FiveRow.lean). For i=±2 and any positive divisor d
-   of a cell, suppose q divides (X+i)²d. Put h=gcd(X−i,g). Since X−i
-   divides gq, reducing (X+i)² modulo X−i gives X−i dividing 16hd.
+   of a cell, suppose q divides (X+i)²d. Put h=gcd(X−i,g). Since gq=(X−i)(X+i),
+   cancel X+i before reducing modulo X−i. Then X−i divides 4hd.
    The cell estimate d² ≤ 3000X now gives X ≤ 10⁷h².
 2. [Polynomial](FiveRowPoly.lean). Put F(z)=z(z²−1)(z²−4)(z²−9).
    For i=2 work in u=X−2, t=Y²−4 with Y²=t+4. Multiply

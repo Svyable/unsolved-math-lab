@@ -24,7 +24,7 @@ theorem cone {x y : Int} (hx : 1200 ≤ x) (hy : x < y) (hf : F y = 5*F x) :
     omega
 
 theorem noSmallCover {n m d : Nat} (c : Five n m) (i : Int) (hi : i=2 ∨ i= -2)
-    (hd : 0 < d) (hb : (d:Int)^2 ≤ 4000*X n)
+    (hd : 0 < d) (hb : (d:Int)^2 ≤ 576000*X n)
     (hc : (numerator (denominator n m):Int) ∣ (X m+i)^2*d) : False := by
   obtain ⟨hf,hx,hy,_⟩ := collisionData c
   obtain ⟨lo,up⟩ := cone hx hy hf
@@ -34,11 +34,11 @@ theorem noSmallCover {n m d : Nat} (c : Five n m) (i : Int) (hi : i=2 ∨ i= -2)
   have hg : 0 < g := by simp only [g,scale,Int.natCast_add,Int.natCast_one]; omega
   have hh : 0 < h := Int.ofNat_lt.mpr (Int.gcd_pos_of_ne_zero_right _ (by omega : g ≠ 0))
   obtain ⟨hs,ht⟩ := factorZ c
-  have hv : X m-i ∣ g*((X m+i)^2*d) := by
+  have hv : (X m-i)*(X m+i) ∣ g*((X m+i)^2*d) := by
     apply Int.dvd_trans _ (Int.mul_dvd_mul_left g hc)
     unfold g
     rw [ht, show Z (X m) = (X m-i)*(X m+i) by unfold Z; rcases hi with rfl|rfl <;> grind]
-    exact Int.dvd_mul_right ..
+    exact Int.dvd_refl _
   have e := Row.bill (by omega : 1200 ≤ X m) hg (Int.ofNat_lt.mpr hd) hi (by omega) hv
   have hs' : h ∣ Z (X n) := by
     rw [← hs]

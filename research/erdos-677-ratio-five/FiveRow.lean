@@ -18,24 +18,29 @@ private theorem heightCap {x h : Int} (hx : 0 < x) (hh : 0 < h)
   omega
 
 theorem bill {x g d i : Int} (hx : 1200 ≤ x) (hg : 0 < g) (hd : 0 < d)
-    (hi : i=2 ∨ i= -2) (hb : d^2 ≤ 4000*x)
-    (hv : x-i ∣ g*((x+i)^2*d)) :
+    (hi : i=2 ∨ i= -2) (hb : d^2 ≤ 576000*x)
+    (hv : (x-i)*(x+i) ∣ g*((x+i)^2*d)) :
     x ≤ 10^7*((Int.gcd (x-i) g : Int)^2) := by
-  have hs : x-i ∣ g*(16*d) := by
-    have h16 : (2*i)^2 = 16 := by rcases hi with rfl|rfl <;> decide
-    have he : g*(16*d) = g*((x+i)^2*d) - (x-i)*(g*d*(x+3*i)) := by
-      rw [← h16]; grind
-    rw [he]
-    exact Int.dvd_sub hv (Int.dvd_mul_right ..)
+  have u : x-i ∣ g*((x+i)*d) := by
+    apply Int.dvd_of_mul_dvd_mul_right (by omega : x+i ≠ 0)
+    rw [show g*((x+i)*d)*(x+i)=g*((x+i)^2*d) by grind]
+    exact hv
+  have v := Int.dvd_sub u (Int.dvd_mul_right (x-i) (g*d))
+  rw [show g*((x+i)*d)-(x-i)*(g*d)=g*((2*i)*d) by grind] at v
+  have hs : x-i ∣ g*(4*d) := by
+    rcases hi with rfl|rfl
+    · exact v
+    · rw [show g*((2*(-2))*d) = -(g*(4*d)) by grind] at v
+      exact Int.dvd_neg.mp v
   let h : Int := Int.gcd (x-i) g
   have hp : 0 < h := Int.ofNat_lt.mpr (Int.gcd_pos_of_ne_zero_right _ (by omega : g ≠ 0))
-  have hle := Int.le_of_dvd (Int.mul_pos hp (Int.mul_pos (by decide : (0:Int)<16) hd))
+  have hle := Int.le_of_dvd (Int.mul_pos hp (Int.mul_pos (by decide : (0:Int)<4) hd))
     (Int.dvd_gcd_mul_iff_dvd_mul.mpr hs)
-  rw [Int.mul_left_comm h 16] at hle
-  have hsq := monoPow (by omega : 0 ≤ x) (by omega : x ≤ 32*(h*d)) 2
-  rw [Int.mul_pow, Int.mul_pow] at hsq
+  rw [Int.mul_left_comm h 4] at hle
+  have hsq := monoPow (by omega : 0 ≤ 100*x) (by omega : 100*x ≤ 404*(h*d)) 2
+  rw [Int.mul_pow, Int.mul_pow, Int.mul_pow] at hsq
   have j := Int.mul_le_mul_of_nonneg_left hb (Int.pow_nonneg (Int.le_of_lt hp) : 0 ≤ h^2)
-  rw [Int.mul_left_comm _ 4000] at j
+  rw [Int.mul_left_comm _ 576000] at j
   change x ≤ 10^7*h^2
   apply Int.le_of_mul_le_mul_right _ (by omega : 0 < x)
   rw [show x*x=x^2 by grind, Int.mul_assoc]
@@ -65,7 +70,7 @@ theorem impossible {n m : Nat} (c : Five n m) {h : Int}
 
 /-- A whole group of small factors is excluded even without a column assignment. -/
 theorem noSmallCover {n m d : Nat} (c : Five n m) (i : Int) (hi : i=2 ∨ i= -2)
-    (hd : 0 < d) (hd' : (d:Int)^2 ≤ 4000*X n)
+    (hd : 0 < d) (hd' : (d:Int)^2 ≤ 576000*X n)
     (hc : (denominator n m:Int) ∣ (X n+i)^2*d) : False := by
   obtain ⟨hf,hx,hy,hu⟩ := collisionData c
   let g : Int := scale (denominator n m)
@@ -73,11 +78,11 @@ theorem noSmallCover {n m d : Nat} (c : Five n m) (i : Int) (hi : i=2 ∨ i= -2)
   have hg : 0 < g := by simp only [g,scale,Int.natCast_add,Int.natCast_one]; omega
   have hh : 0 < h := Int.ofNat_lt.mpr (Int.gcd_pos_of_ne_zero_right _ (by omega : g ≠ 0))
   obtain ⟨hs,ht⟩ := factorZ c
-  have hv : X n-i ∣ g*((X n+i)^2*d) := by
+  have hv : (X n-i)*(X n+i) ∣ g*((X n+i)^2*d) := by
     apply Int.dvd_trans _ (Int.mul_dvd_mul_left g hc)
     unfold g
     rw [hs, show Z (X n) = (X n-i)*(X n+i) by unfold Z; rcases hi with rfl|rfl <;> grind]
-    exact Int.dvd_mul_right ..
+    exact Int.dvd_refl _
   have e := bill hx hg (Int.ofNat_lt.mpr hd) hi hd' hv
   have ht' : h ∣ Z (X m) := by
     rw [← ht]

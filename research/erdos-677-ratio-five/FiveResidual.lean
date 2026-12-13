@@ -58,14 +58,14 @@ theorem disjoint {Q a b : Nat} (hq : 0 < Q) (h : Q ∣ Nat.lcm a b) :
 
 def passes (Q z x : Nat) : Bool :=
   decide (Nat.gcd (rest Q (z+2)) (rest Q (z+6)) = 1 ∧
-    4000*(x+4) < (rest Q (z+2))^2 ∧ 4000*(x+4) < (rest Q (z+6))^2)
+    576000*(x+4) < (rest Q (z+2))^2 ∧ 576000*(x+4) < (rest Q (z+6))^2)
 
 private theorem passes_of_bound {Q z x : Nat} (hq : 0 < Q)
     (h : Q ∣ Nat.lcm (z+2) (z+6))
-    (f : ∀ (d : Nat) (i : Int), i=2 ∨ i= -2 → 0 < d → (d:Int)^2 ≤ 4000*X x →
+    (f : ∀ (d : Nat) (i : Int), i=2 ∨ i= -2 → 0 < d → (d:Int)^2 ≤ 576000*X x →
       (Q:Int) ∣ (X z+i)^2*d → False) : passes Q z x = true := by
   have t (a : Nat) (i : Int) (hi : i=2 ∨ i= -2) (e : X z+i=(a:Int)) :
-      4000*(x+4) < (rest Q a)^2 := by
+      576000*(x+4) < (rest Q a)^2 := by
     apply Classical.byContradiction
     intro hn
     apply f (rest Q a) i hi (Nat.div_pos (Nat.gcd_le_left _ hq) (Nat.gcd_pos_of_pos_left _ hq))
@@ -90,7 +90,7 @@ theorem bothPass {q : Nat} (h : hit q = true) :
     passes_of_bound (by omega) (dividesReverse c) (fun _ => noSmallCover c)⟩
 
 def candidates (q : Nat) : Prop :=
-  Row.FourRequired q ∧ Row.FourRequired (numerator q) ∧ Nat.gcd q (numerator q) = 1 ∧
+  Excludes q ∧ Excludes (numerator q) ∧ Nat.gcd q (numerator q) = 1 ∧
     passes q (decode q).1 (decode q).1 = true ∧
     passes (numerator q) (decode q).2 (decode q).1 = true
 
@@ -104,7 +104,8 @@ theorem remaining :
     cases e : hit q with
     | false => rfl
     | true =>
-      obtain ⟨a,b,c⟩ := bothSplit e
+      obtain ⟨a,b⟩ := padded e
+      have c := (bothSplit e).2.2
       exact e.symm.trans (h q ⟨a,b,c,bothPass e⟩)
 
 #print axioms completes

@@ -6,7 +6,7 @@ trap 'rm -rf "$work"' EXIT
 lean --version | grep -F 'version 4.33.1'
 base=../erdos-677-units/Seven.lean
 echo "3977d2ccf1464571213ab42b9e8345a48e0721dc5079f5998a9f0afb9f3fd45e  $base" | sha256sum -c -
-modules=(Seven FiveAux FiveHeight FiveShape FiveRay FiveGap FiveSpacing FiveRounding FiveDecode FiveTest FiveFilter FiveSmall FiveLink FiveUpper FiveSplit FivePower FiveReverse FiveStrip FiveWidth FiveGrid FiveDual FiveRowPoly FiveRowBounds FiveDescent FiveRow FiveTriple FiveBoth FiveMirrorPoly FiveMirrorBounds FiveMirror FiveEight FiveResidual FiveMirrorTest)
+modules=(Seven FiveAux FiveHeight FiveShape FiveRay FiveGap FiveSpacing FiveRounding FiveDecode FiveTest FiveFilter FiveSmall FiveLink FiveUpper FiveSplit FivePower FiveReverse FiveStrip FiveWidth FiveGrid FiveDual FiveRowPoly FiveRowBounds FiveDescent FiveRow FiveTriple FiveBoth FiveMirrorPoly FiveMirrorBounds FiveMirror FiveEight FiveResidual FiveMirrorTest FiveCofactor)
 if grep -En '\b(sorry|admit|axiom|native_decide|unsafe|implemented_by)\b' "$base" Five*.lean; then
   exit 1
 fi
@@ -40,8 +40,8 @@ expected.update('Seven.Gap.' + n for n in (
     'twoChains twoPowers gridRemaining reverseLink reverseCap reverseWide dual dualRemaining gridControls').split())
 expected.update("Seven.Gap.Row." + n for n in "contact rowHeight descent noSmallCover noRowCover noThreeCells threeChains threePowers tripleRemaining probe rowEscape splitControl twoWayControl".split())
 expected.update("Seven.Gap.Mirror." + n for n in (
-    "contact rowHeight cone noSmallCover numeratorSplit bothSplit threePowers "
-    "completes disjoint bothPass remaining edge rejectsGrid acceptsNoncollision").split())
+    "contact rowHeight cone noSmallCover padded numeratorSplit bothSplit threePowers "
+    "completes disjoint bothPass remaining edge rejectsGrid acceptsNoncollision fiveDivides transfer fiveColumns").split())
 count = len(expected)
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
 for line in open(sys.argv[1], encoding='utf-8'):

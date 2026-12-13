@@ -22,10 +22,10 @@ theorem rejectsGrid :
 
 /-- The new size test alone is insufficient, even with the correction ratio. -/
 theorem acceptsNoncollision :
-    let n := 10391
-    let m := 13079
+    let n := 600065
+    let m := 755183
     n+7 ≤ m ∧ D (m%60) 7 = 5*D (n%60) 7 ∧
-    denominator n m = 19*37*281*547 ∧ denominator m n = 5*103*127*2617 ∧
+    denominator n m = 13*31*1489*600071 ∧ denominator m n = 5*29*73*2069*26041 ∧
     passes (denominator n m) n n = true ∧ passes (denominator m n) m n = true ∧
     M m 7 ≠ M n 7 := by
   decide +kernel
