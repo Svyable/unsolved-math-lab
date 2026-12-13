@@ -76,7 +76,8 @@ theorem subsetSums_eq_map_chooseSum (ws : List Int) :
   induction ws with
   | nil => rfl
   | cons w ws ih =>
-    simp [subsetSums, allChoices, ih, List.map_map, chooseSum, Function.comp]
+    simp only [subsetSums, List.length_cons, allChoices, ih, List.map_append, List.map_map]
+      <;> rfl
 
 theorem subsetSums_nodup_of_choice_injective (ws : List Int)
     (hinj : ∀ xs ys : List Bool, xs.length = ws.length → ys.length = ws.length →
