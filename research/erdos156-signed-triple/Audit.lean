@@ -143,3 +143,5 @@ public import FourierGap
 #print axioms Erdos156MomentDeficit.grid_fourier_second_zero
 #print axioms Erdos156MomentDeficit.grid_fourier_first_lower
 #print axioms Erdos156MomentDeficit.signed_grid_harmonic_separation
+
+#print axioms Erdos156MomentDeficit.maximalStrongSidon_fourier_finite_gap

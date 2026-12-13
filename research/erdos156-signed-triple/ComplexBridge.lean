@@ -22,9 +22,10 @@ def fourierPhase (t : ℝ) (x : ℚ) : ℂ :=
 theorem fourierPhase_add (t : ℝ) (x y : ℚ) :
     fourierPhase t (x + y) = fourierPhase t x * fourierPhase t y := by
   unfold fourierPhase
+  rw [← Complex.exp_add]
+  congr 1
   push_cast
-  rw [mul_add, Complex.exp_add]
-  congr 2 <;> ring
+  ring
 
 theorem fourierPhase_neg (t : ℝ) (x : ℚ) :
     fourierPhase t (-x) = conj (fourierPhase t x) := by
@@ -36,8 +37,8 @@ theorem fourierPhase_neg (t : ℝ) (x : ℚ) :
 
 theorem fourierPhase_double (t : ℝ) (x : ℚ) :
     fourierPhase (2 * t) x = fourierPhase t x ^ 2 := by
-  rw [pow_two, ← Complex.exp_add]
   unfold fourierPhase
+  rw [pow_two, ← Complex.exp_add]
   push_cast
   congr 1
   ring
