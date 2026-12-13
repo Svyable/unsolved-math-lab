@@ -11,8 +11,10 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-MODULES = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample", "Interior"]
+MODULES = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample", "Interior", "PackingDual", "History"]
 GROUPS = {
+    "Sidon340.PackingDual": "largest_lower_hits_every_overlap packing_cover packing_le_cover exact_packing_duality",
+    "Sidon340.History": "reject_iff_not_admissible rejection_update missing_difference_carryover next_admissible_iff greedy_shadow",
     "Sidon340.Interior": "fresh_upper_endpoint_unique fresh_witness_eq_of_upper fresh_three_witnesses_same_vertex fresh_witness_degree_two fresh_insert_iff diagonal_unique ordered_diagonal allWitnesses_nodup mem_allWitnesses covers_iff_hits repair_iff best_cover forced_cover exact_repair_optimum",
     "Sidon340": """isSidon_mono above_delete witness_lt lower_endpoint_unique
 upper_endpoint_unique insert_iff_no_witness delete_insert_iff_hits
