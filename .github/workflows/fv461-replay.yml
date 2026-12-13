@@ -1,0 +1,65 @@
+name: FV-461 finite core replay
+on:
+  push:
+    branches: ['research/fv-461-normal-order-*']
+  pull_request:
+    paths:
+      - 'research/erdos-461/**'
+      - 'formalization/lean/erdos461/**'
+      - '.github/workflows/fv461-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact arithmetic positive, negative and boundary checks
+        run: |
+          python3 research/erdos-461/check.py
+          python3 -O research/erdos-461/check.py
+          python3 research/erdos-461/check_progressions.py
+          python3 -O research/erdos-461/check_progressions.py
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+      - name: Kernel and axiom gate (finite bridge only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=formalization/lean/erdos461
+          if grep -nE '\b(sorry|admit|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$dir"/*.lean; then exit 1; fi
+          elan run leanprover/lean4:v4.36.0 lean --version
+          export LEAN_PATH="$PWD/$dir"
+          failed=0
+          : > audit.txt
+          for module in WindowCore CoordinateSensitivity Occupancy ResidueBudget GcdOccupancy GcdShift; do
+            if ! elan run leanprover/lean4:v4.36.0 lean -DwarningAsError=true \
+              -o "$dir/$module.olean" "$dir/$module.lean" 2>&1 | tee -a audit.txt; then
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then exit 1; fi
+          python3 - <<'PY'
+          import pathlib, re
+          s=pathlib.Path("audit.txt").read_text()
+          allowed={"propext","Classical.choice","Quot.sound"}
+          expected=set()
+          for f in pathlib.Path("formalization/lean/erdos461").glob("*.lean"):
+              for name in re.findall(r"^#print axioms (\w+)$",f.read_text(),re.M):
+                  expected.add("Erdos461."+name)
+          entries=re.findall(r"'([^']+)' (?:depends on axioms: \[(.*?)\]|(does not depend on any axioms))",s,re.S)
+          observed={name for name,_,_ in entries}
+          if observed != expected or len(entries) != len(expected):
+              raise SystemExit("missing or duplicate audits: "+repr((expected,observed)))
+          for name,group,_ in entries:
+              if not {x.strip() for x in group.split(",") if x.strip()} <= allowed:
+                  raise SystemExit("nonstandard axioms in "+name+": "+group)
+          print("PASS: "+str(len(expected))+" named declarations; only standard axioms")
+          PY
