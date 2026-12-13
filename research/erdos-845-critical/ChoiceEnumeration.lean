@@ -76,8 +76,18 @@ theorem subsetSums_eq_map_chooseSum (ws : List Int) :
   induction ws with
   | nil => rfl
   | cons w ws ih =>
+    have hfalse : (chooseSum (w :: ws) ∘ (fun x : List Bool => false :: x)) =
+        chooseSum ws := by
+      funext x
+      change chooseSum (w :: ws) (false :: x) = chooseSum ws x
+      simp [chooseSum]
+    have htrue : (chooseSum (w :: ws) ∘ (fun x : List Bool => true :: x)) =
+        ((fun x : Int => w + x) ∘ chooseSum ws) := by
+      funext x
+      change chooseSum (w :: ws) (true :: x) = w + chooseSum ws x
+      simp [chooseSum]
     simp only [subsetSums, List.length_cons, allChoices, ih, List.map_append, List.map_map]
-      <;> rfl
+    rw [hfalse, htrue]
 
 theorem subsetSums_nodup_of_choice_injective (ws : List Int)
     (hinj : ∀ xs ys : List Bool, xs.length = ws.length → ys.length = ws.length →
