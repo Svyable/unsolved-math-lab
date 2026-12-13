@@ -1,0 +1,29 @@
+{
+  "scope": "Finite Sidon witness repair and exact joint-insertion/reflection bridges",
+  "upstream": {
+    "repository": "google-deepmind/formal-conjectures",
+    "commit": "9bc65daced6ad17f08f3fada894af359ce75c38b",
+    "files": [
+      {
+        "path": "FormalConjectures/ErdosProblems/340.lean",
+        "blob_sha": "62460dfa6bcaeaf0db69f2f8e7531b03c00ef3cb",
+        "url": "https://github.com/google-deepmind/formal-conjectures/blob/9bc65daced6ad17f08f3fada894af359ce75c38b/FormalConjectures/ErdosProblems/340.lean"
+      },
+      {
+        "path": "FormalConjecturesForMathlib/Combinatorics/Basic.lean",
+        "blob_sha": "3539366a0336f3528488a9556ddc22bc37abb78d",
+        "url": "https://github.com/google-deepmind/formal-conjectures/blob/9bc65daced6ad17f08f3fada894af359ce75c38b/FormalConjecturesForMathlib/Combinatorics/Basic.lean"
+      }
+    ],
+    "license": "Apache-2.0",
+    "role": "Definition/target comparison only. No upstream source imported or vendored."
+  },
+  "local_license": "MIT, scoped to this directory",
+  "priority_status": "Unestablished; generic incidence-two cover/matching reduction is classical; bounded-frequency Sidon deletion has related prior art.",
+  "certification_rule": "Only this commit's named proof workflow or generated manifest certifies the declarations; unrelated CI and other conjectures transfer no status.",
+  "remaining": [
+    "uniform short-window exchange existence",
+    "history-preserving greedy-sequence estimate"
+  ],
+  "palomar": "No submission"
+}
