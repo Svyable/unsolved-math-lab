@@ -24,7 +24,10 @@ theorem cubic_gap_eventual_scalar (k n m : ℚ)
   have hkn := mul_nonneg hkpos.le hn
   have hs : k * m ^ 3 ≤ k * (3 * n) := by
     nlinarith only [hb, hkn, hn]
-  have hc : m ^ 3 ≤ 3 * n := (mul_le_mul_left₀ hkpos).mp hs
+  have hc : m ^ 3 ≤ 3 * n := by
+    by_contra hbad
+    have hstrict := mul_lt_mul_of_pos_left (lt_of_not_ge hbad) hkpos
+    exact (not_lt_of_ge hs) hstrict
   have hcost : 4800 * k * m ^ 2 ≤ n := by
     rcases le_total (14400 * k) m with hbig | hsmall
     · have hprod := mul_le_mul_of_nonneg_right hbig (sq_nonneg m)
@@ -86,7 +89,10 @@ theorem maximalStrongSidon_eventual_lower (c : ℚ)
   have hscaled : (1199 * (k : ℚ)) * (c * (N : ℚ)) <
       (1199 * (k : ℚ)) * (A.card : ℚ) ^ 3 := by
     nlinarith only [hg, hcoefN]
-  exact (mul_lt_mul_left₀ (by linarith only [hkpos] : 0 < (1199 : ℚ) * (k : ℚ))).mp hscaled
+  by_contra hbad
+  have hrev := mul_le_mul_of_nonneg_left (le_of_not_gt hbad)
+    (by linarith only [hkpos] : 0 ≤ (1199 : ℚ) * (k : ℚ))
+  exact (not_lt_of_ge hrev) hscaled
 
 /-- A concrete strict constant improvement, with no unspecified cutoff. -/
 theorem maximalStrongSidon_explicit_strict_two
