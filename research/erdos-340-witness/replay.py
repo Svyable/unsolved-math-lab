@@ -130,7 +130,26 @@ def main():
     check(repair(A,(x,))[0]==2 and sidon({8,10,17}), "Above is essential")
     check(not sidon({1,2,3}), "repeated summands definition")
     check(sidon(set()) and repair((),(0,1))[0]==0, "empty boundary")
+    interior_sets = interior_cases = 0
+    for A in powerset(tuple(range(10))):
+        if not sidon(A):
+            continue
+        interior_sets += 1
+        for x in range(12):
+            if x in A:
+                continue
+            W = witnesses(A,x)
+            check(all(sum(d in set(w) for w in W) <= 2 for d in A), ("fresh degree",A,x,W))
+            G = [(u,v) for u,v in combinations(A,2) if u+v == 2*x]
+            check(len(G) <= 1, ("diagonal uniqueness",A,x,G))
+            def cost(V):
+                return len(V)-matching(V)
+            predicted = cost(W) if not G else 1+min(cost([w for w in W if d not in w]) for d in G[0])
+            actual,_ = repair(A,(x,))
+            check(predicted == actual, ("arbitrary repair",A,x,predicted,actual))
+            interior_cases += 1
     print(json.dumps({
+        "arbitrary_insertion_sets":interior_sets, "arbitrary_insertion_cases":interior_cases,
         "single_universe":"1..14", "single_sidon_sets":single_sets,
         "single_candidate_cases":single_cases,
         "joint_universe":"0..7", "joint_sidon_sets":joint_sets,

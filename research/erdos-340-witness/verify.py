@@ -11,8 +11,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-MODULES = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample"]
+MODULES = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample", "Interior"]
 GROUPS = {
+    "Sidon340.Interior": "fresh_upper_endpoint_unique fresh_witness_eq_of_upper fresh_three_witnesses_same_vertex fresh_witness_degree_two fresh_insert_iff diagonal_unique ordered_diagonal allWitnesses_nodup mem_allWitnesses covers_iff_hits repair_iff best_cover forced_cover exact_repair_optimum",
     "Sidon340": """isSidon_mono above_delete witness_lt lower_endpoint_unique
 upper_endpoint_unique insert_iff_no_witness delete_insert_iff_hits
 witnessSupport_iff witness_eq_of_lower witness_eq_of_upper three_witnesses_same_vertex

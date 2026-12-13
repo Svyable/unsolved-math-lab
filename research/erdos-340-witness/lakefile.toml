@@ -1,6 +1,6 @@
 name = "Erdos340Witness"
 version = "0.1.0"
-defaultTargets = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample"]
+defaultTargets = ["Core", "Matching", "SidonMatching", "JointInsertion", "Reflection", "Forest", "Enumeration", "Examples", "BoundaryExample", "Interior"]
 
 [leanOptions]
 autoImplicit = false
@@ -27,3 +27,6 @@ name = "Examples"
 
 [[lean_lib]]
 name = "BoundaryExample"
+
+[[lean_lib]]
+name = "Interior"
