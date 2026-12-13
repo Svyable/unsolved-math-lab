@@ -1,0 +1,76 @@
+name: Erdos 650 weighted multicut audit
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-weighted-multicut/**'
+      - '.github/workflows/erdos-650-weighted-multicut.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: erdos650-weighted-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean and mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/IntervalCases.lean Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean
+      - name: Exact-head replay and axiom audit
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          mkdir "$RUNNER_TEMP/proof"
+          cd "$RUNNER_TEMP/proof"
+          cp "$GITHUB_WORKSPACE/research/erdos-650-weighted-multicut/"{MulticutCore.lean,FourHall.lean,ClosedTriple.lean,FourNineteen.lean,check.py,check19.py} .
+          export LEAN_PATH="$PWD:$(printf '%s:' "$RUNNER_TEMP/mathlib"/.lake/build/lib/lean "$RUNNER_TEMP/mathlib"/.lake/packages/*/.lake/build/lib/lean)"
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > source-manifest.txt
+          sha256sum *.lean *.py >> source-manifest.txt
+          python3 check.py | tee check.log
+          python3 -O check.py | tee check-optimized.log
+          python3 check19.py | tee check19.log
+          python3 -O check19.py | tee check19-optimized.log
+          lean -DwarningAsError=true MulticutCore.lean | tee core-audit.log
+          lean -DwarningAsError=true -o FourHall.olean FourHall.lean | tee hall-audit.log
+          lean -DwarningAsError=true -o ClosedTriple.olean ClosedTriple.lean | tee triple-audit.log
+          lean -DwarningAsError=true -o FourNineteen.olean FourNineteen.lean | tee nineteen-audit.log
+          cat core-audit.log hall-audit.log triple-audit.log nineteen-audit.log > audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names = set(["Erdos650.WeightedMulticut.pair_sum_ge","Erdos650.WeightedMulticut.eighteen_cut","Erdos650.WeightedMulticut.occupancy_wall","Erdos650.WeightedMulticut.pair_sum_lower","Erdos650.WeightedMulticut.four_capacity","Erdos650.WeightedMulticut.nineteen_occupancy_wall","Erdos650.WeightedMulticut.integer_matching_four","Erdos650.WeightedMulticut.full_matching_four","Erdos650.WeightedMulticut.hasMatching_four","Erdos650.WeightedMulticut.fScale_four_of_le_eighteen","Erdos650.WeightedMulticut.fScale_four_eighteen","Erdos650.WeightedMulticut.hall_nineteen","Erdos650.WeightedMulticut.integer_matching_four_nineteen","Erdos650.WeightedMulticut.full_matching_four_nineteen","Erdos650.WeightedMulticut.hasMatching_four_nineteen","Erdos650.WeightedMulticut.fScale_four_of_le_nineteen","Erdos650.WeightedMulticut.fScale_four_nineteen","Erdos650ClosedTriple.opposite_corners","Erdos650ClosedTriple.closed_triple_inventory","Erdos650ClosedTriple.nineteen_profiles","Erdos650ClosedTriple.nineteen_no_loss","Erdos650ClosedTriple.nineteen_profile_impossible","Erdos650ClosedTriple.nineteen_shifted_impossible","Erdos650ClosedTriple.nineteen_closed_impossible","Erdos650ClosedTriple.twenty_inventory_wall"])
+          allowed = {"propext","Classical.choice","Quot.sound"}
+          if re.search(r"\b(sorry|admit|native_decide|axiom)\b", "\n".join(Path(p).read_text() for p in ["MulticutCore.lean","FourHall.lean","ClosedTriple.lean","FourNineteen.lean"])):
+              raise SystemExit("unexpected proof escape")
+          rows = re.findall(r"^'([\w.]+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",Path("audit.log").read_text(),re.M)
+          if len(rows)!=len(names) or {n for n,_ in rows}!=names:
+              raise SystemExit("missing or duplicate audit")
+          for name, axs in rows:
+              if not {a.strip() for a in axs.split(",") if a.strip()} <= allowed:
+                  raise SystemExit("nonstandard axiom in "+name)
+          PY
+
+      - name: Preserve exact source and verification receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos650-four-block-audit
+          path: |
+            ${{ runner.temp }}/proof/*audit.log
+            ${{ runner.temp }}/proof/check*.log
+            ${{ runner.temp }}/proof/source-manifest.txt
