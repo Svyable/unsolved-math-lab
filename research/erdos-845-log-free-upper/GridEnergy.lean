@@ -162,7 +162,7 @@ theorem snoc_nonempty (xs : List Int) (h : xs ≠ []) :
     · subst xs
       exact ⟨[],a,rfl⟩
     · obtain ⟨ys,b,he⟩ := ih hx
-      exact ⟨a::ys,b,by rw [he]; rfl⟩
+      exact ⟨a::ys,b,congrArg (List.cons a) he⟩
 
 /-- The finite local energy inequality for any descending block.
 It is exactly twice the normalized variance loss, with denominators cleared. -/
