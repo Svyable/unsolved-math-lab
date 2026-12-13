@@ -79,7 +79,7 @@ theorem fill_interval (ws : List Int) (A X B : Int) (hB : 0<B)
     ∃ s : Int, s∈subsetSums ws ∧ X≤A+s ∧ A+s<X+B := by
   induction ws generalizing A with
   | nil =>
-    have he : X=A := by simpa only [total_nil,Int.add_zero] using le_antisymm hX hA
+    simp only [total_nil,Int.add_zero] at hX
     exact ⟨0,zero_subset [],by omega,by omega⟩
   | cons w ws ih =>
     have hw0 := hw w (by simp)
@@ -142,7 +142,7 @@ theorem local_scale (p X T : Nat) (hp : 1<p) (ho : p%2=1)
 remaining columns. All representations use the same actual smooth window. -/
 theorem residue_at_scale (p t X d : Nat) (r : Int)
     (hp : 1<p) (ho : p%2=1) (ht : 0<t) (hX : 0<X)
-    (hk : 4*p≤columnCount p t)
+    (_hk : 4*p≤columnCount p t)
     (hc1 : 2*X<actualWindowSum p t) (hc2 : actualWindowSum p t≤4*X)
     (hd : 4*p*d≤columnCount p t) :
     ∃ n : Int, (X:Int)≤n ∧ n<(X+p*t : Nat) ∧
@@ -269,7 +269,13 @@ theorem critical_local_residue_coverage (p X : Nat) (hp : 1<p) (ho : p%2=1)
   have hw := Nat.mul_le_mul_left (p*t) hc
   have he : (p*t)*(3*columnCount p t)=3*(p*(columnCount p t*t)) := by ac_rfl
   rw [he] at hw
-  refine ⟨p*t,Nat.mul_pos (by omega) ht,by omega,?_⟩
+  have hw' : (p*t)*columnCount p X≤12*p*X := by
+    calc
+      _ ≤ 3*(p*(columnCount p t*t)) := hw
+      _ ≤ 3*(p*(4*X)) := Nat.mul_le_mul_left 3 hprod
+      _ = (3*4)*p*X := by ac_rfl
+      _ = _ := rfl
+  refine ⟨p*t,Nat.mul_pos (by omega) ht,hw',?_⟩
   intro d hd r
   have he' : 12*p*d=3*(4*p*d) := by
     calc
