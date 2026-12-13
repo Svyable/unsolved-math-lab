@@ -26,7 +26,7 @@ jobs:
           git rev-parse HEAD
           sha256sum research/erdos-278-k3b/K3bMatching.lean research/erdos-278-k3b/K3bRigidity.lean
           python3 -O research/erdos-278-k3b/check_rigidity.py
-          if grep -En '\\b(sorry|admit|axiom|native_decide)\\b' research/erdos-278-k3b/{K3bMatching,K3bRigidity}.lean; then exit 1; fi
+          if grep -En '(^|[^[:alnum:]_])(sorry|admit|axiom|native_decide)([^[:alnum:]_]|$)' research/erdos-278-k3b/{K3bMatching,K3bRigidity}.lean; then exit 1; fi
       - name: Install Lean 4.33.1
         run: |
           set -euo pipefail
