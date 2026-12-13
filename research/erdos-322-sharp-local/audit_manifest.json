@@ -8,7 +8,8 @@
     "MomentFreeze",
     "MomentRigidity",
     "ChebyshevGap",
-    "SharpThreshold"
+    "SharpThreshold",
+    "CubeStability"
   ],
   "allowed_axioms": [
     "propext",
@@ -35,6 +36,15 @@
     "NovelFreeVariants.cubic_collision_width_dichotomy",
     "NovelFreeVariants.stronger_linear_term_falsifier",
     "NovelFreeVariants.cubic_collision_sharp_upper",
-    "NovelFreeVariants.sharp_local_cube_threshold"
+    "NovelFreeVariants.sharp_local_cube_threshold",
+    "NovelFreeVariants.cube_upper_loss_nonneg",
+    "NovelFreeVariants.cube_lower_loss_nonneg",
+    "NovelFreeVariants.cube_shape_loss_nonneg",
+    "NovelFreeVariants.cube_shape_loss_identity",
+    "NovelFreeVariants.cube_near_extremal_freeze",
+    "NovelFreeVariants.near_extremal_cube_structure",
+    "NovelFreeVariants.cube_loss_proximity",
+    "NovelFreeVariants.cube_upper_loss_proximity",
+    "NovelFreeVariants.cube_lower_loss_proximity"
   ]
 }
