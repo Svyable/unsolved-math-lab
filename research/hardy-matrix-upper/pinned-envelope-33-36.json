@@ -1,0 +1,46 @@
+[
+  {
+    "dim": 33,
+    "leaves": 1320,
+    "pruned": 19,
+    "maxd": 6,
+    "worst": "20661",
+    "fails": 0,
+    "visit": 1785,
+    "cache": 1397,
+    "failExamples": []
+  },
+  {
+    "dim": 34,
+    "leaves": 1473,
+    "pruned": 19,
+    "maxd": 6,
+    "worst": "8909",
+    "fails": 0,
+    "visit": 1989,
+    "cache": 1553,
+    "failExamples": []
+  },
+  {
+    "dim": 35,
+    "leaves": 1575,
+    "pruned": 19,
+    "maxd": 6,
+    "worst": "21232",
+    "fails": 0,
+    "visit": 2125,
+    "cache": 1656,
+    "failExamples": []
+  },
+  {
+    "dim": 36,
+    "leaves": 2040,
+    "pruned": 19,
+    "maxd": 7,
+    "worst": "3464",
+    "fails": 0,
+    "visit": 2745,
+    "cache": 2135,
+    "failExamples": []
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "HardyGamma.rank_eleven_cover",
+    "HardyGamma.rank_ten_cover",
+    "HardyGamma.dim_twelve_rect"
+  ],
+  "definition_names": [
+    "HardyGamma.RectBound",
+    "HardyGamma.cover",
+    "HardyGamma.Dim12Bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound"
+  ]
+}

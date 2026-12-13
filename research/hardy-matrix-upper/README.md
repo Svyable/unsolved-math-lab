@@ -1,8 +1,10 @@
 # Matrix Hardy upper inequality: exact rank compression
 
-**Latest result:** [The full dimension-three inequality is proved](DIMENSION-3.md) by exact continuous certification. Consequently any counterexample in any dimension requires rank at least four on both sides.
+**Latest result:** A computer-assisted proof package now covers the real upper inequality in **every dimension n≥3**. [Start with the consolidated proof map](UNIFIED-CONCENTRATION.md): one exact concentration checker for every \(n\ge21\), the stable-rank-four result, and the existing small-dimension checks. The [original complete cover](ALL-DIMENSIONS.md) remains a cross-check. [All equality cases](REFEREE-AND-EQUALITY.md) are now classified. It is not a proof of the lower inequality and has not been externally reviewed or fully Lean-checked.
 
-**Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. This note proves a sharp rank restriction and reduction, not a counterexample or a solution of the full target.
+**Target.** Kovalev's [equation (6.6)](https://arxiv.org/html/2607.17373v1#S6) asks whether |tr(AᵀB)|/n ≤ H₄(A)·H₁(B) for real n-by-n matrices, n≥3. Here H_p(A)=(E|AU|^p)^(1/p) for U uniform on the unit sphere. The absolute-value form is equivalent since A can be negated. Cinna Davis's [separate lower-bound counterexample](https://itsdavis.com/solved-conjectures/results/kovalev-hardy-duality/proof/) does not decide this upper inequality. The original rank reduction is recorded below; the later proof package settles the upper bound only.
+
+**Formalization map:** The [pinned half-moment](PINNED-MOMENT-LEAN.md), [finite dual bound](DIRECT-DUAL-LEAN.md), and [dimension normalization arithmetic](RADIAL-FACTOR-LEAN.md) now have separate Lean checks. The [Gaussian-to-sphere measure bridge and chi moments](GAUSSIAN-POLAR-LEAN.md) are now checked as well. The [finite overlap inequality for singular-value alignment](ORDERED-OVERLAP-LEAN.md) is now checked. The [matrix trace and Gaussian moment reductions for supplied SVDs](TRACE-AND-GAUSSIAN-ALIGNMENT-LEAN.md) are now checked. Constructing ordered SVDs and replaying the continuous box evaluator remain outside the assembled Lean proof. These links track proof components, not independent certification of the full matrix theorem.
 
 ## Exact reduction
 
@@ -55,5 +57,37 @@ From the repository root, with Node.js 18 or later and no package install:
     node research/hardy-matrix-upper/replay.mjs
 
 This runs the rank arithmetic, repeated-value certificate, and full
-dimension-three certificate. The repository CI runs the same command.
+dimension-three through dimension-six certificates. The repository CI runs the same command.
 The numerical scout is intentionally separate.
+
+### Dimension-free follow-up
+
+[Stable rank at least 33 on the H₁ operand](STABLE-RANK.md) suffices for the upper inequality at arbitrary matrix size. The result is analytic; the common replay also checks its exact constants and pointwise polynomial identity.
+
+### Dimension six
+
+[Exact dimension-six proof](DIMENSION-6.md) covers all real 6×6 pairs, forcing both ranks at least seven for any upper-side counterexample. The full replay takes several minutes.
+
+### Gamma-envelope strengthening
+
+[The gamma lower envelope](GAMMA-ENVELOPE.md) improves the sufficient stable rank of the H₁ operand from 33 to 11 in every dimension, and to 10 from dimension 28 onward. Exact small certificates verify both thresholds.
+
+### Moment-refined stable rank
+
+[Moment-refined gamma comparison](MOMENT-REFINED-STABLE-RANK.md) proves stable rank six by a short uniform analytic argument, and stable ranks five, four and three at dimensions at least 9, 16 and 120 respectively. The exact rational replay checks the latter three certificates.
+
+### Sharp pinned moment envelopes
+
+[Pin the largest weight and the squared mass](PINNED-MOMENT-ENVELOPES.md): exact separate extrema for the H₁ lower and H₄ dual upper values reduce a sufficient comparison to two variables per dimension. The floating scout is not a proof of that comparison.
+
+### Exact pinned comparison through dimension 32
+
+[Continuous pinned-envelope certificate](PINNED-ENVELOPE-EXACT.md) proves dimensions 7–32 using exact lower H₁ and affine upper dual enclosures, closing the full two-variable cover in each certified dimension. This raises the global ordinary-rank barrier to 33.
+
+### Dimension-uniform high-spike region
+
+[One-spike guardrail](HIGH-SPIKE-GUARDRAIL.md) covers every dimension when the largest squared singular value of B carries at least 797/1000 of its energy.
+
+### Middle strip, all large dimensions
+
+[Split-tail comparison and complete dimension cover](ALL-DIMENSIONS.md) use a directed gamma lower bound and diffuse-tail dual upper bound, and cover dimensions 33–36 by restricting the tail parameter in the same checker.
