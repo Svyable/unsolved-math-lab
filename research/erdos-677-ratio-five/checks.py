@@ -155,7 +155,7 @@ def verify_grid():
     for row in windows:
         c, d, r, z, lo, hi, J, K = map(int, row.split())
         delta = c**7 - 5*d**7
-        require(lo == last and c*r == 1+z*d and hi < K*d and delta > 0, row)
+        require(lo <= last < hi and c*r == 1+z*d and hi < K*d and delta > 0, row)
         require(delta*lo*hi + 70*d**7 <= J*d**6*lo, row)
         for j in range(J+1):
             for k in range(K):
@@ -165,8 +165,53 @@ def verify_grid():
                 if x >= 1200:
                     require(block(y-4)[0] != 5*block(x-4)[0], (x, y))
         last = hi
-    require(last > 10**8, 'strip coverage')
+    require(last > 10**14, 'strip coverage')
     print(f'{len(windows)} windows, {cells} cells, coverage through {last}')
+
+
+def verify_rows():
+    from collections import Counter
+    src = Path('FiveRowPoly.lean').read_text()
+
+    def terms(name, variables):
+        body = src.split('def ' + name + ' ', 1)[1].split(':=', 1)[1].split('\n\n', 1)[0]
+        for line in body.strip().splitlines():
+            c, *factors = line.replace(' ', '').split('*')
+            powers = Counter()
+            for factor in factors:
+                var, _, e = factor.partition('^')
+                require(var in variables, factor)
+                powers[var] += int(e or '1')
+            yield tuple(powers[v] for v in variables), int(c)
+
+    # Work in Z[u,t,y]/(y^2-t-4), with u=X-2 and t=Y^2-4.
+    a = [-5]
+    for shift in range(-1, 6):
+        a = [shift*b+c for b, c in zip(a+[0], [0]+a)]
+    diff = Counter()
+    for r in (0, 1):
+        for (i, j), c in terms('k'+str(r), 'xt'):
+            for e, b in enumerate(a):
+                diff[i+e, j, r] += c*b
+            for e, b in enumerate([0, -15, -2, 1]):
+                if r:
+                    diff[i, j+e, 0] += 4*c*b
+                    diff[i, j+e+1, 0] += c*b
+                else:
+                    diff[i, j+e, 1] += c*b
+        for (i, j), c in terms('l'+str(r), 'xt'):
+            require(i+2*j+r <= 6, 'row degree')
+            diff[i, j, r] -= c
+        for (i, j, k), c in terms('h'+str(r), 'uvg'):
+            require(i+j == k+13, 'row contact')
+            diff[i, j, r] -= c
+    require(not any(diff.values()), 'row identity')
+    q, p = 18419912968496053762303845494, 29173819351277855503491551771
+    delta = 25*q**7-p**7
+    require(math.gcd(q, p) == 1 and 0 < delta and 25*q**7 < (p+1)**7, 'probe root')
+    require(delta <= 42*(25*q**5-p**5) < 4*delta <= 1100*q**5, 'probe scale')
+    require(math.isqrt(2*q+4)**2 != 2*q+4, 'probe square')
+    print('Row identity and failed square reconstruction passed')
 
 
 if __name__ == '__main__':
@@ -174,3 +219,4 @@ if __name__ == '__main__':
     check_blocks()
     verify_split()
     verify_grid()
+    verify_rows()

@@ -25,6 +25,53 @@ both starts of a putative collision by integer roots. The executable
 would settle just one of the 22 length-seven ratios. No finite calculation
 here supplies that missing quantifier.
 
+## Both rows must split
+
+Write X=n+4, Y=m+4, g=gcd(X²−4,Y²−4), q=(X²−4)/g and p=(Y²−4)/g.
+For any ratio-five collision, [Three-factor exclusion](FiveTriple.lean)
+rules out q=a b d when each factor divides one of the fourteen actual cells.
+In particular `Seven.Gap.Row.threePowers` excludes **all** products of three
+prime powers, allowing exponent zero. Together with `dual` this requires at
+least four distinct primes below the fraction bar and three above, disjoint
+by coprimality. This count uses ordinary prime factorization. Lean proves
+the product exclusions directly.
+
+1. [Row obstruction](FiveRow.lean). For i=±2 and any positive divisor d
+   of a cell, suppose q divides (X+i)²d. Put h=gcd(X−i,g). Since X−i
+   divides gq, reducing (X+i)² modulo X−i gives X−i dividing 16hd.
+   The cell estimate d² ≤ 3000X now gives X ≤ 10⁷h².
+2. [Polynomial](FiveRowPoly.lean). Put F(z)=z(z²−1)(z²−4)(z²−9).
+   For i=2 work in u=X−2, t=Y²−4 with Y²=t+4. Multiply
+   Yt(t+3)(t−5)−5F(u+2) by K₀(u,t)+Y K₁(u,t) of component degrees ≤11.
+   The search imposed 154 homogeneous equations on 156 coefficients to
+   cancel every u^a t^b Y^r with a+b<13 and a+2b+r>6, r=0,1.
+   The kernel checks the resulting integer identity directly. Since h
+   divides u and t, the remaining degree-six polynomial is divisible by h¹³.
+   [Signed bounds](FiveRowBounds.lean) prove nonvanishing and give
+   h¹³ ≤ 10¹⁵⁰ X⁶ for X>10⁸. Reflect both centers for the other sign.
+3. Combining the inequalities gives h ≤ 10¹⁹² and X ≤ 10³⁹¹.
+   Since h divides g, q ≤ 10¹⁴g³. [Descent](FiveDescent.lean) starts at
+   q ≤ 10⁷⁸². Successive rational upper approximations c/b to the seventh
+   root of 25 give g²q ≤ 2200b, hence q⁵ ≤ 10²⁸(2200b)³. The last
+   step gives q ≤ 10²⁴ and (gq)² < 10⁵⁴, contradicting X>10¹⁴.
+   [The strip](FiveStrip.lean) covers the complementary range.
+4. Two of any three assigned factors share a row. Their product divides
+   its square, contradicting step 1 combined with steps 2 and 3.
+   More locally, `rowEscape` proves that for either row and every column
+   j there is a different column k whose cell does not divide the product
+   of cell j and the square of the opposite row's full entry.
+
+**Converse control.** The denominator 18419912968496053762303845494
+from lower mediants to the seventh root of 25 gives scale 2 and passes
+the height, septic error, coprimality and scale divisibility tests in
+`probe`. Yet 2q+4 lies strictly between consecutive squares. The kernel
+computes a negative hit. This does not test every residual hypothesis.
+
+**Exact wall.** `Seven.Gap.Row.tripleRemaining` reduces the ratio-five
+case to proving `∀ q, Survives q → FourRequired q → hit q = false`.
+The first remaining distribution to attack has two factors in each row.
+The argument above permits this distribution. Other ratios remain separate.
+
 ## Splitting on both sides
 
 Building on [13f4b3d](https://github.com/Svyable/unsolved-math-lab/commit/13f4b3d9300b31e769c41f750c3b24bd74864000),
@@ -40,7 +87,7 @@ whose divisors are totally ordered by divisibility, and proves coprimality.
 [powerChain](FivePower.lean) supplies the prime-power specialization.
 The six-prime count is a mathematical corollary, not a separate Lean declaration.
 
-**Exact remaining question.** By `dualRemaining`, this ratio is excluded
+**Earlier reduction.** By `dualRemaining`, this ratio is excluded
 if and only if `∀ q, Survives q → hit q = false`. This is still unproved.
 A pairwise size bound alone cannot finish the proof. For example 101,
 103 and 107 have LCM equal to their product and even the largest square is
@@ -91,8 +138,8 @@ case, and each chain divisor of p has square at most \(4000X<p\).
    \(0<j\le (c^7-5d^7)u/d^6 + 70d/l\).
    If \(rc=1+zd\) then \(X=(rj\bmod d)+dk\) for \(k=\lfloor X/d\rfloor\).
    The kernel checks these integer cells including window endpoints.
-   Seventeen overlapping windows use 4,444 cells to cover centers from
-   1,200 through 157,286,400. The earlier strict product brackets cover
+   Thirty-seven overlapping windows use 8,612 cells to cover centers from
+   1,200 through 104,857,600,000,000. The earlier strict product brackets cover
    smaller centers. The finite calculation is a component of the proof,
    not an extension of the much larger external search.
 

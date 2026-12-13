@@ -136,6 +136,32 @@ theorem farCenter {x y : Int} (hx : 1200 ≤ x) (hy : x < y) (hf : F y=5*F x) :
   have h157286400 := Int.lt_of_not_ge (window hx hy hf 295774033 235021279 78301196 98541973 78643200 157286400 253 1 (by decide +kernel) (by decide +kernel) (by omega))
   omega
 
+theorem farther {x y : Int} (hx : 1200 ≤ x) (hy : x < y) (hf : F y=5*F x) :
+    10^14 < x := by
+  have hh := farCenter hx hy hf
+  have h200000000 := Int.lt_of_not_ge (window hx hy hf 295774033 235021279 78301196 98541973 100000000 200000000 220 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h400000000 := Int.lt_of_not_ge (window hx hy hf 591399952 469924867 78301196 98541973 200000000 400000000 242 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h800000000 := Int.lt_of_not_ge (window hx hy hf 1281193763 1018033239 78301196 98541973 400000000 800000000 181 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h1600000000 := Int.lt_of_not_ge (window hx hy hf 1281193763 1018033239 78301196 98541973 800000000 1600000000 94 2 (by decide +kernel) (by decide +kernel) (by omega))
+  have h3200000000 := Int.lt_of_not_ge (window hx hy hf 1281193763 1018033239 78301196 98541973 1600000000 3200000000 54 4 (by decide +kernel) (by decide +kernel) (by omega))
+  have h6400000000 := Int.lt_of_not_ge (window hx hy hf 12910479603 10258633586 9240600347 11629285840 3200000000 6400000000 227 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h12800000000 := Int.lt_of_not_ge (window hx hy hf 12910479603 10258633586 9240600347 11629285840 6400000000 12800000000 116 2 (by decide +kernel) (by decide +kernel) (by omega))
+  have h25600000000 := Int.lt_of_not_ge (window hx hy hf 12910479603 10258633586 9240600347 11629285840 12800000000 25600000000 64 3 (by decide +kernel) (by decide +kernel) (by omega))
+  have h51200000000 := Int.lt_of_not_ge (window hx hy hf 12910479603 10258633586 9240600347 11629285840 25600000000 51200000000 43 5 (by decide +kernel) (by decide +kernel) (by omega))
+  have h102400000000 := Int.lt_of_not_ge (window hx hy hf 127823602267 101568302621 91309669035 114913122664 51200000000 102400000000 151 2 (by decide +kernel) (by decide +kernel) (by omega))
+  have h204800000000 := Int.lt_of_not_ge (window hx hy hf 370560327198 294446274277 192877971656 242736724931 102400000000 204800000000 215 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h409600000000 := Int.lt_of_not_ge (window hx hy hf 613297052129 487324245933 192877971656 242736724931 204800000000 409600000000 174 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h819200000000 := Int.lt_of_not_ge (window hx hy hf 613297052129 487324245933 192877971656 242736724931 409600000000 819200000000 97 2 (by decide +kernel) (by decide +kernel) (by omega))
+  have h1638400000000 := Int.lt_of_not_ge (window hx hy hf 2695924933447 2142174955388 1654850709455 2082627881318 819200000000 1638400000000 204 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h3276800000000 := Int.lt_of_not_ge (window hx hy hf 4778552814765 3797025664843 1654850709455 2082627881318 1638400000000 3276800000000 192 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h6553600000000 := Int.lt_of_not_ge (window hx hy hf 8943808577401 7106727083753 1654850709455 2082627881318 3276800000000 6553600000000 165 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h13107200000000 := Int.lt_of_not_ge (window hx hy hf 19970245036120 15868304876961 8761577793208 11026436458719 6553600000000 13107200000000 175 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h26214400000000 := Int.lt_of_not_ge (window hx hy hf 19970245036120 15868304876961 8761577793208 11026436458719 13107200000000 26214400000000 96 2 (by decide +kernel) (by decide +kernel) (by omega))
+  have h52428800000000 := Int.lt_of_not_ge (window hx hy hf 90907416603199 72234797301052 56366492424091 70937171567079 26214400000000 52428800000000 197 1 (by decide +kernel) (by decide +kernel) (by omega))
+  have h104857600000000 := Int.lt_of_not_ge (window hx hy hf 90907416603199 72234797301052 56366492424091 70937171567079 52428800000000 104857600000000 105 2 (by decide +kernel) (by decide +kernel) (by omega))
+  omega
+
 #print axioms stripError
 #print axioms farCenter
+#print axioms farther
 end Seven.Gap
