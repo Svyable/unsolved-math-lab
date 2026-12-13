@@ -39,7 +39,7 @@ theorem pairs_at_baseline_iff_no_triples (b : Nat) (hb : 3 ≤ b)
         _ = (b - 2) * (b * (b - 1)) := by simp [ht, Nat.mul_comm]
     have hc : 0 < b - 2 := by omega
     have hu : monoPairs b f g h ≤ b * (b - 1) :=
-      Nat.le_of_mul_le_mul_left hi.le hc
+      Nat.le_of_mul_le_mul_left (by omega) hc
     exact Nat.le_antisymm hu (monoPairs_lower b hb f g h)
 
 /-- At a strictly positive coefficient, the sharp numerator bound
@@ -73,13 +73,14 @@ theorem numerator_eq_bound_iff_no_triples
     have heq :
         (2 * d) * monoTriples b f g h =
         (b - 2) * monoTriples b f g h := by omega
-    by_contra hne
-    have hp : 0 < monoTriples b f g h := by omega
-    have hlt :
-        (b - 2) * monoTriples b f g h <
-        (2 * d) * monoTriples b f g h :=
-      Nat.mul_lt_mul_of_pos_right hstrict hp
-    omega
+    by_cases hzero : monoTriples b f g h = 0
+    · exact hzero
+    · have hp : 0 < monoTriples b f g h := by omega
+      have hlt :
+          (b - 2) * monoTriples b f g h <
+          (2 * d) * monoTriples b f g h :=
+        Nat.mul_lt_mul_of_pos_right hstrict hp
+      omega
   · intro ht
     have hp := (pairs_at_baseline_iff_no_triples b hb f g h).2 ht
     simp [uniformNumerator, hp, ht, Nat.mul_comm]
@@ -94,7 +95,7 @@ theorem pinnedMiddle_no_triples (b : Nat) :
       if (true : Bool) = pinnedMiddle j ∧ pinnedMiddle j = false
         then (1 : Nat) else 0) = (fun _ _ _ => (0 : Nat)) := by
     funext i j k
-    cases hh : pinnedMiddle j <;> simp [hh]
+    cases hh : pinnedMiddle j <;> simp
   unfold monoTriples
   rw [hz]
   simp [tripleSum, finiteSum_zero]
