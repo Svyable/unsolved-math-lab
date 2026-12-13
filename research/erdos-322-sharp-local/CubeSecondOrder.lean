@@ -44,8 +44,8 @@ theorem cube_positive_square_gap_four_impossible (x y : ℤ)
     have hh : 4 ≤ x+y := by omega
     nlinarith only [ht,hh,hg]
 
-/-- Exact lower bounds in the oriented low-loss sector. -/
 set_option maxHeartbeats 4000000 in
+/-- Exact lower bounds in the oriented low-loss sector. -/
 theorem cube_oriented_exact_bounds (N H a b c d e f : ℤ)
     (hH : 1572865 ≤ H)
     (ha : 0 ≤ a ∧ a ≤ H) (hb : 0 ≤ b ∧ b ≤ H) (hc : 0 ≤ c ∧ c ≤ H)
@@ -163,8 +163,8 @@ theorem cube_oriented_exact_bounds (N H a b c d e f : ℤ)
           (mul_nonneg (show 0≤U-1 by omega) (show 0≤U+1 by omega))
         nlinarith only [hn,hterm,ht8,hu,hH]
 
-/-- Both exact bounds without a moment or geometry premise. -/
 set_option maxHeartbeats 4000000 in
+/-- Both exact bounds without a moment or geometry premise. -/
 theorem cube_exact_offset_bounds (N H a b c d e f : ℤ)
     (hN : 110656≤N) (hH : 1572865≤H)
     (ha : 0≤a ∧ a≤H) (hb : 0≤b ∧ b≤H) (hc : 0≤c ∧ c≤H)
