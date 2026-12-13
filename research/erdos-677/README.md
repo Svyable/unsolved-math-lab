@@ -3,9 +3,12 @@
 **Verdict: no win yet.** No certified disjoint collision, no proof none exists.
 Exact FC statement (research open): ∀ m n k, k>0 → m ≥ n+k →
 lcmInterval m k ≠ lcmInterval n k. n=0 allowed, d=m−n=k allowed.
-First open length k=7 (k≤6 external claims, not redone as original;
-published length-seven cutoff not claimed; the 14/5 threshold in the
-attack list was **not found in any live source** — killed as citation).
+First open length k=7 (k≤6 external claims, not redone as original).
+The new [period-60 reduction](SEVEN-PERIOD.md) formalizes the actual
+product/LCM correction and reduces collisions to the 22 exact ratio tails.
+Its exact-head workflow, not this README, records build and axiom status.
+A source for the external 14/5 method threshold is now pinned in
+[prior-art.md](prior-art.md); it is not an effective cutoff or a Lean input.
 
 ## What shipped
 

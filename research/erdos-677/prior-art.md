@@ -126,12 +126,15 @@ The published cutoff is that the $k=5$ (genus-2) / $k=6$ (elliptic) curve
 methods stop at $k=7$ (aiXiv packet above) — do not present "methods stop at 7"
 or the 22-ratio list as original.
 
-**14/5 threshold: NOT verified live.** No source found in this search
-(web/GitHub/Bloom/FC/Danesh–Bianchetti full text) stating a $14/5$ threshold
-for #677. The published thresholds are $m>5k$, $n\ge k$, $m<5n$, $d<2(n+k)$,
-Nagura's $6/5$ prime interval, and $d\ge k^{3/2-o(1)}$. If $14/5$ is an internal
-attack parameter (e.g. a ratio/location cutoff from another piece), it must be
-derived and labelled as such before use; do not cite it as prior art.
+**14/5 threshold: source now located; outside claim, not certified here.**
+The [length-seven handoff at a81ae3e2cba9c05200dad6be2e576f235a57fd03](https://github.com/T-Julsgaard/Erdos677/blob/a81ae3e2cba9c05200dad6be2e576f235a57fd03/src/research/handoffs/HANDOFF-LENGTH-SEVEN.txt)
+reports that its rational-function approximation method has sharp threshold
+14/5, and asks for an effective irrationality exponent below 14/5 for
+(b/a)^(2/7). It attributes the obstruction to commit a0abcc7. The current
+audit pins the accessible handoff, not the unavailable history behind that
+short hash. It supplies no new cutoff by itself and leaves all 22 length-seven
+tails open. This corrects the earlier search-negative statement; see
+[SEVEN-PERIOD.md](SEVEN-PERIOD.md) for the scope of the new Lean reduction.
 
 ## 5. What is NOT original (do not re-claim)
 

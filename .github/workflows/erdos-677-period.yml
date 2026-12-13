@@ -1,0 +1,75 @@
+name: Erdős 677 period 60
+on:
+  push:
+    paths:
+      - 'research/erdos-677/**'
+      - '.github/workflows/erdos-677-period.yml'
+  pull_request:
+    paths:
+      - 'research/erdos-677/**'
+      - '.github/workflows/erdos-677-period.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-period:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/leanprover/elan/releases/download/v4.0.0/elan-x86_64-unknown-linux-gnu.tar.gz -o /tmp/elan.tar.gz
+          tar -xzf /tmp/elan.tar.gz -C /tmp
+          /tmp/elan-init -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile exact head and audit axioms
+        working-directory: research/erdos-677
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          export LEAN_PATH="$PWD"
+          elan run leanprover/lean4:v4.36.0 lean --version
+          for module in BlockLcm GcdDistributivity SevenPeriod; do
+            elan run leanprover/lean4:v4.36.0 lean -DwarningAsError=true -o "$module.olean" "$module.lean" | tee "/tmp/$module-axioms.txt"
+          done
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          groups = {
+              'BlockLcm': 'blockLcm_eq_iff_gcd disjointCollision_iff',
+              'GcdDistributivity': 'gcd_lcm_distrib',
+              'SevenPeriod': 'blockCorrection_eq_quotient blockCorrection_mod_sixty correction_seven_period correction_seven_table_all collision_iff_product_equation correction_nonincrease_excludes same_residue_excludes maximal_residue_excludes collision_twenty_two_reduction length_one_control wrong_period_control overlapping_seven_control mixed_length_210_control mixed_length_420_control',
+          }
+          total = 0
+          for module, names in groups.items():
+              source = Path(module + '.lean').read_text()
+              if re.search(r'\b(sorry|admit|axiom|native_decide)\b', source):
+                  raise SystemExit('Forbidden proof construct in ' + module)
+              log = Path('/tmp/' + module + '-axioms.txt').read_text()
+              for short in names.split():
+                  name = 'Erdos677.' + short
+                  pattern = r"'" + re.escape(name) + r"' (does not depend on any axioms|depends on axioms: \[([^\]]*)\])"
+                  matches = list(re.finditer(pattern, log))
+                  if len(matches) != 1:
+                      raise SystemExit('Expected exactly one axiom report: ' + name)
+                  axioms = {a.strip() for a in (matches[0].group(2) or '').split(',') if a.strip()}
+                  if not axioms <= {'propext', 'Classical.choice', 'Quot.sound'}:
+                      raise SystemExit('Unexpected axioms: ' + repr((name, axioms)))
+                  print('Audited:', name, sorted(axioms))
+                  total += 1
+          if total != 17:
+              raise SystemExit('Wrong audit count: ' + str(total))
+          print('PASS: 17 named declarations, standard axioms only')
+          PY
+      - name: Independent exact controls
+        working-directory: research/erdos-677
+        run: |
+          set -euo pipefail
+          python3 check_seven_period.py
+          python3 -O check_seven_period.py
