@@ -1,0 +1,66 @@
+name: Erdos 649 primitive ray normal form
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-649-odd/PrimitiveRayNormalForm.lean'
+      - 'research/erdos-649-odd/vendor/**'
+      - '.github/workflows/erdos-649-rays.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean and fetch only the Mathlib import closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Data/Nat/PrimeFin.lean Mathlib/Order/Lattice/Nat.lean Mathlib/Data/Nat/GCD/Basic.lean Mathlib/FieldTheory/Finite/Basic.lean Mathlib/NumberTheory/LegendreSymbol/JacobiSymbol.lean Mathlib/NumberTheory/LSeries/PrimesInAP.lean
+      - name: Compile exact API and proof, reject escapes, audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          git -C "$RUNNER_TEMP/mathlib" rev-parse HEAD
+          api=research/erdos-649-odd/vendor/FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+          proof=research/erdos-649-odd/PrimitiveRayNormalForm.lean
+          git hash-object "$api" "$proof"
+          test "$(git hash-object "$api")" = e1f06e7ed167c0fc4adf0a9624340d370402c2be
+          if grep -En '\b(sorry|admit|native_decide|axiom)\b' "$api" "$proof"; then exit 1; fi
+          build="$RUNNER_TEMP/checked"
+          mkdir -p "$build/FormalConjecturesForMathlib/Data/Nat"
+          cd "$RUNNER_TEMP/mathlib"
+          export LEAN_PATH="$build:$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          cd "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE/research/erdos-649-odd/vendor"
+          lean -DwarningAsError=true -o "$build/FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.olean" FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+          cd "$GITHUB_WORKSPACE"
+          lean -DwarningAsError=true "$proof" | tee "$RUNNER_TEMP/649-axioms.txt"
+          lean -DwarningAsError=true "$proof" > "$RUNNER_TEMP/649-replay.txt"
+          diff -u "$RUNNER_TEMP/649-axioms.txt" "$RUNNER_TEMP/649-replay.txt"
+          python3 - <<'PY'
+          import os, pathlib, re
+          log = pathlib.Path(os.environ["RUNNER_TEMP"],"649-axioms.txt").read_text()
+          expected = {"base_ge_three","base_pow","max_two_pow_le","base_max_three","smooth_three_factor","exact_three_factor","predecessor_dvd_iff_order","retain_max_of_dvd","ray_minimal","realization_iff_primitive_ray","odd_three_exponent_excluded","infinite_odd_exponent_missing","even_sector_control"}
+          allowed = {"propext","Classical.choice","Quot.sound"}
+          reports = re.findall(r"'Erdos649Rays\.(\w+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",log)
+          assert len(reports) == len(expected) and {x[0] for x in reports} == expected, reports
+          for name, axioms in reports:
+              assert {a.strip() for a in axioms.split(",") if a.strip()} <= allowed, (name,axioms)
+          print("ERDOS649_RAY_KERNEL_EXIT=0; thirteen standard-axiom audits passed")
+          PY
