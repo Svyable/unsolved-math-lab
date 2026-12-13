@@ -24,7 +24,7 @@ with Path("source-sha256.log").open("w") as log:
         for suffix in (".olean", ".ilean", ".olean.private", ".olean.server"):
             Path(name + suffix).unlink(missing_ok=True)
 PY
-for name in Window Concentration Packing Bands CenterSequence Budget Critical WindowInjection ChoiceEnumeration WindowFamily WindowBand FiniteCount LocalResidues; do
+for name in Window Concentration Packing Bands CenterSequence Budget Critical WindowInjection ChoiceEnumeration WindowFamily WindowBand FiniteCount LocalResidues AdjacentSwap; do
   lean -j1 -DwarningAsError=true -o "$name.olean" "$name.lean" | tee "$name.log"
 done
 python3 audit_axioms.py | tee axioms.log
@@ -35,3 +35,7 @@ cmp check-normal.log check-optimized.log
 python3 local_controls.py | tee local-normal.log
 python3 -O local_controls.py | tee local-optimized.log
 cmp local-normal.log local-optimized.log
+
+python3 swap_controls.py | tee swap-normal.log
+python3 -O swap_controls.py | tee swap-optimized.log
+cmp swap-normal.log swap-optimized.log
