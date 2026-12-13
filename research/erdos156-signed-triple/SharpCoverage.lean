@@ -164,7 +164,7 @@ theorem maximalStrongSidon_sharp_finite_gap
     simp [Int.card_Icc]
   have hcount := card_sdiff_sharp (Finset.Icc 1 (N : ℤ)) A
   rw [hinterval] at hcount
-  have hcountQ : (N : ℚ) ≤ (G.card : ℚ) + (A.card : ℚ) ^ 2 + ((A.card.choose 2 : ℕ) : ℚ) := by
+  have hcountQ : (N : ℚ) ≤ (G.card : ℚ) + ((A.card : ℚ) ^ 2 + ((A.card.choose 2 : ℕ) : ℚ)) := by
     exact_mod_cast hcount
   rw [← hgcard] at hcountQ
   have hfinal :
