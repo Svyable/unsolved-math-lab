@@ -4,7 +4,7 @@ Three elementary Aurifeuilian identities (square classes 2,3,6), a fresh-factor
 lemma, and a same-order exclusion. The infinite set may depend on the ray.
 -/
 import FormalConjecturesForMathlib.Data.Nat.MaxPrimeFac
-import Mathlib.NumberTheory.LSeries.PrimesInAP
+import Mathlib.NumberTheory.PrimesCongruentOne
 import Mathlib.NumberTheory.PowModTotient
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic
@@ -325,11 +325,8 @@ theorem infinite_missing_for_kind (k : Kind) (t : ℕ) :
   have hcopM : x.Coprime M := hcopR.pow_right 2
   let _ : NeZero M := ⟨hMpos.ne'⟩
   have hc2 : 0 < 2*c := by omega
-  have hi := Nat.infinite_setOfPred_prime_and_modEq
-    (q := 2*c) (a := 1) hc2.ne' (Nat.coprime_one_left _)
-  obtain ⟨l,hl,hlgt⟩ := hi.exists_gt (max H 3)
+  obtain ⟨l,hl,hlgt,hmod⟩ := Nat.exists_prime_gt_modEq_one (k := 2*c) (max H 3) hc2.ne'
   have hlg : 3 < l := (le_max_right _ _).trans_lt hlgt
-  have hmod : l ≡ 1 [MOD 2*c] := hl.2
   obtain ⟨j,hj⟩ := hmod.symm.dvd' (by omega)
   have hle : l = 2*(c*j)+1 := by rw [Nat.mul_assoc] at hj; omega
   have hjpos : 0 < c*j := by omega
@@ -367,8 +364,8 @@ theorem infinite_missing_for_kind (k : Kind) (t : ℕ) :
   obtain ⟨hag,hbg⟩ := factors_grow k hT
   obtain ⟨p,hp,hpa,hpR⟩ := fresh_factor (R:=R) had hag ham
   obtain ⟨r,hr,hrb,hrR⟩ := fresh_factor (R:=R) hbd hbg hbm
-  obtain ⟨hpo,hp3⟩ := fresh_order k t T l p hl.1 hp he (dvd_mul_of_dvd_left hpa _) hpR
-  obtain ⟨hro,hr3⟩ := fresh_order k t T l r hl.1 hr he (dvd_mul_of_dvd_right hrb _) hrR
+  obtain ⟨hpo,hp3⟩ := fresh_order k t T l p hl hp he (dvd_mul_of_dvd_left hpa _) hpR
+  obtain ⟨hro,hr3⟩ := fresh_order k t T l r hl hr he (dvd_mul_of_dvd_right hrb _) hrR
   have hne : p ≠ r := by
     intro h
     subst r
