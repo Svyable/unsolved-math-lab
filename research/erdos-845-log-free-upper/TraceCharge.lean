@@ -40,8 +40,7 @@ theorem factors_odd (ms : List Nat) (h : ∀ m ∈ ms, m%2=1) :
     have hm := h m (by simp)
     have ht := ih (fun z hz => h z (by simp [hz]))
     change (m*factors ms)%2=1
-    rw [Nat.mul_mod,hm,ht]
-    decide
+    rw [Nat.mul_mod,hm,ht] <;> decide
 
 /-- Exact arithmetic alignment at the end of any inactive prefix. -/
 theorem trace_alignment (ms : List Nat) (n z : Nat) (h : Follow ms n z) :
@@ -68,7 +67,7 @@ theorem trace_alignment (ms : List Nat) (n z : Nat) (h : Follow ms n z) :
 theorem trace_positive (ms : List Nat) (n z : Nat) (hn : 0<n)
     (ht : Follow ms n z) : 0<z := by
   have he := trace_alignment ms n z ht
-  have hh := Nat.mul_pos (Nat.pow_pos (by decide : 0<2)) hn
+  have hh : 0<2^ms.length*n := Nat.mul_pos (Nat.pow_pos (by decide : 0<2)) hn
   by_cases hz : z=0
   · rw [hz,Nat.zero_mul] at he
     omega
@@ -103,10 +102,11 @@ theorem spatial_bound (ms : List Nat) (n z w v D N : Nat)
       z*D ≤ z*v := Nat.mul_le_mul_left z hv
       _ = n*w := he
       _ ≤ N*D := hx
-  by_contra h
-  have hlt : N<z := by omega
-  have hm' := Nat.mul_lt_mul_of_pos_right hlt hD
-  omega
+  by_cases h : z≤N
+  · exact h
+  · have hlt : N<z := by omega
+    have hm' := Nat.mul_lt_mul_of_pos_right hlt hD
+    omega
 
 /-- The scanner finds the first active boundary or certifies a complete
 inactive trace. The prefix length and actual current index are returned. -/
