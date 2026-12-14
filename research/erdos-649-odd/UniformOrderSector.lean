@@ -26,7 +26,7 @@ theorem old_support_divides (y l f : ℕ) (hy : 1 < y) (hy2 : 2 ∣ y)
     simpa only [pow_one] using
       Nat.pow_le_pow_right (by omega : 0 < y) hl.one_lt.le
   have hN0 : y^l-1 ≠ 0 := by omega
-  apply (Nat.factorization_prime_le_iff_dvd hf (mul_ne_zero hR0 hl.ne_zero)).mpr
+  apply (Nat.factorization_prime_le_iff_dvd hf (mul_ne_zero hR0 hl.ne_zero)).mp
   intro r hr
   by_cases hrf : r ∣ f
   · have hrR := hs r hr hrf
