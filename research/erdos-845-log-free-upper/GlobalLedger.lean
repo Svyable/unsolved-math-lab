@@ -137,7 +137,7 @@ theorem slot_bounds (r u N : Nat) (q : Slot) (h : q∈rowSlots r u N) :
     simp only [rowSlots,List.mem_append,List.mem_map] at h
     rcases h with ⟨d,_,he⟩|he
     · rw [← he]
-      exact ⟨rfl,by omega,by omega⟩
+      exact ⟨rfl,Nat.succ_pos N,Nat.le_refl (N+1)⟩
     · obtain ⟨h1,h2,h3⟩ := ih he
       exact ⟨h1,h2,by omega⟩
 
