@@ -18,7 +18,13 @@ theorem activeSlope_nonneg (m : Nat) (f : Nat→Nat) (i : Nat) :
 theorem block_active (m : Nat) (f : Nat→Nat) (hm : 0<m) (k : Nat) :
     sumAt (activeSlope m f) (k*m) m=sumAt (slopeSq f) (k*m) (m-1) := by
   have he : m-1+1=m := by omega
-  conv => lhs; rw [← he,sumAt]
+  have hs : sumAt (activeSlope m f) (k*m) m=
+      sumAt (activeSlope m f) (k*m) (m-1)+activeSlope m f (k*m+(m-1)) := by
+    calc
+      _ = sumAt (activeSlope m f) (k*m) (m-1+1) :=
+        congrArg (sumAt (activeSlope m f) (k*m)) he.symm
+      _ = _ := rfl
+  rw [hs]
   have hend : k*m+(m-1)+1=(k+1)*m := by
     rw [Nat.add_mul,Nat.one_mul]
     omega
@@ -39,8 +45,9 @@ theorem avg_dup (m : Nat) (f g : Nat→Nat) (hm : 0<m)
   have ha := avg_even m f g h k
   have hb := avg_odd m f g h k
   have hc : (m:Int)*cell g (2*k+1)=(m:Int)*cell g (2*k) := hb.trans ha.symm
-  exact Int.le_antisymm (mul_cancel_le _ _ _ (by omega) (by omega))
-    (mul_cancel_le _ _ _ (by omega) (by omega))
+  have hp : 0<(m:Int) := by omega
+  exact Int.le_antisymm (mul_cancel_le (m:Int) _ _ hp (by rw [hc]))
+    (mul_cancel_le (m:Int) _ _ hp (by rw [hc]))
 
 theorem sumAt_two (f : Nat→Int) (a : Nat) :
     sumAt f a 2=f a+f (a+1) := by simp [sumAt]
@@ -62,7 +69,7 @@ theorem aligned_loss (m : Nat) (f g : Nat→Nat) (hm : 0<m)
     rw [show (B+1)*m=B*m+m by rw [Nat.add_mul,Nat.one_mul],
       show 2*(B+1)=2*B+2 by omega]
     rw [sumAt_add,sumAt_add,sumAt_add]
-    simp only [Nat.zero_add,sumAt_two,hdg,Int.mul_add,Int.mul_sub]
+    simp only [Nat.zero_add,sumAt_two,hdg,Int.mul_add]
     -- The two identical new cells contribute twice the squared average.
     have hh : (m:Int)*sqCell g (2*B)+(m:Int)*sqCell g (2*B)=
         2*((m:Int)*sqCell g (2*B)) := by omega
@@ -104,7 +111,8 @@ theorem physical_loss (m w v D B N r : Nat) (f g : Nat→Nat) (E F : Int)
   have hdw := Int.mul_le_mul_of_nonneg_right hf hn
   have hm' : 2*(v:Int)=(m:Int)*(w:Int) := by
     have hi := congrArg (fun n : Nat=>(n:Int)) hmesh
-    simpa only [Int.natCast_mul] using hi
+    simp only [Int.natCast_mul] at hi
+    exact hi
   have heq : (w:Int)*(2*sumAt (sqCell f) 0 (B*m)-
       (m:Int)*sumAt (sqCell g) 0 (2*B))=(D:Int)*(2*(E-F)) := by
     calc
@@ -143,6 +151,7 @@ theorem support_prefix (f : Nat→Int) (a n : Nat)
   by_cases h : n≤a
   · exact sumAt_prefix_le f 0 n a h hn
   · rw [support_sum f a n (by omega) hz]
+    exact Int.le_refl _
 
 theorem cell_nonneg (f : Nat→Nat) (i : Nat) : 0≤cell f i :=
   Int.natCast_nonneg _
@@ -166,7 +175,8 @@ theorem physical_mass (m w v B : Nat) (f g : Nat→Nat)
   have hmass := average_mass m f g h B
   have hm : 2*(v:Int)=(m:Int)*(w:Int) := by
     have hi := congrArg (fun n : Nat=>(n:Int)) hmesh
-    simpa only [Int.natCast_mul] using hi
+    simp only [Int.natCast_mul] at hi
+    exact hi
   have he : 2*((v:Int)*sumAt (cell g) 0 (2*B))=
       2*((w:Int)*sumAt (cell f) 0 (B*m)) := by
     calc
@@ -207,7 +217,8 @@ theorem history_down (P : AveragedHistory) (t : Nat) (ht : t≤P.L) :
     ∀ i j, i≤j→P.f t j≤P.f t i := by
   induction t with
   | zero => exact P.initialDown
-  | succ t ih => exact average_down _ _ _ (history_pos P t (by omega))
+  | succ t ih =>
+    exact average_down _ _ _ (history_pos P t (by omega))
       (P.average t (by omega)) (ih (by omega))
 
 theorem history_peak (P : AveragedHistory) (s t : Nat) (hst : s≤t) (ht : t≤P.L) :
@@ -220,6 +231,7 @@ theorem history_peak (P : AveragedHistory) (s t : Nat) (hst : s≤t) (ht : t≤P
   | succ t ih =>
     by_cases he : s=t+1
     · rw [he]
+      exact Nat.le_refl _
     · have hprev := ih (by omega) (by omega)
       have hh := average_peak _ _ _ (history_pos P t (by omega))
         (P.average t (by omega)) (history_down P t (by omega))
@@ -256,7 +268,7 @@ theorem history_mass (P : AveragedHistory) (t : Nat) (ht : t≤P.L) (n : Nat) :
     P.w t*prefixMass (P.f t) n≤P.D*P.Q := by
   have hb := support_prefix (cell (P.f t)) (P.cap t) n
     (cell_nonneg _) (cell_zero _ _ (P.support t ht))
-  have hh := Int.mul_le_mul_of_nonneg_left hb (Int.natCast_nonneg _)
+  have hh := Int.mul_le_mul_of_nonneg_left hb (Int.natCast_nonneg (P.w t))
   have hc := Int.le_trans hh (history_full_mass P t ht)
   rw [prefixMass_eq] at hc
   exact Int.ofNat_le.mp (by simpa only [Int.natCast_mul] using hc)
