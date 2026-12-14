@@ -193,7 +193,7 @@ theorem average_down (m : Nat) (f g : Nat→Nat) (hm : 0<m)
 theorem average_peak (m : Nat) (f g : Nat→Nat) (hm : 0<m)
     (h : Average m f g) (hd : ∀ i j, i≤j→f j≤f i) : g 0≤f 0 := by
   have hh := sumAt_mono (cell f) (fun _=>cell f 0) 0 m
-    (fun i _=>Int.ofNat_le.mpr (hd 0 i (by omega)))
+    (fun i _=>Int.ofNat_le.mpr (hd 0 (0+i) (by omega)))
   rw [sumAt_const] at hh
   have he : blockSum f m 0=sumAt (cell f) 0 m := by simp [blockSum]
   have hg := h 0
@@ -235,10 +235,10 @@ theorem average_persist (m : Nat) (f g : Nat→Nat) (hm : 0<m)
       rw [hn,Nat.zero_add,Nat.mul_comm m] at hh
       exact hh.symm
     have hk : 0<k := by
-      by_cases he : k=0
-      · rw [he,Nat.zero_mul] at hmul
-        omega
-      · omega
+      apply Nat.pos_of_ne_zero
+      intro he
+      rw [he,Nat.zero_mul] at hmul
+      exact hz hmul
     have hprev : (k-1)*m+m=n := by
       calc
         _ = ((k-1)+1)*m := by rw [Nat.add_mul,Nat.one_mul]
@@ -252,7 +252,7 @@ theorem average_persist (m : Nat) (f g : Nat→Nat) (hm : 0<m)
     have hg1 := avg_odd m f g h (k-1)
     have hg2 := avg_even m f g h k
     have hg1' : (m:Int)*cell g (2*k-1)=sumAt (cell f) ((k-1)*m) m := by
-      simpa only [show 2*(k-1)+1=2*k-1 by omega] using hg1
+      simpa only [blockSum,show 2*(k-1)+1=2*k-1 by omega] using hg1
     have hg2' : (m:Int)*cell g (2*k)=sumAt (cell f) n m := by
       rw [hmul]
       exact hg2
@@ -289,8 +289,14 @@ theorem average_block_loss (m : Nat) (f g : Nat→Nat) (hm : 0<m)
   rw [he] at hraw
   have hh : (m:Int)*sumAt (slopeSq f) (k*m) (m-1)≤
       (m:Int)*(2*(sumAt (sqCell f) (k*m) m-(m:Int)*sqCell g (2*k))) := by
-    unfold sqCell
-    grind only
+    have heq : 2*((m:Int)*sumAt (sqCell f) (k*m) m-
+        ((m:Int)*cell g (2*k))*((m:Int)*cell g (2*k))) =
+        (m:Int)*(2*(sumAt (sqCell f) (k*m) m-(m:Int)*sqCell g (2*k))) := by
+      generalize sumAt (sqCell f) (k*m) m = S
+      unfold sqCell
+      grind only
+    rw [← heq]
+    exact hraw
   exact mul_cancel_le (m:Int) _ _ (by omega) hh
 
 #print axioms average_down
