@@ -295,3 +295,12 @@ jobs:
           assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe)\b',src)
           print('PASS: 7 standard-only concrete reverse multiplicity reports')
           PY
+      - name: Independent reverse multiplicity and explicit path controls
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          cd research/erdos-845-log-free-upper
+          python3 multiplicity_controls.py > multiplicity-normal.log
+          python3 -O multiplicity_controls.py > multiplicity-optimized.log
+          cmp multiplicity-normal.log multiplicity-optimized.log
+          cat multiplicity-normal.log
