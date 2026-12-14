@@ -1,0 +1,5 @@
+# Local evolution to log-free peak decay
+
+This module combines the certified comparable_block and time_halving lemmas without assuming a block certificate. LocalEvolution records only local odd meshes, mesh floor, monotone nonnegative height numerators, prefix mass, monotone peak, upper energy estimate, inactive persistence and local active-jump energy loss. The shifted schedule is constructed for each subinterval and its source mass is constructed by PeakDecay. The theorem local_evolution_decay gives (L+1) M_L² <= 3456 Q², i.e. normalized peak <= sqrt(3456)/sqrt(L+1).
+
+Candidate until exact-head CI; donor PeakDecay at d001b490238d38e4a5880a4c1300ed6cbf8a35af is independently certified (59 reports). The new checker independently tests actual integer-scaled group/split schedules over all comparable subintervals. The remaining wall is to instantiate these local laws in Lean with actual reverse carry density lists, common scaling and padded block decomposition, followed by carry survival and octave count transfer. This module does not assume the desired decay law. No full sharp-order count, novelty, or registry claim.
