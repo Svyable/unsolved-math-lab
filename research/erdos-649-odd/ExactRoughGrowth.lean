@@ -210,7 +210,7 @@ theorem unbounded_distinct_prime_extension (a b H k : ℕ)
 /-- All growth happens within the primitive order-one sector when the
 starting exponent pair is primitive and the target prime divides it. -/
 theorem primitive_order_one_growth (a b p H k : ℕ) (ha : 0 < a) (hb : 0 < b)
-    (hcop : Nat.Coprime a b) (hp : p.Prime) (hpd : p ∣ N a b) :
+    (hcop : Nat.Coprime a b) (hpd : p ∣ N a b) :
     ∃ A : ℕ, a ≤ A ∧ Nat.Coprime A b ∧
       orderOf ((2^A*3^b : ℕ) : ZMod p) = 1 ∧
       (N A b+1).maxPrimeFac = 3 ∧ N a b ∣ N A b ∧
