@@ -39,7 +39,7 @@ theorem near_height (f : Nat→Nat) (w D Q N : Nat)
   have hp := prefixMass_lower f (f k) (k+1)
     (fun i hi => hdown i k (by omega))
   have h1 : (N*D)*f k≤((k+1)*w)*f k :=
-    Nat.mul_le_mul_right (f k) hnext.le
+    Nat.mul_le_mul_right (f k) (Nat.le_of_lt hnext)
   have h2 : ((k+1)*w)*f k≤D*Q := by
     calc
       _ = w*((k+1)*f k) := by ac_rfl
@@ -176,7 +176,7 @@ theorem early_mass (S : Schedule) (f : Nat→Nat→Nat) (Q M K : Nat)
 2Q and 3Q. The extra cell handles the exact integral division boundary. -/
 theorem radius_choice (Q M : Nat) (hM : 0<M) (hMQ : M≤Q) :
     ∃ N : Nat, 0<N ∧ 2*Q≤N*M ∧ N*M≤3*Q := by
-  refine ⟨2*Q/M+1,by omega,?_,?_⟩
+  refine ⟨2*Q/M+1,Nat.succ_pos _,?_,?_⟩
   · have h := (Nat.div_lt_iff_lt_mul hM).mp (show 2*Q/M<2*Q/M+1 by omega)
     omega
   · have h := Nat.div_mul_le_self (2*Q) M
@@ -278,7 +278,8 @@ theorem comparable_block (S : Schedule) (f : Nat→Nat→Nat) (E : Nat→Int)
         _ = _ := by grind only
     have hcNat : A*A≤24*S.N*S.L*Q*M := by
       have hh : ((A*A:Nat):Int)≤((24*S.N*S.L*Q*M:Nat):Int) := by
-        simpa only [Int.natCast_mul,Int.natCast_ofNat] using hc
+        simp only [Int.natCast_mul]
+        exact hc
       omega
     exact long_budget S.L S.N Q M A (by omega) hmassLong hcNat hNM'
 
@@ -317,7 +318,7 @@ theorem time_halving (L Q : Nat) (M : Nat→Nat)
               omega
             _ = 3*((n+1-s)*(M (n+1)*M (n+1))) := by ac_rfl
             _ ≤ 3*(1152*(Q*Q)) := Nat.mul_le_mul_left 3 hb
-            _ = _ := rfl
+            _ = 3456*(Q*Q) := by rw [← Nat.mul_assoc]
         · have hh := ih s hs (by omega)
           have hsq := Nat.mul_self_le_mul_self (show 2*M (n+1)≤M s by omega)
           have hcoef : n+1+1≤4*(s+1) := by omega
