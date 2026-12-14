@@ -1,0 +1,76 @@
+name: Erdos 649 exact rough factor growth
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-649-odd/SignedLatticeEscape.lean'
+      - 'research/erdos-649-odd/ExactRoughGrowth.lean'
+      - 'research/erdos-649-odd/vendor/**'
+      - '.github/workflows/erdos-649-rough-growth.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean and fetch only the Mathlib import closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Data/Nat/PrimeFin.lean Mathlib/Order/Lattice/Nat.lean Mathlib/FieldTheory/Finite/Basic.lean Mathlib/Data/Nat/Prime/Infinite.lean Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/GroupTheory/OrderOfElement.lean Mathlib/Tactic.lean Mathlib/Data/Nat/Factorization/Basic.lean Mathlib/Data/Nat/Totient.lean
+      - name: Compile exact API and proof, reject escapes, audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          git -C "$RUNNER_TEMP/mathlib" rev-parse HEAD
+          api=research/erdos-649-odd/vendor/FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+          proof=research/erdos-649-odd/SignedLatticeEscape.lean
+          growth=research/erdos-649-odd/ExactRoughGrowth.lean
+          git hash-object "$api" "$proof" "$growth"
+          test "$(git hash-object "$api")" = e1f06e7ed167c0fc4adf0a9624340d370402c2be
+          if grep -En '\b(sorry|admit|native_decide|axiom)\b' "$api" "$proof" "$growth"; then exit 1; fi
+          build="$RUNNER_TEMP/checked"
+          mkdir -p "$build/FormalConjecturesForMathlib/Data/Nat"
+          cd "$RUNNER_TEMP/mathlib"
+          export LEAN_PATH="$build:$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          cd "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE/research/erdos-649-odd/vendor"
+          lean -DwarningAsError=true -o "$build/FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.olean" FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+          cd "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE/research/erdos-649-odd"
+          lean -DwarningAsError=true -o "$build/SignedLatticeEscape.olean" SignedLatticeEscape.lean | tee "$RUNNER_TEMP/649-parent.txt"
+          lean -DwarningAsError=true ExactRoughGrowth.lean | tee "$RUNNER_TEMP/649-axioms.txt"
+          lean -DwarningAsError=true ExactRoughGrowth.lean > "$RUNNER_TEMP/649-replay.txt"
+          diff -u "$RUNNER_TEMP/649-axioms.txt" "$RUNNER_TEMP/649-replay.txt"
+          python3 - <<'PY'
+          import os, pathlib, re
+          log = pathlib.Path(os.environ["RUNNER_TEMP"],"649-axioms.txt").read_text()
+          expected = {"product_pos","successor_eq","predecessor_pos","predecessor_not_even","factorial_period","extension_identity","rough_extension","window_valuation","distinct_prime_growth","unbounded_distinct_prime_extension","primitive_order_one_growth"}
+          allowed = {"propext","Classical.choice","Quot.sound"}
+          reports = re.findall(r"'Erdos649RoughGrowth\.(\w+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",log)
+          assert len(reports) == len(expected) and {x[0] for x in reports} == expected, reports
+          for name, axioms in reports:
+              assert {a.strip() for a in axioms.split(",") if a.strip()} <= allowed, (name,axioms)
+          parent = pathlib.Path(os.environ["RUNNER_TEMP"],"649-parent.txt").read_text()
+          old = {"factorial_two","lift_exp_positive","signed_window_iff","mixed_max_three","signed_escape","infinite_signed_axis","infinite_signed_escape_targets","escape_79","order_two_79","order_three_79","order_blocker","pure_axes_exclude_79"}
+          old_reports = re.findall(r"'Erdos649Signed\.(\w+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",parent)
+          assert len(old_reports) == len(old) and {x[0] for x in old_reports} == old
+          for name, axioms in old_reports:
+              assert {a.strip() for a in axioms.split(",") if a.strip()} <= allowed, (name,axioms)
+          print("ERDOS649_ROUGH_GROWTH_KERNEL_EXIT=0; eleven new and twelve parent audits passed")
+          PY
