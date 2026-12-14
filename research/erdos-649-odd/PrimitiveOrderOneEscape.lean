@@ -34,7 +34,12 @@ theorem infinite_primitive_seeds :
     Nat.cast_ofNat, Nat.cast_ofNat, sub_eq_zero] at hz
   have hp3 : p ≠ 3 := by
     intro he
-    have hz' : (3 : ZMod 3)^v = 2 := by simpa only [he] using hz
+    have hpd3 : 3 ∣ 3^v-2 := he ▸ hpd
+    have hz' : (3 : ZMod 3)^v = 2 := by
+      have h := (ZMod.natCast_eq_zero_iff _ _).mpr hpd3
+      rw [Nat.cast_sub (by omega : 2 ≤ (3 : ℕ)^v), Nat.cast_pow,
+        Nat.cast_ofNat, Nat.cast_ofNat, sub_eq_zero] at h
+      exact h
     rw [show (3 : ZMod 3)=0 by decide, zero_pow hv.ne'] at hz'
     exact (by decide : (0 : ZMod 3) ≠ 2) hz'
   have hpH : H < p := by
