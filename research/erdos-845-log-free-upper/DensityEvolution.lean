@@ -46,8 +46,8 @@ theorem avg_dup (m : Nat) (f g : Nat→Nat) (hm : 0<m)
   have hb := avg_odd m f g h k
   have hc : (m:Int)*cell g (2*k+1)=(m:Int)*cell g (2*k) := hb.trans ha.symm
   have hp : 0<(m:Int) := by omega
-  exact Int.le_antisymm (mul_cancel_le (m:Int) _ _ hp (by rw [hc]))
-    (mul_cancel_le (m:Int) _ _ hp (by rw [hc]))
+  exact Int.le_antisymm (mul_cancel_le (m:Int) _ _ hp (by rw [hc]; exact Int.le_refl _))
+    (mul_cancel_le (m:Int) _ _ hp (by rw [hc]; exact Int.le_refl _))
 
 theorem sumAt_two (f : Nat→Int) (a : Nat) :
     sumAt f a 2=f a+f (a+1) := by simp [sumAt]
