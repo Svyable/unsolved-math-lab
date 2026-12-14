@@ -39,6 +39,7 @@ theorem quotient_congruence (m k : ℕ) (hm : 0 < m) :
   refine ⟨c,hc,?_⟩
   have h := (Pell.xy_modEq_yn ha m k).2
   change U ha (m*k) ≡ k * V ha m^(k-1) * U ha m [MOD (U ha m)^3] at h
+  change U ha (m*k) = U ha m*c at hc
   rw [hc] at h
   apply Nat.ModEq.mul_left_cancel' (U_pos ha m hm).ne'
   convert h using 1 <;> ring
@@ -125,7 +126,7 @@ theorem valuation_on_multiple (r : ℕ) (hr : r.Prime) (m : ℕ)
         hr.factorization_self]
       omega
     · exact valuation_small_multiplier ha r m k hr hm hk hmr
-        (by rw [Nat.factorization_eq_zero_of_not_dvd h])
+        (by rw [Nat.factorization_eq_zero_of_not_dvd h]; decide)
 
 /-- The first positive r-hit is a rank of apparition: every other hit is
 at a multiple of it. No bound on the first rank is needed here. -/
@@ -141,7 +142,7 @@ theorem rank_dvd (r m n : ℕ) (hr : r.Prime) (hm : 0 < m)
     rw [← Pell.yn_add ha t s,hn]
     exact hnr
   have h1 : r ∣ V ha t * U ha s := dvd_mul_of_dvd_right hsr _
-  have h2 : r ∣ U ha t * V ha s := (Nat.dvd_add_iff_right h1).mp hsum
+  have h2 : r ∣ U ha t * V ha s := (Nat.dvd_add_iff_right h1).mpr hsum
   have ht : r ∣ U ha t := (hr.dvd_mul.mp h2).resolve_right
     (no_common_prime ha r s hr hsr)
   have htm : t < m := Nat.mod_lt n hm
@@ -177,8 +178,13 @@ theorem prime_budget (r n t : ℕ) (hr : r.Prime) (hn : 0 < n)
     have hkn : k ∣ n := by rw [hk]; exact dvd_mul_left _ _
     have hkv := ((Nat.factorization_le_iff_dvd hkp.ne' hn.ne').mpr hkn) r
     have hl := valuation_on_multiple ha r hr m hm hmr k hkp
-    rw [hk,hl]
-    omega
+    have hval : (U ha n).factorization r = (U ha m).factorization r + k.factorization r := by
+      rw [hk,hl]
+    rw [hval]
+    calc
+      (U ha m).factorization r + k.factorization r ≤
+          (U ha t).factorization r + n.factorization r := Nat.add_le_add hfv hkv
+      _ = _ := add_comm _ _
   · rw [Nat.factorization_eq_zero_of_not_dvd hnr]
     exact Nat.zero_le _
 
@@ -202,10 +208,12 @@ theorem smooth_index_dvd (B C n : ℕ) (hC : 0 < C) (hn : 0 < n)
     exact Nat.zero_le _
 
 theorem U_double (n : ℕ) : 2*U ha n ≤ U ha (n+1) := by
+  change 2*Pell.yn ha n ≤ Pell.yn ha (n+1)
   rw [Pell.yn_succ]
-  have h := Nat.mul_le_mul_left (U ha n) ha
-  rw [mul_comm (U ha n) 2] at h
-  omega
+  calc
+    2*Pell.yn ha n = Pell.yn ha n*2 := mul_comm _ _
+    _ ≤ Pell.yn ha n*a := Nat.mul_le_mul_left _ ha
+    _ ≤ _ := Nat.le_add_left _ _
 
 /-- Crossing the linear budget once gives a bound for every subsequent
 index, by exponential growth. -/
