@@ -1,0 +1,6 @@
+# Exact density averaging transport
+This branch is stacked on certified PR #201. It replaces separate postulates about monotonicity, peak, mass, inactive persistence and single-block energy by an actual common-scaled average equation:
+m*g(i) = sum_{j=0}^{m-1} f(m floor(i/2)+j).
+Here f,g are nonnegative integer cell numerators and m>0. No rounding occurs; a finite common scale can be chosen from products of the odd multipliers and mesh denominators. The new DensityStep.lean candidate proves these local laws from the equation and descending input. The exact aligned mass identity is m sum_{i<2B}g(i)=2 sum_{i<Bm}f(i). For internal jumps in one m-cell block, the certified GridEnergy inequality and cancellation give sum jump² <= 2(sum f² - m*g(2k)²). Mesh multiplication then pays for the energy decrease.
+
+Remaining: compile the current module; enumerate active internal jumps (exclude boundaries divisible by m), sum over aligned padded supports, transport the resulting energy identity into LocalEvolution, and construct an exact common scale from the reverse threshold multiplicities. The full sharp-order counting theorem is not claimed certified. No external code copied, no priority claim.
