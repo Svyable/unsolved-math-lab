@@ -9,7 +9,10 @@
     "MomentRigidity",
     "ChebyshevGap",
     "SharpThreshold",
-    "CubeStability"
+    "CubeStability",
+    "CubeOccupancy",
+    "RefinedCubeFamily",
+    "CubeSecondOrder"
   ],
   "allowed_axioms": [
     "propext",
@@ -45,6 +48,28 @@
     "NovelFreeVariants.near_extremal_cube_structure",
     "NovelFreeVariants.cube_loss_proximity",
     "NovelFreeVariants.cube_upper_loss_proximity",
-    "NovelFreeVariants.cube_lower_loss_proximity"
+    "NovelFreeVariants.cube_lower_loss_proximity",
+    "NovelFreeVariants.cube_label_square_error",
+    "NovelFreeVariants.cube_upper_cell",
+    "NovelFreeVariants.cube_lower_cell",
+    "NovelFreeVariants.cube_close_label_order",
+    "NovelFreeVariants.cube_extremal_occupancy",
+    "NovelFreeVariants.refined_cube_defect",
+    "NovelFreeVariants.refined_cube_family",
+    "NovelFreeVariants.refined_cube_quadratic_upper",
+    "NovelFreeVariants.refined_cube_first_witness",
+    "NovelFreeVariants.strict_cube_to_three",
+    "NovelFreeVariants.six_cube_to_strict",
+    "NovelFreeVariants.cube_loss_endpoint_zero",
+    "NovelFreeVariants.cube_positive_square_gap_four_impossible",
+    "NovelFreeVariants.cube_oriented_exact_bounds",
+    "NovelFreeVariants.cube_exact_offset_bounds",
+    "NovelFreeVariants.cube_exact_width_cutoff",
+    "NovelFreeVariants.cube_exact_repeated_lower",
+    "NovelFreeVariants.cube_exact_strict_lower",
+    "NovelFreeVariants.exact_distinct_defect",
+    "NovelFreeVariants.exact_distinct_family",
+    "NovelFreeVariants.exact_distinct_first_witness",
+    "NovelFreeVariants.sharp_exact_cube_threshold"
   ]
 }
