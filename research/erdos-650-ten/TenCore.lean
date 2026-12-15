@@ -50,7 +50,9 @@ theorem closure_falsifier :
     Nine 10 11 12 13 15 19 27 43 44 15 ∧
     Nine 10 11 12 13 15 19 27 43 44 19 ∧
     Nine 10 11 12 13 15 19 27 43 44 27 ∧
-    ¬ Nine 10 11 12 13 15 19 27 43 44 14 := by decide
+    ¬ Nine 10 11 12 13 15 19 27 43 44 14 := by
+  unfold Nine
+  decide
 
 /-- The pooled count alone admits a false candidate shape. -/
 theorem pooled_count_falsifier : 2*10 ≤ 4*5+1 ∧

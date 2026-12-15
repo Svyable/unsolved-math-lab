@@ -1,0 +1,63 @@
+name: Erdős 650 exact Hall transport
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-ten/TenFinsetTransport.lean'
+      - '.github/workflows/erdos-650-ten-transport.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Tactic/Linarith.lean
+      - name: Exact statement and finite controls
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          export LEAN_PATH="$(printf '%s:' "$RUNNER_TEMP/mathlib"/.lake/build/lib/lean "$RUNNER_TEMP/mathlib"/.lake/packages/*/.lake/build/lib/lean)"
+          lean -DwarningAsError=true research/erdos-650-ten/TenFinsetTransport.lean | tee "$RUNNER_TEMP/transport.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          p=Path('research/erdos-650-ten/TenFinsetTransport.lean').read_text()
+          if re.search(r'\b(sorry|admit|native_decide)\b',p):
+              raise SystemExit('proof escape')
+          for declaration in [
+              'theorem fScale_three_ten : fScale 3 10 = 10 :=',
+              'theorem fScale_three_eq_of_le_ten (m : ℕ) (hm : m ≤ 10) : fScale 3 m = m :=',
+              'theorem fScale_three_zero : fScale 3 0 = 0 :=',
+              'theorem f3_ten : f3 10 = 10 :=',
+              'theorem f3_eq_of_le_ten (m : ℕ) (hm : m ≤ 10) : f3 m = m :=',
+          ]:
+              if declaration not in p:
+                  raise SystemExit('statement drift: '+declaration)
+          t=Path(os.environ['RUNNER_TEMP'],'transport.log').read_text()
+          names={'floor_open_window','matching_le_ten','fScale_three_eq_of_le_ten',
+                 'fScale_three_ten','fScale_three_zero','good_iff',
+                 'f3_eq_fScale_three','f3_eq_of_le_ten','f3_ten'}
+          rows=re.findall(r"^'Erdos650TenTransport\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",t,re.M)
+          if len(rows)!=len(names) or {name for name,_ in rows}!=names:
+              raise SystemExit('missing or duplicate named axiom audit')
+          for name,axs in rows:
+              if not {a.strip() for a in axs.split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit('axiom audit failed: '+name)
+          PY
+          python3 research/erdos-650-ten/check.py
+          python3 -O research/erdos-650-ten/check.py
