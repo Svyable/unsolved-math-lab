@@ -1,5 +1,6 @@
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Finset.Prod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -316,7 +317,7 @@ theorem inert_prime_frame_exclusion (p k a B C D : ℕ)
     (hA : a*C=6*k*(B^2+12*k^2))
     (hD : D^2=6*k*C+36*k^2+B^2+a) :
     ¬p∣a ∧ ¬p∣a+36*k^2 := by
-  letI : Fact p.Prime := ⟨hprime⟩
+  let _ : Fact p.Prime := ⟨hprime⟩
   have h2 : (2:ZMod p)≠0 := by
     intro hz
     have hd : p∣(2:ℕ) := (ZMod.natCast_eq_zero_iff 2 p).mp hz
@@ -395,7 +396,7 @@ theorem dual_allowed_residue_count (p : ℕ) [Fact p.Prime]
     by_cases hk : r.1=0 <;> simp [hk]
   rw [←hfilter,Finset.card_sdiff_of_subset (Finset.subset_univ _),
     Finset.card_union_of_disjoint hdisj,h0,h1,hK,
-    Finset.card_univ,Fintype.card_prod,ZMod.card,ZMod.card]
+    Finset.card_univ,Fintype.card_prod,ZMod.card]
   omega
 
 #print axioms corrected_pell
@@ -403,6 +404,199 @@ theorem dual_allowed_residue_count (p : ℕ) [Fact p.Prime]
 #print axioms inert_dual_exclusion
 #print axioms inert_prime_frame_exclusion
 #print axioms dual_allowed_residue_count
+/-- A shared divisor of the parameter and pair sum is squared in the
+gap, provided it is coprime to the remaining norm and to six. -/
+theorem shared_divisor_square (q k a B C : ℕ)
+    (hqa : q ∣ a) (hqC : q ∣ C)
+    (hq6 : Nat.Coprime q 6) (hcop : Nat.Coprime q (B^2+12*k^2))
+    (hA : a*C=6*k*(B^2+12*k^2)) :
+    q^2 ∣ k := by
+  have hprod : q^2 ∣ a*C := by
+    simpa only [pow_two] using Nat.mul_dvd_mul hqa hqC
+  rw [hA] at hprod
+  have hc2 : Nat.Coprime (q^2) (B^2+12*k^2) := hcop.pow_left 2
+  have hd : q^2 ∣ 6*k := hc2.dvd_of_dvd_mul_right hprod
+  exact (hq6.pow_left 2).dvd_of_dvd_mul_left hd
+
+/-- Only primes away from six matter for the primitive-frame condition. -/
+def PrimitivePellFrame (k C B D : ℕ) : Prop :=
+  ∀ p : ℕ, p.Prime → ¬p ∣ 6 → p ∣ 6*k → p ∣ C → p ∣ B → p ∣ D → False
+
+theorem primitive_frame_of_roots (x y z t k B C D : ℕ)
+    (hxy : x=y+B) (hzt : z=t+D) (hC : C=z+t)
+    (hs : x+y=C+6*k)
+    (hprim : ∀ p : ℕ, p.Prime → p ∣ x → p ∣ y → p ∣ z → p ∣ t → False) :
+    PrimitivePellFrame k C B D := by
+  intro p hp hp6 hpK hpC hpB hpD
+  have hp2 : ¬p ∣ 2 := by
+    intro h
+    exact hp6 (dvd_trans h (by decide : (2:ℕ) ∣ 6))
+  have hc : Nat.Coprime p 2 := hp.coprime_iff_not_dvd.2 hp2
+  have hpA : p ∣ x+y := by rw [hs]; exact Nat.dvd_add hpC hpK
+  have hp2x : p ∣ 2*x := by
+    have h : 2*x=(x+y)+B := by omega
+    rw [h]
+    exact Nat.dvd_add hpA hpB
+  have hp2y : p ∣ 2*y := by
+    have h : 2*y=(x+y)-B := by omega
+    rw [h]
+    exact Nat.dvd_sub hpA hpB
+  have hp2z : p ∣ 2*z := by
+    have h : 2*z=C+D := by omega
+    rw [h]
+    exact Nat.dvd_add hpC hpD
+  have hp2t : p ∣ 2*t := by
+    have h : 2*t=C-D := by omega
+    rw [h]
+    exact Nat.dvd_sub hpC hpD
+  exact hprim p hp (hc.dvd_of_dvd_mul_left hp2x) (hc.dvd_of_dvd_mul_left hp2y)
+    (hc.dvd_of_dvd_mul_left hp2z) (hc.dvd_of_dvd_mul_left hp2t)
+
+/-- Primitivity supplies the needed norm coprimality, rather than assuming it
+for every shared divisor. -/
+theorem primitive_shared_norm_coprime (q k a B C D : ℕ)
+    (hprim : PrimitivePellFrame k C B D) (hq6 : Nat.Coprime q 6)
+    (hqC : q ∣ C) (hqK : q ∣ 6*k) (hqa : q ∣ a)
+    (hD : D^2=6*k*C+36*k^2+B^2+a) :
+    Nat.Coprime q (B^2+12*k^2) := by
+  apply Nat.coprime_of_dvd
+  intro p hp hpq hpF
+  have hp6 : ¬p ∣ 6 := by
+    intro hd
+    have hg : p ∣ Nat.gcd q 6 := Nat.dvd_gcd hpq hd
+    have hg1 : Nat.gcd q 6=1 := hq6
+    rw [hg1] at hg
+    exact hp.not_dvd_one hg
+  have hqk : q ∣ k := hq6.dvd_of_dvd_mul_left hqK
+  have hpk : p ∣ k := dvd_trans hpq hqk
+  have hpC : p ∣ C := dvd_trans hpq hqC
+  have hpK : p ∣ 6*k := dvd_trans hpq hqK
+  have hpa : p ∣ a := dvd_trans hpq hqa
+  have hpk2 : p ∣ k^2 := by
+    simpa only [pow_two] using Nat.dvd_mul_right_of_dvd hpk k
+  have hp12 : p ∣ 12*k^2 := Nat.dvd_mul_left_of_dvd hpk2 12
+  have hpB2 : p ∣ B^2 := by
+    have hh := Nat.dvd_sub hpF hp12
+    simpa using hh
+  have hpB : p ∣ B := hp.dvd_of_dvd_pow hpB2
+  have hp36 : p ∣ 36*k^2 := Nat.dvd_mul_left_of_dvd hpk2 36
+  have hpD2 : p ∣ D^2 := by
+    rw [hD]
+    exact Nat.dvd_add (Nat.dvd_add (Nat.dvd_add
+      (Nat.dvd_mul_right_of_dvd hpK C) hp36) hpB2) hpa
+  have hpD : p ∣ D := hp.dvd_of_dvd_pow hpD2
+  exact hprim p hp hp6 hpK hpC hpB hpD
+
+theorem primitive_shared_square (q k a B C D : ℕ)
+    (hprim : PrimitivePellFrame k C B D) (hq6 : Nat.Coprime q 6)
+    (hqC : q ∣ C) (hqK : q ∣ 6*k) (hqa : q ∣ a)
+    (hA : a*C=6*k*(B^2+12*k^2))
+    (hD : D^2=6*k*C+36*k^2+B^2+a) :
+    q^2 ∣ k :=
+  shared_divisor_square q k a B C hqa hqC hq6
+    (primitive_shared_norm_coprime q k a B C D hprim hq6 hqC hqK hqa hD) hA
+
+/-- Dyadic square-divisor count. The divisor may vary with the pair.
+Positive quotients are packed into a rectangular finite set. -/
+theorem shared_divisor_dyadic_count (T A G : ℕ) (S : Finset (ℕ×ℕ))
+    (hG : 0<G)
+    (hs : ∀ p∈S, ∃ q : ℕ, G≤q ∧ q<2*G ∧ 0<p.1 ∧ p.1≤T ∧
+      0<p.2 ∧ p.2≤A ∧ q^2 ∣ p.1 ∧ q ∣ p.2) :
+    S.card≤G*(T/G^2)*(A/G) := by
+  classical
+  let q (p : ↥S) : ℕ := Classical.choose (hs p.val p.property)
+  have hq (p : ↥S) : G≤q p ∧ q p<2*G ∧ 0<p.val.1 ∧ p.val.1≤T ∧
+      0<p.val.2 ∧ p.val.2≤A ∧ (q p)^2 ∣ p.val.1 ∧ q p ∣ p.val.2 :=
+    Classical.choose_spec (hs p.val p.property)
+  have hG2 : 0<G^2 := pow_pos hG 2
+  have hquot (p : ↥S) : 0<p.val.1/(q p)^2 ∧ p.val.1/(q p)^2≤T/G^2 ∧
+      0<p.val.2/q p ∧ p.val.2/q p≤A/G := by
+    obtain ⟨hg,_,hk,hkT,ha,haA,hd,hda⟩ := hq p
+    have hqp : 0<q p := by omega
+    have hqp2 : 0<(q p)^2 := pow_pos hqp 2
+    have hsq : G^2≤(q p)^2 := by
+      simpa only [pow_two] using Nat.mul_le_mul hg hg
+    exact ⟨Nat.div_pos (Nat.le_of_dvd hk hd) hqp2,
+      Nat.div_le_div hkT hsq (ne_of_gt hG2),
+      Nat.div_pos (Nat.le_of_dvd ha hda) hqp,
+      Nat.div_le_div haA hg (ne_of_gt hG)⟩
+  let R := (Finset.range G).product ((Finset.range (T/G^2)).product (Finset.range (A/G)))
+  let code (p : ↥S) : ℕ×ℕ×ℕ :=
+    (q p-G,p.val.1/(q p)^2-1,p.val.2/q p-1)
+  let f (p : ↥S) : ↥R :=
+    ⟨code p,by
+      obtain ⟨hg,hg2,_,_,_,_,_,_⟩ := hq p
+      obtain ⟨hk0,hk1,ha0,ha1⟩ := hquot p
+      exact Finset.mem_product.2 ⟨Finset.mem_range.2 (by dsimp [code]; omega),
+        Finset.mem_product.2 ⟨Finset.mem_range.2 (by dsimp [code]; omega),
+          Finset.mem_range.2 (by dsimp [code]; omega)⟩⟩⟩
+  have hf : Function.Injective f := by
+    intro p r heq
+    have hc : code p=code r := congrArg Subtype.val heq
+    have hfirst := congrArg Prod.fst hc
+    dsimp [code] at hfirst
+    have hsame : q p=q r := by
+      have hp := (hq p).1
+      have hr := (hq r).1
+      omega
+    have hmid := congrArg (fun z : ℕ×ℕ×ℕ => z.2.1) hc
+    have hlast := congrArg (fun z : ℕ×ℕ×ℕ => z.2.2) hc
+    dsimp [code] at hmid hlast
+    have hkp := (hquot p).1
+    have hkr := (hquot r).1
+    have hap := (hquot p).2.2.1
+    have har := (hquot r).2.2.1
+    have hke : p.val.1/(q p)^2=r.val.1/(q r)^2 := by omega
+    have hae : p.val.2/q p=r.val.2/q r := by omega
+    obtain ⟨_,_,_,_,_,_,hpd,hpa⟩ := hq p
+    obtain ⟨_,_,_,_,_,_,hrd,hra⟩ := hq r
+    have hpk := Nat.div_mul_cancel hpd
+    have hrk := Nat.div_mul_cancel hrd
+    have hpa' := Nat.div_mul_cancel hpa
+    have hra' := Nat.div_mul_cancel hra
+    rw [hke,hsame] at hpk
+    rw [hae,hsame] at hpa'
+    apply Subtype.ext
+    exact Prod.ext (hpk.symm.trans hrk) (hpa'.symm.trans hra')
+  calc
+    S.card ≤ R.card := Finset.card_le_card_of_injective hf
+    _ = (Finset.range G).card * ((Finset.range (T/G^2)).product (Finset.range (A/G))).card :=
+      Finset.card_product _ _
+    _ = (Finset.range G).card * ((Finset.range (T/G^2)).card * (Finset.range (A/G)).card) :=
+      congrArg (fun z : ℕ => (Finset.range G).card*z) (Finset.card_product _ _)
+    _ = G*(T/G^2)*(A/G) := by simp only [Finset.card_range]; ring
+
+/-- Actual primitive Pell frames in a dyadic shared-divisor sector. -/
+theorem primitive_shared_parameter_count (T A G : ℕ) (S : Finset (ℕ×ℕ))
+    (hG : 0<G)
+    (hs : ∀ p∈S, ∃ q B C D : ℕ, G≤q ∧ q<2*G ∧ 0<p.1 ∧ p.1≤T ∧
+      0<p.2 ∧ p.2≤A ∧ Nat.Coprime q 6 ∧ q∣C ∧ q∣6*p.1 ∧ q∣p.2 ∧
+      PrimitivePellFrame p.1 C B D ∧
+      p.2*C=6*p.1*(B^2+12*p.1^2) ∧
+      D^2=6*p.1*C+36*p.1^2+B^2+p.2) :
+    S.card≤G*(T/G^2)*(A/G) := by
+  apply shared_divisor_dyadic_count T A G S hG
+  intro p hp
+  obtain ⟨q,B,C,D,hg,hg2,hk,hkT,ha,haA,hq6,hqC,hqK,hqa,hprim,hA,hD⟩ := hs p hp
+  exact ⟨q,hg,hg2,hk,hkT,ha,haA,
+    primitive_shared_square q p.1 p.2 B C D hprim hq6 hqC hqK hqa hA hD,hqa⟩
+
+/-- The Euler/Binet orbit cannot be eliminated by a large shared divisor:
+every divisor common to g=2n and a=12(n²+3) divides 36. -/
+theorem euler_shared_divisor_bounded (n q : ℤ)
+    (hg : q∣2*n) (ha : q∣12*(n^2+3)) : q∣36 := by
+  obtain ⟨v,hv⟩ := hg
+  obtain ⟨w,hw⟩ := ha
+  refine ⟨w-6*n*v,?_⟩
+  linear_combination hw-6*n*hv
+
+#print axioms shared_divisor_square
+#print axioms primitive_frame_of_roots
+#print axioms primitive_shared_norm_coprime
+#print axioms primitive_shared_square
+#print axioms shared_divisor_dyadic_count
+#print axioms primitive_shared_parameter_count
+#print axioms euler_shared_divisor_bounded
 #print axioms dual_pell_frame
 #print axioms cube_pell_parameters
 #print axioms printed_equation_falsifier
