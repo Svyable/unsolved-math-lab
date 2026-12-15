@@ -1,0 +1,22 @@
+module
+public import FourierSidon
+
+#print axioms Erdos156MomentDeficit.cExpect_mass
+#print axioms Erdos156MomentDeficit.two_harmonic_constraint
+#print axioms Erdos156MomentDeficit.two_harmonic_scalar_gap
+#print axioms Erdos156MomentDeficit.phase_norm
+#print axioms Erdos156MomentDeficit.phase_add
+#print axioms Erdos156MomentDeficit.phase_neg
+#print axioms Erdos156MomentDeficit.phase_double
+#print axioms Erdos156MomentDeficit.complex_tv_bound
+#print axioms Erdos156MomentDeficit.pushWeight_cExpect
+#print axioms Erdos156MomentDeficit.signed_character_factor
+#print axioms Erdos156MomentDeficit.signed_character_norm
+#print axioms Erdos156MomentDeficit.gridBase_norm
+#print axioms Erdos156MomentDeficit.grid_phase_pow
+#print axioms Erdos156MomentDeficit.grid_character_geometric
+#print axioms Erdos156MomentDeficit.gridBase_pow
+#print axioms Erdos156MomentDeficit.grid_first_harmonic
+#print axioms Erdos156MomentDeficit.grid_second_harmonic
+#print axioms Erdos156MomentDeficit.signed_grid_tv_fourier
+#print axioms Erdos156MomentDeficit.maximalStrongSidon_fourier_gap
