@@ -22,6 +22,13 @@
     "Erdos1206.PellFrontier.euler_seed_identity",
     "Erdos1206.PellFrontier.euler_seed_pell",
     "Erdos1206.PellFrontier.pell_transport",
-    "Erdos1206.PellFrontier.dual_pell_frame"
+    "Erdos1206.PellFrontier.dual_pell_frame",
+    "Erdos1206.PellFrontier.shared_divisor_square",
+    "Erdos1206.PellFrontier.primitive_frame_of_roots",
+    "Erdos1206.PellFrontier.primitive_shared_norm_coprime",
+    "Erdos1206.PellFrontier.primitive_shared_square",
+    "Erdos1206.PellFrontier.shared_divisor_dyadic_count",
+    "Erdos1206.PellFrontier.primitive_shared_parameter_count",
+    "Erdos1206.PellFrontier.euler_shared_divisor_bounded"
   ]
 }
