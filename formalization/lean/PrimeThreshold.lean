@@ -29,7 +29,7 @@ theorem ordinary_first (p : Nat) (hp : 5 ≤ p) :
   have h4 : p-1 ≠ p := by omega
   simp [ordinary, a, binv, h1, h2, h3, h4]
 
-theorem ordinary_second (p : Nat) (hp : 5 ≤ p) :
+theorem ordinary_second (p : Nat) (_hp : 5 ≤ p) :
     ordinary p (p-1) = p := by
   simp [ordinary, a, binv]
 
