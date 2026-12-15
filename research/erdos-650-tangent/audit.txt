@@ -1,0 +1,28 @@
+Local evidence after the executor recovered on 2026-12-12.
+This is separate from GitHub Actions; no remote success is claimed here.
+
+Source commit: 885edaba8ac924cb63bc1da122e1687ef9b381b7
+Source path: research/erdos-650-tangent/Tangent.lean
+Source Git blob: f82cbc4fa8cf9a58261da364d706a584d7253c0d
+Mathlib HEAD: 0df444a360eaa60ab8c11dca51a86af692955474
+Lean: 4.33.1
+Command, in each of two fresh processes:
+  lean -DwarningAsError=true <exact committed Tangent.lean source>
+
+Process 1: exit 0
+Process 2: exit 0
+Audit outputs: identical
+Five expected declarations: exact match
+Proof-escape source scan: no sorry, admit, custom axiom, or native_decide
+The three transitive axiom sets are subsets of {propext, Classical.choice, Quot.sound}.
+
+'Erdos650Tangent.opposite_corners_tangent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Tangent.three_by_three_at_most_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Tangent.q_two_admits_removed_profile' does not depend on any axioms
+'Erdos650Tangent.q_one_q_two_admit_q_three_obstruction' does not depend on any axioms
+'Erdos650Tangent.thirteen_profile_survives_all_tangents' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Independent Python controls, python3 -O:
+PASS: 51 old profiles, 39 survivors, 128 positive subconfigurations,
+integer equality boundaries, empty boundary, q=1/q=3 perturbations,
+difference-injectivity falsifier, and all-tangent thirteen wall.
