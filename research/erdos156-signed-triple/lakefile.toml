@@ -46,3 +46,12 @@ name = "FourierGap"
 
 [[lean_lib]]
 name = "FourierSidon"
+
+[[lean_lib]]
+name = "PhaseRigidity"
+
+[[lean_lib]]
+name = "PhaseGrid"
+
+[[lean_lib]]
+name = "PhaseSidon"
