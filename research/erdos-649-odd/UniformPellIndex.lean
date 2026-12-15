@@ -155,7 +155,7 @@ theorem universal_smooth_index_bound (B n : ℕ) (hn : 0 < n)
   have hCU : C ≤ U ha S := product_le_sum_index ha _
   have hlin : 2*S+3 < 2^(S+3) := two_pow_gt_linear S
   have hcut : (K+1)*C < U ha (K+1) := by
-    have he : K+1 = 2*S+3 := by dsimp [K]; omega
+    have he : K+1 = 2*S+3 := by dsimp [K]
     have hsum : 2*S+3=S+(S+3) := by omega
     calc
       (K+1)*C = (2*S+3)*C := by rw [he]
