@@ -120,7 +120,7 @@ theorem height_energy (m w : Nat→Nat) (L D t : Nat) :
     apply sumAt_congr
     intro j _
     unfold sqCell
-    rw [height_cell,height_cell]
+    simp only [height_cell]
     change (C*cell (counts m t) (0+j))*(C*cell (counts m t) (0+j))=_
     ac_rfl
   rw [hsum]
@@ -163,7 +163,7 @@ def actualHistory (P : MeshSchedule) : AveragedHistory where
     intro i j hij
     by_cases h : j=0
     · have hi : i=0 := by omega
-      rw [hi,h]
+      simpa only [hi,h] using Nat.le_refl (height P.m P.L P.D 0 0)
     · simp [height,counts,h]
   initialMass := by
     change (P.w 0:Int)*sumAt (cell (height P.m P.L P.D 0)) 0 1≤
@@ -175,6 +175,7 @@ def actualHistory (P : MeshSchedule) : AveragedHistory where
     have he : (P.w 0:Int)*((P.D:Int)*(scale P.m P.L 0:Int))=
         (P.D:Int)*((P.w 0:Int)*(scale P.m P.L 0:Int)) := by ac_rfl
     rw [he]
+    exact Int.le_refl _
   average := fun t ht=>height_average P.m P.L P.D t ht
   support := by
     intro t ht i hi
@@ -184,15 +185,27 @@ def actualHistory (P : MeshSchedule) : AveragedHistory where
 
 theorem terminal_mesh (P : MeshSchedule) :
     2^P.L*P.w P.L=P.w 0*scale P.m P.L 0 := by
-  let S := Erdos845Upper.Evolution.shifted (toEvolution (actualHistory P)) 0 P.L 0
-    (by omega) (by omega)
-  have h := prefix_mesh S 0 P.L (segment S.m 0 P.L) [] (by simp) (by
-    change P.L≤P.L-0
-    omega)
-  have hh : 2^P.L*P.w P.L=factors (segment P.m 0 P.L)*P.w 0 := by
-    simpa only [segment_length,S,Erdos845Upper.Evolution.shifted,toEvolution,actualHistory,Nat.zero_add] using h
-  rw [hh]
-  simp only [scale,Nat.sub_zero,Nat.mul_comm (P.w 0)]
+  have h : ∀ t : Nat, t≤P.L →
+      2^t*P.w t*scale P.m P.L t=P.w 0*scale P.m P.L 0 := by
+    intro t
+    induction t with
+    | zero =>
+      intro _
+      simp only [Nat.pow_zero,Nat.one_mul]
+    | succ t ih =>
+      intro ht
+      have hprev := ih (by omega)
+      rw [Nat.pow_succ]
+      calc
+        2^t*2*P.w (t+1)*scale P.m P.L (t+1) =
+            2^t*(2*P.w (t+1))*scale P.m P.L (t+1) := by ac_rfl
+        _ = 2^t*(P.m t*P.w t)*scale P.m P.L (t+1) := by
+          rw [P.mesh t (by omega)]
+        _ = 2^t*P.w t*(P.m t*scale P.m P.L (t+1)) := by ac_rfl
+        _ = 2^t*P.w t*scale P.m P.L t := by
+          rw [scale_step P.m P.L t (by omega)]
+        _ = P.w 0*scale P.m P.L 0 := hprev
+  simpa only [scale_end,Nat.mul_one] using h P.L (Nat.le_refl _)
 
 /-- Concrete reverse multiplicity peak estimate: only the mesh schedule
 is input. Every height and its energy have been defined and derived. -/
