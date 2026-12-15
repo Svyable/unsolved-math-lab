@@ -30,10 +30,10 @@ theorem translate_criterion {s : ℝ → Prop} {a : ℝ}
   · intro h u v z hu hv hz he
     have h1 : Translate s a (u-a) := by
       unfold Translate
-      convert hu using 1 <;> ring
+      convert hu using 1; ring
     have h2 : Translate s a (v-a) := by
       unfold Translate
-      convert hv using 1 <;> ring
+      convert hv using 1; ring
     have h3 : (u-a)+(v-a)=z := by linarith
     exact h.2 _ _ h1 h2 (h3.symm ▸ hz)
   · intro h
@@ -55,7 +55,7 @@ theorem unit_neighbor_wall {s : ℝ → Prop}
     exact good.2 1 1 hm hm (by norm_num; exact hpos)
   · have hm : Translate s a (-1) := by
       unfold Translate
-      convert h using 1 <;> ring
+      convert h using 1; ring
     exact good.2 (-1) (-1) hm hm (by norm_num; exact hneg)
 
 theorem sumFree_small {r : ℝ} (hr : r ≤ 1/3) : SumFree (S r) := by
