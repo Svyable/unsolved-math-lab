@@ -1,0 +1,26 @@
+name: Seven-term LCM gap and reconstruction
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-677-ratio-five/**'
+      - 'research/erdos-677-units/Seven.lean'
+      - '.github/workflows/erdos-677-ratio-five.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Replay both clean builds on the pull request head
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git rev-parse HEAD
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          bash research/erdos-677-ratio-five/replay-five.sh
