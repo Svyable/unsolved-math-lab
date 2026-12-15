@@ -1,0 +1,23 @@
+p=10007 K=64: corr(load, |f/p-1/2|) = 0.798
+   |f-1/2| in [0.00,0.05]: mean load 31.8 (load/K=0.50)
+   |f-1/2| in [0.05,0.10]: mean load 32.4 (load/K=0.51)
+   |f-1/2| in [0.10,0.15]: mean load 33.7 (load/K=0.53)
+   |f-1/2| in [0.15,0.20]: mean load 35.4 (load/K=0.55)
+   |f-1/2| in [0.20,0.25]: mean load 37.4 (load/K=0.59)
+   |f-1/2| in [0.25,0.30]: mean load 41.7 (load/K=0.65)
+   |f-1/2| in [0.30,0.35]: mean load 45.2 (load/K=0.71)
+   |f-1/2| in [0.35,0.40]: mean load 49.8 (load/K=0.78)
+   |f-1/2| in [0.40,0.45]: mean load 54.3 (load/K=0.85)
+   |f-1/2| in [0.45,0.50]: mean load 58.5 (load/K=0.91)
+p=100003 K=64: corr(load, |f/p-1/2|) = 0.823
+   |f-1/2| in [0.00,0.05]: mean load 32.1 (load/K=0.50)
+   |f-1/2| in [0.05,0.10]: mean load 32.8 (load/K=0.51)
+   |f-1/2| in [0.10,0.15]: mean load 34.1 (load/K=0.53)
+   |f-1/2| in [0.15,0.20]: mean load 36.0 (load/K=0.56)
+   |f-1/2| in [0.20,0.25]: mean load 38.3 (load/K=0.60)
+   |f-1/2| in [0.25,0.30]: mean load 41.9 (load/K=0.65)
+   |f-1/2| in [0.30,0.35]: mean load 45.5 (load/K=0.71)
+   |f-1/2| in [0.35,0.40]: mean load 50.2 (load/K=0.78)
+   |f-1/2| in [0.40,0.45]: mean load 55.2 (load/K=0.86)
+   |f-1/2| in [0.45,0.50]: mean load 60.4 (load/K=0.94)
+DONE

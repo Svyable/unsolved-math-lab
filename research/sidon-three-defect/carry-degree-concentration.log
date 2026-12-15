@@ -1,0 +1,21 @@
+p=10007 K=4: total=6694 (~0.669 p, K/6=0.667)
+   mean load=2.68 (2K/3=2.67)  max=8  max/K=2.000  (worst-case cap 2(K+1)=10)
+   q99=6 q99.9=7 frac(load>=K)=0.2976  Binom(2(K+1),1/3) sim max=10 mean=3.34
+   implied deletion floor: total/max = 837 = 0.0836 p  (vs 1/12 = 0.0833 p)
+p=10007 K=8: total=13316 (~1.331 p, K/6=1.333)
+   mean load=5.32 (2K/3=5.33)  max=14  max/K=1.750  (worst-case cap 2(K+1)=18)
+   q99=11 q99.9=12 frac(load>=K)=0.1726  Binom(2(K+1),1/3) sim max=13 mean=6.01
+   implied deletion floor: total/max = 951 = 0.0950 p  (vs 1/12 = 0.0833 p)
+p=10007 K=16: total=26506 (~2.649 p, K/6=2.667)
+   mean load=10.59 (2K/3=10.67)  max=23  max/K=1.438  (worst-case cap 2(K+1)=34)
+   q99=19 q99.9=21 frac(load>=K)=0.0984  Binom(2(K+1),1/3) sim max=21 mean=11.30
+   implied deletion floor: total/max = 1152 = 0.1152 p  (vs 1/12 = 0.0833 p)
+p=10007 K=32: total=52718 (~5.268 p, K/6=5.333)
+   mean load=21.07 (2K/3=21.33)  max=43  max/K=1.344  (worst-case cap 2(K+1)=66)
+   q99=36 q99.9=39 frac(load>=K)=0.0577  Binom(2(K+1),1/3) sim max=37 mean=21.98
+   implied deletion floor: total/max = 1226 = 0.1225 p  (vs 1/12 = 0.0833 p)
+p=100003 K=8: total=133470 (~1.335 p, K/6=1.333)
+   mean load=5.34 (2K/3=5.33)  max=14  max/K=1.750  (worst-case cap 2(K+1)=18)
+   q99=11 q99.9=12 frac(load>=K)=0.1748  Binom(2(K+1),1/3) sim max=15 mean=6.00
+   implied deletion floor: total/max = 9534 = 0.0953 p  (vs 1/12 = 0.0833 p)
+DONE
