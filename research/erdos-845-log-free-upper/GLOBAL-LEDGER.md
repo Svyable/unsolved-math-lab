@@ -1,0 +1,11 @@
+# Global charge ledger: actual first-active assignment
+
+Status: candidate Lean source until exact-head CI. Certified donor #183 at 1cbe5d3 has 35 standard-only reports. This stacked branch keeps that head intact.
+
+ActualRouting.lean builds an explicit time segment of the multipliers, proves its prefix mesh identity and local persistence transport, and invokes the checked scanner with the terminal mesh bound. The resulting slot is (arrival time, arrival index, elapsed delay). Its index is positive and <=N; its delay fits in the finite truncated delayWeight; the physical coordinate is conserved. Source time is arrival time minus delay, and the positive mesh then determines the original index. Hence the actual route map is injective on eligible sources.
+
+GlobalLedger.lean enumerates, for every event (u,n) with u<L and 1<=n<=N, all delay slots 0,...,W_L(n)-1. The sum of heights over these slots equals the dot product of an actual rectangular event ledger with its delay weights. An arbitrary duplicate-free list of eligible source occurrences maps into this enumeration by the scanner, with source height <= active arrival height by persistence. Weighted list inclusion and Cauchy-Schwarz therefore pay the actual source mass. The row squared-weight sum is the certified weightSum(L,0,N)<=6N, and row squared active heights telescope under local energy loss.
+
+Exact target: for any Schedule satisfying local oddness, positive mesh floor, mesh update, nonnegative jump heights and inactive persistence, and any duplicate-free eligible source list, with local energy loss paying the squared active heights, the squared total source height is <= (6*N*L)*(2*(E_0-E_L)). No assumed global injectivity, slot multiplicity, weight sum or charge inequality. The theorem is an explicit finite routing-and-budget bridge. Its local inputs still require transport from actual padded group-and-duplicate density evolution, with common integer scaling. The source list near the origin still needs its lower mass bound, then time-halving and carry/count transport. This is NOT full kernel certification of the sharp upper count.
+
+No new novelty/priority claim. See original written PROOF.md. Exact-head replay compiles all six modules, expects 49 named axiom reports, and retains donor regression controls.
