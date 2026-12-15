@@ -37,6 +37,7 @@ def replay(N,k,S):
     b=len(M-{k+2*N})
     h=min(len(L),len(R))
     check(4*c<=h*(len(L)*len(R)-c)+6*b,"opposite corners")
+    check(2*c<=h*(len(L)*len(R)-c)+2*b,"low-density opposite corners")
     check(len(S)<=len(G),"Hall")
     return loss,len(P),len(Q),len(C)
 
@@ -95,3 +96,38 @@ check(len({z-u for u,z in bad})==7 and 4*len(bad)>6*len({z+u for u,z in bad}),"g
 for k in range(1,40):
     replay(12,k,range(1,13))
 print("PASS",count,"nonempty subset checks, 39 starts each at eleven and twelve and 117 real-window checks")
+
+old13 = list(energy_cases(13))
+new13 = []
+removed13 = []
+for row in old13:
+    s,t,l,m,r,i,j,c = row
+    b = m-(s-t)
+    if 2*c <= min(l,r)*(l*r-c)+2*b:
+        new13.append(row)
+    else:
+        removed13.append(row)
+expected_removed = {
+    (13,12,3,6,3,i,6-i,8) for i in (2,3,4)
+} | {
+    (13,13,3,6,3,i,6-i,c) for i in (2,3,4) for c in (8,9)
+} | {(13,12,4,6,2,3,3,7)}
+check(len(old13)==51 and len(new13)==41,"thirteen profile ledger")
+check(set(removed13)==expected_removed,"exact eliminated profiles")
+check((13,13,4,4,4,2,2,10) in new13,"thirteen still has a relaxed obstruction")
+# An actual natural-midpoint grid falsifies deletion of distinct gaps.
+Lbad,Rbad = (0,2,4,6),(20,22,24,26)
+pairs = [(u,z) for u in Lbad for z in Rbad]
+marks = {(u+z)//2 for u,z in pairs}
+check(len(marks)==7 and all((u+z)%2==0 for u,z in pairs),"integer midpoint falsifier")
+check(2*len(pairs)>2*len(marks),"low-density gap deletion")
+print("LOW-DENSITY",len(old13),"to",len(new13),"profiles; exact ten removed")
+
+sharp13 = [row for row in new13 if not (
+    row[2] == row[4] == 4 and row[3]-(row[0]-row[1]) <= 4 and row[7] > 10)]
+sharp_removed = set(new13)-set(sharp13)
+check(sharp_removed == {(13,13,4,4,4,i,4-i,11) for i in (1,2,3)},
+      "exact sharp four-by-four exclusions")
+check(len(sharp13)==38, "sharp thirteen profile ledger")
+check((13,13,4,4,4,2,2,10) in sharp13, "sharp cap must preserve ten-row wall")
+print("SHARP-FOUR",len(new13),"to",len(sharp13),"profiles; exact three removed")

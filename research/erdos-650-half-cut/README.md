@@ -41,4 +41,63 @@ python3 -O research/erdos-650-half-cut/check.py
 lean -DwarningAsError=true research/erdos-650-half-cut/HalfCut.lean
 ```
 
-Set `LEAN_PATH` to the pinned libraries as in [the workflow](../../.github/workflows/erdos-650-half-cut.yml). It checks the head SHA, compiles in two fresh processes and inspects seven axiom lists including `Erdos650HalfCut.fScale_three_of_le_twelve`. The independent integer replay exercises strict endpoints, both kinds of maximum stride, equality at the midpoint, deletion of distinct differences, and the relaxed obstruction at thirteen. Computation is not a premise of the theorem.
+Set `LEAN_PATH` to the pinned libraries as in [the workflow](../../.github/workflows/erdos-650-half-cut.yml). It checks the head SHA, compiles in two fresh processes and inspects eleven HalfCut axiom reports and four SharpFour reports, including `Erdos650HalfCut.fScale_three_of_le_twelve`. The independent integer replay exercises strict endpoints, both kinds of maximum stride, equality at the midpoint, deletion of distinct differences, and the relaxed obstruction at thirteen. Computation is not a premise of the theorem.
+
+
+## Thirteen-point cuts from sparse midpoint collisions
+
+For a midpoint fiber of size d, the integer inequality 3d ≤ d² + 2 gives
+2c ≤ C_mid + 2b after summation. The existing injection into opposite-corner
+difference collisions in the SAME outer grid gives
+C_mid ≤ C_diff ≤ min(l,r)(lr−c). Thus the new theorem is
+
+    2c ≤ min(l,r)(lr−c) + 2b,
+
+alongside the unchanged 4c bound. No additional geometric hypothesis is assumed.
+The original opposite_corners API remains available; opposite_corners_two_bounds
+exports both inequalities.
+
+This removes exactly ten of the 51 previously surviving scalar profiles at
+s=13, leaving 41. In the no-loss (l,m,r)=(3,6,3) profile, the double count forces
+c≥8, but the new bound forces 5c≤39. The checker records the exact ten tuples
+removed and retains (13,13,4,4,4,2,2,10) as a surviving relaxed model.
+
+The three named scalar consequences are thirteen_three_six_three_no_loss,
+thirteen_three_six_three_loss, and thirteen_four_six_two_loss. These do not
+constitute a proof of fScale 3 13 = 13.
+
+Falsifier when gap injectivity is deleted: let L={0,2,4,6}, R={20,22,24,26},
+and use all sixteen outer pairs. Their actual midpoint set has seven elements;
+the invalid generalized inequality would read 32≤14.
+
+Parent provenance: the through-twelve source is commit
+2b6d02a1108ce898a26bfc9c0df38b37adc6b898, checked by dedicated run 48981650054.
+This extension requires its own exact-head workflow; the parent's receipt is
+not inherited. Initial commit status: written proof and independent JavaScript
+51→41 profile replay checked; new Lean elaboration pending its own workflow.
+
+## Sharp bound on a four-by-four midpoint grid
+
+The separate SharpFour.lean module proves the exact finite target:
+four points on each outer side and at most four midpoint marks support
+at most ten midpoint triples with pairwise distinct gaps. Ten is attained.
+Its actual-fiber estimate bounds ordered difference collisions by eighteen
+whenever the sixteen-cell grid has at least eleven occupied difference
+fibers. Eleven selected triples would force twenty midpoint collisions,
+and the same opposite-corner injection gives a contradiction.
+
+See [SHARP_FOUR.md](SHARP_FOUR.md) for the complete statement, backward
+proof, exact ten-row witness, twelve-row hypothesis-deletion control,
+prior-art fingerprint and remaining Hall wall.
+
+Applying this cap removes three more scalar profiles from the specified
+41-row relaxation, leaving 38. The c=10 no-loss profile remains, with a
+sharp geometric witness; actual multiple-hit and divisor closure are
+still missing. This does not extend fScale_three_of_le_twelve to thirteen.
+
+Current validation: both independent Python replays passed with
+optimization enabled, including the exact 51→41→38 ledger and all sixteen
+possible occupancy histograms in the critical sixteen-cell case.
+The new SharpFour source awaits its own exact-head Lean/axiom receipt;
+the parent status is not inherited. The workflow runs both modules twice
+and requires fifteen exact named audits with only standard axioms.
