@@ -36,6 +36,7 @@ EXPECTED = {
     "WindowBand": ["criticalValues_nodup", "criticalValues_mem", "criticalValues_energy",
         "criticalValues_count", "criticalValues_fixture"],
     "FiniteCount": ["critical_density_finite"],
+    "LocalResidues": ["bitCode_surjective", "actual_prefix_residue", "choice_append", "fill_interval", "center_crossing", "local_scale", "residue_at_scale", "global_column_comparison", "critical_local_residue_coverage"],
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 NESTED = {"Packing", "Bands", "CenterSequence", "Budget"}
@@ -44,7 +45,7 @@ def main():
     total = 0
     for mod, names in EXPECTED.items():
         text = Path(mod + ".log").read_text()
-        prefix = "Erdos845Critical." + (mod + "." if mod in NESTED else "")
+        prefix = "Erdos845Critical." + ("Local." if mod == "LocalResidues" else (mod + "." if mod in NESTED else ""))
         found = {}
         for full, ax in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text):
             if full in found:
