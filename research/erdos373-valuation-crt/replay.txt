@@ -1,0 +1,7 @@
+large gaps 7–9: 525 exact dyadic exclusions
+gap 2 large-factor branch: 16382 CRT endpoints, zero smooth survivors
+gap 3: 0 direct bins; 1647 CRT residues; 4 endpoints; zero smooth survivors
+gap 4: 0 direct bins; 976 CRT residues; 0 endpoints; zero smooth survivors
+gap 5: 0 direct bins; 1525 CRT residues; 0 endpoints; zero smooth survivors
+gap 6: 15 direct bins; 1656 CRT residues; 0 endpoints; zero smooth survivors
+computational portion verified for n < 43!; see PROOF.md for published inputs
