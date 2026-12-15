@@ -36,6 +36,9 @@ EXPECTED = {
     "WindowBand": ["criticalValues_nodup", "criticalValues_mem", "criticalValues_energy",
         "criticalValues_count", "criticalValues_fixture"],
     "FiniteCount": ["critical_density_finite"],
+    "AllCutoffs": ["witnessCap_mono", "witnessCap_strict_step", "witnessCap_ge_scale",
+        "cutoff_scale", "square_scale", "witnessCap_double_bound",
+        "critical_density_all_cutoffs", "cutoff_fixture"],
 }
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 NESTED = {"Packing", "Bands", "CenterSequence", "Budget"}
