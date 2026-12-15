@@ -1,0 +1,55 @@
+name: Sidon robust lag audit
+on:
+  pull_request:
+    paths:
+      - 'research/sidon-three-defect/RoleCut.lean'
+      - 'research/sidon-three-defect/RobustLag.lean'
+      - '.github/workflows/sidon-robust-lag.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install the pinned dependencies
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Tactic/FinCases.lean Mathlib/Data/Fintype/Basic.lean Mathlib/Data/Finset/Prod.lean
+      - name: Check the four new declarations
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          mkdir "$RUNNER_TEMP/proof"
+          cd "$RUNNER_TEMP/proof"
+          cp "$GITHUB_WORKSPACE/research/sidon-three-defect/"{RoleCut,RobustLag}.lean .
+          export LEAN_PATH="$PWD:$(printf '%s:' "$RUNNER_TEMP/mathlib"/.lake/build/lib/lean "$RUNNER_TEMP/mathlib"/.lake/packages/*/.lake/build/lib/lean)"
+          lean -DwarningAsError=true -o RoleCut.olean RoleCut.lean
+          lean -DwarningAsError=true RobustLag.lean | tee audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names = {"lag_capacity_sharp", "lagSlot_unique", "lagSlot_exists", "repair_lag_capacity"}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          if re.search(r"\b(sorry|admit|native_decide)\b", Path("RobustLag.lean").read_text()):
+              raise SystemExit("unexpected proof escape")
+          rows = re.findall(r"^'SidonRoleCut\.(\w+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)$",
+                            Path("audit.log").read_text(), re.M)
+          if len(rows) != len(names) or {name for name, _ in rows} != names:
+              raise SystemExit("missing or duplicate audit")
+          for name, axs in rows:
+              if not {a.strip() for a in axs.split(",") if a.strip()} <= allowed:
+                  raise SystemExit("nonstandard axiom in " + name)
+          PY
