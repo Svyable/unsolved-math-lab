@@ -183,7 +183,7 @@ private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 1
       obtain ⟨a,ha,rfl⟩ := Finset.mem_image.mp hz
       exact hleftmap a ha
     · rw [Finset.card_image_of_injective _ (pairinj _), Finset.card_product,
-          hl2, hm5, hs10] <;> decide
+          hl2, hm5, hs10]
   have sat (w t₀ : ℕ) (hw : w ∈ L) (ht : t₀ ∈ M) :
       ∃ a ∈ s, t₀ = w+a.val ∧ a.val ∣ w ∧ a.val ≤ N := by
     have hwt : (w,t₀) ∈ L ×ˢ M := Finset.mem_product.mpr ⟨hw,ht⟩
