@@ -1,0 +1,38 @@
+{
+  "source_commit": "58b75a7039f9a76ad1492e3e8b8c97340e6072a0",
+  "source_file": "research/erdos708-collision-repair/CollisionCover.lean",
+  "source_sha256": "6db66841108811cc84d184dbe12e9dd81faffe3b3b39bd4e53f2d26c1356dfe4",
+  "log_sha256": "3e2c3909cc7dead6ca54e49f2e9af194d5ebf0bb5043852938d2aaee3d3bd6a8",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "allowed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "receipts": {
+    "Erdos708.prod_dvd_of_bundled_repairs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos708.rank_three_deduplication_falsifier": [
+      "propext"
+    ],
+    "Erdos708.own_anchor_falsifier": [
+      "propext"
+    ],
+    "Erdos708.exists_other_multiple": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Erdos708.exists_interval_cover_bundled": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos708.repeated_repair_example": [
+      "propext"
+    ]
+  }
+}
