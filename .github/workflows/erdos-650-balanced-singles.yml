@@ -1,0 +1,27 @@
+name: Erdős 650 actual single rows and three corners
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-650-balanced-singles/**'
+      - '.github/workflows/erdos-650-balanced-singles.yml'
+  push:
+    paths:
+      - 'research/erdos-650-balanced-singles/**'
+      - '.github/workflows/erdos-650-balanced-singles.yml'
+permissions:
+  contents: read
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean core
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile exact source twice and replay controls
+        run: bash research/erdos-650-balanced-singles/replay.sh
