@@ -42,7 +42,11 @@ def geometry(N, k, A):
         require(len(ML) == len(M), "exchange of present boundary marks")
         require(len(A) - 1 <= len(L) * (len(M) - 1), "aligned first capacity")
         require(len(A) - 1 <= (len(M) - 1) * len(R), "aligned second capacity")
-    if N not in A and len(A) <= 13 and {k + N, k + 2 * N} <= G:
+    if k+N in G and L and len(R)<=len(L) and len(T)+len(L)==len(L)*len(ML):
+        require(len({v for v in ML if 2*v>=2*k+3*N})<=1, 'far half at left saturation')
+    if k+2*N in G and R and len(L)<=len(R) and len(T)+len(R)==len(M)*len(R):
+        require(len({v for v in M if 2*v<=2*k+3*N})<=1, 'far half at right saturation')
+    if len(A) <= 13 and {k + N, k + 2 * N} <= G:
         require(len(A) <= len(G), 'two-cut thirteen-point neighborhood bound')
     return G, L, ML, M, R, T
 
@@ -57,6 +61,34 @@ def main():
                 count += 1
     require(count == 57348, "exhaustive control count")
     geometry(26, 26, set(range(13, 26)))
+    # Direct matching replay via augmenting paths. Include absent and unaligned cuts.
+    def match(A,k,N):
+        used={}
+        def place(a,seen):
+            for b in range(k+1,k+3*N):
+                if b%a or b in seen:
+                    continue
+                seen.add(b)
+                if b not in used or place(used[b],seen):
+                    used[b]=a
+                    return True
+            return False
+        require(all(place(a,set()) for a in sorted(A)), 'Hall matching')
+        require(set(used.values())==A and all(k<b<k+3*N and b%a==0 for b,a in used.items()),
+                'strict matching')
+    for N in range(13,41):
+        for k in range(1,3*N+1):
+            A=set(range(N-12,N+1))
+            geometry(N,k,A)
+            match(A,k,N)
+    # A maximum stride need not be aligned for both cuts to occur.
+    G,*_=geometry(26, 2, set(range(14,27)))
+    require(28 in G and 54 in G and 2%26!=0, 'unaligned two-cut example')
+    match(set(range(14,27)),2,26)
+    # A thirteen-stride residual example lacking both cuts.
+    G,*_=geometry(39,1,set(range(27,40)))
+    require(40 not in G and 79 not in G, 'real missing cuts')
+    match(set(range(27,40)),1,39)
     G, L, ML, M, R, T = geometry(2, 2, {1, 2})
     require(len(T) == len(L)*(len(M)-1) == (len(M)-1)*len(R), 'sharp boundary control')
     require(len(T) > len(L)*(len(M)-2), 'a second universal middle subtraction is false')

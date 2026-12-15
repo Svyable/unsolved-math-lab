@@ -234,7 +234,7 @@ private theorem next_gap {a b c : ℕ} (hb : a ∣ b) (hc : a ∣ c) (hlt : b < 
   have := Nat.le_of_dvd (show 0 < c-b by omega) (Nat.dvd_sub hc hb)
   omega
 
-private theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 12)
+theorem integer_matching (A : Finset ℕ) (N k : ℕ) (hA : A.card ≤ 12)
     (ha : ∀ a ∈ A, 1 ≤ a ∧ a ≤ N) :
     ∃ f : (↑A : Set ℕ) → ℕ, Function.Injective f ∧
       ∀ a, k < f a ∧ f a < k+3*N ∧ a.val ∣ f a := by
