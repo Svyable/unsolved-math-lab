@@ -1,0 +1,12 @@
+Fixed-characteristic Frobenius gap scan: M_q(s)/sqrt(q), sup over units and arcs
+  p=2 f=1 q=2 v=7: s=2: sup=2 ratio=1.4142  [2 ms]
+  p=2 f=2 q=4 v=21: s=4: sup=2 ratio=1.0000 | s=5: sup=3 ratio=1.5000 | s=8: sup=3 ratio=1.5000  [5 ms]
+  p=2 f=3 q=8 v=73: s=8: sup=4 ratio=1.4142 | s=13: sup=4 ratio=1.4142 | s=22: sup=6 ratio=2.1213  [67 ms]
+  p=2 f=4 q=16 v=273: s=16: sup=5 ratio=1.2500 | s=32: sup=6 ratio=1.5000 | s=64: sup=8 ratio=2.0000  [95 ms]
+  p=2 f=5 q=32 v=1057: s=32: sup=6 ratio=1.0607 | s=76: sup=8 ratio=1.4142 | s=181: sup=12 ratio=2.1213  [209 ms]
+  p=3 f=1 q=3 v=13: s=3: sup=2 ratio=1.1547 | s=5: sup=3 ratio=1.7321  [7 ms]
+  p=3 f=2 q=9 v=91: s=9: sup=4 ratio=1.3333 | s=15: sup=4 ratio=1.3333 | s=27: sup=6 ratio=2.0000  [69 ms]
+  p=3 f=3 q=27 v=757: s=27: sup=5 ratio=0.9623 | s=61: sup=8 ratio=1.5396 | s=140: sup=11 ratio=2.1170  [432 ms]
+  p=5 f=1 q=5 v=31: s=5: sup=3 ratio=1.3416 | s=7: sup=4 ratio=1.7889 | s=11: sup=4 ratio=1.7889  [2 ms]
+  p=5 f=2 q=25 v=651: s=25: sup=5 ratio=1.0000 | s=55: sup=7 ratio=1.4000 | s=125: sup=11 ratio=2.2000  [164 ms]
+FIXED-CHAR SCAN COMPLETE
