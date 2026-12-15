@@ -1,0 +1,7 @@
+# First-active assignment, exact integer trace
+
+A boundary at old index n is inactive exactly if m divides n; its index on the next fine grid is 2(n/m). The executable firstActive scanner follows this map until the first failure of divisibility. For an actual inactive prefix P of length r with final index z, z*product(P)=2^r*n. Oddness discharges the certified arithmetic delay lemma (2^r divides z). This is also the physical-position invariant: if widths w,v in common integer units obey 2^r*v=product(P)*w, then z*v=n*w.
+
+The actual charge deadline now has a finite constructive specification: if the starting point is at most N units of a positive mesh lower bound D and terminal mesh is at least D, and N<2^r, no positive boundary can survive the entire r-step interval inactively. The scanner returns its first active index, prefix and remaining suffix. The proof needs neither a pointwise constant bound on delays nor a postulated charge assignment. The theorem uses the actual endpoint mesh equation; each real rational-grid schedule must still be transported to the integer model. The per-event multiplicity count and sum-of-squared-delay-weights link are separate remaining obligations. This module does not certify the upper bound.
+
+Local normal and optimized Python controls: 21,409 exact inactive-prefix identities, 10,325 first-active events, 6,096 forced deadlines, and two controls. All widths are exact integers on common denominators. Lean source awaiting exact-head audit.
