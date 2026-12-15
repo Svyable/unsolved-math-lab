@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Install pinned Lean and Mathlib dependencies
         run: |
           set -euo pipefail
@@ -26,27 +28,39 @@ jobs:
           git remote add origin https://github.com/leanprover-community/mathlib4.git
           git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
           git checkout --detach FETCH_HEAD
-          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Int/Interval.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Real/Basic.lean Mathlib/Order/Antichain.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Positivity.lean
+          lake exe cache get Mathlib/Combinatorics/Hall/Basic.lean Mathlib/Algebra/Order/Archimedean/Real/Basic.lean Mathlib/Data/Finset/Interval.lean Mathlib/Data/Int/Interval.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Set/Card.lean Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Data/Fintype/EquivFin.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Real/Basic.lean Mathlib/Order/Antichain.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Finset/Sort.lean Mathlib/Tactic/FinCases.lean
       - name: Check declarations and transitive axioms
         run: |
           set -euo pipefail
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD
           cd "$RUNNER_TEMP/mathlib"
-          export LEAN_PATH="$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
+          mkdir -p "$RUNNER_TEMP/erdos-650-123-1005-olean"
+          export LEAN_PATH="$RUNNER_TEMP/erdos-650-123-1005-olean:$(printf '%s:' "$PWD"/.lake/build/lib/lean "$PWD"/.lake/packages/*/.lake/build/lib/lean)"
           : > "$RUNNER_TEMP/axioms.txt"
-          for file in "$GITHUB_WORKSPACE"/research/erdos-650-123-1005/*.lean; do
-            lean -DwarningAsError=true "$file" | tee -a "$RUNNER_TEMP/axioms.txt"
+          cd "$GITHUB_WORKSPACE/research/erdos-650-123-1005"
+          for module in Erdos123Snug Erdos650Nine Erdos650TenTransport Erdos650TenTarget FareyLattice; do
+            file="$module.lean"
+            lean -DwarningAsError=true -o "$RUNNER_TEMP/erdos-650-123-1005-olean/$module.olean" "$file" | tee -a "$RUNNER_TEMP/axioms.txt"
           done
           python3 - <<'PY'
           import os, re
+          from pathlib import Path
+          for source in (Path(os.environ['GITHUB_WORKSPACE']) / 'research/erdos-650-123-1005').glob('*.lean'):
+              assert not re.search(r'\b(sorry|admit|axiom|native_decide|implemented_by|unsafe)\b', source.read_text()), source
           text = open(os.environ['RUNNER_TEMP'] + '/axioms.txt').read()
           rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text)
+          rows += [(name, '') for name in re.findall(r"'([^']+)' does not depend on any axioms", text)]
           allowed = {'propext', 'Classical.choice', 'Quot.sound'}
           expected = {'Erdos650.fScale_three_nine',
+                      'Erdos650TenTransport.fScale_three_ten',
+                      'Erdos650.hasMatching_ten_transport_iff',
+                      'Erdos650.fScale_eq_ten_transport', 'Erdos650.fScale_three_ten',
+                      'Erdos650.strict_window_N_endpoint',
                       'Erdos123.erdos_123.variants.snug_implies_antichain',
                       'Erdos1005.wxzSliceEquiv', 'Erdos1005.wxzSlice_commonDivisor',
                       'Erdos1005.wxzSlice_window', 'Erdos1005.wxzSlice_gcd',
                       'Erdos1005.wxzFibre_ncard', 'Erdos1005.wxzZeroSlice_ncard_le_one',
                       'Erdos1005.wxzWindow_card_eq_sum_slice'}
           assert len(rows) == len(expected) and {name for name, _ in rows} == expected
-          assert all(set(axioms.split(', ')) <= allowed for _, axioms in rows)
+          assert all({a.strip() for a in axioms.split(',') if a.strip()} <= allowed for _, axioms in rows)
           PY
