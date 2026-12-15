@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "lean": "4.33.1",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "source_file": "HallTransport.lean",
+  "source_sha256": "f427affff8f8a87e94d87499e92e97b8336a4f308ef9249d22c6450900dc6ede",
+  "core_git_blob": "04d3e0ab55d0a7b86d0d12927acaf94419cffcaf",
+  "strict_compile_exit": 0,
+  "axiom_audits": {
+    "Erdos650Ten.Transport.mem_neighbors": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos650Ten.Transport.previous_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos650Ten.Transport.hall_ten": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos650Ten.Transport.matching_ten": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos650.fScale_three_small": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Erdos650.fScale_three_ten": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "specification": {
+    "source_commit": "4911121d8841980d9af4215ecae12a4990db9c3b",
+    "declarations": [
+      "Erdos650.HasMatching",
+      "Erdos650.fScale"
+    ],
+    "comparison": "definition bytes identical"
+  },
+  "ci_scope": "Remote exact-head status is separate from this local receipt.",
+  "scope": "fScale 3 m = m for every natural m <= 10; arbitrary real x >= 1 and strict open 3N window; no claim for m >= 11 or the original 2N result."
+}

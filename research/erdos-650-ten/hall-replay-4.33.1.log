@@ -1,0 +1,6 @@
+'Erdos650Ten.Transport.mem_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Ten.Transport.previous_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Ten.Transport.hall_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650Ten.Transport.matching_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.fScale_three_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos650.fScale_three_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
