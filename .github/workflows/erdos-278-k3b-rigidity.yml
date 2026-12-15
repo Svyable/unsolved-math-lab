@@ -1,0 +1,54 @@
+name: K3b sharp equality and rigidity
+on:
+  pull_request:
+    paths:
+      - 'research/erdos-278-k3b/**'
+      - '.github/workflows/erdos-278-k3b-rigidity.yml'
+  push:
+    paths:
+      - 'research/erdos-278-k3b/**'
+      - '.github/workflows/erdos-278-k3b-rigidity.yml'
+permissions:
+  contents: read
+jobs:
+  strict-exact-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Exact source and falsifier checks
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD
+          sha256sum research/erdos-278-k3b/K3bMatching.lean research/erdos-278-k3b/K3bRigidity.lean
+          python3 -O research/erdos-278-k3b/check_rigidity.py
+          if grep -En '(^|[^[:alnum:]_])(sorry|admit|axiom|native_decide)([^[:alnum:]_]|$)' research/erdos-278-k3b/{K3bMatching,K3bRigidity}.lean; then exit 1; fi
+      - name: Install Lean 4.33.1
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.33.1
+          echo "ELAN_TOOLCHAIN=leanprover/lean4:v4.33.1" >> "$GITHUB_ENV"
+      - name: Clean standard-library compile, axiom audit, and kernel recheck
+        working-directory: research/erdos-278-k3b
+        run: |
+          set -euo pipefail
+          lean --version
+          lean -DwarningAsError=true -o K3bMatching.olean K3bMatching.lean | tee base-audit.log
+          python3 audit_axioms.py base-audit.log
+          LEAN_PATH="$PWD" lean -DwarningAsError=true -o K3bRigidity.olean K3bRigidity.lean | tee rigidity-audit.log
+          python3 audit_rigidity.py rigidity-audit.log
+          LEAN_PATH="$PWD" leanchecker K3bRigidity
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k3b-rigidity-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            research/erdos-278-k3b/base-audit.log
+            research/erdos-278-k3b/rigidity-audit.log
+          if-no-files-found: ignore
