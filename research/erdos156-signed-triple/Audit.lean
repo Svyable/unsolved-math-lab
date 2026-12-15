@@ -8,6 +8,7 @@ public import ProductLaw
 public import SidonProbability
 public import UniformGrid
 public import SidonGap
+public import AsymptoticGap
 
 #print axioms Erdos156MomentDeficit.rationalMomentGap
 #print axioms Erdos156MomentDeficit.rationalMomentSeparation
@@ -101,3 +102,8 @@ public import SidonGap
 #print axioms Erdos156MomentDeficit.gridLaw_atom_lower
 #print axioms Erdos156MomentDeficit.normalizedInt_mem_grid_image
 #print axioms Erdos156MomentDeficit.maximalStrongSidon_finite_gap
+
+#print axioms Erdos156MomentDeficit.cubic_gap_eventual_scalar
+#print axioms Erdos156MomentDeficit.maximalStrongSidon_eventual_explicit
+#print axioms Erdos156MomentDeficit.maximalStrongSidon_eventual_lower
+#print axioms Erdos156MomentDeficit.maximalStrongSidon_explicit_strict_two
