@@ -1,0 +1,16 @@
+transport-flux replay: W_1(eta+, eta-) = sum_t |J(t)|
+corpus (1): exhaustive Sidon subsets, odd v = 3..13
+  after exhaustive: 1205 sets, 333 identities, 5149 Abel checks
+corpus (2)+(3): Singer perfect sets and Sidon single-swaps
+  Singer q=2 v=7: 8 Sidon single-swaps checked
+  Singer q=3 v=13: 21 Sidon single-swaps checked
+  Singer q=4 v=21: 24 Sidon single-swaps checked
+corpus (4): random Sidon sets, matched moduli v=31,43
+  random matched m=6 v=31: 326 balanced, 74 unbalanced (m+/-1) sets checked
+  random matched m=7 v=43: 334 balanced, 66 unbalanced (m+/-1) sets checked
+CHECKS: {'identity': 1049, 'abel': 19102, 'balanced': 1049, 'unbalanced': 1012, 'zero_flux': 76, 'sets': 2061}
+ALL CHECKS PASSED: W_1 by prefix flux == W_1 by monotone matching on every balanced Sidon set tested; Abel identity Defect_H = sum_{t<H} J(t) holds at every window; unbalanced sets have J(T) = C(m,2) - (v-1)/2 != 0 as required.
+---
+run: python3 research/sidon-three-defect/transport-flux-replay.py
+exit: 0
+note: stdlib only; fixed RNG seed 20261210; 2061 sets, 1049 balanced W_1 identities, 19102 Abel checks, 1012 unbalanced boundary cases, 76 zero-flux cases.
