@@ -1,0 +1,29 @@
+name: FC top-25 cluster D checks
+
+on:
+  push:
+    paths:
+      - 'research/fc-top25-attacks/cluster-d/**'
+      - '.github/workflows/fc-top25-cluster-d.yml'
+  pull_request:
+    paths:
+      - 'research/fc-top25-attacks/cluster-d/**'
+      - '.github/workflows/fc-top25-cluster-d.yml'
+
+jobs:
+  cluster-d-checker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run cluster D valuable tests (positive/falsifier/boundary)
+        run: |
+          python3 research/fc-top25-attacks/cluster-d/check_cluster_d.py
+          python3 -O research/fc-top25-attacks/cluster-d/check_cluster_d.py
+          test -f research/fc-top25-attacks/cluster-d/README.md
+          test -f research/fc-top25-attacks/cluster-d/SPECS.md
+          test -f research/fc-top25-attacks/cluster-d/ClusterDCore.lean
+          ! grep -nE 'sorry|admit|native_decide' research/fc-top25-attacks/cluster-d/ClusterDCore.lean
