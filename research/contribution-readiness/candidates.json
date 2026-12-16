@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "wowii-138-small-witness",
+      "lane": "formal-conjectures",
+      "kind": "strict_strengthening",
+      "baseline": {
+        "repo": "https://github.com/google-deepmind/formal-conjectures",
+        "revision": "e1528c85e79cbeb98f16943eeef9079c068c79e7"
+      },
+      "claim": "An 18-vertex tree refutes both metric readings of WOWII #138.",
+      "nearest_result": "December 2025 FunSearch report gives a 25-vertex tree that refutes both readings: https://github.com/saami783/Funsearch/blob/efbcbb2085515e98d7bf2be8cda0a761b56f387f/conjectures_results/wowII/wowII_counterexample_conjecture_138.pdf",
+      "delta": "An explicit smaller family and executable finite certificate, not a first disproof or an order-optimality claim.",
+      "next_test": "Bridge the exact 18-vertex certificate to mathlib SimpleGraph under both readings. Reassess if the reusable bridge, rather than the smaller order alone, is valuable.",
+      "evidence": {
+        "material_delta": {
+          "state": "hold",
+          "note": "Smaller witness alone is not a sufficiently material result for outreach. Reusable exact certificate transport could justify an upstream formalization."
+        },
+        "nearest_prior_art": {
+          "state": "pass",
+          "note": "Read the prior 25-vertex manuscript; both metric readings already refuted."
+        },
+        "statement_alignment": {
+          "state": "hold",
+          "note": "Lean finite calculations not yet connected to the upstream graph predicates."
+        },
+        "independent_review": {
+          "state": "hold",
+          "note": "Python and Lean replay agree; independent mathematical reviewer has not signed off."
+        },
+        "immutable_certificate": {
+          "state": "pass",
+          "note": "Exact fixture and output bytes are pinned."
+        },
+        "trust_audit": {
+          "state": "pass",
+          "note": "Lean 4.35.0-rc2 replay of local certificate matched the axiom snapshot. This is not an upstream statement replay."
+        },
+        "catalogue_duplicate": {
+          "state": "hold",
+          "note": "Repeat an exact statement and open PR search before handoff."
+        },
+        "registry": {
+          "state": "hold",
+          "note": "Not prepared for Palomar."
+        }
+      },
+      "artifacts": {
+        "WideSweepCertificates.lean": "e7d17c48f3c22a822d27e7769135bacb4b8b8269d177113ea1929312286d47fe",
+        "verify_witnesses.py": "5a6b64cd6718cdc5a4bd3317bc54dc5ea7a9df317692d40d18cdbca028810d46",
+        "witnesses.json": "061584daa6b39e2c910fa26b12bd776b7d579a5a0532961c6cb0255b4358650b"
+      }
+    },
+    {
+      "id": "trisection-additivity-implication",
+      "lane": "formal-conjectures",
+      "kind": "conditional_note",
+      "baseline": {
+        "repo": "https://github.com/openai/math",
+        "revision": "231fff3d84657fd4e36282e32c099d048bbe6b68"
+      },
+      "claim": "If an exotic smooth 4-sphere exists, some stabilization step violates genus additivity with a single S²×S² factor.",
+      "nearest_result": "Lambert-Cole–Meier, Proposition 1.7 of https://arxiv.org/abs/1810.10450, gives the underlying implication; Dec. 4 OpenAI release supplies the claimed exotic sphere.",
+      "delta": "A telescoping reformulation and degree-of-failure accounting, not an independent disproof, a new exotic sphere, or an explicit diagram.",
+      "next_test": "Advance only if a concrete stabilization diagram or verified geometric input improves on the known implication.",
+      "evidence": {
+        "material_delta": {
+          "state": "fail",
+          "note": "Known implication; current result is a useful scope note, not a standalone discovery."
+        },
+        "nearest_prior_art": {
+          "state": "pass",
+          "note": "Prior implication and source of exotic sphere separated."
+        },
+        "statement_alignment": {
+          "state": "hold",
+          "note": "Lean checks the conditional arithmetic, not the topology."
+        },
+        "independent_review": {
+          "state": "hold",
+          "note": "No independent review of this dossier."
+        },
+        "immutable_certificate": {
+          "state": "pass",
+          "note": "The arithmetic file is pinned."
+        },
+        "trust_audit": {
+          "state": "pass",
+          "note": "Lean 4.35.0-rc2 replay of local certificate matched the axiom snapshot. This is not an upstream statement replay."
+        },
+        "catalogue_duplicate": {
+          "state": "hold",
+          "note": "Recheck only if a materially stronger result exists."
+        },
+        "registry": {
+          "state": "hold",
+          "note": "Not prepared for Palomar."
+        }
+      },
+      "artifacts": {
+        "WideSweepCertificates.lean": "e7d17c48f3c22a822d27e7769135bacb4b8b8269d177113ea1929312286d47fe"
+      }
+    },
+    {
+      "id": "lin-martelli-finite-subsystem",
+      "lane": "formal-papers",
+      "kind": "technical_scaffold",
+      "baseline": {
+        "repo": "https://github.com/google-deepmind/formal-papers-2026",
+        "revision": "8cd73ceae7ea5b64c09aafdc37ce69971b5175cc"
+      },
+      "claim": "Candidate formalization of the finite 120-cell coloring and Euler-characteristic calculation in Lin–Martelli v1.",
+      "nearest_result": "Primary paper with the construction: https://arxiv.org/html/2610.15698v1.",
+      "delta": "A plausible reusable finite verification layer; no completed paper-level formalization or new geometric theorem.",
+      "next_test": "Extract exact cell and color data from Section 2, prove the incidence-to-Euler bridge, and assess whether the artifact transfers to further covers.",
+      "evidence": {
+        "material_delta": {
+          "state": "hold",
+          "note": "Candidate only. Require a checked theorem for the actual construction or reusable infrastructure with a second use."
+        },
+        "nearest_prior_art": {
+          "state": "pass",
+          "note": "Pin Lin–Martelli v1 as primary source."
+        },
+        "statement_alignment": {
+          "state": "hold",
+          "note": "No formal theorem for the paper construction yet."
+        },
+        "independent_review": {
+          "state": "hold",
+          "note": "No mathematical replay or reviewer sign-off for this candidate."
+        },
+        "paper_duplicate": {
+          "state": "hold",
+          "note": "No directory at the pinned commit or matching open PR at the initial check; recheck before review."
+        },
+        "license": {
+          "state": "pass",
+          "note": "CC BY 4.0 on the cited arXiv HTML. No raw manuscript included."
+        },
+        "dependency_audit": {
+          "state": "hold",
+          "note": "No cLEANsheet or megatheorem footprint yet."
+        }
+      },
+      "artifacts": {
+        "README.md": "7c2bd7c2367e79eabb50042432a12a5fc2b141eba6ed9b145783f4cea573d189"
+      }
+    }
+  ]
+}
