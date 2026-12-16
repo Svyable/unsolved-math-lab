@@ -1,0 +1,39 @@
+name: Exact two-interval overlap
+on:
+  push:
+    branches:
+      - research/36-two-interval-exact-20261212
+    paths:
+      - 'research/36-two-interval/**'
+      - '.github/workflows/36-two-interval.yml'
+  pull_request:
+    paths:
+      - 'research/36-two-interval/**'
+      - '.github/workflows/36-two-interval.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-overlap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile definitions, geometry, and counting bridge
+        working-directory: research/36-two-interval
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LEAN_PATH=.
+          lean --version
+          : > audit.log
+          for module in Overlap36 Geometry IntervalCounting DiscreteBridge; do
+            lean -DwarningAsError=true -o "$module.olean" "$module.lean" 2>&1 | tee -a audit.log
+          done
+          python3 audit.py
+      - name: Independent finite-set regression and falsifier
+        run: python3 research/36-two-interval/check.py

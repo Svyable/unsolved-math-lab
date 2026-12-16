@@ -1,0 +1,17 @@
+VERIFIED SOURCE BLOB: aa7df123d67a7bf5753d3973dbdab7c80466a5bc
+REPOSITORY: Svyable/unsolved-math-lab
+FILE: IntervalCounting.lean
+COMPILER: /workspace/scratch/42072c3d2095/lean-4.36.0-linux/bin/lean
+WORKDIR: /workspace/scratch/c667e36755c2/overlap36_geometry
+COMMAND: /workspace/scratch/42072c3d2095/lean-4.36.0-linux/bin/lean -o IntervalCounting.olean IntervalCounting.lean
+SESSION: 84610
+EXIT CODE: 0
+FLAGS: no warningAsError override; no -j override.
+IMPORT: Lean only.
+NOTE: This successful source includes the explicit Nat binder in points. No warning was emitted.
+
+RAW COMPILER OUTPUT:
+'Erdos36.IntervalCounting.hits_eq_intersectionLength' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos36.IntervalCounting.mem_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos36.IntervalCounting.points_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos36.IntervalCounting.countP_three_intervals' depends on axioms: [propext, Quot.sound]
