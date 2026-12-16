@@ -1,0 +1,5 @@
+'SidonDefectTransportIsolation.int_trichotomy' depends on axioms: [propext, Quot.sound]
+'SidonDefectTransportIsolation.sum_unique' depends on axioms: [propext, Quot.sound]
+'SidonDefectTransportIsolation.left_charge_injective' depends on axioms: [propext, Quot.sound]
+'SidonDefectTransportIsolation.right_charge_injective' depends on axioms: [propext, Quot.sound]
+LEAN_EXIT=0
