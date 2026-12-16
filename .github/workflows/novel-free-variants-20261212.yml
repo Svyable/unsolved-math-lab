@@ -1,0 +1,83 @@
+name: Novel free variants kernel audit
+on:
+  pull_request:
+    paths:
+      - 'research/novel-free-variants-20261212/**'
+      - '.github/workflows/novel-free-variants-20261212.yml'
+  workflow_dispatch:
+concurrency:
+  group: novel-variants-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact-head finite checks
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 research/novel-free-variants-20261212/check.py
+          python3 -O research/novel-free-variants-20261212/check.py
+          python3 research/novel-free-variants-20261212/check_quasi_sidon.py
+          python3 -O research/novel-free-variants-20261212/check_quasi_sidon.py
+          python3 research/novel-free-variants-20261212/check_two_cut.py
+          python3 -O research/novel-free-variants-20261212/check_two_cut.py
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore pinned Mathlib cache
+        id: mathlib-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/mathlib
+          key: novel-variants-mathlib-0df444a360eaa60ab8c11dca51a86af692955474-targeted-v2
+      - name: Prepare pinned Mathlib
+        run: |
+          set -euo pipefail
+          if [ ! -d "$RUNNER_TEMP/mathlib/.git" ]; then
+            git clone --filter=blob:none https://github.com/leanprover-community/mathlib4.git "$RUNNER_TEMP/mathlib"
+          fi
+          cd "$RUNNER_TEMP/mathlib"
+          git checkout 0df444a360eaa60ab8c11dca51a86af692955474
+          test "$(git rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+          lean --version
+          lake exe cache get Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean Mathlib/Algebra/Field/ZMod.lean Mathlib/Data/Finset/Max.lean Mathlib/Data/Finset/Prod.lean Mathlib/Data/Fintype/Card.lean Mathlib/Data/Fintype/Prod.lean Mathlib/Data/Int/Basic.lean Mathlib/Data/Int/GCD.lean Mathlib/Data/Nat/Factorial/Basic.lean Mathlib/Data/Nat/GCD/Basic.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/LinearCombination.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Ring.lean
+      - name: Save pinned Mathlib cache
+        if: steps.mathlib-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/mathlib
+          key: novel-variants-mathlib-0df444a360eaa60ab8c11dca51a86af692955474-targeted-v2
+      - name: Build finite mechanisms and audit exact declarations
+        run: |
+          set -euo pipefail
+          source_dir="$GITHUB_WORKSPACE/research/novel-free-variants-20261212"
+          export LEAN_PATH="$source_dir:$RUNNER_TEMP/mathlib/.lake/build/lib/lean"
+          for package_dir in "$RUNNER_TEMP/mathlib/.lake/packages/"*; do
+            export LEAN_PATH="$LEAN_PATH:$package_dir/.lake/build/lib/lean"
+          done
+          cd "$RUNNER_TEMP/mathlib"
+          : > "$RUNNER_TEMP/axioms.log"
+          build_status=0
+          for module in Core CubicCollision ChebyshevDistinct ChebyshevFamily MomentFreeze MomentRigidity ChebyshevGap TwoCutSaturation QuasiSidon QuasiSidonCore QuasiSidonSteps QuasiSidonAddresses; do
+            if ! lean -j2 -M4096 -DwarningAsError=true -R "$source_dir" -o "$source_dir/$module.olean" "$source_dir/$module.lean" 2>&1 | tee -a "$RUNNER_TEMP/axioms.log"; then
+              build_status=1
+            fi
+          done
+          test "$build_status" = 0
+          python3 "$source_dir/audit_axioms.py" "$RUNNER_TEMP/axioms.log"
+      - name: Preserve exact-head audit log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-audit-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/axioms.log
+          if-no-files-found: ignore
