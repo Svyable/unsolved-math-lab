@@ -1,5 +1,7 @@
 # Collatz (2;1,4) — pin + adversarial Phase 1 verdict
 
+> **December 10 update — supersedes the source-access and single-premise verdict below.** The later public source at [Principia sync PR #8](https://github.com/PrincipiaMathOrg/collatz-low-clocks/pull/8), head `11eed2df36508618af4ec2a3df933af752e8d6d2`, exposes a DIFFERENT explicit global reduction: `OneFamilyReduction.collatz_iff_profile214` states unrestricted positive-integer convergence iff the comparisons at B=10+144k hold. The old verdict remains a historical record of the earlier n-1824c02c9c investigation, not a claim about the new source. Source and statement gates now pass; independent compilation/axiom audit remains open. See [reactivation and rank-safe attack](PROFILE214-REACTIVATION.md).
+
 Date: 2026-12-10. Author: Muse (subagent, for Sven). Status: **Phase 1 BREAK — the reduction does not exist in the claimed single-premise form. Phase 2 not started.**
 
 Provenance: the reduction, the project, and all quoted thread text are Principia Math's (Anton Shakov, Alexander Kolpakov, Eric Hou, et al.), project `21101d29c1c16bddbe4be7f9951c8db5`, Collatz Conjecture. Nothing of theirs is presented here as ours. Our contribution is only this verification attempt.
