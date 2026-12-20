@@ -33,11 +33,21 @@ so strictness survives taking the supremum. Neumann min–max gives strict
 inequalities at these three indices on the separated domains.
 
 The integration, independence and min–max steps are written mathematics.
-No spectral statement at tangency is inferred. The next index needs a fifth
-direction with the whole enlarged form controlled. No infinite tail follows.
+No spectral statement at tangency is inferred. The index-four certificate below supplies a fifth direction. No infinite tail follows.
+
+## Fourth positive index
+
+EccentricPolya.fiveModeCertificate adds z(X²−Y²). The translated disk
+form uses the centered moment of (X²−Y²)², equal to R⁶/6 after division
+by π. The gradient of this extra direction is (2X,−2Y). The even block
+is now 3 by 3 and its determinant is 288(1−r²) times pivot. The pivot is
+concave in d². At contact its polynomial after removing (1−r)² has
+positive coefficients in the basis rʲ(1−r)^(8−j). This yields a strict
+budget for all five coefficients together. The same written variational
+argument gives the fourth positive index for separated circles.
 
 ## Replay
 
 The [workflow](../../.github/workflows/eccentric-polya.yml) pins Mathlib,
-compiles the source, audits five declarations, replays the module with
+compiles the source, audits six declarations, replays the module with
 leanchecker and requires failures after a cross-term edit and removal of imports.

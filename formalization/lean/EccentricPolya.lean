@@ -182,9 +182,127 @@ theorem nestedTrials (h : Hole r d) :
     unfold A at ht ⊢
     linarith only [ht]
 
+
+/-- Concavity in squared displacement reduces an entire interval to its endpoints. -/
+theorem endpoints (u v w t T : ℝ) (hw : 0 ≤ w) (ht : 0 ≤ t) (hle : t ≤ T)
+    (h0 : 0 < u) (hT : 0 < u + v*T - w*T^2) : 0 < u + v*t - w*t^2 := by
+  have rem := mul_nonneg (mul_nonneg hw ht) (sub_nonneg.mpr hle)
+  by_cases hs : 0 ≤ v-w*T
+  · linarith only [rem, h0, mul_nonneg hs ht]
+  · linarith only [rem, hT, mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hs) (sub_nonneg.mpr hle)]
+
+def pivot (r d : ℝ) :=
+  (A r)^2*(5*r^2+3)*(7*r^4+4*r^2+1) +
+  (2*r^2-148*r^4-142*r^6)*d^2 - (120*r^4+72*r^2)*(d^2)^2
+
+theorem pivotPos (h : Hole r d) : 0 < pivot r d := by
+  have hr := h.pos
+  have hs : 0 < 1-r := sub_pos.mpr h.small
+  have ha := areaPos h
+  unfold pivot
+  apply endpoints _ _ _ _ _ (by positivity) (sq_nonneg d) h.inside (by positivity)
+  calc
+    0 < (1-r)^2*(3*(1-r)^8 + 30*r*(1-r)^7 + 76*r^2*(1-r)^6 +
+      172*r^3*(1-r)^5 + 278*r^4*(1-r)^4 + 352*r^5*(1-r)^3 +
+      328*r^6*(1-r)^2 + 192*r^7*(1-r) + 96*r^8) := by positivity
+    _ = _ := by unfold A; ring
+
+def det3 (p q s u v w : ℝ) := p*s*w + 2*q*u*v - p*v^2 - s*u^2 - w*q^2
+
+theorem block3 {p q s u v w : ℝ} (hp : 0 < p) (hm : 0 < p*s-q^2)
+    (hd : 0 < det3 p q s u v w) (a x z : ℝ) (hn : a ≠ 0 ∨ x ≠ 0 ∨ z ≠ 0) :
+    0 < p*a^2 + 2*q*a*x + s*x^2 + 2*u*a*z + 2*v*x*z + w*z^2 := by
+  by_cases hx : x ≠ 0 ∨ z ≠ 0
+  · have h2 : 0 < (p*s-q^2)*(p*w-u^2)-(p*v-q*u)^2 := by
+      have hh := mul_pos hp hd
+      unfold det3 at hh
+      linarith only [hh]
+    have hb := block hm h2 x z hx
+    apply pos_of_mul_pos_right _ hp.le
+    linarith only [hb, sq_nonneg (p*a+q*x+u*z)]
+  · have ha := hn.resolve_right hx
+    simp at hx
+    simpa [hx.1, hx.2] using mul_pos hp (sq_pos_of_ne_zero ha)
+
+def harmonicMass24 (R t a x b c z : ℝ) :=
+  diskMass24 R t a x b c + 24*R^2*(2*(a+x*t)*z*t^2+z^2*t^4) +
+    6*R^4*(4*x*z*t+4*z^2*t^2) + 4*R^6*z^2
+
+def harmonicEnergy2 (R t x b c z : ℝ) :=
+  diskEnergy2 R t x b c + 2*R^2*(4*x*z*t+4*z^2*t^2) + 4*R^4*z^2
+
+set_option maxHeartbeats 2400000 in
+theorem harmonicEven (h : Hole r d) (a x z : ℝ) (hn : a ≠ 0 ∨ x ≠ 0 ∨ z ≠ 0) :
+    3*A r*(harmonicEnergy2 1 0 x 0 0 z - harmonicEnergy2 r d x 0 0 z) <
+    4*(harmonicMass24 1 0 a x 0 0 z - harmonicMass24 r d a x 0 0 z) := by
+  have ha := areaPos h
+  have hr := h.pos
+  have hs : 0 < 1-r := sub_pos.mpr h.small
+  have hm : 0 < 48*A r*(-48*d^2*r^2-15*r^4+6*r^2+9)-(-48*d*r^2)^2 := by
+    calc
+      0 < 144*(1-r)^2*(3+2*r+4*r*(1-r)^2+6*r^3+5*r^4) := by positivity
+      _ = 144*((A r)^2*(5*r^2+3)-16*r^2*(1-r)^2) := by unfold A; ring
+      _ ≤ 144*((A r)^2*(5*r^2+3)-16*r^2*d^2) := by
+        linarith only [mul_le_mul_of_nonneg_left h.inside (sq_nonneg r)]
+      _ = _ := by unfold A; ring
+  have hd : 0 < det3 (48*A r) (-48*d*r^2) (-48*d^2*r^2-15*r^4+6*r^2+9)
+      (-48*d^2*r^2) (-48*d^3*r^2-30*d*r^4+6*d*r^2)
+      (-48*d^4*r^2-60*d^2*r^4+12*d^2*r^2-14*r^6+6*r^4+6*r^2+2) := by
+    calc
+      0 < 288*A r*pivot r d := mul_pos (by positivity) (pivotPos h)
+      _ = _ := by unfold det3 pivot A; ring
+  have hb := block3 (by positivity) hm hd a x z hn
+  unfold harmonicEnergy2 harmonicMass24 diskEnergy2 diskMass24
+  unfold A at hb ⊢
+  linarith only [hb]
+
+theorem harmonicOdd (h : Hole r d) (b c : ℝ) (hn : b ≠ 0 ∨ c ≠ 0) :
+    3*A r*oddEnergy2 r d b c < 4*oddMass24 r d b c := by
+  have ha := areaPos h
+  have hr := h.pos
+  have hm : 0 < 2*A r*(1-r^4-2*r^2*d^2)-(-2*r^2*d)^2 := by
+    calc
+      0 < 2*(1-r)^2*(1+2*r+2*r^3+r^4) := by
+        have hs := sub_pos.mpr h.small
+        positivity
+      _ = 2*((A r)^2*(1+r^2)-2*r^2*(1-r)^2) := by unfold A; ring
+      _ ≤ 2*((A r)^2*(1+r^2)-2*r^2*d^2) := by
+        linarith only [mul_le_mul_of_nonneg_left h.inside (sq_nonneg r)]
+      _ = _ := by unfold A; ring
+  have he : 0 < oddEnergy2 r d b c := by
+    unfold oddEnergy2
+    linarith only [block (by positivity) hm b c hn]
+  linarith only [oddCertificate h b c hn, mul_pos ha he]
+
+/- The fifth direction is X²−Y². No centering or choice of sign for d is needed. -/
+set_option maxHeartbeats 1200000 in
+theorem fiveModeCertificate (h : Hole r d) (a x b c z : ℝ)
+    (hn : (a ≠ 0 ∨ x ≠ 0 ∨ z ≠ 0) ∨ (b ≠ 0 ∨ c ≠ 0)) :
+    3*A r*(harmonicEnergy2 1 0 x b c z - harmonicEnergy2 r d x b c z) <
+    4*(harmonicMass24 1 0 a x b c z - harmonicMass24 r d a x b c z) := by
+  by_cases he : a ≠ 0 ∨ x ≠ 0 ∨ z ≠ 0
+  · have ha := harmonicEven h a x z he
+    have ho : 3*A r*oddEnergy2 r d b c ≤ 4*oddMass24 r d b c := by
+      by_cases hz : b ≠ 0 ∨ c ≠ 0
+      · exact (harmonicOdd h b c hz).le
+      · simp at hz
+        simp [oddEnergy2, oddMass24, hz.1, hz.2]
+    unfold harmonicEnergy2 harmonicMass24 diskEnergy2 diskMass24 at ha ⊢
+    unfold oddEnergy2 oddMass24 at ho
+    unfold A at ho ha ⊢
+    linarith only [ha,ho]
+  · have ho := harmonicOdd h b c (hn.resolve_left he)
+    simp at he
+    rw [he.1, he.2.1, he.2.2]
+    unfold harmonicEnergy2 harmonicMass24 diskEnergy2 diskMass24
+    unfold oddEnergy2 oddMass24 at ho
+    unfold A at ho ⊢
+    linarith only [ho]
+
 end EccentricPolya
 #print axioms EccentricPolya.transverseCertificate
 #print axioms EccentricPolya.evenCertificate
 #print axioms EccentricPolya.oddCertificate
 #print axioms EccentricPolya.fourModeCertificate
 #print axioms EccentricPolya.nestedTrials
+#print axioms EccentricPolya.fiveModeCertificate
