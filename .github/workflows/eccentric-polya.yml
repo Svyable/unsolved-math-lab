@@ -12,7 +12,7 @@ permissions:
 jobs:
   miller:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean
           src="$GITHUB_WORKSPACE/research/eccentric-polya"
           cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Miller,Signs,Book,Window,Schedule,Through,Bound}.lean .
           python3 "$src/schedule.py" > EccentricPolyaRows.lean
@@ -53,6 +53,8 @@ jobs:
             grep -hF "'EccentricPolya.Miller.$decl' " EccentricPolya*.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
           done
           echo MILLER_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Apply,Closed}.lean .
+          lake env bash "$src/verify_strips.sh"
   replay:
     runs-on: ubuntu-latest
     timeout-minutes: 45
