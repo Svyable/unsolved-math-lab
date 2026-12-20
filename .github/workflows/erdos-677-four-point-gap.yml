@@ -1,0 +1,29 @@
+name: Seven-term LCM four-point coefficient audit
+on:
+  push:
+    paths:
+      - 'research/erdos-677-four-point-gap/**'
+      - '.github/workflows/erdos-677-four-point-gap.yml'
+  pull_request:
+    paths:
+      - 'research/erdos-677-four-point-gap/**'
+      - '.github/workflows/erdos-677-four-point-gap.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check head, correction ratios and exact Taylor identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git rev-parse HEAD
+          python3 research/erdos-677-four-point-gap/check_gap.py
+          python3 -O research/erdos-677-four-point-gap/check_gap.py
