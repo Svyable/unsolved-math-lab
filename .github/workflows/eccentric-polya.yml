@@ -191,4 +191,13 @@ jobs:
           sed 's/exact jh h hi/exact ih lo h/' EccentricPolyaWindow.lean > DroppedRight.lean
           if lake env lean DroppedRight.lean > negative.log 2>&1; then exit 1; fi
           grep -m1 'error:' negative.log
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Schedule,Through}.lean .
+          python3 "$GITHUB_WORKSPACE/research/eccentric-polya/schedule.py" > EccentricPolyaRows.lean
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolya{Schedule,Rows,Through}.lean; then exit 1; fi
+          for suffix in Schedule Rows Through; do
+            mod="EccentricPolya$suffix"
+            /usr/bin/time -v lake env lean -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+            lake env leanchecker "$mod"
+          done
+          grep -Fx "'EccentricPolya.Window.through300' depends on axioms: [propext, Classical.choice, Quot.sound]" EccentricPolyaThrough.log
           echo DISK_WINDOW_PASS

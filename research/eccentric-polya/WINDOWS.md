@@ -76,11 +76,57 @@ Window.chainSound proves this implication. Window.fortyOne checks the
 In particular the second link covers 711/4811. The count gaps and
 spectral inputs are still external.
 
-Run `python3 research/eccentric-polya/chains.py`. It checks 16413 links
-for every k in [10,300] except 11,13,17,19,79. All radii and offsets
-are covered for those 286 indices subject to the stated analytic inputs.
-The exceptions are search failures only. The first line of chain_inputs.txt
-lists integer endpoints, subsequent lines contain k and zero-based pairs
-of endpoint indices (t,u). Search used approximate disk eigenvalues
-rounded out on the q grid to propose pairs. Only the integer replay is
-used for acceptance. No finite search establishes a uniform tail.
+Run `python3 research/eccentric-polya/chains.py`. It checks 16479 disk links
+and seven polynomial strips for **every** k from 10 through 300.
+The first line of chain_inputs.txt lists integers. Each later line gives
+k and zero-based pairs of indices into the first line. A positive pair
+is (t,u). A negative pair (-l,-h) uses the closed radius strip
+[l/100000,h/100000]. Approximate eigenvalues proposed the disk pairs.
+Only the integer replay is used for acceptance.
+
+## Paying the seven remaining strips
+
+The missing indices were 11,13,17,19,79 with respectively 1,2,1,2,1
+strips. See strips.py for the exact endpoints. By reflection take d ≥ 0.
+For each strip [L,H] split [0,1-L] into closed displacement intervals
+[c-e,c+e]. The moving hole contains the disk of radius L-e at c and is
+contained in the disk of radius H+e at c. On any polynomial use
+
+    M_lower = unit mass - big disk mass
+    E_upper = unit energy - small disk energy.
+
+The big disk may protrude outside the unit disk. Its excess mass only
+weakens the lower bound. The small disk is inside for every admissible
+geometry in the cell. Hence 4k M_lower - (1-L²) E_upper is a lower
+form for 4k M - (1-r²) E. This argument covers tangency limits
+without assuming a positive lower bound for the clearance.
+
+Use complex trials z^a conjugate(z)^b with a-b between -degree and
+degree and min(a,b) equal to 0,1 (also 2 for 79). They are independent
+on every open drum. Complexification preserves spectral multiplicities.
+For rows (a,b),(c,d), mass is moment (a+d,b+c) and gradient energy is
+2(ac+bd) times moment (a+d-1,b+c-1). Expanding about a real disk center
+C, angular integration kills unequal powers. Moment (m,n) divided by π is
+
+    sum_i binom(m,i) binom(n,i) C^(m+n-2i) R^(2i+2)/(i+1).
+
+The checker clears denominators exactly. After scaling by 2^120, floor
+each entry and subtract the matrix size from every diagonal. The error
+is positive semidefinite by diagonal dominance, so this is a lower form.
+Eliminate a nonzero diagonal pivot by congruence and count it only if
+positive. Round the Schur complement down with the same diagonal
+correction, valid for either pivot sign. Thus k+1 positive pivots give a
+strict trial space. The seven strips take 27 displacement cells in total.
+
+## Lean scope
+
+schedule.py generates EccentricPolyaRows from the same archive.
+Window.allRows checks by kernel reduction the full list, all adjacent
+inequalities and all terminal tests. Row k is selected by index k-10.
+Deleting the first link of row 10 fails the Boolean test. The panel
+coordinates encode (1-r²)t ≤ w and r²t ≤ u. For a disk w=kq.
+For a strip t=10^10, w=t-l², u=h². Window.through300 derives strict
+Pólya from angular and cut inputs and the specified row's Pays facts.
+Those disk counts and polynomial bounds are independently replayed
+in Python. The integer computations and spectral interpretation have
+not been proved in Lean. This finite result does not supply a uniform tail.
