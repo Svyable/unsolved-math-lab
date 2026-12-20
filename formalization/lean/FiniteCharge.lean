@@ -40,8 +40,7 @@ theorem rejectMissingTags : IsEmpty (Fin 6 ↪ Fin 4) := by
   constructor
   intro e
   have h := Fintype.card_le_of_injective e e.injective
-  have h' : 6 ≤ 4 := by simpa using h
-  omega
+  simp at h
 
 /-- Exact two-per-pair corollary for an already certified slot assignment.
 Erdős #460 still needs its actual blocker-graph assignment. -/
