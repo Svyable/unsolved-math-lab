@@ -99,7 +99,70 @@ theorem uniformStability {ι : Type*} (P : ι → Prop) (radius size : ι → �
   obtain ⟨ht,hi⟩ := violationWindow env hR hr hle hx hc hT bad
   exact (not_lt_of_ge bad) (good p hp hs k hk hi.le ht)
 
+
+/-- If x² = q is a positive integer and J'_m(x)=0, then
+x^n J_(m+n)(x)/J_m(x) starts at 1,m and follows this integer
+recurrence. Decay below one in absolute value is already impossible. -/
+theorem noDecayingRecurrence (q : ℤ) (hq : q ≠ 0) (coeff a : ℕ → ℤ)
+    (ha : a 0 = 1)
+    (step : ∀ n, a (n+2) = coeff n * a (n+1) - q * a n)
+    (small : ∃ N, ∀ n ≥ N, -1 < a n ∧ a n < 1) : False := by
+  have back : ∀ n, a n = 0 → a (n+1) = 0 → False := by
+    intro n
+    induction n with
+    | zero =>
+      intro hz
+      rw [ha] at hz
+      exact False.elim (one_ne_zero hz)
+    | succ n ih =>
+      intro h1 h2
+      have he := step n
+      rw [h1,h2,mul_zero,zero_sub] at he
+      exact ih ((mul_eq_zero.mp (neg_eq_zero.mp he.symm)).resolve_left hq) h1
+  obtain ⟨N,hN⟩ := small
+  have hz : ∀ n ≥ N, a n = 0 := by
+    intro n hn
+    obtain ⟨hl,hu⟩ := hN n hn
+    omega
+  exact back N (hz N le_rfl) (hz (N+1) (Nat.le_succ _))
+
+/-- Small round holes at arbitrary signed offsets. The transfer input is
+the mass-loss estimate from restricting a fixed disk trial space.
+No positive lower bound on the clearance occurs in this statement. -/
+theorem smallHole {D : ℝ → ℕ} {R C T : ℝ} (ν : ℝ → ℝ → ℕ → ℝ) (μ : ℕ → ℝ)
+    (env : DiskEnvelope D R C) (h0 : 0 < R) (hR : R < 1)
+    (hT : 2*C < (1-R)*T)
+    (cut : ∀ r d : ℝ, 0 < r → r ≤ R → |d| < 1-r → ∀ k : ℕ, 0 < k →
+      0 ≤ ν r d k ∧ D (ν r d k) ≤ k + D (r*ν r d k))
+    (strict : ∀ k : ℕ, 0 < k → μ k < 4*(k : ℝ))
+    (restrictDisk : ∀ k : ℕ, 0 < k → ∃ M : ℝ, 0 ≤ M ∧ ∀ r d : ℝ,
+      0 < r → r ≤ R → |d| < 1-r → (1-M*r^2)*ν r d k ^ 2 ≤ μ k) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ r d : ℝ, 0 < r → r < δ → |d| < 1-r →
+      ∀ k : ℕ, 0 < k → (1-r^2)*ν r d k ^ 2 < 4*(k : ℝ) := by
+  let P : ℝ × ℝ → Prop := fun p => 0 < p.1 ∧ p.1 ≤ R ∧ |p.2| < 1-p.1
+  have transfer : ∀ k : ℕ, 0 < k → ∃ M : ℝ, 0 ≤ M ∧ ∀ p, P p →
+      (1-p.1^2)*ν p.1 p.2 k ^ 2 ≤ μ k + M*p.1*ν p.1 p.2 k ^ 2 := by
+    intro k hk
+    obtain ⟨M,hM,hm⟩ := restrictDisk k hk
+    refine ⟨M,hM,?_⟩
+    intro p hp
+    obtain ⟨hr,hle,hd⟩ := hp
+    have hs := sq_nonneg (ν p.1 p.2 k)
+    have hc := mul_nonneg (mul_nonneg hM (mul_nonneg hr.le
+      (sub_nonneg.mpr (hle.trans hR.le)))) hs
+    linarith only [hm p.1 p.2 hr hle hd, hc, mul_nonneg (sq_nonneg p.1) hs]
+  obtain ⟨δ,hδ,hg⟩ := uniformStability P Prod.fst Prod.fst
+    (fun p => ν p.1 p.2) μ env hR hT
+    (fun _ hp => ⟨hp.1.le,hp.2.1,hp.1.le⟩)
+    (fun p hp => cut p.1 p.2 hp.1 hp.2.1 hp.2.2) strict transfer
+  refine ⟨min δ R, lt_min hδ h0, ?_⟩
+  intro r d hr hlt hd
+  obtain ⟨hδ',hR'⟩ := lt_min_iff.mp hlt
+  exact hg (r,d) ⟨hr,hR'.le,hd⟩ hδ'
+
 end EccentricPolya
 #print axioms EccentricPolya.diskSubtraction
 #print axioms EccentricPolya.violationWindow
 #print axioms EccentricPolya.uniformStability
+#print axioms EccentricPolya.noDecayingRecurrence
+#print axioms EccentricPolya.smallHole

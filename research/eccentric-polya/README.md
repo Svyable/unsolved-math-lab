@@ -46,8 +46,42 @@ positive coefficients in the basis rʲ(1−r)^(8−j). This yields a strict
 budget for all five coefficients together. The same written variational
 argument gives the fourth positive index for separated circles.
 
+## Fifth and sixth indices
+
+The whole quadratic space fails the fifth-index budget (see the exact
+symbolic obstruction in [PR 217](https://github.com/Svyable/unsolved-math-lab/pull/217)).
+Instead add Y(3X²−Y²)(2−X²−Y²) at k = 5, then X(X²−3Y²)(2−X²−Y²) at k = 6.
+Use even and odd blocks under Y ↦ −Y, with zero cross terms by symmetry.
+The polynomial basis is independent by its leading homogeneous terms.
+
+[Generator](generate.py) computes the matrices of 30(4k M−(1−r²)E)
+using disk moments divided by π. The centered even moment of degrees
+2i,2j on a disk of radius R is
+
+    R^(2i+2j+2) (2i)! (2j)! / (4^(i+j) i! j! (i+j+1)!).
+
+Odd moments vanish. Translate X by d before subtracting the hole.
+The generator uses exact arithmetic. The link from integration to the
+matrix entries is external to Lean. Regenerate from the repository root with
+
+    python3 research/eccentric-polya/generate.py > /tmp/trials.lean
+    diff -u formalization/lean/EccentricPolyaTrials.lean /tmp/trials.lean
+
+For each leading minor the generator multiplies by a positive power or
+the zeroth power of 1−r and expresses the result with nonnegative coefficients
+in r, 1−r, d² and (1−r)²−d². It separates a strictly positive term that survives
+at both endpoints. Lean checks the identities by ring, then proves positivity
+of the full forms by completing squares. The matrix entries are the input
+to these theorems. See [formal trials](../../formalization/lean/EccentricPolyaTrials.lean).
+
+## All frequencies
+
+[Small holes at arbitrary centers](SMALL-HOLES.md) gives the written
+spectral argument and identifies all external inputs to the
+[formal transfer](../../formalization/lean/EccentricPolyaTail.lean).
+
 ## Replay
 
 The [workflow](../../.github/workflows/eccentric-polya.yml) pins Mathlib,
-compiles the source, audits six declarations, replays the module with
-leanchecker and requires failures after a cross-term edit and removal of imports.
+checks the named declarations, audits their axioms, invokes leanchecker
+and requires failure after removing imports or changing a mixed coefficient.
