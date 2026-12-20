@@ -1,0 +1,54 @@
+name: Finite charge Lean replay
+on:
+  push:
+    branches: [research/finite-charge-sidon]
+  pull_request:
+    paths:
+      - 'formalization/lean/FiniteCharge.lean'
+      - '.github/workflows/finite-charge-lean.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay and audit the exact declarations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Data/Fintype/Card.lean Mathlib/Data/Fintype/Prod.lean Mathlib/Data/Fintype/Sum.lean
+          src="$GITHUB_WORKSPACE/formalization/lean/FiniteCharge.lean"
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$src"; then exit 1; fi
+          lake env lean -DwarningAsError=true "$src" | tee "$RUNNER_TEMP/axioms.log"
+          python3 - "$RUNNER_TEMP/axioms.log" <<'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text()
+          allow = {"propext", "Classical.choice", "Quot.sound"}
+          names = ("capacity", "taggedCapacity", "cycleBudget", "rejectMissingTags", "twoPerPair")
+          for name in names:
+              decl = "FiniteCharge." + name
+              if f"'{decl}' does not depend on any axioms" in log:
+                  continue
+              match = re.search(r"'" + re.escape(decl) + r"' depends on axioms: \[([^\]]*)\]", log)
+              assert match and {a.strip() for a in match[1].split(",") if a.strip()} <= allow, decl
+          print("FINITE_CHARGE_AXIOM_AUDIT_PASS")
+          PY
