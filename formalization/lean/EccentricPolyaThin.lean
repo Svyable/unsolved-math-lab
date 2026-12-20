@@ -123,8 +123,46 @@ theorem violationBox (a : Inputs h y k C c B h₀)
   · linarith only [bad,a.index,mul_lt_mul_of_pos_left hw hh,
       mul_nonneg (sq_nonneg h) (sq_nonneg (y^11))]
 
+
+/-- The conformal strip does not lose its relative derivative bound when
+the Möbius parameter approaches one. No lower bound on 1-a is used. -/
+theorem conformalGap {a s : ℝ} (ha : 0 ≤ a) (ha' : a < 1)
+    (hs : 0 < s) (hs' : s < 1) (hh : 0 < h)
+    (identity : (1-s)*(1+a^2*s) = h*(1-a^2*s^2)) :
+    (1-2*h)*(1-s) ≤ 2*h*(1-a) := by
+  have h1 := sub_pos.mpr ha'
+  have h2 := sub_pos.mpr hs'
+  have upper : 1-a^2*s^2 ≤ 2*((1-a)+(1-s)) := by
+    linarith only [sq_nonneg (1-a*s),mul_nonneg h1.le h2.le]
+  have cost : 0 ≤ (1-s)*a^2*s := by positivity
+  linarith only [identity,cost,mul_le_mul_of_nonneg_left upper hh.le]
+
+/-- The same cutoff works simultaneously for all signed displacements and
+all radii. The analytic bridge must realize y^22 as the actual eigenvalue. -/
+theorem uniformRegime (μ : ℝ → ℝ → ℕ → ℝ)
+    (hc : 0 < c) (hc' : c ≤ 1) (hb : 0 ≤ B) (h₀p : 0 < h₀)
+    (hy : 1 ≤ Y) (far : C < h₀*Y) (near : 32*B*C^3 < c*Y)
+    (bridge : ∀ r d : ℝ, 0 < r → r < 1 → |d| < 1-r →
+      ∀ k : ℕ, 0 < k → ∃ y : ℝ,
+        μ r d k = y^22 ∧ Inputs (1-r) y (k : ℝ) C c B h₀) :
+    ∀ r d : ℝ, 0 < r → r < 1 → |d| < 1-r →
+      ∀ k : ℕ, 0 < k → (Y^22 ≤ 4*(k : ℝ) ∨ (1-r)*Y^22 ≤ 2) →
+        (1-r^2)*μ r d k < 4*(k : ℝ) := by
+  intro r d hr hr' hd k hk region
+  obtain ⟨y,heq,hi⟩ := bridge r d hr hr' hd k hk
+  rw [heq]
+  apply lt_of_not_ge
+  intro bad
+  have hbad : 4*(k : ℝ) ≤ volume (1-r) (y^11) := by
+    unfold volume
+    linarith only [bad]
+  obtain ⟨_,hindex,hgap⟩ := violationBox hi hc hc' hb h₀p hy far near hbad
+  exact region.elim (not_le_of_gt hindex) (not_le_of_gt hgap)
+
 end EccentricPolya.Thin
 #print axioms EccentricPolya.Thin.charge
 #print axioms EccentricPolya.Thin.thinBarrier
 #print axioms EccentricPolya.Thin.rootCutoff
 #print axioms EccentricPolya.Thin.violationBox
+#print axioms EccentricPolya.Thin.conformalGap
+#print axioms EccentricPolya.Thin.uniformRegime

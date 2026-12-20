@@ -80,6 +80,15 @@ to these theorems. See [formal trials](../../formalization/lean/EccentricPolyaTr
 spectral argument and identifies all external inputs to the
 [formal transfer](../../formalization/lean/EccentricPolyaTail.lean).
 
+## Uniform radius reduction
+
+[Thin rings and a global index cutoff](THIN-RINGS.md) gives a written
+argument for all sufficiently large indices uniformly over all radii,
+and for all positive indices when the hole nearly fills the disk.
+[The Lean reduction](../../formalization/lean/EccentricPolyaThin.lean)
+checks the implication from explicit analytic estimates. The remaining
+intermediate indices and radii are open.
+
 ## Replay
 
 The [workflow](../../.github/workflows/eccentric-polya.yml) pins Mathlib,
