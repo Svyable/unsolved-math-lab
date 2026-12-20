@@ -70,8 +70,10 @@ theorem oddCertificate (h : Hole r d) (b c : ℝ) (hn : b ≠ 0 ∨ c ≠ 0) :
       _ = _ := by unfold A; ring
   have hb := block (by positivity) det b c hn
   unfold oddEnergy2 oddMass24
-  unfold A at hb ⊢
-  linarith only [hb]
+  -- The comparison block discards a nonnegative diagonal remainder.
+  have extra : 0 ≤ 2*r^4*A r*c^2 := by positivity
+  unfold A at hb extra ⊢
+  linarith only [hb, extra]
 
 
 def evenMass8 (r d a x : ℝ) :=
@@ -124,8 +126,65 @@ theorem fourModeCertificate (h : Hole r d) (a x b c : ℝ)
     simp at he
     simpa [evenMass8, he.1, he.2] using ho
 
+
+/-- Disk of radius R centered at (z,0). The two functionals encode the
+isotropic second moments and the mixed fourth moment of the centered disk. -/
+def diskMass24 (R z a x b c : ℝ) :=
+  24*R^2*(a+x*z)^2 + 6*R^4*(x^2+(b+c*z)^2) + R^6*c^2
+
+def diskEnergy2 (R z x b c : ℝ) :=
+  2*R^2*(x^2+(b+c*z)^2) + R^4*c^2
+
+def trial (r d k a x b c : ℝ) : Prop :=
+  3*A r*(diskEnergy2 1 0 x b c - diskEnergy2 r d x b c) <
+    k*(diskMass24 1 0 a x b c - diskMass24 r d a x b c)
+
+/-- Simultaneous strict budgets on the nested spaces (1,Y), (1,Y,X),
+(1,Y,X,XY). The definition of trial uses disk subtraction directly. -/
+theorem nestedTrials (h : Hole r d) :
+    (∀ a b : ℝ, a ≠ 0 ∨ b ≠ 0 → trial r d 1 a 0 b 0) ∧
+    (∀ a x b : ℝ, (a ≠ 0 ∨ x ≠ 0) ∨ b ≠ 0 → trial r d 2 a x b 0) ∧
+    (∀ a x b c : ℝ, (a ≠ 0 ∨ x ≠ 0) ∨ (b ≠ 0 ∨ c ≠ 0) →
+      trial r d 3 a x b c) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro a b hn
+    have ht := transverseCertificate h a b hn
+    unfold trial diskEnergy2 diskMass24
+    unfold A at ht ⊢
+    linarith only [ht]
+  · intro a x b hn
+    have ha := areaPos h
+    have hb : 0 ≤ (1-r^4)*b^2 := by
+      have hr : 0 ≤ 1-r^4 := by
+        unfold A at ha
+        linarith only [mul_nonneg ha.le (show (0:ℝ) ≤ 1+r^2 by positivity)]
+      exact mul_nonneg hr (sq_nonneg b)
+    have ht : (A r)^2*b^2 ≤ (1-r^4)*b^2 := by
+      by_cases hz : b = 0
+      · simp [hz]
+      · simpa using (transverseCertificate h 0 b (Or.inr hz)).le
+    unfold trial diskEnergy2 diskMass24
+    by_cases he : a ≠ 0 ∨ x ≠ 0
+    · have hx := evenCertificate h a x he
+      unfold evenMass8 at hx
+      unfold A at ht hx ⊢
+      linarith only [hx, ht, hb]
+    · have hz := hn.resolve_left he
+      have hy := transverseCertificate h 0 b (Or.inr hz)
+      simp at he
+      rw [he.1, he.2]
+      unfold A at hy ⊢
+      linarith only [hy, hb]
+  · intro a x b c hn
+    have ht := fourModeCertificate h a x b c hn
+    unfold evenMass8 oddMass24 oddEnergy2 at ht
+    unfold trial diskEnergy2 diskMass24
+    unfold A at ht ⊢
+    linarith only [ht]
+
 end EccentricPolya
 #print axioms EccentricPolya.transverseCertificate
 #print axioms EccentricPolya.evenCertificate
 #print axioms EccentricPolya.oddCertificate
 #print axioms EccentricPolya.fourModeCertificate
+#print axioms EccentricPolya.nestedTrials

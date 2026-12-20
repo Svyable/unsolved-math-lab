@@ -15,7 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - run: git rev-parse HEAD
       - uses: actions/checkout@v4
         with:
           repository: leanprover-community/mathlib4
@@ -45,7 +47,7 @@ jobs:
           log = pathlib.Path(sys.argv[1]).read_text()
           allow = {"propext", "Classical.choice", "Quot.sound"}
           names = re.findall(r'^#print axioms EccentricPolya\.(\w+)', pathlib.Path("../formalization/lean/EccentricPolya.lean").read_text(), re.M)
-          assert "oddCertificate" in names
+          assert set(names) == {"transverseCertificate","evenCertificate","oddCertificate","fourModeCertificate","nestedTrials"}
           for name in names:
               decl = "EccentricPolya." + name
               if f"'{decl}' does not depend on any axioms" in log:
@@ -54,6 +56,10 @@ jobs:
               assert match and {a.strip() for a in match[1].split(",") if a.strip()} <= allow, decl
           print("ECCENTRIC_POLYA_AXIOM_AUDIT_PASS")
           PY
+          lake env bash -c 'export LEAN_PATH="$PWD:$LEAN_PATH"; leanchecker EccentricPolya'
+          sed 's/12\*r\^4\*d\*b\*c/11*r^4*d*b*c/' EccentricPolya.lean > Altered.lean
+          if lake env lean Altered.lean > "$RUNNER_TEMP/altered.log" 2>&1; then exit 1; fi
+          grep -m1 'error:' "$RUNNER_TEMP/altered.log"
           sed 's/^import Mathlib.*//g' EccentricPolya.lean > MissingImports.lean
           if lake env lean MissingImports.lean > "$RUNNER_TEMP/negative.log" 2>&1; then exit 1; fi
           head -5 "$RUNNER_TEMP/negative.log"
