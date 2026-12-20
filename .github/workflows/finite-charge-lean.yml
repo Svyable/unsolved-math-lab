@@ -22,10 +22,12 @@ jobs:
           ref: 0df444a360eaa60ab8c11dca51a86af692955474
           path: mathlib-pinned
           persist-credentials: false
-      - uses: leanprover/lean-action@v1
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
         with:
           lake-package-directory: mathlib-pinned
           build: false
+          test: false
+          lint: false
           use-github-cache: false
           use-mathlib-cache: false
       - name: Replay and audit the exact declarations
