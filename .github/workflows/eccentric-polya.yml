@@ -75,6 +75,12 @@ jobs:
           done
           lake env leanchecker EccentricPolyaThin
           echo THIN_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaFrontier.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaFrontier.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -j2 -o .lake/build/lib/lean/EccentricPolyaFrontier.olean EccentricPolyaFrontier.lean | tee frontier.log
+          grep -Fx "'EccentricPolya.Frontier.switchSeven' depends on axioms: [propext, Classical.choice, Quot.sound]" frontier.log
+          lake env leanchecker EccentricPolyaFrontier
+          echo FRONTIER_REPLAY_PASS
           next="$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaTrials.lean"
           cp "$next" EccentricPolyaTrials.lean
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$next"; then exit 1; fi
