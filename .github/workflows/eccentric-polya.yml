@@ -1,0 +1,59 @@
+name: Eccentric Pólya Lean replay
+on:
+  push:
+    branches: [research/polya-eccentric-trials]
+  pull_request:
+    paths:
+      - 'formalization/lean/EccentricPolya.lean'
+      - '.github/workflows/eccentric-polya.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay and audit the exact declarations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean
+          src="$GITHUB_WORKSPACE/formalization/lean/EccentricPolya.lean"
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$src"; then exit 1; fi
+          cp "$src" EccentricPolya.lean
+          /usr/bin/time -v lake env lean -o EccentricPolya.olean EccentricPolya.lean | tee "$RUNNER_TEMP/axioms.log"
+          python3 - "$RUNNER_TEMP/axioms.log" <<'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text()
+          allow = {"propext", "Classical.choice", "Quot.sound"}
+          names = re.findall(r'^#print axioms EccentricPolya\.(\w+)', pathlib.Path("../formalization/lean/EccentricPolya.lean").read_text(), re.M)
+          assert "oddCertificate" in names
+          for name in names:
+              decl = "EccentricPolya." + name
+              if f"'{decl}' does not depend on any axioms" in log:
+                  continue
+              match = re.search(r"'" + re.escape(decl) + r"' depends on axioms: \[([^\]]*)\]", log)
+              assert match and {a.strip() for a in match[1].split(",") if a.strip()} <= allow, decl
+          print("ECCENTRIC_POLYA_AXIOM_AUDIT_PASS")
+          PY
+          sed 's/^import Mathlib.*//g' EccentricPolya.lean > MissingImports.lean
+          if lake env lean MissingImports.lean > "$RUNNER_TEMP/negative.log" 2>&1; then exit 1; fi
+          head -5 "$RUNNER_TEMP/negative.log"
