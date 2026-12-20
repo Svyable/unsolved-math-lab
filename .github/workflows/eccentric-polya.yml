@@ -4,7 +4,8 @@ on:
     branches: [research/polya-eccentric-trials]
   pull_request:
     paths:
-      - 'formalization/lean/EccentricPolya.lean'
+      - 'formalization/lean/EccentricPolya*.lean'
+      - 'research/eccentric-polya/**'
       - '.github/workflows/eccentric-polya.yml'
 permissions:
   contents: read
@@ -58,6 +59,15 @@ jobs:
           PY
           cp EccentricPolya.olean .lake/build/lib/lean/
           lake env leanchecker EccentricPolya
+          next="$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaTrials.lean"
+          cp "$next" EccentricPolyaTrials.lean
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$next"; then exit 1; fi
+          /usr/bin/time -v lake env lean -j2 -o .lake/build/lib/lean/EccentricPolyaTrials.olean EccentricPolyaTrials.lean | tee trials.log
+          for decl in sixModeCertificate sevenModeCertificate; do
+            grep -Fx "'EccentricPolya.$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" trials.log
+          done
+          lake env leanchecker EccentricPolyaTrials
+          echo TRIAL_REPLAY_PASS
           sed 's/12\*r\^4\*d\*b\*c/11*r^4*d*b*c/' EccentricPolya.lean > Altered.lean
           if lake env lean Altered.lean > "$RUNNER_TEMP/altered.log" 2>&1; then exit 1; fi
           grep -m1 'error:' "$RUNNER_TEMP/altered.log"
