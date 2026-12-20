@@ -75,8 +75,8 @@ theorem flipLedger (n : ℕ) (zeros flips extra : ℕ → ℕ)
   induction n with
   | zero => simp [accum] <;> ring
   | succ n ih =>
-    simp only [accum, Nat.succ_eq_add_one]
-    rw [step n] at ih
+    simp only [accum]
+    rw [step n] at ih ⊢
     linarith only [ih]
 
 /-- Conditional on the large-index estimate. The exclusive cutoff on
@@ -93,7 +93,97 @@ theorem bandCutoff {n : ℕ} {r : ℝ}
   apply Nat.lt_succ_of_le
   exact_mod_cast bound
 
+
+/-- D j is the strict disk count at energy 4j/10^6. At state a,b
+we still owe the interval r² ≥ a/b. A link pays through u/t. -/
+inductive Chain (D : ℕ → ℕ) (k A : ℕ) : ℕ → ℕ → Prop where
+  | link {a b t u : ℕ} (pos : 0 < b)
+      (reach : b*t ≤ k*b*1000000+a*t) (gap : k+D u < D t)
+      (next : Chain D k A u t) : Chain D k A a b
+  | finish {a b : ℕ} (pos : 0 < b) (ord : a ≤ b)
+      (ang : (A*(b-a))^2*b < 16*k*k*a^3) : Chain D k A a b
+
+theorem chainSound {F : ℕ → ℕ} {A a b : ℕ} {r μ : ℝ}
+    (c : Chain F k A a b) (start : (a:ℝ) ≤ r^2*b)
+    (hr : 0 < r) (small : r < 1)
+    (angular : r^3*μ ≤ (A:ℝ))
+    (cut : ∀ t u : ℕ, r^2*t ≤ (u:ℝ) → k+F u < F t → 1000000*μ < 4*(t:ℝ)) :
+    (1-r^2)*μ < 4*(k:ℝ) := by
+  have h : 0 < 1-r^2 := by nlinarith
+  induction c with
+  | @link a b t u pos reach gap _ ih =>
+    by_cases e : r^2*t ≤ (u:ℝ)
+    · have hb : (0:ℝ) < b := by exact_mod_cast pos
+      have reach' : (b:ℝ)*t ≤ (k:ℝ)*b*1000000+(a:ℝ)*t := by exact_mod_cast reach
+      apply lt_of_not_ge
+      intro contra
+      have reversed := mul_le_mul_of_nonneg_right contra (show (0:ℝ) ≤ 1000000*b by positivity)
+      linarith only [reversed,reach', mul_le_mul_of_nonneg_right start (Nat.cast_nonneg t),
+        mul_lt_mul_of_pos_right (cut t u e gap) (mul_pos h hb)]
+    · exact ih (le_of_not_ge e)
+  | @finish a b pos ord ang =>
+    have hb : (0:ℝ) < b := by exact_mod_cast pos
+    have ang' : ((A:ℝ)*((b:ℝ)-a))^2*b < 16*(k:ℝ)*k*(a:ℝ)^3 := by
+      rw [← Nat.cast_sub ord]
+      exact_mod_cast ang
+    have weak := mul_le_mul_of_nonneg_left
+      (show (1-r^2)*b ≤ (b:ℝ)-a by linarith) (Nat.cast_nonneg A : (0:ℝ) ≤ A)
+    have sq := pow_le_pow_left₀ (by positivity) weak 2
+    have cube := pow_le_pow_left₀ (Nat.cast_nonneg a : (0:ℝ) ≤ a) start 3
+    have strict : ((A:ℝ)*(1-r^2))^2 < (4*(k:ℝ)*r^3)^2 := by
+      apply lt_of_not_ge
+      intro contra
+      have reversed := mul_le_mul_of_nonneg_right contra (show (0:ℝ) ≤ (b:ℝ)^3 by positivity)
+      linarith only [reversed,ang',mul_le_mul_of_nonneg_right sq hb.le,
+        mul_le_mul_of_nonneg_left cube (show (0:ℝ) ≤ 16*(k:ℝ)*k by positivity)]
+    have lt : (A:ℝ)*(1-r^2) < 4*(k:ℝ)*r^3 := by
+      apply lt_of_not_ge
+      intro hle
+      exact (not_le_of_gt strict) (pow_le_pow_left₀ (by positivity) hle 2)
+    apply lt_of_not_ge
+    intro contra
+    have reversed := mul_le_mul_of_nonneg_right contra (show (0:ℝ) ≤ r^3 by positivity)
+    linarith only [reversed,lt,mul_le_mul_of_nonneg_right angular h.le]
+
+theorem fortyOne (F : ℕ → ℕ)
+    (g0 : 41 + F 2332090 < F 40207701)
+    (g1 : 41 + F 7069092 < F 41811654)
+    (g2 : 41 + F 11243055 < F 48910362)
+    (g3 : 41 + F 16061004 < F 53186743)
+    (g4 : 41 + F 23268186 < F 58421088)
+    (g5 : 41 + F 32182499 < F 67820414)
+    (g6 : 41 + F 40207700 < F 77442346)
+    (g7 : 41 + F 44380191 < F 81570386)
+    (g8 : 41 + F 48910361 < F 87844609)
+    (g9 : 41 + F 55231566 < F 92121881)
+    (g10 : 41 + F 66810371 < F 102242750)
+    (g11 : 41 + F 78978878 < F 114820379)
+    (g12 : 41 + F 92121880 < F 129505361)
+    (g13 : 41 + F 98835652 < F 135350572)
+    (g14 : 41 + F 111982637 < F 148619429)
+    (g15 : 41 + F 125451561 < F 163708951) :
+    Chain F 41 462 0 1 := by
+  refine .link (by decide) (by decide) g0 ?_
+  refine .link (by decide) (by decide) g1 ?_
+  refine .link (by decide) (by decide) g2 ?_
+  refine .link (by decide) (by decide) g3 ?_
+  refine .link (by decide) (by decide) g4 ?_
+  refine .link (by decide) (by decide) g5 ?_
+  refine .link (by decide) (by decide) g6 ?_
+  refine .link (by decide) (by decide) g7 ?_
+  refine .link (by decide) (by decide) g8 ?_
+  refine .link (by decide) (by decide) g9 ?_
+  refine .link (by decide) (by decide) g10 ?_
+  refine .link (by decide) (by decide) g11 ?_
+  refine .link (by decide) (by decide) g12 ?_
+  refine .link (by decide) (by decide) g13 ?_
+  refine .link (by decide) (by decide) g14 ?_
+  refine .link (by decide) (by decide) g15 ?_
+  exact .finish (by decide) (by decide) (by decide)
+
 end EccentricPolya.Window
+#print axioms EccentricPolya.Window.chainSound
+#print axioms EccentricPolya.Window.fortyOne
 #print axioms EccentricPolya.Window.bandCutoff
 #print axioms EccentricPolya.Window.sound
 #print axioms EccentricPolya.Window.threshold

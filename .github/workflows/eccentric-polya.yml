@@ -180,10 +180,11 @@ jobs:
           set -euo pipefail
           lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean
           python3 "$GITHUB_WORKSPACE/research/eccentric-polya/disk_windows.py"
+          python3 "$GITHUB_WORKSPACE/research/eccentric-polya/chains.py"
           cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaWindow.lean" .
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaWindow.lean; then exit 1; fi
           /usr/bin/time -v lake env lean -o .lake/build/lib/lean/EccentricPolyaWindow.olean EccentricPolyaWindow.lean | tee window.log
-          for decl in sound threshold obstruction flipLedger bandCutoff; do
+          for decl in sound threshold obstruction flipLedger bandCutoff chainSound fortyOne; do
             grep -F "'EccentricPolya.Window.$decl' " window.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
           done
           lake env leanchecker EccentricPolyaWindow

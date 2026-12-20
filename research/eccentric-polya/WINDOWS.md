@@ -59,3 +59,28 @@ The derivative count is z_m plus one if J_m and J'_m disagree.
 The radial sector contributes 1+z_1 since J'_0=-J_1. All positive
 orders have multiplicity two. Each flip at m therefore adds 2m+1,
 each derivative disagreement adds two. At s=0 the strict count is zero.
+
+## Moving the energy closes the gap at 41
+
+The pointwise test above insists on the Pólya energy. Instead, write
+q = 10^6 and F(j) = D(j/q). For t > 0 and u ≥ 0 with F(t) > k+F(u),
+bracketing gives μ_k < 4t/q whenever r²t ≤ u. Thus one comparison
+covers the **closed** interval 1-kq/t ≤ r² ≤ u/t. Starting at a/b = 0,
+each link checks bt ≤ kbq+at and moves to u/t. For the tail take
+n = ceil(k/2), A = n(n+1) and use r³ μ_k ≤ A from the angular argument
+in [INTERMEDIATE.md](INTERMEDIATE.md). The test
+(A(b-a))² b < 16 k² a³ guarantees strict Pólya for r² ≥ a/b.
+
+Window.chainSound proves this implication. Window.fortyOne checks the
+16 links and the terminal inequality in Lean given 16 explicit F gaps.
+In particular the second link covers 711/4811. The count gaps and
+spectral inputs are still external.
+
+Run `python3 research/eccentric-polya/chains.py`. It checks 16413 links
+for every k in [10,300] except 11,13,17,19,79. All radii and offsets
+are covered for those 286 indices subject to the stated analytic inputs.
+The exceptions are search failures only. The first line of chain_inputs.txt
+lists integer endpoints, subsequent lines contain k and zero-based pairs
+of endpoint indices (t,u). Search used approximate disk eigenvalues
+rounded out on the q grid to propose pairs. Only the integer replay is
+used for acceptance. No finite search establishes a uniform tail.
