@@ -1,0 +1,49 @@
+name: Hexagon scalar envelope
+on:
+  push:
+    branches: [research/hexagon-scalar-floor]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          path: mathlib
+          persist-credentials: false
+      - name: Install Lean toolchain manager
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify the exact-head declarations
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C mathlib rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          test "$(cat mathlib/lean-toolchain)" = leanprover/lean4:v4.36.0
+          src="$PWD/formalization/lean/hexagon-scalar"
+          cd mathlib
+          lake exe cache get Mathlib.Analysis.Complex.Exponential Mathlib.MeasureTheory.Integral.Lebesgue.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.Ring
+          out="$PWD/.lake/build/lib/lean"
+          log="$RUNNER_TEMP/hexagon-audit.log"
+          for m in HexagonScalarRate HexagonScalarFloor; do
+            cp "$src/$m.lean" .
+            lake env lean -DwarningAsError=true -o "$out/$m.olean" "$m.lean" 2>&1 | tee -a "$log"
+            lake env leanchecker -v "$m"
+          done
+          python3 - "$log" <<'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text()
+          rows = re.findall(r"'HexagonScalar\.(\w+)' depends on axioms: \[([^\]]*)\]", log)
+          assert sorted(n for n, _ in rows) == sorted(["sharp_rate_majorant", "rate_saturates_on_interval", "envelope_le_floor", "envelope_integral_greatest"])
+          assert all(set(a.split(", ")) <= {"propext", "Classical.choice", "Quot.sound"} for _, a in rows), rows
+          PY
