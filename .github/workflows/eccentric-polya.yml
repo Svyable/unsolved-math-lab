@@ -12,7 +12,7 @@ permissions:
 jobs:
   replay:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,12 +75,26 @@ jobs:
           done
           lake env leanchecker EccentricPolyaThin
           echo THIN_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaEffective.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaEffective.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -o .lake/build/lib/lean/EccentricPolyaEffective.olean EccentricPolyaEffective.lean | tee effective.log
+          for decl in rayWeights diskCap angularBarrier bandCutoff; do
+            grep -Fx "'EccentricPolya.Effective.$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" effective.log
+          done
+          lake env leanchecker EccentricPolyaEffective
+          echo EFFECTIVE_REPLAY_PASS
           cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaFrontier.lean" .
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaFrontier.lean; then exit 1; fi
           /usr/bin/time -v lake env lean -j2 -o .lake/build/lib/lean/EccentricPolyaFrontier.olean EccentricPolyaFrontier.lean | tee frontier.log
           grep -Fx "'EccentricPolya.Frontier.switchSeven' depends on axioms: [propext, Classical.choice, Quot.sound]" frontier.log
           lake env leanchecker EccentricPolyaFrontier
           echo FRONTIER_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaEight.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaEight.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -j2 -o .lake/build/lib/lean/EccentricPolyaEight.olean EccentricPolyaEight.lean | tee eight.log
+          grep -Fx "'EccentricPolya.Eight.switchEight' depends on axioms: [propext, Classical.choice, Quot.sound]" eight.log
+          lake env leanchecker EccentricPolyaEight
+          echo EIGHT_REPLAY_PASS
           next="$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaTrials.lean"
           cp "$next" EccentricPolyaTrials.lean
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$next"; then exit 1; fi

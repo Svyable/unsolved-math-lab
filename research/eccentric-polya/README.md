@@ -89,6 +89,12 @@ and for all positive indices when the hole nearly fills the disk.
 checks the implication from explicit analytic estimates. The remaining
 intermediate indices and radii are open.
 
+## Intermediate radii
+
+[Radius switches at indices seven and eight and explicit band bounds](INTERMEDIATE.md)
+records the two additional trial spaces, their independent moment checks,
+the written disk estimate and the hypotheses of the effective Lean cutoff.
+
 ## Replay
 
 The [workflow](../../.github/workflows/eccentric-polya.yml) pins Mathlib,
