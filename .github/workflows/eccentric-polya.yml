@@ -10,7 +10,43 @@ on:
 permissions:
   contents: read
 jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay and audit the exact declarations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Bridge}.lean .
+          for suffix in Gram Sound Tiles Bridge; do
+            mod="EccentricPolya$suffix"
+            /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+          done
+          lake env leanchecker EccentricPolyaBridge
   miller:
+    needs: bridge
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
