@@ -1,0 +1,6 @@
+'TrisectionStabilization.stable_standard_defect' depends on axioms: [propext, Quot.sound]
+'TrisectionStabilization.one_step_failure' depends on axioms: [propext, Quot.sound]
+'WOW138.max_independent_unique' does not depend on any axioms
+'WOW138.square_degrees' does not depend on any axioms
+'WOW138.path_five' does not depend on any axioms
+'WOW138Robust.exact_values' does not depend on any axioms
