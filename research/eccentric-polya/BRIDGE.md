@@ -7,8 +7,8 @@ axis when d < 0. The target is (1−r²) μ_k < 4k. The abstract result also
 allows |d| = 1−r if its hypotheses hold there.
 
 [Analytic.through300](../../formalization/lean/EccentricPolyaAnalytic.lean)
-uses the [strip certificates](STRIPS.md) and replaces both the variational
-and bracketing implications with the following data. The result is conditional.
+uses the [strip certificates](STRIPS.md) and replaces the variational,
+angular and bracketing implications with the following data. The result is conditional.
 
 ## What Lean proves
 
@@ -37,6 +37,22 @@ and bracketing implications with the following data. The result is conditional.
   restricted pieces have energy at least 4t/10⁶ times their mass since
   u ≥ r²t. Adding contradicts the strict low-space inequality.
 
+* [weighted](../../formalization/lean/EccentricPolyaAngular.lean) gives a direct
+  coefficient proof of the angular estimate. Write W = a − b cos θ with
+  a = 1−d²−r² and b = 2r|d|, so a ≥ b ≥ 0. Store the constant coefficient
+  unchanged, halve the other real amplitudes and take the sine constant
+  to be zero. With N = n(n+1), the difference between N times weighted
+  mass and weighted derivative energy is exactly the sum over adjacent
+  coefficients u = x_j and v = x_{j+1}, 0 ≤ j < n, of
+
+      (N−j(j+1)) ((a−b)(u²+v²) + b(u−v)²).
+
+  Each term is nonnegative. The induction on a prefix ending at j keeps
+  the boundary correction a j x_j². At j = n this is exactly the missing
+  endpoint contribution because N−n² = n. For n = 0 both energies vanish.
+  Apply the result to cosine and sine separately. The kernel argument
+  now gives r³ μ_k ≤ N on the 2n+1 angular trials when n = ceil(k/2).
+
 ## Remaining mathematical obligations
 
 The Lean types in [Bridge](../../formalization/lean/EccentricPolyaBridge.lean)
@@ -54,10 +70,15 @@ are interfaces. Their intended concrete witnesses are as follows.
    and F(u) rescaled hole modes. The circle has area zero, so both
    integrals add. The orthogonal complement bounds use Neumann min-max
    on each piece. The hole eigenvalues scale by r⁻².
-4. The disk counting law and the angular bound from the earlier reduction
-   are still explicit hypotheses. No concrete spectral realization or
-   all-frequency theorem is claimed.
+4. Angular requires a positive mass and orthogonal complement bound on
+   the trigonometric trials, plus the radial integration comparisons in
+   [INTERMEDIATE.md](INTERMEDIATE.md). The two comparisons include
+   the identification of the tridiagonal forms by Fourier orthogonality.
+   The disk counting law is still an explicit hypothesis. No concrete
+   spectral realization or all-frequency theorem is claimed.
 
-The eccentric Pólya workflow builds the two new modules on the checked-out
-commit, runs leanchecker, audits transitive axioms and keeps the altered
-vector and missing seam controls from verify_strips.sh.
+The eccentric Pólya workflow builds the three new modules on the checked-out
+commit, runs leanchecker, audits transitive axioms and rejects deletion of
+the final angular mass term at the weighted inequality. For example, at
+n = 1, a = b = 1 and x₀ = x₁ = 1 the full mass is 1 and energy is 2.
+Deleting the endpoint makes the mass zero. CI keeps the altered vector and missing seam controls from verify_strips.sh.

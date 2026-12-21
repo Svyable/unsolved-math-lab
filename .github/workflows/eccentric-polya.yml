@@ -39,17 +39,22 @@ jobs:
         run: |
           set -euo pipefail
           lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean
-          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Bridge}.lean .
-          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaBridge.lean; then exit 1; fi
-          for suffix in Gram Sound Tiles Bridge; do
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Schedule,Bridge,Angular}.lean .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolya{Bridge,Angular}.lean; then exit 1; fi
+          for suffix in Gram Sound Tiles Schedule Bridge Angular; do
             mod="EccentricPolya$suffix"
             /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
           done
           lake env leanchecker EccentricPolyaBridge
-          for decl in witness cut variational; do
-            grep -F "'EccentricPolya.Analytic.$decl' " EccentricPolyaBridge.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])
-
+          lake env leanchecker EccentricPolyaAngular
+          for decl in witness cut variational weighted angular; do
+            grep -hF "'EccentricPolya.Analytic.$decl' " EccentricPolya{Bridge,Angular}.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
           done
+          # Delete the top-frequency mass term, keeping derivative energy unchanged.
+          sed 's/\.1 + a\*(x n)\^2$/.1/' EccentricPolyaAngular.lean > DroppedEndpoint.lean
+          if lake env lean -j1 DroppedEndpoint.lean > endpoint.log 2>&1; then exit 1; fi
+          line=$(grep -nF 'linarith only [h n le_rfl]' DroppedEndpoint.lean | cut -d: -f1)
+          grep -m1 "DroppedEndpoint.lean:$line:.*error" endpoint.log
           echo BRIDGE_REPLAY_PASS
   miller:
     needs: bridge
@@ -95,9 +100,9 @@ jobs:
             grep -hF "'EccentricPolya.Miller.$decl' " EccentricPolya*.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
           done
           echo MILLER_REPLAY_PASS
-          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Apply,Closed,Bridge,Analytic}.lean .
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Apply,Closed,Bridge,Angular,Analytic}.lean .
           lake env bash "$src/verify_strips.sh"
-          for suffix in Bridge Analytic; do
+          for suffix in Bridge Angular Analytic; do
             mod="EccentricPolya$suffix"
             if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$mod.lean"; then exit 1; fi
             /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
@@ -106,6 +111,7 @@ jobs:
           grep -F "'EccentricPolya.Analytic.through300' " EccentricPolyaAnalytic.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
           echo ANALYTIC_REPLAY_PASS
   replay:
+    needs: bridge
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -207,6 +213,7 @@ jobs:
           head -5 "$RUNNER_TEMP/negative.log"
 
   ninth-index:
+    needs: bridge
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -246,6 +253,7 @@ jobs:
           echo NINE_REPLAY_PASS
 
   disk-windows:
+    needs: bridge
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
