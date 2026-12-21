@@ -40,11 +40,17 @@ jobs:
           set -euo pipefail
           lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean
           cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Bridge}.lean .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaBridge.lean; then exit 1; fi
           for suffix in Gram Sound Tiles Bridge; do
             mod="EccentricPolya$suffix"
             /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
           done
           lake env leanchecker EccentricPolyaBridge
+          for decl in witness cut variational; do
+            grep -F "'EccentricPolya.Analytic.$decl' " EccentricPolyaBridge.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])
+
+          done
+          echo BRIDGE_REPLAY_PASS
   miller:
     needs: bridge
     runs-on: ubuntu-latest
@@ -74,7 +80,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean
           src="$GITHUB_WORKSPACE/research/eccentric-polya"
           cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Miller,Signs,Book,Window,Schedule,Through,Bound}.lean .
           python3 "$src/schedule.py" > EccentricPolyaRows.lean
@@ -89,8 +95,16 @@ jobs:
             grep -hF "'EccentricPolya.Miller.$decl' " EccentricPolya*.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
           done
           echo MILLER_REPLAY_PASS
-          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Apply,Closed}.lean .
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Apply,Closed,Bridge,Analytic}.lean .
           lake env bash "$src/verify_strips.sh"
+          for suffix in Bridge Analytic; do
+            mod="EccentricPolya$suffix"
+            if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$mod.lean"; then exit 1; fi
+            /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+            lake env leanchecker "$mod"
+          done
+          grep -F "'EccentricPolya.Analytic.through300' " EccentricPolyaAnalytic.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
+          echo ANALYTIC_REPLAY_PASS
   replay:
     runs-on: ubuntu-latest
     timeout-minutes: 45

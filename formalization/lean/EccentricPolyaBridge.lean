@@ -75,15 +75,15 @@ def synth (us : List E) (V : Block) : Coeff V.length →ₗ[ℝ] E where
 theorem expand {B : Form E} {us : List E} {G : Block} (rep : Represents B us G)
     (V : Block) (x : Coeff V.length) :
     B (synth us V x) (synth us V x) = ∑ i, ∑ j, form G V i j*x i*x j := by
-  change B.flip (∑ i : Fin V.length, x i • mix us V[i.val])
+  change B (∑ i : Fin V.length, x i • mix us V[i.val])
     (∑ j : Fin V.length, x j • mix us V[j.val]) = _
-  rw [map_sum, LinearMap.sum_apply]
+  rw [map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  rw [map_smul, LinearMap.smul_apply, map_sum, Finset.smul_sum]
+  rw [map_smul, smul_eq_mul, map_sum B, LinearMap.sum_apply, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
-  rw [map_smul, LinearMap.flip_apply, smul_eq_mul, smul_eq_mul, form, entry_mix rep]
+  rw [map_smul B, LinearMap.smul_apply, smul_eq_mul, form, entry_mix rep]
   ring
 
 theorem positive {B : Form E} {us : List E} {G V : Block} (rep : Represents B us G)
@@ -134,7 +134,7 @@ theorem witness {B : Form E} {us vs : List E} {G J V W : Block} {k : Nat}
   have b := inv v u
   rw [hu, hv, map_neg] at a
   rw [hv, hu, map_neg, LinearMap.neg_apply] at b
-  rw [map_add, LinearMap.add_apply, map_add, map_add]
+  simp only [map_add, LinearMap.add_apply]
   suffices 0 < B u u + B v v by linarith
   by_cases hx : x = 0
   · have hy : y ≠ 0 := fun hy => ne (by rw [hx,hy]; rfl)
@@ -173,7 +173,78 @@ theorem cut {F : Nat → Nat} {k : Nat} {r μ : ℝ} (hr : 0 < r) (S : Split F k
   apply lt_of_not_ge
   intro bad
   linarith only [S.low t x ne, bound, a, mul_le_mul_of_nonneg_right bad (S.mass t x)]
+
+/-- Centers and radii in units of 1/200000. Both bilinear integrals
+include the common factor unit * q^2 relative to area divided by π. -/
+abbrev Disks (E : Type) [AddCommGroup E] [Module ℝ E] := ℝ → ℝ → Form E
+
+def Nested (I : Disks E) : Prop :=
+  ∀ c a d b : ℝ, 0 ≤ a → |c-d| + a ≤ b → ∀ u, I c a u u ≤ I d b u u
+
+def shell (I : Disks E) (d r : ℝ) := I 0 200000 - I (200000*d) (200000*r)
+
+def lower (M A : Disks E) (s : Cell) : Form E :=
+  (4*(s.k:ℝ)) • (M 0 200000 - M (s.a+s.b : ℝ) (2*(s.h:ℝ)+s.b-s.a)) -
+  (1-((s.l:ℝ)/100000)^2) • (A 0 200000 - A (s.a+s.b : ℝ) (2*(s.l:ℝ)+s.a-s.b))
+
+/-- Only basis entries are required. Neither trial lists, positivity
+certificates, eigenvalues nor a conclusion about the drum occur here. -/
+structure BasisData (M A : Disks E) where
+  mirror : E →ₗ[ℝ] E
+  even : Cell → List E
+  odd : Cell → List E
+  plus : ∀ s u, u ∈ even s → mirror u = (1:ℝ) • u
+  minus : ∀ s u, u ∈ odd s → mirror u = (-1:ℝ) • u
+  massSymm : ∀ c a u v, M c a (mirror u) (mirror v) = M c a u v
+  energySymm : ∀ c a u v, A c a (mirror u) (mirror v) = A c a u v
+  realPart : ∀ s, Valid s → Represents (lower M A s) (even s) (matrix s 0)
+  imagPart : ∀ s, Valid s → Represents (lower M A s) (odd s) (matrix s 1)
+
+/-- Orthogonality to k modes implies the Neumann Rayleigh lower bound. -/
+structure Gap (M A : Disks E) (k : Nat) (r d μ : ℝ) where
+  proj : E →ₗ[ℝ] Coeff k
+  energy : ∀ u, proj u = 0 → μ * shell M d r u u ≤ shell A d r u u
+
+theorem variational {M A : Disks E} {k : Nat} {r d μ : ℝ}
+    (hr : 0 < r) (small : r < 1) (hd : 0 ≤ d) (inside : d ≤ 1-r)
+    (mass : Nested M) (energy : Nested A) (data : BasisData M A)
+    (gap : Gap M A k r d μ) : Variational k r d μ := by
+  intro s V W valid eq dim lo _ big little g j
+  subst k
+  have inv : ∀ u v, lower M A s (data.mirror u) (data.mirror v) = lower M A s u v := by
+    intro u v
+    simp only [lower, LinearMap.sub_apply, LinearMap.smul_apply, data.massSymm, data.energySymm]
+  obtain ⟨u,ker,pos⟩ := witness data.mirror inv (data.plus s) (data.minus s)
+    (data.realPart s valid) (data.imagPart s valid) g j dim gap.proj
+  have outer : |200000*d-0| + 200000*r ≤ 200000 := by
+    rw [sub_zero, abs_of_nonneg (by positivity : 0 ≤ 200000*d)]
+    linarith
+  have hm := mass _ _ _ _ (by positivity : 0 ≤ 200000*r) outer u
+  have ma := mass _ _ _ _ (by positivity : 0 ≤ 200000*r) big u
+  have rad : 0 ≤ 2*(s.l:ℝ)+s.a-s.b := by
+    have lt : s.b < 2*s.l+s.a := by
+      have := valid.2.2.2.2.2.1
+      omega
+    have cast : (s.b:ℝ) < 2*(s.l:ℝ)+s.a := by exact_mod_cast lt
+    linarith
+  rw [abs_sub_comm] at little
+  have ea := energy _ _ _ _ rad little u
+  have he := energy _ _ _ _ (by positivity : 0 ≤ 200000*r) outer u
+  have p := gap.energy u ker
+  simp only [lower, shell, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul] at p pos
+  have weight : 0 ≤ 1-r^2 := by nlinarith
+  have boost : 1-r^2 ≤ 1-((s.l:ℝ)/100000)^2 := by
+    have z : (s.l:ℝ)/100000 ≤ r := by linarith
+    nlinarith [show 0 ≤ (s.l:ℝ)/100000 by positivity]
+  apply lt_of_not_ge
+  intro bad
+  linarith only [pos, mul_le_mul_of_nonneg_left ma (by positivity : 0 ≤ 4*(s.k:ℝ)),
+    mul_le_mul_of_nonneg_left ea weight,
+    mul_le_mul_of_nonneg_right boost (sub_nonneg.mpr (ea.trans he)),
+    mul_le_mul_of_nonneg_left p weight, mul_le_mul_of_nonneg_right bad (sub_nonneg.mpr hm)]
+
 end
 end EccentricPolya.Analytic
 #print axioms EccentricPolya.Analytic.witness
 #print axioms EccentricPolya.Analytic.cut
+#print axioms EccentricPolya.Analytic.variational
