@@ -1,0 +1,8 @@
+A. (5-2*sqrt(6))/4 = 0.02525512860841095090135796264705430401702625967165  = 2.5255128608410950901357962647054304017026259671650%
+B. roots: 0.025255128608 and 2.474745; (1-4d)^2<=32d forces d>=small root for d<1/4
+C. threshold integral A^2/(8m) verified symbolically (exact Fractions)
+D/E/F. fibers=4049 orbits=16983 accepted=526253 (md claims 4049/16983/526253)
+    max Delta/m over fixtures = 0.5714 (Delta = o(m) scale)
+G. character identity |sum_D chi|^2 = m-1 verified numerically (k=1,2,7; v=57)
+
+REPLAY VERDICT: ALL CHECKS PASS
