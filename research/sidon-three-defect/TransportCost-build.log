@@ -1,0 +1,7 @@
+'SidonTransportCost.iabs' does not depend on any axioms
+'SidonTransportCost.le_iabs' depends on axioms: [propext, Quot.sound]
+'SidonTransportCost.flux_lower_bound' depends on axioms: [propext, Quot.sound]
+'SidonTransportCost.payback_triangle_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonTransportCost.payback_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SidonTransportCost.ub2_vacuous' does not depend on any axioms
+'SidonTransportCost.one_fiber_gap' depends on axioms: [propext, Quot.sound]
