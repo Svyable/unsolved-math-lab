@@ -197,8 +197,10 @@ theorem averaging_exists_cheap_bin {L : List (Nat × Nat)}
 /-- **Overflow reading (650).** If the total charge exceeds `k·n`, some
 bin breaks the cap `k`.  Contrapositively, a per-bin cap bounds the
 total.  In 650: bins are outside marks, the cap is per-mark one-type
-threaded steps ≤ 2; the owed hypotheses are the slot classification
-(claims 1–3), the mirror, and the pair ledger. -/
+threaded steps ≤ 2 (written only); the owed hypotheses are the slot
+classification (claims 1–3), the mirror, and the pair ledger.
+Aggregate overflow is sufficient for impossibility, not necessary:
+exactness needs a Hall-subset-indexed ledger, not just totals. -/
 theorem overflow_exists_hot_bin {L : List (Nat × Nat)}
     {w : (Nat × Nat) → Nat} {n k : Nat}
     (h1 : ∀ p ∈ L, p.1 < n) (htot : k * n < wsum L w) :
@@ -209,8 +211,10 @@ theorem overflow_exists_hot_bin {L : List (Nat × Nat)}
 
 /-- **Token-cap reading (539).** If every token carries charge at most
 `c`, the total is at most `c·m`.  In 539: tokens are cofactors
-`a / gcd(a,b)`; the owed hypothesis is the multiplicity/weight estimate
-across prime scales (the fan induction), not this accounting step. -/
+`a / gcd(a,b)`, but there is no per-token cap (q = 1 absorbs ~n²/2
+pairs in the 2^k chain) — the naive cap clone is already dead there;
+the surviving form is pair-encoding injectivity plus exponent-vector
+entropy/fan weighting, owed in that lane, not this accounting step. -/
 theorem token_cap_bounds_total {L : List (Nat × Nat)}
     {w : (Nat × Nat) → Nat} {m c : Nat}
     (h2 : ∀ p ∈ L, p.2 < m)

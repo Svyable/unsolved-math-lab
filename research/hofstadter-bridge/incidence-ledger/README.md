@@ -39,8 +39,8 @@ weighted edges carrying charge. One ledger, three readings:
 | Lane | Sites | Tokens / charge | Ledger reading | Hypothesis already discharged there | Owed (exact wall) | Falsifier that kills the clone |
 |---|---|---|---|---|---|---|
 | **460** proper-only sum | integers n in a dyadic shell (m, 2m] | selected marks a; charge = proper reciprocal contribution | averaging: shell total ≤ 84m ⇒ cheap n ≤ 84 | mean-42 total bound; (ii) FC negation closed, Palomar accepted Dec. 23 | (i) full and (iii) rough divergence: a pointwise cap/total estimate at every scale | Lemma L: single-rail raw cap M ≤ C(1+W) already falsified; label price 1/p vs owner 1/b ratio unbounded — naive cap clone is dead, weighted charging invariant owed |
-| **650** open-3N | outside marks / one-type slots {A,B,C,D} | threaded steps (d, e types); per-mark cap 2 | overflow/elimination: cap + pair ledger ⇒ shapes (8,5)/(8,6)/(7,6) impossible | middle-third/equal-step tokens (#171); per-mark arithmetic core Lean (#175); standalone computational f₃ threshold (not Lean) | reduction claims 1–3 (slot classification/uniqueness, one-type 2g ≥ N), right-edge mirror, #174 pair ledger in Lean | a mark with 3 one-type threaded steps, or slot classification failing at some phase — either kills \|T\| ≤ 6 route |
-| **539** cofactor set Q(A) | pairs (a, b) ∈ A × A | cofactors q = a/gcd(a,b); multiplicity/weight across prime scales | token-cap → expansion: cap on cofactor multiplicity forces \|Q(A)\| large; upper construction caps Q directly | Θ-order: lower √n·exp(√log n / 64) (#432), upper C = 9 (#440) | exact exponent constant in [1/64, 9]; one-scale weighted token-cap formalization | cofactor multiplicity unbounded at a single scale with no compensating weight — unweighted cap clone dead, fan weighting owed |
+| **650** open-3N | marks a ∈ A; one-type slots {A,B,C,D} | threaded steps (d, e types); per-mark cap 2 (written only) | overflow/elimination: cap + pair ledger ⇒ shapes (8,5)/(8,6)/(7,6) impossible — aggregate overflow is sufficient, not necessary; exactness needs a Hall-subset-indexed ledger | middle-third/equal-step tokens (#171); per-mark arithmetic core Lean (#175); m*=17 assembled Dec. 20 + archival replay PASS (source-only replay is the separate wall) | reduction claims 1–3 (slot classification/uniqueness, one-type 2g ≥ N), right-edge mirror, #174 pair ledger in Lean — threaded-steps route not Lean-closed | a mark with 3 one-type threaded steps, or slot classification failing at some phase — either kills \|T\| ≤ 6 route |
+| **539** cofactor set Q(A) | a ∈ A (or pairs (a, b)) | cofactors q = a/gcd(a,b); **no per-token cap** — q=1 absorbs ~n²/2 pairs in the 2^k chain | pair-encoding injectivity a ↦ (a/gcd, b/gcd) into Q×Q gives n ≤ \|Q\|²; expansion beyond √n is exponent-vector entropy/fan weighting, not a token cap. Upper C=9 (#440) is a construction, the opposite direction — not a ledger reading | Θ-order: lower √n·exp(√log n / 64) large n (#432), upper √n·exp(9√log n) (#440) | exact exponent constant in [1/64, 9] | naive cap clone already dead (unbounded multiplicity); surviving entropy form dies only to a construction with exponent constant < 1/64 |
 
 ## Reflect: what the three wins actually shared
 
@@ -64,6 +64,13 @@ proved from domain math, not assumed in conclusion-equivalent form;
 removes an exceptional case; (5) holdout: develop on two lanes, test
 unchanged on the third. Ablation check: if deleting the ledger costs
 two lines of ordinary averaging, it stays bookkeeping.
+
+Cap column audit (Dec. 23): unused/falsified in 460, written-only in
+650, false as stated in 539 — until that column is uniform, Reflect
+has extracted a vocabulary and proof-plan template, applied to the
+extraction itself. The ledger is genuinely finite only in 650; in 460
+it is a truncation feeding an asymptotic conclusion, in 539 uniformity
+in n is the entire content.
 
 **Next flip (attack):** discharge 650 claims 1–3 + mirror in Lean and
 close |T| ≤ 6 for (8,5)/(8,6)/(7,6) through the overflow reading —
