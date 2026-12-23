@@ -234,3 +234,16 @@ self-reference killed, million-line Lean point bounded by Goedel
 II. Nine promotion tests, three auditable now (character-sum
 coefficients, pressure roots, absoluteness encodings). No
 equivalence claimed; ledger rows B16-B21 candidate-analogy/killed.
+
+## 10. Reflect Dec. 23, 2026 — incidence ledger (460 / 650 / 539)
+
+`incidence-ledger/` is the first Reflect pass over three live lanes.
+Extracted shape: a weighted bipartite incidence ledger read three ways
+— averaging to a cheap site (460), overflow/cap to elimination (650),
+token cap to forced expansion (539). Exact label: certified classical
+bookkeeping interface, clone-plan only; ledger row B23, status
+proposed. The shared win was definition-first token choice
+(proper-only, middle-third profile, cofactor), not the accounting.
+Promotion test and per-lane owed hypotheses/falsifiers are in
+`incidence-ledger/README.md`; next flip is 650 claims 1–3 in Lean.
+No proof status moves between lanes.
