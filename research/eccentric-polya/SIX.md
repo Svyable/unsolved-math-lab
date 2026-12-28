@@ -21,8 +21,12 @@ here. Frequencies are counted strictly, starting with the constant mode.
    The Neumann crossing law, outside estimate and separation remain open.
 3. **Thin.annulus** constructs the two real parameters and checks both
    circle inequalities after clearing the inverse automorphism denominator.
-   **Thin.stripHeight** gives H ≤ 4h(1−a) for h ≤ 1/8. Derivative estimates,
-   affine minorants and summed geometric budgets remain open.
+   **Thin.stripHeight** gives H ≤ 4h(1−a) for h ≤ 1/8. **Thin.distortion** bounds
+   first and second directional derivatives of log scale by 5/(1−a) and
+   28/(1−a)² when both direction components have modulus at most one.
+   **Thin.minorant** gives a single affine lower comparison on a cell
+   of coordinate radius L ≤ (1−a)/20 with error ≤ 312(L/(1−a))².
+   Summed geometric budgets and conformal energy transport remain open.
 4. **Miller.ofSectors** constructs DiskLaw, the input to Miller.readSound
    and Miller.through300, from the top inequalities, recurrence, sector
    decomposition and local interlacing. The identity includes the radial
