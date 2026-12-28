@@ -166,9 +166,25 @@ theorem checkerMoment (i j c r : ℕ) (hc : 0 < c) (hd : i+j ≤ 68) :
   rw [mul_sub, outerScaled i j hd, holeMomentScaled i j c r hc hd, mul_sub]
   rfl
 
+/-- The positive-center premise is essential for this particular integer
+recurrence. At c=0 it drops a nonzero diagonal hole moment. -/
+theorem zeroCenterControl :
+    (Trial.moment 1 1 0 Trial.q).n = 0 ∧
+      (Trial.unit:ℂ)*moment 0 1 1 1 ≠
+        (Real.pi:ℂ)*((Trial.moment 1 1 0 Trial.q).n:ℂ) := by
+  have hz : (Trial.moment 1 1 0 Trial.q).n = 0 := by
+    simp [Trial.moment,Trial.series]
+  refine ⟨hz,?_⟩
+  have hu : (Trial.unit:ℂ) ≠ 0 := by exact_mod_cast (show Trial.unit ≠ 0 by decide)
+  have hp : (Real.pi:ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  simpa [hz,centered 1 1 1 (by norm_num)] using
+    mul_ne_zero hu (div_ne_zero hp (by norm_num : (2:ℂ) ≠ 0))
+
 end EccentricPolya.DiskMoments
 
 #print axioms EccentricPolya.DiskMoments.normalized
 #print axioms EccentricPolya.DiskMoments.negativeField
 #print axioms EccentricPolya.DiskMoments.holeMomentScaled
 #print axioms EccentricPolya.DiskMoments.checkerMoment
+
+#print axioms EccentricPolya.DiskMoments.zeroCenterControl

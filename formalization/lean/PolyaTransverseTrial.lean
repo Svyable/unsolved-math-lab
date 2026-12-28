@@ -179,6 +179,68 @@ theorem transverseRayleigh (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) :
   have hgain : 0 < 2*Real.pi*r^2*(1-r^2) := by positivity
   nlinarith only [hgain]
 
+/-- The exact affine transverse trial derivatives. -/
+theorem transverseAffineDerivatives (z : ℂ) (a b : ℝ) :
+    HasDerivAt (fun t : ℝ => a + b*(z+(t:ℂ)).im) 0 0 ∧
+    HasDerivAt (fun t : ℝ => a + b*(z+(t:ℂ)*Complex.I).im) b 0 := by
+  obtain ⟨hx,hy⟩ := transverseDerivatives z
+  exact ⟨by simpa using (hx.const_mul b).const_add a,
+    by simpa using (hy.const_mul b).const_add a⟩
+
+/-- The two-dimensional constant-plus-transverse-coordinate trial is
+strictly positive at the Pólya threshold, as actual domain integrals
+for every nonzero pair of coefficients. -/
+theorem transverseAffineForm (d r a b : ℝ) (hr : 0 < r) (hfit : |d|+r<1)
+    (hne : a ≠ 0 ∨ b ≠ 0) :
+    0 < 4*(∫ z in drum d r, (a+b*z.im)^2) -
+      (1-r^2)*(∫ _ in drum d r, b^2) := by
+  obtain ⟨harea,hmean,hmass⟩ := transverseIntegrals d r hr hfit
+  have hI {f : ℂ → ℝ} (hf : Continuous f) : IntegrableOn f (drum d r) :=
+    (intOnDisk hf 0 1).mono_set (by
+      unfold drum
+      simpa only [Complex.ofReal_zero] using
+        (sdiff_subset : Metric.ball (0:ℂ) 1 \ Metric.closedBall (d:ℂ) r ⊆ _))
+  have h1 : IntegrableOn (fun _ : ℂ => a^2*1) (drum d r) := hI continuous_const
+  have h2 : IntegrableOn (fun z : ℂ => (2*a*b)*z.im) (drum d r) :=
+    hI (by fun_prop)
+  have h3 : IntegrableOn (fun z : ℂ => b^2*z.im^2) (drum d r) :=
+    hI (by fun_prop)
+  have h12 : IntegrableOn (fun z : ℂ => a^2*1+(2*a*b)*z.im) (drum d r) := by
+    rw [show (fun z : ℂ => a^2*1+(2*a*b)*z.im) =
+      (fun _ : ℂ => a^2*1)+(fun z : ℂ => (2*a*b)*z.im) by rfl]
+    exact h1.add h2
+  have hm : (∫ z in drum d r, (a+b*z.im)^2) =
+      a^2*(Real.pi*(1-r^2)) + b^2*(Real.pi*(1-r^4)/4) := by
+    calc
+      _ = ∫ z in drum d r, a^2*1+(2*a*b)*z.im+b^2*z.im^2 := by
+        apply integral_congr_ae
+        filter_upwards with z
+        ring
+      _ = _ := by
+        rw [integral_add h12 h3, integral_add h1 h2,
+          integral_const_mul, integral_const_mul, integral_const_mul,
+          harea,hmean,hmass]
+        ring
+  have he : (∫ _ in drum d r, b^2) = b^2*(Real.pi*(1-r^2)) := by
+    calc
+      _ = ∫ _ in drum d r, b^2*1 := by simp
+      _ = _ := by rw [integral_const_mul,harea]
+  have hr1 : r < 1 := by linarith [abs_nonneg d]
+  have hq : 0 < 1-r^2 := by nlinarith
+  have hV : 0 < Real.pi*(1-r^2) := by positivity
+  have hG : 0 < 2*Real.pi*r^2*(1-r^2) := by positivity
+  rw [hm,he]
+  calc
+    _ = a^2*(4*(Real.pi*(1-r^2))) + b^2*(2*Real.pi*r^2*(1-r^2)) := by ring
+    _ > 0 := by
+      rcases hne with ha|hb
+      · exact add_pos_of_pos_of_nonneg
+          (mul_pos (sq_pos_of_ne_zero ha) (by positivity))
+          (mul_nonneg (sq_nonneg b) hG.le)
+      · exact add_pos_of_nonneg_of_pos
+          (mul_nonneg (sq_nonneg a) (by positivity))
+          (mul_pos (sq_pos_of_ne_zero hb) hG)
+
 end EccentricPolya.DiskMoments
 
 #print axioms EccentricPolya.DiskMoments.drumIntegral
@@ -188,3 +250,6 @@ end EccentricPolya.DiskMoments
 #print axioms EccentricPolya.DiskMoments.transverseIntegrals
 #print axioms EccentricPolya.DiskMoments.transverseDerivatives
 #print axioms EccentricPolya.DiskMoments.transverseRayleigh
+
+#print axioms EccentricPolya.DiskMoments.transverseAffineDerivatives
+#print axioms EccentricPolya.DiskMoments.transverseAffineForm

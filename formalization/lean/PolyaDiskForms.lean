@@ -140,6 +140,23 @@ def energy : Disks Poly := fun c R =>
   pullback (mass c R) (MvPolynomial.pderiv 0).toLinearMap +
     pullback (mass c R) (MvPolynomial.pderiv 1).toLinearMap
 
+/-- Actual continuous energy pairing of the partial derivatives. -/
+theorem energyApply (c R : ℝ) (p q : Poly) :
+    energy c R p q = scale *
+      ∫ z in Metric.ball ((c/(Trial.q:ℝ):ℝ):ℂ) (R/Trial.q),
+        ev z (MvPolynomial.pderiv 0 p)*ev z (MvPolynomial.pderiv 0 q) +
+        ev z (MvPolynomial.pderiv 1 p)*ev z (MvPolynomial.pderiv 1 q) := by
+  change mass c R (MvPolynomial.pderiv 0 p) (MvPolynomial.pderiv 0 q) +
+      mass c R (MvPolynomial.pderiv 1 p) (MvPolynomial.pderiv 1 q) = _
+  rw [massApply,massApply,← mul_add]
+  congr 1
+  symm
+  apply integral_add
+  · simpa only [map_mul] using
+      integrableEval (MvPolynomial.pderiv 0 p * MvPolynomial.pderiv 0 q) (c/Trial.q) (R/Trial.q)
+  · simpa only [map_mul] using
+      integrableEval (MvPolynomial.pderiv 1 p * MvPolynomial.pderiv 1 q) (c/Trial.q) (R/Trial.q)
+
 /-- Discharges the actual energy-monotonicity premise of #217. -/
 theorem energyNested : Nested energy := by
   intro c a d b ha h p
@@ -160,3 +177,5 @@ end EccentricPolya.DiskForms
 #print axioms EccentricPolya.DiskForms.massNested
 #print axioms EccentricPolya.DiskForms.energyNested
 #print axioms EccentricPolya.DiskForms.actualNested
+
+#print axioms EccentricPolya.DiskForms.energyApply
