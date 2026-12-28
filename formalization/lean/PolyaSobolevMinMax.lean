@@ -119,6 +119,7 @@ theorem trialMass (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) (p : ℂ × ℂ) :
   rw [hcc,hcy,hyc,hyy]
   simp [Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
     Complex.sq_norm,Complex.normSq_apply]
+  simp only [← Complex.ofReal_pow,Complex.ofReal_re]
   ring
 
 /-- Exact complex trial Dirichlet energy. -/
@@ -135,6 +136,7 @@ theorem trialEnergy (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) (p : ℂ × ℂ) :
   rw [hcc,hcy,hyc,hyy]
   simp [Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
     Complex.sq_norm,Complex.normSq_apply]
+  simp only [← Complex.ofReal_pow,Complex.ofReal_re]
   ring
 
 private theorem positiveCoeffs (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) :

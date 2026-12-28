@@ -77,7 +77,7 @@ private theorem rotateUp (ν : Point 2) (hν : ‖ν‖=1) :
   let z : ℂ := repr.symm ν
   have hz : ‖z‖=1 := (repr.symm.norm_map ν).trans hν
   let a : Circle := ⟨Complex.I*conj z, by
-    exact mem_sphere_zero_iff_norm.2 (by simp [norm_mul,hz])⟩
+    exact mem_sphere_zero_iff_norm.2 (by simp [hz])⟩
   let e : Point 2 ≃ₗᵢ[ℝ] Point 2 :=
     repr.symm.trans ((rotation a).trans repr)
   refine ⟨e,?_⟩
@@ -161,7 +161,8 @@ private theorem localExterior (c p : Point 2) (R : ℝ) (hR : 0<R)
     rw [← e.norm_map (x-c),hxy,rotatedNormSq,sub_neg_eq_add]
   have hy : ‖y‖<R/2 := by
     change dist x p<R/2 at hx
-    simpa [y,dist_eq_norm] using hx
+    rw [dist_eq_norm] at hx
+    exact (e.norm_map (x-p)).symm ▸ hx
   have hs : |y 0|<R/2 := (PiLp.norm_apply_le (p:=2) y 0).trans_lt hy
   have ht : |y 1|<R/2 := (PiLp.norm_apply_le (p:=2) y 1).trans_lt hy
   have hRt : 0≤R+y 1 := by linarith [(abs_lt.mp ht).1]
