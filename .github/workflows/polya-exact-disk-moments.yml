@@ -1,0 +1,52 @@
+name: Exact translated disk moments
+on:
+  push:
+    branches: [research/polya-exact-disk-moments]
+  pull_request:
+    paths:
+      - 'formalization/lean/PolyaDiskMoments.lean'
+      - '.github/workflows/polya-exact-disk-moments.yml'
+permissions:
+  contents: read
+jobs:
+  moments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay actual Lebesgue integral calculations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Analysis/SpecialFunctions/PolarCoord.lean Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean Mathlib/MeasureTheory/Integral/Prod.lean Mathlib/MeasureTheory/Group/Integral.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/FunProp.lean
+          cp "$GITHUB_WORKSPACE/formalization/lean/PolyaDiskMoments.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' PolyaDiskMoments.lean; then exit 1; fi
+          lake env lean -DwarningAsError=true -j1 -o .lake/build/lib/lean/PolyaDiskMoments.olean PolyaDiskMoments.lean | tee moments.log
+          lake env leanchecker PolyaDiskMoments
+          python3 - <<'PY'
+          import re
+          s=open('moments.log').read()
+          for decl in re.findall(r'^#print axioms (\S+)',open('PolyaDiskMoments.lean').read(),re.M):
+              m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
+              assert m and set(m[1].split(', ')) <= {"propext","Classical.choice","Quot.sound"},decl
+          PY
