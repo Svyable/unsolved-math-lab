@@ -63,6 +63,29 @@ spectralTrials proves the direction classical count ≤ free index used
 for the lower estimate. No identification with an external PDE operator
 or abstract spectral library is required.
 
+## Sharpness and the integrated consequence
+
+**threshold** proves the Dirichlet index is zero on [0,1] for q=π².
+For 0<k<π, complete the square using the logarithmic derivative of
+cos(k(t−1/2)). The absolutely continuous fundamental theorem removes the
+boundary term. Continuity of the scalar quadratic in k proves the
+inequality at π without dividing by an endpoint zero. **sharp** then
+forces C≥1 in any universal Dirichlet lower bound. **firstNeumann**
+checks exactly one strict negative energy for the same potential.
+The constant survives and the first cosine is excluded.
+
+**physicalQuarter** combines both one-dimensional results. On [0,1]
+take A(t)=a+et in 1±1/4096 and X≥1024. Put qᵥ=X²(A−v²) and let F(v)
+be the physical free form index for qᵥ. Then
+
+    ∫₀^(65/64) [ F(v) − (X/π) ∫₀¹ √((A(t)−v²)₊) dt ] dv ≥ 1/4.
+
+The central part uses the actual normalized Neumann angle via
+spectralTrials. The two edges use physicalC₀. Monotonicity in the
+potential gives integrability. This theorem needs neither a phase
+witness nor an error bound as input. The endpoint 65/64 exceeds the
+largest possible square root of A.
+
 ## Replay
 
 The held branch uses the pinned mathlib checkout from #217. The push
