@@ -53,7 +53,7 @@ theorem sparseBudgetDegreeTen (d r k : ℝ) (A B : List TrialTerm)
     sparseBudget d r k A B=degreeTenBudget d r k A B := by
   unfold sparseBudget degreeTenBudget
   rw [termsDegreeTenExact d r _ (productValid 5 5 A B ha hb)]
-  congr 2
+  congr 3
   apply Finset.sum_congr rfl
   intro l _
   exact termsDegreeTenExact d r _ (productValid 5 5 _ _ (partialValid 5 A l ha) (partialValid 5 B l hb))
@@ -87,7 +87,6 @@ theorem sparseBudgetEigenvalue (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1)
         unfold sparseBudget
         dsimp [E]
         field_simp [hq.ne']
-        ring
       simp_rw [he]
       have hh : (∑ i, ∑ l, a i*a l*(Real.pi/(30*(1-r^2))*B i l)) =
         (Real.pi/(30*(1-r^2)))*(∑ i,∑ l, a i*a l*B i l) := by
