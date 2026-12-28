@@ -80,21 +80,41 @@ theorem coordinateLineDeriv (x : Point 2) (i : Fin 2) :
   change lineDeriv ℝ (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ) x
     (EuclideanSpace.single i 1) = _
   rw [h.differentiableAt.lineDeriv_eq_fderiv, h.fderiv]
-  simp [EuclideanSpace.proj,PiLp.single_apply,Pi.single_apply,eq_comm]
+  simp [EuclideanSpace.proj,PiLp.single_apply,eq_comm]
 
-/-- Reusable real Lipschitz-to-complex Sobolev lift with the *actual* line
-derivatives specified as functions, not distributional assumptions. -/
-def liftReal {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
-    {K : NNReal} (hf : LipschitzWith K f)
-    (hmem : MemLp f 2 (volume.restrict (Ω : Set (Point 2))))
-    (g : Fin 2 → Point 2 → ℝ)
-    (hg : ∀ i x, lineDeriv ℝ f x (EuclideanSpace.single i 1) = g i x)
+/-- Complex L² representative of a real square-integrable function. -/
+def realLp {Ω : Opens (Point 2)} (f : Point 2 → ℝ)
+    (hf : MemLp f 2 (volume.restrict (Ω : Set (Point 2)))) : L2 Ω :=
+  (show MemLp (fun x : Point 2 => (f x : ℂ)) 2
+    (volume.restrict (Ω : Set (Point 2))) from hf.ofReal).toLp _
+
+theorem realLp_ae {Ω : Opens (Point 2)} (f : Point 2 → ℝ)
+    (hf : MemLp f 2 (volume.restrict (Ω : Set (Point 2)))) :
+    ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))), realLp f hf x = (f x:ℂ) := by
+  unfold realLp
+  exact (show MemLp (fun x : Point 2 => (f x : ℂ)) 2
+    (volume.restrict (Ω : Set (Point 2))) from hf.ofReal).coeFn_toLp
+
+private def realGradientLp {Ω : Opens (Point 2)} (g : Fin 2 → Point 2 → ℝ)
     (hgm : ∀ i, MemLp (g i) 2 (volume.restrict (Ω : Set (Point 2)))) :
-    Sobolev Ω := by
-  let u : L2 Ω := hmem.ofReal.toLp (fun x => (f x:ℂ))
-  let v : GradientL2 Ω := WithLp.toLp 2 (fun i => (hgm i).ofReal.toLp (fun x => (g i x:ℂ)))
-  refine ⟨WithLp.toLp 2 (u,v), ?_⟩
-  change IsWeakGradient u v
+    GradientL2 Ω := WithLp.toLp 2 (fun i => realLp (g i) (hgm i))
+
+private theorem realGradientLp_ae {Ω : Opens (Point 2)} (g : Fin 2 → Point 2 → ℝ)
+    (hgm : ∀ i, MemLp (g i) 2 (volume.restrict (Ω : Set (Point 2)))) (i : Fin 2) :
+    ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
+      realGradientLp g hgm i x = (g i x:ℂ) := by
+  change ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))), realLp (g i) (hgm i) x = (g i x:ℂ)
+  exact realLp_ae (g i) (hgm i)
+
+/-- A real Lipschitz integration-by-parts identity gives the native complex
+distributional gradient when the L² values have these representatives. -/
+theorem weakGradientOfRepresentatives {Ω : Opens (Point 2)}
+    (u : L2 Ω) (v : GradientL2 Ω) {f : Point 2 → ℝ} {K : NNReal}
+    (hf : LipschitzWith K f) (g : Fin 2 → Point 2 → ℝ)
+    (hg : ∀ i x, lineDeriv ℝ f x (EuclideanSpace.single i 1) = g i x)
+    (hu : ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))), u x = (f x:ℂ))
+    (hv : ∀ i, ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))), v i x = (g i x:ℂ)) :
+    IsWeakGradient u v := by
   intro i φ
   have hL : (∫ x in (Ω : Set (Point 2)),
       fderiv ℝ φ x (EuclideanSpace.single i 1) • u x) =
@@ -102,23 +122,32 @@ def liftReal {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
         fderiv ℝ φ x (EuclideanSpace.single i 1) : ℝ) : ℂ) := by
     rw [← integral_complex_ofReal]
     apply integral_congr_ae
-    filter_upwards [hmem.ofReal.coeFn_toLp] with x hx
+    filter_upwards [hu] with x hx
     change _ • u x = ↑(f x * _)
-    change u x = (f x:ℂ) at hx
     rw [hx]
     simp [Complex.real_smul,mul_comm]
   have hR : (∫ x in (Ω : Set (Point 2)), φ x • v i x) =
       ((∫ x in (Ω : Set (Point 2)), g i x * φ x : ℝ) : ℂ) := by
     rw [← integral_complex_ofReal]
     apply integral_congr_ae
-    filter_upwards [(hgm i).ofReal.coeFn_toLp] with x hx
+    filter_upwards [hv i] with x hx
     change φ x • v i x = ↑(g i x * φ x)
-    change v i x = (g i x:ℂ) at hx
     rw [hx]
     simp [Complex.real_smul,mul_comm]
   rw [hL,hR,← Complex.ofReal_neg]
   exact congrArg Complex.ofReal
     (by simpa only [hg] using NeumannProduct.integration_by_parts_lipschitz hf φ i)
+
+/-- Reusable real Lipschitz-to-complex Sobolev lift with the actual line derivatives. -/
+def liftReal {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
+    {K : NNReal} (hf : LipschitzWith K f)
+    (hmem : MemLp f 2 (volume.restrict (Ω : Set (Point 2))))
+    (g : Fin 2 → Point 2 → ℝ)
+    (hg : ∀ i x, lineDeriv ℝ f x (EuclideanSpace.single i 1) = g i x)
+    (hgm : ∀ i, MemLp (g i) 2 (volume.restrict (Ω : Set (Point 2)))) :
+    Sobolev Ω :=
+  ⟨WithLp.toLp 2 (realLp f hmem,realGradientLp g hgm),
+    weakGradientOfRepresentatives _ _ hf g hg (realLp_ae f hmem) (realGradientLp_ae g hgm)⟩
 
 /-- Pointwise value of the lift, modulo the L² quotient. -/
 theorem liftReal_value {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
@@ -128,11 +157,9 @@ theorem liftReal_value {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
     (hg : ∀ i x, lineDeriv ℝ f x (EuclideanSpace.single i 1) = g i x)
     (hgm : ∀ i, MemLp (g i) 2 (volume.restrict (Ω : Set (Point 2)))) :
     ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
-      value Ω (liftReal hf hmem g hg hgm) x = (f x : ℂ) :=
-  by
-    change ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
-      (hmem.ofReal.toLp (fun x => (f x:ℂ))) x = (f x:ℂ)
-    exact hmem.ofReal.coeFn_toLp
+      value Ω (liftReal hf hmem g hg hgm) x = (f x : ℂ) := by
+  change ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))), realLp f hmem x = (f x:ℂ)
+  exact realLp_ae f hmem
 
 /-- Pointwise gradient of the lift, modulo the L² quotient. -/
 theorem liftReal_gradient {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
@@ -142,47 +169,62 @@ theorem liftReal_gradient {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
     (hg : ∀ i x, lineDeriv ℝ f x (EuclideanSpace.single i 1) = g i x)
     (hgm : ∀ i, MemLp (g i) 2 (volume.restrict (Ω : Set (Point 2)))) (i : Fin 2) :
     ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
-      gradient Ω (liftReal hf hmem g hg hgm) i x = (g i x : ℂ) :=
-  by
-    change ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
-      ((hgm i).ofReal.toLp (fun x => (g i x:ℂ))) x = (g i x:ℂ)
-    exact (hgm i).ofReal.coeFn_toLp
+      gradient Ω (liftReal hf hmem g hg hgm) i x = (g i x : ℂ) := by
+  change ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))), realGradientLp g hgm i x = (g i x:ℂ)
+  exact realGradientLp_ae g hgm i
 
-/-- The actual constant function is in the donor's complex weak Sobolev graph. -/
+private theorem constantMemLp (d r : ℝ) :
+    MemLp (fun _ : Point 2 => (1:ℝ)) 2 (volume.restrict (domain d r : Set (Point 2))) :=
+  memLp_const 1
+
+private theorem constantLine (i : Fin 2) (x : Point 2) :
+    lineDeriv ℝ (fun _ : Point 2 => (1:ℝ)) x (EuclideanSpace.single i 1) = 0 := by
+  change deriv (fun _ : ℝ => (1:ℝ)) 0 = 0
+  simp
+
+private theorem constantGradientMem (d r : ℝ) (i : Fin 2) :
+    MemLp (fun _ : Point 2 => (0:ℝ)) 2 (volume.restrict (domain d r : Set (Point 2))) :=
+  memLp_const 0
+
+private theorem transverseGradientMem (d r : ℝ) (i : Fin 2) :
+    MemLp (fun _ : Point 2 => (if i=1 then 1 else 0 : ℝ)) 2
+      (volume.restrict (domain d r : Set (Point 2))) :=
+  memLp_const _
+
+/-- The actual constant function is in the native complex weak Sobolev graph. -/
 def constantTrial (d r : ℝ) : Sobolev (domain d r) :=
-  liftReal (LipschitzWith.const (1:ℝ)) (memLp_const 1)
-    (fun _ _ => 0) (by intro i x; change deriv (fun _ : ℝ => (1:ℝ)) 0 = 0; simp)
-    (fun _ => memLp_const 0)
+  liftReal (LipschitzWith.const (1:ℝ)) (constantMemLp d r)
+    (fun _ _ => 0) constantLine (constantGradientMem d r)
 
-/-- The actual transverse coordinate is in the donor's complex weak Sobolev graph. -/
+/-- The actual transverse coordinate is in the native complex weak Sobolev graph. -/
 def transverseTrial (d r : ℝ) : Sobolev (domain d r) :=
   liftReal (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).lipschitzWith
     (coordinateMemLp d r) (fun i _ => if i=1 then 1 else 0)
-    (fun i x => coordinateLineDeriv x i) (fun _ => memLp_const _)
+    (fun i x => coordinateLineDeriv x i) (transverseGradientMem d r)
 
 theorem constantValue (d r : ℝ) :
     ∀ᵐ x ∂(volume.restrict (domain d r : Set (Point 2))),
       value (domain d r) (constantTrial d r) x = 1 := by
-  simp only [constantTrial]
+  unfold constantTrial
   exact liftReal_value _ _ _ _ _
 
 theorem transverseValue (d r : ℝ) :
     ∀ᵐ x ∂(volume.restrict (domain d r : Set (Point 2))),
       value (domain d r) (transverseTrial d r) x = (x (1:Fin 2):ℂ) := by
-  simp only [transverseTrial]
+  unfold transverseTrial
   exact liftReal_value _ _ _ _ _
 
 theorem constantGradient (d r : ℝ) (i : Fin 2) :
     ∀ᵐ x ∂(volume.restrict (domain d r : Set (Point 2))),
       gradient (domain d r) (constantTrial d r) i x = 0 := by
-  simp only [constantTrial]
+  unfold constantTrial
   exact liftReal_gradient _ _ _ _ _ i
 
 theorem transverseGradient (d r : ℝ) (i : Fin 2) :
     ∀ᵐ x ∂(volume.restrict (domain d r : Set (Point 2))),
       gradient (domain d r) (transverseTrial d r) i x =
         ((if i=1 then 1 else 0 : ℝ):ℂ) := by
-  simp only [transverseTrial]
+  unfold transverseTrial
   exact liftReal_gradient _ _ _ _ _ i
 
 /-- Actual physical mass integrals in the donor's Euclidean coordinates. -/
@@ -200,6 +242,8 @@ end EccentricPolya.SobolevTransverse
 
 #print axioms EccentricPolya.SobolevTransverse.transferIntegral
 #print axioms EccentricPolya.SobolevTransverse.coordinateLineDeriv
+#print axioms EccentricPolya.SobolevTransverse.realLp_ae
+#print axioms EccentricPolya.SobolevTransverse.weakGradientOfRepresentatives
 #print axioms EccentricPolya.SobolevTransverse.liftReal
 #print axioms EccentricPolya.SobolevTransverse.liftReal_value
 #print axioms EccentricPolya.SobolevTransverse.liftReal_gradient
