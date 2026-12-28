@@ -40,7 +40,7 @@ theorem example_eccentric_11 :
       (by norm_num) (by norm_num)).mu 11 < 44 := by
   have h := actual_seven_bands 11 56000 56200 (by decide) (1/10) (561/1000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  norm_num at h
+  norm_num at h ⊢
   exact h
 
 end EccentricPolya.StripBands
