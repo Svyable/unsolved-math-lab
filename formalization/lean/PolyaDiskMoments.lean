@@ -270,14 +270,13 @@ theorem linearMass (c R : ℝ) (hR : 0 ≤ R) :
     moment c R 1 1 = (Real.pi : ℂ)*((c : ℂ)^2*(R : ℂ)^2 + (R : ℂ)^4/2) := by
   rw [translated c R 1 1 hR]
   norm_num [Finset.sum_range_succ]
-  <;> ring
+  ring
 
 /-- A first off-diagonal moment is zero only at the centered disk (or zero radius). -/
 theorem linearFirst (c R : ℝ) (hR : 0 ≤ R) :
     moment c R 1 0 = (Real.pi : ℂ)*(c : ℂ)*(R : ℂ)^2 := by
   rw [translated c R 1 0 hR]
   norm_num
-  <;> ring
 
 end EccentricPolya.DiskMoments
 
