@@ -231,3 +231,39 @@ B = 4k/(1−r²). It rounds the inner squared frequency up to ceil(r² B).
 The same index threshold `indexCap C` applies. Both the sampled
 estimate and the analytic restriction remain unproved, so there is
 still no unconditional numerical upper cutoff.
+
+## Logarithmic radial action
+
+For frequency x ≥ 1, `Disk.boundaryScale` proves
+
+    |4 D(x) − x² − 2x| ≤ 20x + 24.
+
+Here D is the separated variational count in DiskCount. The proof uses
+no asymptotics, Bessel tables, or Pólya hypothesis. In t = log r the
+allowed potential is p² = (x exp t)² − m². The drift f = (p²+m²)/(2p³)
+satisfies both f′ ≤ −2pf² and f′ + 4pf² ≤ 1/(x exp t). Consequently
+
+* θ − ∫p − f sin² θ − 1/(x exp t) is nondecreasing,
+* θ − ∫p + f cos² θ is nonincreasing.
+
+For the lower count, start at rx = m+1 when enough action remains.
+This discards at most one radian of action and costs at most one
+more in the correction. For the upper count, the forbidden core
+costs zero rank for positive order. Increase x slightly on the
+remaining interval to avoid a singular endpoint and absorb the
+perturbation in any hypothetical strict violation. Order zero uses
+one extra pin. The proof transfers the Sobolev derivative and the
+quadratic form in both directions.
+
+Writing A for the radial action, `modeLower`, `modeUpper` and
+`zeroUpper` give A − π − 2 ≤ π Nₘ ≤ A + π for m > 0 and the same
+lower bound with upper bound A + 2π for m = 0. The angular sum uses
+the zero sector once and positive orders twice.
+
+`Ring.lowSamples` pays for every n ≤ 24·10⁹⁴ from the barrier budget
+y⁷, including the three rounding units. Thus `farRegime` keeps the
+same indexCap C while asking for the sampled estimate only above
+that range. This is a bound in terms of y, not a pointwise estimate
+with exponent 7/11 in frequency. The linear error still allows
+errors as large as the boundary contribution. FarSamples and the
+single physical restriction remain hypotheses.

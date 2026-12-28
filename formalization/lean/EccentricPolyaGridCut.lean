@@ -9,8 +9,8 @@ variable {y : ℝ}
 
 /-- At the barrier use the previous integer squared frequency, even
 when the barrier square is itself integral. Only one restriction is used. -/
-theorem sampledScale (hr : 0 < r) (inside : |d| < 1-r) (c : Coordinates d r)
-    (large : 1 ≤ C) (sample : SampleTail C) (big : 10^7 ≤ y)
+theorem gridScale (hr : 0 < r) (inside : |d| < 1-r) (c : Coordinates d r)
+    (sample : ∀ n : ℕ, (n:ℝ)-1 ≤ (y^11)^2 → |Disk.error (√(n:ℝ))|+3 ≤ C*y^7) (big : 10^7 ≤ y)
     (bad : 4*k ≤ (1-r^2)*c.mu k) (bar : (1-r^2)*(y^11)^2 = 4*k)
     (split : Restricts c (√((⌈(y^11)^2⌉₊ - 1 : ℕ):ℝ))) :
     (1-r)*y^4 ≤ C := by
@@ -57,8 +57,8 @@ theorem sampledScale (hr : 0 < r) (inside : |d| < 1-r) (c : Coordinates d r)
     exact (restrictionRank c split).trans (add_le_add cap (ENat.natCast_le_natCast.mpr
       (Disk.monotone (mul_nonneg hr.le (sqrt_nonneg _)) h)))
   have e : (Disk.count (√(n:ℝ)):ℝ) ≤ k + (Disk.count (√(m:ℝ)):ℝ) := by exact_mod_cast gap
-  have l := sampleScale large sample big n (by change (n:ℝ)-1 ≤ x^2; linarith)
-  have h := sampleScale large sample big m (by
+  have l := sample n (by change (n:ℝ)-1 ≤ x^2; linarith)
+  have h := sample m (by
     change (m:ℝ)-1 ≤ x^2
     linarith only [mb,pow_le_pow_left₀ (mul_pos hr xp).le
       (mul_le_of_le_one_left xp.le (show r ≤ 1 by linarith)) 2])
@@ -72,8 +72,16 @@ theorem sampledScale (hr : 0 < r) (inside : |d| < 1-r) (c : Coordinates d r)
   unfold x at cost
   linarith only [cost,bar]
 
-theorem sampledRegime (hr : 0 < r) (inside : |d| < 1-r) (kp : 1 ≤ k)
-    (c : Coordinates d r) (large : 1 ≤ C) (sample : SampleTail C)
+theorem sampledScale (hr : 0 < r) (inside : |d| < 1-r) (c : Coordinates d r)
+    (large : 1 ≤ C) (sample : SampleTail C) (big : 10^7 ≤ y)
+    (bad : 4*k ≤ (1-r^2)*c.mu k) (bar : (1-r^2)*(y^11)^2 = 4*k)
+    (split : Restricts c (√((⌈(y^11)^2⌉₊ - 1 : ℕ):ℝ))) :
+    (1-r)*y^4 ≤ C := by
+  exact gridScale hr inside c (sampleScale large sample big) big bad bar split
+
+theorem gridRegime (hr : 0 < r) (inside : |d| < 1-r) (kp : 1 ≤ k)
+    (c : Coordinates d r) (large : 1 ≤ C)
+    (sample : ∀ {y : ℝ}, 10^7 ≤ y → ∀ n : ℕ, (n:ℝ)-1 ≤ (y^11)^2 → |Disk.error (√(n:ℝ))|+3 ≤ C*y^7)
     (region : indexCap C ≤ k)
     (split : Restricts c (√((⌈4*(k:ℝ)/(1-r^2)⌉₊-1:ℕ):ℝ))) :
     (1-r^2)*c.mu k < 4*k := by
@@ -90,9 +98,16 @@ theorem sampledRegime (hr : 0 < r) (inside : |d| < 1-r) (kp : 1 ≤ k)
   have hp := (abs_nonneg d).trans_lt inside
   have ap : 0 < 1-r^2 := by nlinarith
   rw [← bar,mul_div_cancel_left₀ _ ap.ne'] at split
-  have scale := sampledScale hr inside c large sample huge bad bar split
+  have scale := gridScale hr inside c (sample huge) huge bad bar split
   have lt := (sharpFailure hr inside kp c bad one bar large scale).2
   linarith only [Nat.ceil_le.mp region,lt]
+
+theorem sampledRegime (hr : 0 < r) (inside : |d| < 1-r) (kp : 1 ≤ k)
+    (c : Coordinates d r) (large : 1 ≤ C) (sample : SampleTail C)
+    (region : indexCap C ≤ k)
+    (split : Restricts c (√((⌈4*(k:ℝ)/(1-r^2)⌉₊-1:ℕ):ℝ))) :
+    (1-r^2)*c.mu k < 4*k := by
+  exact gridRegime hr inside kp c large (fun big => sampleScale large sample big) region split
 
 end EccentricPolya.Ring
 #print axioms EccentricPolya.Ring.sampledScale
