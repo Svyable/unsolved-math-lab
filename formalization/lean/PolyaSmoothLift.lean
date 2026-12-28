@@ -87,13 +87,17 @@ def polynomial (p : PlanePoly) (x : Point 2) : ℝ :=
 theorem polynomialSmooth (p : PlanePoly) : ContDiff ℝ 1 (polynomial p) := by
   classical
   induction p using MvPolynomial.induction_on with
-  | C a => simpa [polynomial] using (contDiff_const : ContDiff ℝ 1 (fun _ : Point 2 => a))
+  | C a =>
+      rw [show polynomial (MvPolynomial.C a) = (fun _ : Point 2 => a) by funext x; simp [polynomial]]
+      exact contDiff_const
   | add p q hp hq =>
-      simpa [polynomial] using hp.add hq
+      rw [show polynomial (p+q) = (fun x => polynomial p x+polynomial q x) by funext x; simp [polynomial]]
+      exact hp.add hq
   | mul_X p i hp =>
       have hi : ContDiff ℝ 1 (fun x : Point 2 => x i) :=
-        (EuclideanSpace.proj i).contDiff
-      simpa [polynomial] using hp.mul hi
+        (EuclideanSpace.proj i : Point 2 →L[ℝ] ℝ).contDiff
+      rw [show polynomial (p*MvPolynomial.X i) = (fun x => polynomial p x*x i) by funext x; simp [polynomial]]
+      exact hp.mul hi
 
 /-- The symbolic partial derivative is the actual Euclidean directional derivative. -/
 theorem polynomialDerivative (p : PlanePoly) (x : Point 2) (i : Fin 2) :
@@ -101,11 +105,13 @@ theorem polynomialDerivative (p : PlanePoly) (x : Point 2) (i : Fin 2) :
       polynomial (MvPolynomial.pderiv i p) x := by
   classical
   induction p using MvPolynomial.induction_on with
-  | C a => simp [polynomial]
+  | C a =>
+      rw [show polynomial (MvPolynomial.C a) = (fun _ : Point 2 => a) by funext x; simp [polynomial]]
+      simp [polynomial]
   | add p q hp hq =>
       have he : polynomial (p+q) = polynomial p + polynomial q := by funext x; simp [polynomial]
       rw [he,fderiv_add ((polynomialSmooth p).differentiable (by decide) x)
-        ((polynomialSmooth q).differentiable (by decide) x),ContinuousLinearMap.add_apply,hp,hq]
+        ((polynomialSmooth q).differentiable (by decide) x),add_apply,hp,hq]
       simp [polynomial]
   | mul_X p j hp =>
       have he : polynomial (p*MvPolynomial.X j) = fun x => polynomial p x*x j := by
@@ -113,7 +119,10 @@ theorem polynomialDerivative (p : PlanePoly) (x : Point 2) (i : Fin 2) :
         simp [polynomial]
       have hj := (EuclideanSpace.proj j : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)
       have h := ((polynomialSmooth p).differentiable (by decide) x).hasFDerivAt.mul hj
-      rw [he,h.fderiv]
+      rw [he]
+      change fderiv ℝ (polynomial p * (EuclideanSpace.proj j : Point 2 →L[ℝ] ℝ)) x
+        (EuclideanSpace.single i 1) = _
+      rw [h.fderiv]
       by_cases hij : i=j
       · subst j
         simp [polynomial,MvPolynomial.pderiv_X,EuclideanSpace.proj,PiLp.single_apply,
@@ -140,3 +149,11 @@ end EccentricPolya.SobolevTransverse
 #print axioms EccentricPolya.SobolevTransverse.polynomialSmooth
 #print axioms EccentricPolya.SobolevTransverse.polynomialDerivative
 #print axioms EccentricPolya.SobolevTransverse.polynomialLiftExists
+
+#print axioms ContDiffOn.exists_lipschitzOnWith
+#print axioms LipschitzOnWith.extend_real
+#print axioms ContDiff.differentiable
+#print axioms ContDiff.continuous_fderiv
+#print axioms Filter.EventuallyEq.eq_of_nhds
+#print axioms MeasureTheory.MemLp.congr
+#print axioms Continuous.clm_apply

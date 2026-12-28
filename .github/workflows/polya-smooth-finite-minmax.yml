@@ -6,6 +6,9 @@ on:
     paths:
       - 'formalization/lean/PolyaSmoothLift.lean'
       - 'formalization/lean/PolyaFiniteGramMinMax.lean'
+      - 'formalization/lean/PolyaFirstMargin.lean'
+      - 'formalization/lean/PolyaLongitudinalMoments.lean'
+      - 'formalization/lean/PolyaSecondEigenvalue.lean'
       - '.github/workflows/polya-smooth-finite-minmax.yml'
 permissions:
   contents: read
@@ -59,7 +62,7 @@ jobs:
           cp PolyaTransverseTrial.lean PolyaTransverseTrial.original
           sed -i '/^  apply propext$/d' PolyaTransverseTrial.lean
           diff -u PolyaTransverseTrial.original PolyaTransverseTrial.lean || test "$?" = 1
-          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaPlaneDomain,PolyaSobolevTransverse,PolyaSobolevMinMax,PolyaSobolevGeometry,PolyaSobolevLipschitz,PolyaSobolevEigenvalue,PolyaSmoothLift,PolyaFiniteGramMinMax}.lean .
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaPlaneDomain,PolyaSobolevTransverse,PolyaSobolevMinMax,PolyaSobolevGeometry,PolyaSobolevLipschitz,PolyaSobolevEigenvalue,PolyaSmoothLift,PolyaFiniteGramMinMax,PolyaFirstMargin,PolyaLongitudinalMoments,PolyaSecondEigenvalue}.lean .
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' Polya*.lean; then exit 1; fi
           compile() {
             local mod="$1"
@@ -72,11 +75,19 @@ jobs:
           if compile PolyaSobolevGeometry; then compile PolyaSobolevLipschitz || status=1; else status=1; fi
           test "$status" = 0
           compile PolyaSobolevEigenvalue
-          compile PolyaSmoothLift
-          compile PolyaFiniteGramMinMax
+          status=0
+          compile PolyaFirstMargin || status=1
+          long=0
+          compile PolyaLongitudinalMoments || { status=1; long=1; }
+          if compile PolyaSmoothLift; then
+            if compile PolyaFiniteGramMinMax; then
+              if [ "$long" = 0 ]; then compile PolyaSecondEigenvalue || status=1; fi
+            else status=1; fi
+          else status=1; fi
+          test "$status" = 0
           python3 - <<'PY'
           import re
-          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaPlaneDomain','PolyaSobolevTransverse','PolyaSobolevMinMax','PolyaSobolevGeometry','PolyaSobolevLipschitz','PolyaSobolevEigenvalue','PolyaSmoothLift','PolyaFiniteGramMinMax']:
+          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaPlaneDomain','PolyaSobolevTransverse','PolyaSobolevMinMax','PolyaSobolevGeometry','PolyaSobolevLipschitz','PolyaSobolevEigenvalue','PolyaSmoothLift','PolyaFiniteGramMinMax','PolyaFirstMargin','PolyaLongitudinalMoments','PolyaSecondEigenvalue']:
               s=open(mod+'.log').read()
               for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
                   m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
