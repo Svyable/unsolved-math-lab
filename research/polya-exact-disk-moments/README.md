@@ -13,7 +13,7 @@ $
 
 [PolyaDiskMoments.lean](../../formalization/lean/PolyaDiskMoments.lean) proves this formula by Mathlib's polar-coordinate Jacobian, exact full-circle complex exponential integration, the radial power antiderivative and translation invariance of Lebesgue measure. Integrability is proved on compact closed disks; the off-diagonal control `linearFirst` is πcR² (not identically zero).
 
-[PolyaGramMoments.lean](../../formalization/lean/PolyaGramMoments.lean) proves the normalization in the [archived strip calculation](STRIPS.md) and identifies its *actual* natural-number checker. With q=200000 and unit=den·q^70, i+j≤68, c>0, the signed result stored as natural fields p,n satisfies
+[PolyaGramMoments.lean](../../formalization/lean/PolyaGramMoments.lean) proves the normalization in the [archived strip calculation](../eccentric-polya/STRIPS.md) and identifies its *actual* natural-number checker. With q=200000 and unit=den·q^70, i+j≤68, c>0, the signed result stored as natural fields p,n satisfies
 
 $
 \text{unit}\left(\int_{B(0,1)}z^i\bar z^j -
