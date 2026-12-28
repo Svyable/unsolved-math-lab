@@ -35,6 +35,8 @@ private theorem massExpansion (u : Fin m → Sobolev Ω) (c : Fin m → ℂ) :
       ∑ i, ∑ j, conj (c i) * c j * mass (u i) (u j) := by
   simp only [mass,finiteTrialApply,map_sum,map_smul,sum_inner,inner_sum,
     inner_smul_left,inner_smul_right]
+  simp_rw [Finset.mul_sum]
+  conv_lhs => rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl
@@ -46,6 +48,8 @@ private theorem energyExpansion (u : Fin m → Sobolev Ω) (c : Fin m → ℂ) :
       ∑ i, ∑ j, conj (c i) * c j * energy (u i) (u j) := by
   simp only [energy,finiteTrialApply,map_sum,map_smul,sum_inner,inner_sum,
     inner_smul_left,inner_smul_right]
+  simp_rw [Finset.mul_sum]
+  conv_lhs => rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl
@@ -71,7 +75,7 @@ theorem complexPositiveForm (u : Fin m → Sobolev Ω) (M K : Fin m → Fin m �
     positiveForm E (finiteTrial u c) =
       coefficientForm M K E (fun i => (c i).re) +
       coefficientForm M K E (fun i => (c i).im) := by
-  unfold positiveForm massSq energySq coefficientForm
+  unfold positiveForm coefficientForm
   rw [massExpansion,energyExpansion]
   simp only [hm,hk,reSum,Complex.mul_re,Complex.mul_im,
     Complex.conj_re,Complex.conj_im,Complex.ofReal_re,Complex.ofReal_im]
