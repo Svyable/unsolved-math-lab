@@ -1,0 +1,306 @@
+name: Eccentric Pólya Lean replay
+on:
+  push:
+    branches: [research/polya-eccentric-trials]
+  pull_request:
+    paths:
+      - 'formalization/lean/EccentricPolya*.lean'
+      - 'research/eccentric-polya/**'
+      - '.github/workflows/eccentric-polya.yml'
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay and audit the exact declarations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Schedule,Bridge,Angular}.lean .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolya{Bridge,Angular}.lean; then exit 1; fi
+          for suffix in Gram Sound Tiles Schedule Bridge Angular; do
+            mod="EccentricPolya$suffix"
+            /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+          done
+          lake env leanchecker EccentricPolyaBridge
+          lake env leanchecker EccentricPolyaAngular
+          for decl in witness cut variational weighted angular; do
+            grep -hF "'EccentricPolya.Analytic.$decl' " EccentricPolya{Bridge,Angular}.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
+          done
+          # Delete the top-frequency mass term, keeping derivative energy unchanged.
+          sed 's/\.1 + a\*(x n)\^2$/.1/' EccentricPolyaAngular.lean > DroppedEndpoint.lean
+          if lake env lean -j1 DroppedEndpoint.lean > endpoint.log 2>&1; then exit 1; fi
+          line=$(grep -nF 'linarith only [h n le_rfl]' DroppedEndpoint.lean | cut -d: -f1)
+          grep -m1 "DroppedEndpoint.lean:$line:.*error" endpoint.log
+          echo BRIDGE_REPLAY_PASS
+  miller:
+    needs: bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay and audit the exact declarations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean
+          src="$GITHUB_WORKSPACE/research/eccentric-polya"
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Miller,Signs,Book,Window,Schedule,Through,Bound}.lean .
+          python3 "$src/schedule.py" > EccentricPolyaRows.lean
+          python3 "$src/miller.py" > EccentricPolyaLedger.lean
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolya*.lean; then exit 1; fi
+          for suffix in Miller Signs Schedule Book Window Rows Through Ledger Bound; do
+            mod="EccentricPolya$suffix"
+            /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+            lake env leanchecker "$mod"
+          done
+          for decl in readSound ledgerOK charged through300; do
+            grep -hF "'EccentricPolya.Miller.$decl' " EccentricPolya*.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
+          done
+          echo MILLER_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Gram,Sound,Tiles,Apply,Closed,Bridge,Angular,Analytic}.lean .
+          lake env bash "$src/verify_strips.sh"
+          for suffix in Bridge Angular Analytic; do
+            mod="EccentricPolya$suffix"
+            if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$mod.lean"; then exit 1; fi
+            /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+            lake env leanchecker "$mod"
+          done
+          grep -F "'EccentricPolya.Analytic.through300' " EccentricPolyaAnalytic.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
+          echo ANALYTIC_REPLAY_PASS
+  replay:
+    needs: bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay and audit the exact declarations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean
+          src="$GITHUB_WORKSPACE/formalization/lean/EccentricPolya.lean"
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$src"; then exit 1; fi
+          cp "$src" EccentricPolya.lean
+          /usr/bin/time -v lake env lean -o EccentricPolya.olean EccentricPolya.lean | tee "$RUNNER_TEMP/axioms.log"
+          python3 - "$RUNNER_TEMP/axioms.log" <<'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text()
+          allow = {"propext", "Classical.choice", "Quot.sound"}
+          names = re.findall(r'^#print axioms EccentricPolya\.(\w+)', pathlib.Path("../formalization/lean/EccentricPolya.lean").read_text(), re.M)
+          assert set(names) == {"transverseCertificate","evenCertificate","oddCertificate","fourModeCertificate","nestedTrials","fiveModeCertificate"}
+          for name in names:
+              decl = "EccentricPolya." + name
+              if f"'{decl}' does not depend on any axioms" in log:
+                  continue
+              match = re.search(r"'" + re.escape(decl) + r"' depends on axioms: \[([^\]]*)\]", log)
+              assert match and {a.strip() for a in match[1].split(",") if a.strip()} <= allow, decl
+          print("ECCENTRIC_POLYA_AXIOM_AUDIT_PASS")
+          PY
+          cp EccentricPolya.olean .lake/build/lib/lean/
+          lake env leanchecker EccentricPolya
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaTail.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaTail.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -o .lake/build/lib/lean/EccentricPolyaTail.olean EccentricPolyaTail.lean | tee tail.log
+          for decl in diskSubtraction violationWindow uniformStability noDecayingRecurrence smallHole; do
+            grep -Fx "'EccentricPolya.$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" tail.log
+          done
+          lake env leanchecker EccentricPolyaTail
+          echo TAIL_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaThin.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaThin.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -o .lake/build/lib/lean/EccentricPolyaThin.olean EccentricPolyaThin.lean | tee thin.log
+          for decl in charge thinBarrier rootCutoff violationBox conformalGap uniformRegime; do
+            grep -Fx "'EccentricPolya.Thin.$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" thin.log
+          done
+          lake env leanchecker EccentricPolyaThin
+          echo THIN_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaEffective.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaEffective.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -o .lake/build/lib/lean/EccentricPolyaEffective.olean EccentricPolyaEffective.lean | tee effective.log
+          for decl in rayWeights diskCap angularBarrier bandCutoff; do
+            grep -Fx "'EccentricPolya.Effective.$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" effective.log
+          done
+          lake env leanchecker EccentricPolyaEffective
+          echo EFFECTIVE_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaFrontier.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaFrontier.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -j2 -o .lake/build/lib/lean/EccentricPolyaFrontier.olean EccentricPolyaFrontier.lean | tee frontier.log
+          grep -Fx "'EccentricPolya.Frontier.switchSeven' depends on axioms: [propext, Classical.choice, Quot.sound]" frontier.log
+          lake env leanchecker EccentricPolyaFrontier
+          echo FRONTIER_REPLAY_PASS
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaEight.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaEight.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -j2 -o .lake/build/lib/lean/EccentricPolyaEight.olean EccentricPolyaEight.lean | tee eight.log
+          grep -Fx "'EccentricPolya.Eight.switchEight' depends on axioms: [propext, Classical.choice, Quot.sound]" eight.log
+          lake env leanchecker EccentricPolyaEight
+          echo EIGHT_REPLAY_PASS
+          next="$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaTrials.lean"
+          cp "$next" EccentricPolyaTrials.lean
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' "$next"; then exit 1; fi
+          /usr/bin/time -v lake env lean -j2 -o .lake/build/lib/lean/EccentricPolyaTrials.olean EccentricPolyaTrials.lean | tee trials.log
+          for decl in sixModeCertificate sevenModeCertificate; do
+            grep -Fx "'EccentricPolya.$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" trials.log
+          done
+          lake env leanchecker EccentricPolyaTrials
+          echo TRIAL_REPLAY_PASS
+          sed 's/12\*r\^4\*d\*b\*c/11*r^4*d*b*c/' EccentricPolya.lean > Altered.lean
+          if lake env lean Altered.lean > "$RUNNER_TEMP/altered.log" 2>&1; then exit 1; fi
+          grep -m1 'error:' "$RUNNER_TEMP/altered.log"
+          sed 's/^import Mathlib.*//g' EccentricPolya.lean > MissingImports.lean
+          if lake env lean MissingImports.lean > "$RUNNER_TEMP/negative.log" 2>&1; then exit 1; fi
+          head -5 "$RUNNER_TEMP/negative.log"
+
+  ninth-index:
+    needs: bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay and audit the exact declarations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{,Nine*}.lean .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolya*.lean; then exit 1; fi
+          for suffix in '' NineHigh NineLow NineCommon Nine; do
+            mod="EccentricPolya$suffix"
+            /usr/bin/time -v lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+            lake env leanchecker "$mod"
+          done
+          grep -Fx "'EccentricPolya.Nine.switchNine' depends on axioms: [propext, Classical.choice, Quot.sound]" EccentricPolyaNine.log
+          echo NINE_REPLAY_PASS
+
+  disk-windows:
+    needs: bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: 0df444a360eaa60ab8c11dca51a86af692955474
+          path: mathlib-pinned
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: mathlib-pinned
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Replay and audit the exact declarations
+        working-directory: mathlib-pinned
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Data/Real/Basic.lean
+          python3 "$GITHUB_WORKSPACE/research/eccentric-polya/disk_windows.py"
+          python3 "$GITHUB_WORKSPACE/research/eccentric-polya/chains.py"
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaWindow.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolyaWindow.lean; then exit 1; fi
+          /usr/bin/time -v lake env lean -o .lake/build/lib/lean/EccentricPolyaWindow.olean EccentricPolyaWindow.lean | tee window.log
+          for decl in sound threshold obstruction flipLedger bandCutoff chainSound fortyOne; do
+            grep -F "'EccentricPolya.Window.$decl' " window.log | grep -E ' (does not depend on any axioms|depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\])$'
+          done
+          lake env leanchecker EccentricPolyaWindow
+          sed 's/exact jh h hi/exact ih lo h/' EccentricPolyaWindow.lean > DroppedRight.lean
+          if lake env lean DroppedRight.lean > negative.log 2>&1; then exit 1; fi
+          grep -m1 'error:' negative.log
+          cp "$GITHUB_WORKSPACE"/formalization/lean/EccentricPolya{Schedule,Through}.lean .
+          python3 "$GITHUB_WORKSPACE/research/eccentric-polya/schedule.py" > EccentricPolyaRows.lean
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' EccentricPolya{Schedule,Rows,Through}.lean; then exit 1; fi
+          for suffix in Schedule Rows Through; do
+            mod="EccentricPolya$suffix"
+            /usr/bin/time -v lake env lean -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+            lake env leanchecker "$mod"
+          done
+          grep -Fx "'EccentricPolya.Window.through300' depends on axioms: [propext, Classical.choice, Quot.sound]" EccentricPolyaThrough.log
+          echo DISK_WINDOW_PASS
