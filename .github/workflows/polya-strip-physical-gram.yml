@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'formalization/lean/PolyaStripRaw.lean'
+      - 'formalization/lean/PolyaStripReal.lean'
       - '.github/workflows/polya-strip-physical-gram.yml'
 permissions:
   contents: read
@@ -36,8 +37,8 @@ jobs:
         working-directory: mathlib-pinned
         run: |
           set -euo pipefail
-          lake exe cache get Mathlib/Analysis/SpecialFunctions/PolarCoord.lean Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean Mathlib/MeasureTheory/Integral/Prod.lean Mathlib/MeasureTheory/Group/Integral.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/FunProp.lean Mathlib/Tactic/IntervalCases.lean Mathlib/Analysis/Complex/RealDeriv.lean Mathlib/MeasureTheory/Integral/Bochner/ContinuousLinearMap.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean
-          cp "$GITHUB_WORKSPACE"/formalization/lean/{EccentricPolyaGram,EccentricPolyaSound,EccentricPolyaTiles,PolyaDiskMoments,PolyaGramMoments,PolyaStripRaw}.lean .
+          lake exe cache get Mathlib/Analysis/SpecialFunctions/PolarCoord.lean Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean Mathlib/MeasureTheory/Integral/Prod.lean Mathlib/MeasureTheory/Group/Integral.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/FunProp.lean Mathlib/Tactic/IntervalCases.lean Mathlib/Analysis/Complex/RealDeriv.lean Mathlib/MeasureTheory/Integral/Bochner/ContinuousLinearMap.lean Mathlib/Algebra/BigOperators/Ring/Finset.lean Mathlib/Algebra/MvPolynomial/Funext.lean Mathlib/Algebra/MvPolynomial/PDeriv.lean Mathlib/Topology/Algebra/MvPolynomial.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{EccentricPolyaGram,EccentricPolyaSound,EccentricPolyaTiles,EccentricPolyaBridge,PolyaDiskMoments,PolyaGramMoments,PolyaDiskForms,PolyaStripRaw,PolyaStripReal}.lean .
           cp PolyaDiskMoments.lean PolyaDiskMoments.original
           sed -i -e 's/\bif_pos\b/ite_eq_left/g' -e 's/\bif_neg\b/ite_eq_right/g' PolyaDiskMoments.lean
           diff -u PolyaDiskMoments.original PolyaDiskMoments.lean || test "$?" = 1
@@ -46,13 +47,13 @@ jobs:
           sed -i 's/by simpa using i.isLt/by simp/' EccentricPolyaSound.lean
           diff -u EccentricPolyaSound.original EccentricPolyaSound.lean || test "$?" = 1
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' *.lean; then exit 1; fi
-          for mod in EccentricPolyaGram EccentricPolyaSound EccentricPolyaTiles PolyaDiskMoments PolyaGramMoments PolyaStripRaw; do
+          for mod in EccentricPolyaGram EccentricPolyaSound EccentricPolyaTiles EccentricPolyaBridge PolyaDiskMoments PolyaGramMoments PolyaDiskForms PolyaStripRaw PolyaStripReal; do
             lake env lean -DwarningAsError=true -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
             lake env leanchecker -v "$mod"
           done
           python3 - <<'PY'
           import re
-          for mod in ['EccentricPolyaGram','EccentricPolyaSound','EccentricPolyaTiles','PolyaDiskMoments','PolyaGramMoments','PolyaStripRaw']:
+          for mod in ['EccentricPolyaGram','EccentricPolyaSound','EccentricPolyaTiles','EccentricPolyaBridge','PolyaDiskMoments','PolyaGramMoments','PolyaDiskForms','PolyaStripRaw','PolyaStripReal']:
               s=open(mod+'.log').read()
               for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
                   m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
