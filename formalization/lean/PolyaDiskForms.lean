@@ -66,8 +66,7 @@ theorem coordinateDerivative (p : Poly) (x : Fin 2 → ℝ) (k : Fin 2) :
         (fun t : ℝ => MvPolynomial.eval (fun i => x i + if i=k then t else 0) p) *
         (fun t : ℝ => x n + if n=k then t else 0) by funext t; simp]
       apply (hp.mul hline).congr_deriv
-      by_cases h : n=k <;> simp [MvPolynomial.pderiv_mul,MvPolynomial.pderiv_X,Pi.single_apply,
-        hv,h,eq_comm,add_comm,mul_comm]
+      by_cases h : n=k <;> simp [MvPolynomial.pderiv_X,h,eq_comm,add_comm,mul_comm]
 
 private theorem integrableEval (p : Poly) (c R : ℝ) :
     IntegrableOn (fun z : ℂ => ev z p) (Metric.ball (c:ℂ) R) :=

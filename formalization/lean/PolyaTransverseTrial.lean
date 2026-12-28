@@ -25,10 +25,15 @@ private theorem closedBallAE (d r : ℝ) :
   have hnull : volume (Metric.sphere (d:ℂ) r) = 0 := Measure.addHaar_sphere volume _ _
   have h : ∀ᵐ z ∂(volume : Measure ℂ), z ∉ Metric.sphere (d:ℂ) r := by
     rw [ae_iff]
-    simpa using hnull
+    have he : {z : ℂ | ¬ z ∉ Metric.sphere (d:ℂ) r} = Metric.sphere (d:ℂ) r := by
+      ext z
+      simp
+    rw [he]
+    exact hnull
   filter_upwards [h] with z hz
   apply propext
-  simp only [Metric.mem_closedBall, Metric.mem_ball, Metric.mem_sphere] at hz ⊢
+  change dist z (d:ℂ) ≤ r ↔ dist z (d:ℂ) < r
+  change dist z (d:ℂ) ≠ r at hz
   exact ⟨fun h => lt_of_le_of_ne h hz, le_of_lt⟩
 
 private theorem closedHoleInside {d r : ℝ} (hfit : |d|+r < 1) :
@@ -112,14 +117,19 @@ theorem diskTransverseSquare (c R : ℝ) (hR : 0 ≤ R) :
   have hc : IntegrableOn (fun z : ℂ => conj z^2) (Metric.ball (c:ℂ) R) := by
     simpa using integrableMonomial c R 0 2
   have h2a := ha.const_mul (2:ℂ)
+  have h2ab : IntegrableOn (fun z : ℂ => 2*(z*conj z)-z^2) (Metric.ball (c:ℂ) R) := by
+    rw [show (fun z : ℂ => 2*(z*conj z)-z^2) =
+      (fun z : ℂ => 2*(z*conj z))-(fun z : ℂ => z^2) by rfl]
+    exact h2a.sub hb
   calc
     _ = ∫ z in Metric.ball (c:ℂ) R, (2*(z*conj z)-z^2-conj z^2)/4 := by
       apply setIntegral_congr_fun Metric.isOpen_ball.measurableSet
       intro z _
+      change ((z.im^2:ℝ):ℂ) = (2*(z*conj z)-z^2-conj z^2)/4
       rw [Complex.ofReal_pow,Complex.im_eq_sub_conj,div_pow,mul_pow,Complex.I_sq]
       ring
     _ = (2*moment c R 1 1-moment c R 2 0-moment c R 0 2)/4 := by
-      rw [integral_div,integral_sub (h2a.sub hb) hc,integral_sub h2a hb, integral_const_mul]
+      rw [integral_div,integral_sub h2ab hc,integral_sub h2a hb, integral_const_mul]
       simp [moment]
     _ = _ := by
       rw [linearMass c R hR,momentTwenty c R hR,momentTwoBar c R hR]
@@ -132,14 +142,18 @@ theorem transverseIntegrals (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) :
     (∫ z in drum d r, z.im) = 0 ∧
     (∫ z in drum d r, z.im^2) = Real.pi*(1-r^4)/4 := by
   constructor
-  · rw [drumIntegral d r hfit (intOnDisk continuous_const 0 1),
-      diskArea 0 1 (by norm_num),diskArea d r hr.le]
+  · have ha := diskArea 0 1 (by norm_num)
+    rw [Complex.ofReal_zero] at ha
+    rw [drumIntegral d r hfit (intOnDisk continuous_const 0 1),ha,diskArea d r hr.le]
     ring
   constructor
-  · rw [drumIntegral d r hfit (intOnDisk Complex.continuous_im 0 1),
-      diskTransverseMean 0 1 (by norm_num),diskTransverseMean d r hr.le,sub_self]
-  · rw [drumIntegral d r hfit (intOnDisk (Complex.continuous_im.pow 2) 0 1),
-      diskTransverseSquare 0 1 (by norm_num),diskTransverseSquare d r hr.le]
+  · have hm := diskTransverseMean 0 1 (by norm_num)
+    rw [Complex.ofReal_zero] at hm
+    rw [drumIntegral d r hfit (intOnDisk Complex.continuous_im 0 1),hm,diskTransverseMean d r hr.le,sub_self]
+  · have hs := diskTransverseSquare 0 1 (by norm_num)
+    rw [Complex.ofReal_zero] at hs
+    rw [drumIntegral d r hfit (intOnDisk (f := fun z : ℂ => z.im^2) (by fun_prop) 0 1),
+      hs,diskTransverseSquare d r hr.le]
     ring
 
 /-- The actual coordinate derivatives of y, so its Dirichlet density is one. -/
