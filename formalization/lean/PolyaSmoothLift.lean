@@ -126,10 +126,10 @@ theorem polynomialDerivative (p : PlanePoly) (x : Point 2) (i : Fin 2) :
       rw [he,hh]
       by_cases hij : i=j
       · subst j
-        simp [polynomial,MvPolynomial.pderiv_X,EuclideanSpace.proj,PiLp.single_apply,
+        simp [polynomial,MvPolynomial.pderiv_X,EuclideanSpace.proj,
           hp,add_comm,mul_comm]
-      · simp [polynomial,MvPolynomial.pderiv_X,EuclideanSpace.proj,PiLp.single_apply,
-          hp,hij,Ne.symm hij,mul_comm]
+      · simp [polynomial,MvPolynomial.pderiv_X,EuclideanSpace.proj,
+          hp,Ne.symm hij,mul_comm]
 
 /-- Actual polynomial Sobolev element, retaining symbolic partials exactly a.e. -/
 theorem polynomialLiftExists (d r : ℝ) (p : PlanePoly) :

@@ -57,6 +57,9 @@ real mass/energy entries; the actual Hilbert pairings imply symmetry. -/
 def coefficientForm (M K : Fin m → Fin m → ℝ) (E : ℝ) (a : Fin m → ℝ) : ℝ :=
   ∑ i, ∑ j, a i * a j * (E*M i j-K i j)
 
+private theorem reSum (f : Fin m → ℂ) : (∑ i, f i).re = ∑ i, (f i).re :=
+  map_sum Complex.reCLM f Finset.univ
+
 private theorem coefficientFormZero (M K : Fin m → Fin m → ℝ) (E : ℝ) :
     coefficientForm M K E 0 = 0 := by simp [coefficientForm]
 
@@ -70,7 +73,7 @@ theorem complexPositiveForm (u : Fin m → Sobolev Ω) (M K : Fin m → Fin m �
       coefficientForm M K E (fun i => (c i).im) := by
   unfold positiveForm massSq energySq coefficientForm
   rw [massExpansion,energyExpansion]
-  simp only [hm,hk,Complex.sum_re,Complex.mul_re,Complex.mul_im,
+  simp only [hm,hk,reSum,Complex.mul_re,Complex.mul_im,
     Complex.conj_re,Complex.conj_im,Complex.ofReal_re,Complex.ofReal_im]
   simp only [mul_zero,sub_zero,zero_mul,neg_mul,sub_neg_eq_add]
   rw [Finset.mul_sum,← Finset.sum_sub_distrib,← Finset.sum_add_distrib]
@@ -112,7 +115,7 @@ theorem finiteGramMinMax {j : ℕ} (u : Fin (j+1) → Sobolev Ω)
     have hp := hpositive c hne
     change 0<positiveForm E (T c) at hp
     rw [hc] at hp
-    simp [positiveForm,massSq_eq_norm_sq,energySq_eq_norm_sq] at hp
+    simp [positiveForm,mass,energy] at hp
   have hinj : Function.Injective T := by
     intro p q hp
     exact sub_eq_zero.mp (hker (p-q) (by rw [map_sub,hp,sub_self]))

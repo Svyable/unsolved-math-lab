@@ -51,7 +51,7 @@ private theorem improvedVariational (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1)
     have hh := hpos p h
     change 0<positiveForm E (T p) at hh
     rw [hp] at hh
-    simp [positiveForm,massSq_eq_norm_sq,energySq_eq_norm_sq] at hh
+    simp [positiveForm,mass,energy] at hh
   have hinj : Function.Injective T := by
     intro p q hp
     exact sub_eq_zero.mp (hker (p-q) (by rw [map_sub,hp,sub_self]))
