@@ -35,22 +35,32 @@ private theorem familyTwo : affineFamily 2 =
   simp [affineFamily,EuclideanSpace.proj]
 
 private theorem affineSmooth (i : Fin 3) : ContDiff ℝ 1 (affineFamily i) := by
-  fin_cases i
-  · rw [familyZero]; exact contDiff_const
-  · rw [familyOne]; exact (EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ).contDiff
-  · rw [familyTwo]; exact (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).contDiff
+  by_cases h0 : i=0
+  · subst i
+    rw [familyZero]; exact contDiff_const
+  · by_cases h1 : i=1
+    · subst i
+      rw [familyOne]; exact (EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ).contDiff
+    · have h2 : i=2 := by omega
+      subst i
+      rw [familyTwo]; exact (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).contDiff
 
 private def affineGradient (i : Fin 3) (l : Fin 2) : ℝ :=
   if i=0 then 0 else if i=1 then (if l=0 then 1 else 0) else if l=1 then 1 else 0
 
 private theorem affineDerivative (i : Fin 3) (x : Point 2) (l : Fin 2) :
     fderiv ℝ (affineFamily i) x (EuclideanSpace.single l 1) = affineGradient i l := by
-  fin_cases i
-  · rw [familyZero]; simp [affineGradient]
-  · rw [familyOne,((EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)).fderiv]
-    simp [affineGradient,EuclideanSpace.proj,eq_comm]
-  · rw [familyTwo,((EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)).fderiv]
-    simp [affineGradient,EuclideanSpace.proj,eq_comm]
+  by_cases h0 : i=0
+  · subst i
+    rw [familyZero]; simp [affineGradient]
+  · by_cases h1 : i=1
+    · subst i
+      rw [familyOne,((EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)).fderiv]
+      simp [affineGradient,EuclideanSpace.proj,eq_comm]
+    · have h2 : i=2 := by omega
+      subst i
+      rw [familyTwo,((EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)).fderiv]
+      simp [affineGradient,EuclideanSpace.proj,eq_comm]
 
 private def affineM (d r : ℝ) : Fin 3 → Fin 3 → ℝ :=
   ![![Real.pi*(1-r^2),-Real.pi*d*r^2,0],
