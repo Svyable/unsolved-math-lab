@@ -43,6 +43,7 @@ jobs:
           diff -u PolyaDiskMoments.original PolyaDiskMoments.lean || test "$?" = 1
           cp EccentricPolyaSound.lean EccentricPolyaSound.original
           sed -i 's/^import Mathlib.Data.Real.Basic$/import Mathlib.Basic.Real.Basic/' EccentricPolyaSound.lean
+          sed -i 's/by simpa using i.isLt/by simp/' EccentricPolyaSound.lean
           diff -u EccentricPolyaSound.original EccentricPolyaSound.lean || test "$?" = 1
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' *.lean; then exit 1; fi
           for mod in EccentricPolyaGram EccentricPolyaSound EccentricPolyaTiles PolyaDiskMoments PolyaGramMoments PolyaStripRaw; do
