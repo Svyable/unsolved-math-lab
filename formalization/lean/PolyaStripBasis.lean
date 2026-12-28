@@ -40,7 +40,7 @@ private theorem eval_injective (p q : Poly) (h : ∀ z,ev z p=ev z q) : p=q := b
   have hx : coords (⟨x 0,x 1⟩:ℂ)=x := by
     funext i
     fin_cases i <;> simp [coords]
-  simpa only [ev,hx] using h (⟨x 0,x 1⟩:ℂ)
+  simpa only [ev,hx,MvPolynomial.aeval_eq_eval] using h (⟨x 0,x 1⟩:ℂ)
 
 private theorem mode_conj (a b : ℕ) (z : ℂ) :
     mode a b (conj z)=conj (mode a b z) := by simp [mode,map_mul,map_pow]
@@ -68,23 +68,23 @@ theorem mirror_partial_x (p : Poly) :
     MvPolynomial.pderiv 0 (mirror p)=mirror (MvPolynomial.pderiv 0 p) := by
   change MvPolynomial.pderiv 0 (mirrorAlg p)=mirrorAlg (MvPolynomial.pderiv 0 p)
   induction p using MvPolynomial.induction_on with
-  | C a => simp [mirror_C]
+  | C a => simp
   | add p q hp hq => simp only [map_add,hp,hq]
   | mul_X p i hp =>
       rw [map_mul,MvPolynomial.pderiv_mul,MvPolynomial.pderiv_mul,hp,
         map_add,map_mul,map_mul,mirror_X]
-      fin_cases i <;> simp [MvPolynomial.pderiv_X,mirror_C]
+      fin_cases i <;> simp [MvPolynomial.pderiv_X]
 
 theorem mirror_partial_y (p : Poly) :
     MvPolynomial.pderiv 1 (mirror p)=-mirror (MvPolynomial.pderiv 1 p) := by
   change MvPolynomial.pderiv 1 (mirrorAlg p)=-mirrorAlg (MvPolynomial.pderiv 1 p)
   induction p using MvPolynomial.induction_on with
-  | C a => simp [mirror_C]
+  | C a => simp
   | add p q hp hq => simp only [map_add,hp,hq,neg_add_rev,add_comm]
   | mul_X p i hp =>
       rw [map_mul,MvPolynomial.pderiv_mul,MvPolynomial.pderiv_mul,hp,
         map_add,map_mul,map_mul,mirror_X]
-      fin_cases i <;> simp [MvPolynomial.pderiv_X,mirror_C] <;> ring
+      fin_cases i <;> simp [MvPolynomial.pderiv_X] <;> ring
 
 /-- Conjugation preserves the actual shifted disk measure, including
 the outer disk and both strip enclosing disks. -/
@@ -107,13 +107,17 @@ theorem mass_mirror (c R : ℝ) (p q : Poly) :
     mass c R (mirror p) (mirror q)=mass c R p q := by
   rw [massApply,massApply]
   simp_rw [mirror_eval]
-  rw [integral_mirror]
+  congr 1
+  exact integral_mirror (c/Trial.q) (R/Trial.q) (fun z => ev z p*ev z q)
 
 theorem energy_mirror (c R : ℝ) (p q : Poly) :
     energy c R (mirror p) (mirror q)=energy c R p q := by
   rw [energyApply,energyApply,mirror_partial_x,mirror_partial_x,mirror_partial_y,mirror_partial_y]
   simp_rw [map_neg,mirror_eval,neg_mul_neg]
-  rw [integral_mirror]
+  congr 1
+  exact integral_mirror (c/Trial.q) (R/Trial.q) (fun z =>
+    ev z (MvPolynomial.pderiv 0 p)*ev z (MvPolynomial.pderiv 0 q) +
+    ev z (MvPolynomial.pderiv 1 p)*ev z (MvPolynomial.pderiv 1 q))
 
 def modeList (s : Cell) (o : ℕ) : List Poly :=
   (List.range (dim s.k o)).map fun i =>
@@ -123,13 +127,13 @@ theorem modeList_length (s : Cell) (o : ℕ) : (modeList s o).length=dim s.k o :
   simp [modeList]
 
 theorem list_represents (s : Cell) (hv : Valid s) (o : ℕ) (ho : o≤1) :
-    Represents (lower mass energy s) (modeList s o) (matrix s o) := by
+    Represents (lower mass energy s) (modeList s o) (Trial.matrix s o) := by
   unfold Represents
   apply List.ext_getElem
-  · simp [matrix,modeList]
+  · simp [Trial.matrix,modeList]
   · intro i hi hj
-    have hni : i<dim s.k o := by simpa [matrix] using hi
-    simp only [matrix,modeList,List.getElem_map,List.getElem_range]
+    have hni : i<dim s.k o := by simpa [Trial.matrix] using hi
+    simp only [Trial.matrix,modeList,List.getElem_map,List.getElem_range]
     apply List.ext_getElem
     · simp [gramRow]
     · intro j hi' hj'
