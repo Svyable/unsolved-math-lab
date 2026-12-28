@@ -6,6 +6,10 @@ on:
     paths:
       - 'formalization/lean/PolyaSobolevTransverse.lean'
       - 'formalization/lean/PolyaSobolevMinMax.lean'
+      - 'formalization/lean/PolyaPlaneDomain.lean'
+      - 'formalization/lean/PolyaSobolevGeometry.lean'
+      - 'formalization/lean/PolyaSobolevLipschitz.lean'
+      - 'formalization/lean/PolyaSobolevEigenvalue.lean'
       - '.github/workflows/polya-transverse-sobolev.yml'
 permissions:
   contents: read
@@ -41,7 +45,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = c73533c791b258cb0515a394a20834ee372c51f8
           lake exe cache get
-          lake build +HighDimensionalNeumannPolya.ComplexVariational
+          lake build +HighDimensionalNeumannPolya.ComplexVariational +HighDimensionalNeumannPolya.LipschitzMinMax
       - name: Replay exact existing continuum dependency and original Sobolev adapter
         working-directory: donor
         run: |
@@ -59,15 +63,22 @@ jobs:
           cp PolyaTransverseTrial.lean PolyaTransverseTrial.original
           sed -i '/^  apply propext$/d' PolyaTransverseTrial.lean
           diff -u PolyaTransverseTrial.original PolyaTransverseTrial.lean || test "$?" = 1
-          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaSobolevTransverse,PolyaSobolevMinMax}.lean .
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaPlaneDomain,PolyaSobolevTransverse,PolyaSobolevMinMax,PolyaSobolevGeometry,PolyaSobolevLipschitz,PolyaSobolevEigenvalue}.lean .
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' Polya*.lean; then exit 1; fi
-          for mod in PolyaDiskMoments PolyaTransverseTrial PolyaSobolevTransverse PolyaSobolevMinMax; do
-            lake env lean -DwarningAsError=true -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+          compile() {
+            local mod="$1"
+            lake env lean -DwarningAsError=true -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log" || return 1
             lake env leanchecker -v "$mod"
-          done
+          }
+          for mod in PolyaDiskMoments PolyaTransverseTrial PolyaPlaneDomain; do compile "$mod"; done
+          status=0
+          if compile PolyaSobolevTransverse; then compile PolyaSobolevMinMax || status=1; else status=1; fi
+          if compile PolyaSobolevGeometry; then compile PolyaSobolevLipschitz || status=1; else status=1; fi
+          test "$status" = 0
+          compile PolyaSobolevEigenvalue
           python3 - <<'PY'
           import re
-          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaSobolevTransverse','PolyaSobolevMinMax']:
+          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaPlaneDomain','PolyaSobolevTransverse','PolyaSobolevMinMax','PolyaSobolevGeometry','PolyaSobolevLipschitz','PolyaSobolevEigenvalue']:
               s=open(mod+'.log').read()
               for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
                   m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
