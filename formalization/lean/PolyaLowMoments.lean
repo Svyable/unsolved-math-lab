@@ -30,7 +30,9 @@ theorem lowDiskMomentExact (d r : ℝ) (hr : 0≤r) (i j : ℕ) (hij : i+j≤4) 
   simp_rw [DiskMoments.translated d r _ _ hr]
   have hi : i≤4 := by omega
   have hj : j≤4 := by omega
-  interval_cases i <;> interval_cases j <;> try omega <;>
+  interval_cases i <;> interval_cases j
+  all_goals try omega
+  all_goals
     norm_num [lowDiskMoment,monomialCoeff,Finset.sum_range_succ,Complex.div_re,Complex.div_im,
       Complex.mul_re,Complex.mul_im,Complex.normSq_apply,Complex.add_re,Complex.add_im,
       Complex.sub_re,Complex.sub_im,← Complex.ofReal_pow] <;> ring
