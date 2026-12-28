@@ -35,7 +35,7 @@ horizontal real-coordinate axis. -/
 theorem horizontal (a b : ℕ) (z : ℂ) :
     HasDerivAt (fun t : ℝ => mode a b (z+(t:ℂ))) (dx a b z) 0 := by
   have h0 : HasDerivAt (fun t : ℝ => (t:ℂ)) 1 0 := by
-    simpa using (Complex.ofRealCLM.hasDerivAt (x := (0:ℝ)))
+    simpa using (hasDerivAt_id (0:ℝ)).ofReal_comp
   have h1 := h0.const_add z
   have h2 := h0.const_add (conj z)
   have h := (h1.pow a).mul (h2.pow b)
@@ -49,7 +49,7 @@ theorem horizontal (a b : ℕ) (z : ℂ) :
 theorem vertical (a b : ℕ) (z : ℂ) :
     HasDerivAt (fun t : ℝ => mode a b (z+I*(t:ℂ))) (dy a b z) 0 := by
   have h0 : HasDerivAt (fun t : ℝ => (t:ℂ)) 1 0 := by
-    simpa using (Complex.ofRealCLM.hasDerivAt (x := (0:ℝ)))
+    simpa using (hasDerivAt_id (0:ℝ)).ofReal_comp
   have h1 := (h0.const_mul I).const_add z
   have h2 := (h0.const_mul (-I)).const_add (conj z)
   have h := (h1.pow a).mul (h2.pow b)
@@ -124,7 +124,9 @@ def energyPair (c R : ℝ) (a b x y : ℕ) : ℂ :=
 
 theorem massPair_exact (c R : ℝ) (a b x y : ℕ) :
     massPair c R a b x y = DiskMoments.moment c R (a+y) (b+x) := by
-  simp [massPair,massPoint,DiskMoments.moment,mode]
+  unfold massPair
+  simp_rw [massPoint]
+  rfl
 
 theorem energyPair_exact (c R : ℝ) (a b x y : ℕ) :
     energyPair c R a b x y =
@@ -223,10 +225,8 @@ theorem parity_exact (s : Cell) (hv : Valid s) (o i j : ℕ) (ho : o≤1)
   rw [raw_exact s a b x y hc (by omega),raw_exact s a b y x hc (by omega)]
   by_cases hz : o=0
   · simp [hz]
-    push_cast
     ring
   · simp [hz]
-    push_cast
     ring
 
 /-- The physical scale is the one used by #217. This checks the natural
@@ -267,7 +267,7 @@ theorem row_exact (s : Cell) (hv : Valid s) (o i j : ℕ) (ho : o≤1)
       (((gramRow s o i)[j]'(by simpa [gramRow] using hj)).n:ℂ) := by
   rw [parity_exact s hv o i j ho hi hj]
   simp [gramRow,List.getElem_map,List.getElem_range]
-  rw [offset_value]
+  simpa using (offset_value (gram s o i j).p (gram s o i j).n 0).symm
 
 end EccentricPolya.StripRaw
 #print axioms EccentricPolya.StripRaw.horizontal
