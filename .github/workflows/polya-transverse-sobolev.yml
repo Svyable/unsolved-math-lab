@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'formalization/lean/PolyaSobolevTransverse.lean'
+      - 'formalization/lean/PolyaSobolevMinMax.lean'
       - '.github/workflows/polya-transverse-sobolev.yml'
 permissions:
   contents: read
@@ -54,15 +55,19 @@ jobs:
           cp PolyaDiskMoments.lean PolyaDiskMoments.original
           sed -i -e 's/\bif_pos\b/ite_eq_left/g' -e 's/\bif_neg\b/ite_eq_right/g' PolyaDiskMoments.lean
           diff -u PolyaDiskMoments.original PolyaDiskMoments.lean || test "$?" = 1
-          cp "$GITHUB_WORKSPACE/formalization/lean/PolyaSobolevTransverse.lean" .
+          # The 4.36 set-AE filter-upwards goal is already iff (not Prop equality).
+          cp PolyaTransverseTrial.lean PolyaTransverseTrial.original
+          sed -i '/^  apply propext$/d' PolyaTransverseTrial.lean
+          diff -u PolyaTransverseTrial.original PolyaTransverseTrial.lean || test "$?" = 1
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaSobolevTransverse,PolyaSobolevMinMax}.lean .
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' Polya*.lean; then exit 1; fi
-          for mod in PolyaDiskMoments PolyaTransverseTrial PolyaSobolevTransverse; do
+          for mod in PolyaDiskMoments PolyaTransverseTrial PolyaSobolevTransverse PolyaSobolevMinMax; do
             lake env lean -DwarningAsError=true -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
             lake env leanchecker -v "$mod"
           done
           python3 - <<'PY'
           import re
-          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaSobolevTransverse']:
+          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaSobolevTransverse','PolyaSobolevMinMax']:
               s=open(mod+'.log').read()
               for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
                   m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
