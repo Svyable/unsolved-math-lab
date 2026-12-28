@@ -15,7 +15,7 @@ original ones. This uses the actual native complex Sobolev space.
 noncomputable section
 set_option maxHeartbeats 5000000
 open Set Filter MeasureTheory TopologicalSpace Complex
-open scoped ENNReal InnerProductSpace Distributions
+open scoped ENNReal InnerProductSpace Distributions Topology
 namespace EccentricPolya.SobolevTransverse
 open NeumannProduct (Point)
 open HighDimensionalNeumannPolya.ComplexNeumann
@@ -64,10 +64,11 @@ theorem smoothLiftExists (d r : ℝ) (f : Point 2 → ℝ) (hf : ContDiff ℝ 1 
     have hd := (hf.differentiable (by decide) x).hasFDerivAt.congr_of_eventuallyEq (hlocal hx).symm
     rw [hd.differentiableAt.lineDeriv_eq_fderiv,hd.fderiv]
   have hmem : MemLp g 2 (volume.restrict (domain d r : Set (Point 2))) :=
-    (continuousMemLp d r hf.continuous).congr hae
+    (memLp_congr_ae hae).mp (continuousMemLp d r hf.continuous)
   let l : Fin 2 → Point 2 → ℝ := fun i x => lineDeriv ℝ g x (EuclideanSpace.single i 1)
   have hlm (i : Fin 2) : MemLp (l i) 2 (volume.restrict (domain d r : Set (Point 2))) :=
-    (continuousMemLp d r ((hf.continuous_fderiv (by decide)).clm_apply continuous_const)).congr (hde i)
+    (memLp_congr_ae (hde i)).mp
+      (continuousMemLp d r ((hf.continuous_fderiv (by decide)).clm_apply continuous_const))
   let u := liftReal hg hmem l (fun _ _ => rfl) hlm
   refine ⟨u,?_,?_⟩
   · have hv := liftReal_value hg hmem l (fun _ _ => rfl) hlm
@@ -119,10 +120,10 @@ theorem polynomialDerivative (p : PlanePoly) (x : Point 2) (i : Fin 2) :
         simp [polynomial]
       have hj := (EuclideanSpace.proj j : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)
       have h := ((polynomialSmooth p).differentiable (by decide) x).hasFDerivAt.mul hj
-      rw [he]
-      change fderiv ℝ (polynomial p * (EuclideanSpace.proj j : Point 2 →L[ℝ] ℝ)) x
-        (EuclideanSpace.single i 1) = _
-      rw [h.fderiv]
+      have hh := congrArg (fun A : Point 2 →L[ℝ] ℝ => A (EuclideanSpace.single i 1)) h.fderiv
+      change fderiv ℝ (fun y : Point 2 => polynomial p y*y j) x
+        (EuclideanSpace.single i 1) = _ at hh
+      rw [he,hh]
       by_cases hij : i=j
       · subst j
         simp [polynomial,MvPolynomial.pderiv_X,EuclideanSpace.proj,PiLp.single_apply,
@@ -155,5 +156,5 @@ end EccentricPolya.SobolevTransverse
 #print axioms ContDiff.differentiable
 #print axioms ContDiff.continuous_fderiv
 #print axioms Filter.EventuallyEq.eq_of_nhds
-#print axioms MeasureTheory.MemLp.congr
+#print axioms MeasureTheory.memLp_congr_ae
 #print axioms Continuous.clm_apply

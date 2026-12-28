@@ -46,7 +46,7 @@ private theorem improvedVariational (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1)
     · exact add_pos_of_pos_of_nonneg (mul_pos (sq_pos_of_pos (norm_pos_iff.mpr h1)) (mul_pos hE0 hv))
         (mul_nonneg (sq_nonneg _) hgain.le)
   let T := trial d r
-  have hker (p : ℂ×ℂ) (hp : T p=0) : p=0 := by
+  have hker (p : ℂ × ℂ) (hp : T p=0) : p=0 := by
     by_contra h
     have hh := hpos p h
     change 0<positiveForm E (T p) at hh

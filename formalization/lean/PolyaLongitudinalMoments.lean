@@ -24,7 +24,7 @@ theorem diskRealMean (d r : ℝ) (hr : 0≤r) :
   have h := congrArg Complex.re (DiskMoments.linearFirst d r hr)
   have hi : IntegrableOn (fun z : ℂ => z) (Metric.ball (d:ℂ) r) := by
     simpa using DiskMoments.integrableMonomial d r 1 0
-  change (∫ z in Metric.ball (d:ℂ) r, z).re = _ at h
+  simp only [DiskMoments.moment,pow_one,pow_zero,mul_one] at h
   rw [← RCLike.re_eq_complex_re,← integral_re hi] at h
   simpa [RCLike.re_eq_complex_re,← Complex.ofReal_mul,← Complex.ofReal_pow] using h
 
@@ -66,7 +66,7 @@ theorem diskMixed (d r : ℝ) (hr : 0≤r) :
   rw [hf,integral_const_mul] at h
   have hh : ((Real.pi:ℂ)*(d:ℂ)^2*(r:ℂ)^2).im = 0 := by
     rw [← Complex.ofReal_pow,← Complex.ofReal_pow,← Complex.ofReal_mul,← Complex.ofReal_mul]
-    simp
+    rfl
   change _ = ((Real.pi:ℂ)*(d:ℂ)^2*(r:ℂ)^2).im at h
   rw [hh] at h
   linarith
