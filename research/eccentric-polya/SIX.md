@@ -4,20 +4,24 @@ Held work against #217 at 92efa237. These are component theorems for
 THIN-RINGS.md and BRIDGE.md. The planar Neumann conjecture remains open
 here. Frequencies are counted strictly, starting with the constant mode.
 
-1. **Phase.strictBudget**. The corrected angle θ−t+(3 cos(2θ)−4)/(36t)
-   is nondecreasing along the stated phase equation. Starting at action
-   max(1/2, left action) costs at most 1/2, even after a turning point.
-   The remaining phase loss is at most 7/18. This gives C₀ = 3/2 from
-   the interior-zero inequality, allowing terminal equality. An empty
-   retained interval costs at most 1/2 in action. Phase.flat checks
-   integer rounding for constant potentials. Derivation of the ODE,
-   identification of action, Sturm oscillation and form inclusion are open.
+1. **Phase.noLoss**. The corrected angle θ−t+(cos(2θ)−1)/(12t)
+   is nondecreasing along the affine phase equation. Its correction
+   vanishes at a Dirichlet start and is nonpositive everywhere, hence
+   θ(b) ≥ b−a on every truncation a > 0. Phase.crossings gives distinct
+   interior hits by continuity. Phase.strictBudget obtains C₀ = 1 by
+   taking arbitrarily small positive truncations, including terminal
+   equality. Phase.polar derives the angle equation from the two state
+   equations in action time. Phase.flat checks strict rounding for the
+   constant spectrum. The physical action change, existence of lifted
+   solutions, Sturm index comparison and form inclusion remain open.
 2. **Dividend.affineSurplus**. On [η,1−η], with continuous density A on
    [0,1] in 1±η², the integrated excess over the action is at least
    (1−2η)(1/2−ε)−2/(Xη) given the shifted ceiling lower bound.
    The reciprocal-speed losses telescope at integer crossings. Tangent
    bounds are integrated directly from the square root. Dividend.quarter
    takes η = ε = 1/64, X ≥ 1024, and outside contribution ≥ −9/128.
+   Dividend.neumannQuarter obtains the same from the normalized phase
+   equation with slope ≤ 1/2048 in modulus and the endpoint count.
    The Neumann crossing law, outside estimate and separation remain open.
 3. **Thin.annulus** constructs the two real parameters and checks both
    circle inequalities after clearing the inverse automorphism denominator.

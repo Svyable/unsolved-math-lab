@@ -215,9 +215,75 @@ theorem quarter {A F : ℝ → ℝ} {X outside : ℝ} (hc : Continuous A)
   have e : 2/(X*(1/64)) ≤ 1/8 := (div_le_iff₀ (by linarith)).2 (by linarith)
   linarith
 
+/-- Positive Neumann phase in turns of π, on the normalized interval.
+A constant lower bound on the radicand controls the affine slope term. -/
+theorem ceiling {A φ : ℝ → ℝ} {v X e m ε : ℝ} (hc : Continuous A)
+    (hm : 0 < m) (he : 0 ≤ ε) (small : |e| ≤ 4*π*m*ε)
+    (band : ∀ t ∈ Icc (0:ℝ) 1, m ≤ A t-v^2)
+    (ode : ∀ t ∈ Icc (0:ℝ) 1, HasDerivAt φ
+      (X/π*√(A t-v^2) + e*sin (2*π*φ t)/(4*π*(A t-v^2))) t) :
+    ⌈action A X v - ε⌉ ≤ ⌈φ 1 - φ 0⌉ := by
+  let g t := X/π*√(A t-v^2)
+  let d t := g t + e*sin (2*π*φ t)/(4*π*(A t-v^2))
+  have pc : ContinuousOn φ (Icc 0 1) := fun t ht => (ode t ht).continuousAt.continuousWithinAt
+  have gc : Continuous g := by unfold g; fun_prop
+  have dc : ContinuousOn d (Icc 0 1) := by
+    apply gc.continuousOn.add
+    apply ContinuousOn.div
+    · fun_prop
+    · fun_prop
+    · intro t ht
+      have p := hm.trans_le (band t ht)
+      exact (mul_pos (mul_pos (by norm_num) pi_pos) p).ne'
+  have di : IntervalIntegrable d volume 0 1 :=
+    dc.intervalIntegrable_of_Icc zero_le_one
+  have gi := gc.intervalIntegrable (0:ℝ) 1 (μ := volume)
+  have comp := integral_mono_on zero_le_one (gi.sub (intervalIntegrable_const (c := ε))) di (by
+    intro t ht
+    have b := band t ht
+    have p := hm.trans_le b
+    have l : -ε ≤ e*sin (2*π*φ t)/(4*π*(A t-v^2)) := by
+      rw [le_div_iff₀ (mul_pos (mul_pos (by norm_num) pi_pos) p)]
+      have u : |e*sin (2*π*φ t)| ≤ |e| := by
+        rw [abs_mul]; exact mul_le_of_le_one_right (abs_nonneg _) (abs_sin_le_one _)
+      linarith only [(abs_le.mp u).1,small,mul_le_mul_of_nonneg_left b
+        (show 0 ≤ 4*π*ε by positivity)]
+    unfold d
+    linarith)
+  rw [intervalIntegral.integral_sub gi intervalIntegrable_const,
+    intervalIntegral.integral_const, smul_eq_mul,
+    integral_eq_sub_of_hasDerivAt_of_le zero_le_one pc
+      (fun t ht => ode t (Ioo_subset_Icc_self ht)) di] at comp
+  exact Int.ceil_mono (by simpa [action,g] using comp : action A X v - ε ≤ φ 1 - φ 0)
+
+/-- Numerical version of §2b. The spectral input is an endpoint phase
+count, without an assumed error estimate or an averaged surplus. -/
+theorem neumannQuarter {A F : ℝ → ℝ} {X e outside : ℝ} (hc : Continuous A)
+    (hX : 1024 ≤ X) (slope : |e| ≤ 1/2048)
+    (band : ∀ t ∈ Icc (0:ℝ) 1, 1-1/4096 ≤ A t ∧ A t ≤ 1+1/4096)
+    (hf : IntervalIntegrable F volume (1/64) (1-1/64))
+    (phase : ∀ v ∈ Icc (1/64:ℝ) (1-1/64), ∃ φ : ℝ → ℝ,
+      (∀ t ∈ Icc (0:ℝ) 1, HasDerivAt φ
+        (X/π*√(A t-v^2) + e*sin (2*π*φ t)/(4*π*(A t-v^2))) t) ∧
+      (⌈φ 1 - φ 0⌉ : ℝ) ≤ F v)
+    (edge : -(3/2)*(3/64) ≤ outside) :
+    1/4 ≤ (∫ x in (1/64:ℝ)..1-1/64, F x - action A X x) + outside := by
+  refine quarter hc hX band hf ?_ edge
+  intro v hv
+  obtain ⟨φ,ode,count⟩ := phase v hv
+  have b : ∀ t ∈ Icc (0:ℝ) 1, 1/64 ≤ A t-v^2 := by
+    intro t ht
+    nlinarith [(band t ht).1,hv.1,hv.2,
+      mul_nonneg (sub_nonneg.mpr hv.2) (show 0 ≤ 1-1/64+v by linarith [hv.1])]
+  have est := ceiling hc (by norm_num) (by norm_num : (0:ℝ) ≤ 1/64)
+    (by linarith [two_le_pi] : |e| ≤ 4*π*(1/64)*(1/64)) b ode
+  exact le_trans (by exact_mod_cast est) count
+
 end
 end EccentricPolya.Dividend
 #print axioms EccentricPolya.Dividend.average
 #print axioms EccentricPolya.Dividend.surplus
 #print axioms EccentricPolya.Dividend.affineSurplus
 #print axioms EccentricPolya.Dividend.quarter
+#print axioms EccentricPolya.Dividend.ceiling
+#print axioms EccentricPolya.Dividend.neumannQuarter
