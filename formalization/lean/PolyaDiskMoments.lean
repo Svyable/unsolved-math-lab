@@ -38,7 +38,7 @@ private theorem angularIntegral (i j : ℕ) :
   · subst j
     simp only [sub_self, zero_mul, Complex.exp_zero]
     simp [intervalIntegral.integral_const, Complex.real_smul]
-    <;> ring
+    ring
   · rw [if_neg h]
     let a : ℂ := ((i : ℂ) - (j : ℂ)) * Complex.I
     change (∫ t in -Real.pi..Real.pi, Complex.exp (a * t)) = 0
@@ -141,9 +141,9 @@ theorem centered (R : ℝ) (i j : ℕ) (hR : 0 ≤ R) :
         push_cast
         have hn : (i : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero i
         rw [show (i : ℂ) + (i : ℂ) + 1 + 1 = 2 * ((i : ℂ) + 1) by ring]
-        simp only [if_pos rfl]
+        split_ifs
         field_simp [hn]
-        <;> ring
+        ring
       · simp [h]
 
 /-- Translation of the integrand, proved using invariance of the actual Lebesgue measure. -/
@@ -171,8 +171,120 @@ theorem integrableMonomial (c R : ℝ) (i j : ℕ) :
   exact (hcont.continuousOn.integrableOn_compact
     (isCompact_closedBall (c:ℂ) R)).mono_set Metric.ball_subset_closedBall
 
+/-- The shifted binomial coefficient of the monomial pair after disk translation. -/
+private def shiftCoeff (c : ℝ) (i j a b : ℕ) : ℂ :=
+  (i.choose a : ℂ) * (j.choose b : ℂ) * (c : ℂ)^(i-a) * (c : ℂ)^(j-b)
+
+private theorem translatedDoubleSum (c R : ℝ) (i j : ℕ) :
+    moment c R i j =
+      ∑ a ∈ Finset.range (i+1), ∑ b ∈ Finset.range (j+1),
+        shiftCoeff c i j a b * moment 0 R a b := by
+  rw [translate]
+  let f : ℕ → ℕ → ℂ → ℂ := fun a b z => shiftCoeff c i j a b * (z^a * conj z^b)
+  have hf : ∀ a b, IntegrableOn (f a b) (Metric.ball (0:ℂ) R) := by
+    intro a b
+    exact (integrableMonomial 0 R a b).const_mul (shiftCoeff c i j a b)
+  have hsum : ∀ a, IntegrableOn (fun z => ∑ b ∈ Finset.range (j+1), f a b z)
+      (Metric.ball (0:ℂ) R) :=
+    fun a => integrable_finsetSum _ (fun b _ => hf a b)
+  calc
+    _ = ∫ z in Metric.ball (0:ℂ) R,
+        ∑ a ∈ Finset.range (i+1), ∑ b ∈ Finset.range (j+1), f a b z := by
+      apply setIntegral_congr_fun Metric.isOpen_ball.measurableSet
+      intro z _
+      change (z+(c:ℂ))^i * (conj z+(c:ℂ))^j =
+        ∑ a ∈ Finset.range (i+1), ∑ b ∈ Finset.range (j+1), f a b z
+      rw [add_pow, add_pow, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro a _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro b _
+      dsimp [f, shiftCoeff]
+      ring
+    _ = _ := by
+      rw [integral_finsetSum _ (fun a _ => hsum a)]
+      apply Finset.sum_congr rfl
+      intro a _
+      rw [integral_finsetSum _ (fun b _ => hf a b)]
+      apply Finset.sum_congr rfl
+      intro b _
+      change (∫ z in Metric.ball (0:ℂ) R, shiftCoeff c i j a b * (z^a * conj z^b)) =
+        shiftCoeff c i j a b * moment 0 R a b
+      rw [integral_const_mul]
+      simp [moment]
+
+/-- The exact one-sum shifted disk moment used in the high-degree Gram ledger.
+The real center may have either sign. No approximation, quadrature or
+assumed orthogonality is involved. -/
+theorem translated (c R : ℝ) (i j : ℕ) (hR : 0 ≤ R) :
+    moment c R i j =
+      ∑ t ∈ Finset.range (min i j+1), (Real.pi : ℂ) *
+        (i.choose t : ℂ) * (j.choose t : ℂ) *
+        (c : ℂ)^(i+j-2*t) * (R : ℂ)^(2*t+2)/(t+1) := by
+  rw [translatedDoubleSum]
+  let T (a : ℕ) : ℂ := shiftCoeff c i j a a *
+    ((Real.pi : ℂ)*(R : ℂ)^(2*a+2)/(a+1))
+  have hc (a : ℕ) :
+      (∑ b ∈ Finset.range (j+1), shiftCoeff c i j a b * moment 0 R a b) =
+        if a < j+1 then T a else 0 := by
+    by_cases ha : a < j+1
+    · rw [if_pos ha, Finset.sum_eq_single a]
+      · simp [centered, hR, T]
+      · intro b _ hba
+        rw [centered R a b hR, if_neg (Ne.symm hba), mul_zero]
+      · intro h
+        exact (h (Finset.mem_range.mpr ha)).elim
+    · rw [if_neg ha]
+      apply Finset.sum_eq_zero
+      intro b hb
+      have hab : a ≠ b := by
+        intro he
+        subst b
+        exact ha (Finset.mem_range.mp hb)
+      rw [centered R a b hR, if_neg hab, mul_zero]
+  simp_rw [hc]
+  calc
+    _ = ∑ t ∈ Finset.range (min i j+1), if t < j+1 then T t else 0 := by
+      symm
+      apply Finset.sum_subset
+      · intro t ht
+        simp only [Finset.mem_range] at ht ⊢
+        omega
+      · intro t ht hout
+        simp only [Finset.mem_range] at ht hout
+        rw [if_neg (by omega)]
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro t ht
+      have ht' := Finset.mem_range.mp ht
+      rw [if_pos (by omega : t < j+1)]
+      have hpow : i-t+(j-t) = i+j-2*t := by omega
+      dsimp [T, shiftCoeff]
+      rw [← hpow, pow_add]
+      ring
+
+/-- Actual eccentric first mixed mass moment. In particular, translating
+the hole cannot be ignored even for the linear pair. -/
+theorem linearMass (c R : ℝ) (hR : 0 ≤ R) :
+    moment c R 1 1 = (Real.pi : ℂ)*((c : ℂ)^2*(R : ℂ)^2 + (R : ℂ)^4/2) := by
+  rw [translated c R 1 1 hR]
+  norm_num [Finset.sum_range_succ]
+  <;> ring
+
+/-- A first off-diagonal moment is zero only at the centered disk (or zero radius). -/
+theorem linearFirst (c R : ℝ) (hR : 0 ≤ R) :
+    moment c R 1 0 = (Real.pi : ℂ)*(c : ℂ)*(R : ℂ)^2 := by
+  rw [translated c R 1 0 hR]
+  norm_num
+  <;> ring
+
 end EccentricPolya.DiskMoments
 
 #print axioms EccentricPolya.DiskMoments.centered
 #print axioms EccentricPolya.DiskMoments.translate
 #print axioms EccentricPolya.DiskMoments.integrableMonomial
+
+#print axioms EccentricPolya.DiskMoments.translated
+#print axioms EccentricPolya.DiskMoments.linearMass
+#print axioms EccentricPolya.DiskMoments.linearFirst
