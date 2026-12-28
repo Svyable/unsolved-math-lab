@@ -5,7 +5,7 @@ noncomputable section
 namespace EccentricPolya.Shoot
 open Real Set MeasureTheory intervalIntegral
 set_option maxHeartbeats 1600000
-variable {s : Scale} {a b x l r d : ℝ} {q u v : ℝ → ℝ}
+variable {s : Scale} {a b x l r d E : ℝ} {q u v : ℝ → ℝ}
 
 private theorem restrictTrial (h : Sobolev a b u v) (al : a ≤ l) (lr : l ≤ r) (rb : r ≤ b) :
     Sobolev l r u v := by
@@ -26,10 +26,10 @@ private theorem restrictTrial (h : Sobolev a b u v) (al : a ≤ l) (lr : l ≤ r
 /-- At most k trace constraints make the form nonnegative. A terminal
 half-wave ending with nonnegative slope needs no extra constraint. -/
 theorem nodalPins (ab : a < b) (cq : Continuous q) (fit : Fits s q a b)
-    (z : Shot s a b x 0) (start : x = 0 ∨ x = π/2)
+    (z : Shot s a b x E) (start : x = 0 ∨ x = π/2)
     (k : ℕ) (cap : z.θ b ≤ k*π+π/2) :
     ∃ p : Fin k → ℝ, ∀ u v, Sobolev a b u v → (x = 0 → u a = 0) →
-      (∀ i, u (p i) = 0) → 0 ≤ form q a b u v := by
+      (∀ i, u (p i) = 0) → 0 ≤ form (fun t => q t+E) a b u v := by
   induction k generalizing a x with
   | zero =>
     simp only [Nat.cast_zero,zero_mul,zero_add] at cap
@@ -46,7 +46,7 @@ theorem nodalPins (ab : a < b) (cq : Continuous q) (fit : Fits s q a b)
     have sub : ∀ {i j : ℝ}, a ≤ i → j ≤ b → Fits s q i j :=
       fun ai jb => ⟨fun t ht => fit.square t (Icc_subset_Icc ai jb ht),
         fun t ht => fit.dp t (Icc_subset_Icc ai jb ht)⟩
-    let left : Shot s a c x 0 := ⟨z.θ,z.start,fun t ht => z.ode t (Icc_subset_Icc le_rfl hc.2 ht)⟩
+    let left : Shot s a c x E := ⟨z.θ,z.start,fun t ht => z.ode t (Icc_subset_Icc le_rfl hc.2 ht)⟩
     have eq : z.θ c-π = 0 := sub_eq_zero.mpr ec
     obtain ⟨p,good⟩ := ih cb (sub hc.1 le_rfl) (z.tail hc) (.inl eq)
       (by change z.θ b-π ≤ _; push_cast at cap; linarith)
@@ -58,23 +58,17 @@ theorem nodalPins (ab : a < b) (cq : Continuous q) (fit : Fits s q a b)
     have L := oneCell ac cq (sub le_rfl cb.le) left start ec.le h₁ l (.inr mid)
     have R := good U V h₂ (fun _ => mid) (fun i => by simpa using pins i.succ)
     have fi {i j : ℝ} (ij : i < j) (t : Sobolev i j U V) :
-        IntervalIntegrable (fun y => V y^2-q y*U y^2) volume i j :=
-      t.2.1.sub ((cq.continuousOn.mul (t.2.2.1.pow 2)).intervalIntegrable_of_Icc ij.le)
+        IntervalIntegrable (fun y => V y^2-(q y+E)*U y^2) volume i j :=
+      t.2.1.sub (((cq.add continuous_const).continuousOn.mul (t.2.2.1.pow 2)).intervalIntegrable_of_Icc ij.le)
     unfold form
     rw [← integral_add_adjacent_intervals (fi ac h₁) (fi cb h₂)]
     exact add_nonneg L R
 
-theorem freeCrossing (ab : a < b) (cq : Continuous q) (fit : Fits s q a b)
-    (z : Shot s a b (π/2) 0) :
-    index false q a b = ((negativeN q a b).ncard : ℕ∞) ∧
-      (index false q a b).toNat = ⌈(z.θ b - π/2)/π⌉₊ := by
-  obtain ⟨fin,count⟩ := crossing fit ab z
-  let k := (negativeN q a b).ncard
-  have cap : z.θ b ≤ k*π+π/2 := by
-    have h : (z.θ b-π/2)/π ≤ (k:ℝ) := by unfold k; rw [count]; exact Nat.le_ceil _
-    linarith [(div_le_iff₀ pi_pos).mp h]
+theorem shiftedCap (ab : a < b) (cq : Continuous q) (fit : Fits s q a b)
+    (z : Shot s a b (π/2) E) (k : ℕ) (cap : z.θ b ≤ k*π+π/2) :
+    index false (fun t => q t+E) a b ≤ (k:ℕ∞) := by
   obtain ⟨p,good⟩ := nodalPins ab cq fit z (.inr rfl) k cap
-  have upper : index false q a b ≤ (k:ℕ∞) := by
+  have upper : index false (fun t => q t+E) a b ≤ (k:ℕ∞) := by
     refine iSup_le fun n => iSup_le fun neg => ENat.natCast_le_natCast.mpr ?_
     by_contra! big
     obtain ⟨U,V,t⟩ := neg
@@ -86,6 +80,19 @@ theorem freeCrossing (ab : a < b) (cq : Continuous q) (fit : Fits s q a b)
       simp only [Module.finrank_pi,Fintype.card_fin]; exact big)
     obtain ⟨h,_,bad⟩ := t y
     exact (bad ny).not_ge (good _ _ h (by intro e; linarith [pi_pos]) (fun i => congrFun ker i))
+  exact upper
+
+theorem freeCrossing (ab : a < b) (cq : Continuous q) (fit : Fits s q a b)
+    (z : Shot s a b (π/2) 0) :
+    index false q a b = ((negativeN q a b).ncard : ℕ∞) ∧
+      (index false q a b).toNat = ⌈(z.θ b - π/2)/π⌉₊ := by
+  obtain ⟨fin,count⟩ := crossing fit ab z
+  let k := (negativeN q a b).ncard
+  have cap : z.θ b ≤ k*π+π/2 := by
+    have h : (z.θ b-π/2)/π ≤ (k:ℝ) := by unfold k; rw [count]; exact Nat.le_ceil _
+    linarith [(div_le_iff₀ pi_pos).mp h]
+  have upper : index false q a b ≤ (k:ℕ∞) := by
+    simpa only [add_zero] using shiftedCap ab cq fit z k cap
   have lower := ENat.natCast_le_natCast.mpr (spectralTrials ab cq fin)
   rw [ENat.natCast_toNat (finiteIndex ab cq false)] at lower
   have eq := le_antisymm upper lower
@@ -116,3 +123,4 @@ end EccentricPolya.Shoot
 #print axioms EccentricPolya.Shoot.freeCrossing
 #print axioms EccentricPolya.Shoot.physicalNeumannLaw
 #print axioms EccentricPolya.Shoot.firstFree
+#print axioms EccentricPolya.Shoot.shiftedCap

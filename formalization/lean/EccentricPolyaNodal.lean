@@ -4,18 +4,18 @@ noncomputable section
 namespace EccentricPolya.Shoot
 open Real Set MeasureTheory intervalIntegral
 set_option maxHeartbeats 1600000
-variable {s : Scale} {a b x c : ℝ} {q u v : ℝ → ℝ}
+variable {s : Scale} {a b x c E : ℝ} {q u v : ℝ → ℝ}
 
-def Shot.tail (z : Shot s a b x 0) (hc : c ∈ Icc a b) :
-    Shot s c b (z.θ c-π) 0 where
+def Shot.tail (z : Shot s a b x E) (hc : c ∈ Icc a b) :
+    Shot s c b (z.θ c-π) E where
   θ t := z.θ t-π
   start := rfl
   ode t ht := by
     simpa only [rhs,zero_div,zero_mul,add_zero,
-      show 2*(z.θ t-π) = 2*z.θ t-2*π by ring,sin_sub_two_pi] using
+      show 2*(z.θ t-π) = 2*z.θ t-2*π by ring,sin_sub_two_pi,sin_sub_pi,neg_sq] using
       (z.ode t (Icc_subset_Icc hc.1 le_rfl ht)).sub_const π
 
-private theorem strictEnd (z : Shot s a b x 0) (hx : 0 ≤ x) (ac : a < c) (cb : c ≤ b) :
+private theorem strictEnd (z : Shot s a b x E) (hx : 0 ≤ x) (ac : a < c) (cb : c ≤ b) :
     0 < z.θ c := by
   apply (nonneg z hx c ⟨ac.le,cb⟩).lt_of_ne
   intro e
@@ -27,16 +27,19 @@ private theorem strictEnd (z : Shot s a b x 0) (hx : 0 ≤ x) (ac : a < c) (cb :
   exact (s.pos c).not_ge h
 
 theorem oneCell (ab : a < b) (cq : Continuous q) (fit : Fits s q a b)
-    (z : Shot s a b x 0) (start : x = 0 ∨ x = π/2) (cap : z.θ b ≤ π)
+    (z : Shot s a b x E) (start : x = 0 ∨ x = π/2) (cap : z.θ b ≤ π)
     (h : Sobolev a b u v) (l : x = 0 → u a = 0) (r : z.θ b ≤ π/2 ∨ u b = 0) :
-    0 ≤ form q a b u v := by
+    0 ≤ form (fun t => q t+E) a b u v := by
   have hx : 0 ≤ x := by rcases start with e|e <;> linarith [pi_pos]
   have ub t (ht : t ∈ Icc a b) (tb : t < b) : z.θ t < π := by
     by_contra! bad
     have p : 0 < z.θ b-π := strictEnd (z.tail ht) (sub_nonneg.mpr bad) tb le_rfl
     linarith
   obtain ⟨w,R,_,rp,e⟩ := represent ab.le fit z
-  apply picone ab cq w _ h
+  let W : Wave (fun t => q t+E) a b 0 := ⟨w.u,w.v,w.du,fun t ht => by
+    simpa only [add_zero] using w.dv t ht⟩
+  apply picone ab (cq.add continuous_const) W _ h
+  all_goals dsimp only [W]
   · intro t ht zero
     rw [(e t).1] at zero
     rcases ht.1.eq_or_lt with ha|ha
