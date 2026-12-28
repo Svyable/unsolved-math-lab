@@ -38,7 +38,7 @@ private theorem angularIntegral (i j : ℕ) :
   · subst j
     simp only [sub_self, zero_mul, Complex.exp_zero]
     simp [intervalIntegral.integral_const, Complex.real_smul]
-    <;> push_cast <;> ring
+    <;> ring
   · rw [if_neg h]
     let a : ℂ := ((i : ℂ) - (j : ℂ)) * Complex.I
     change (∫ t in -Real.pi..Real.pi, Complex.exp (a * t)) = 0
@@ -128,7 +128,10 @@ theorem centered (R : ℝ) (i j : ℕ) (hR : 0 ≤ R) :
       change (∫ p in Ioo 0 R ×ˢ Ioo (-Real.pi) Real.pi,
         (p.1 : ℂ)^(i+j+1) * Complex.exp (((i : ℂ)-(j : ℂ))*Complex.I*p.2)
         ∂(volume.prod volume)) = _
-      exact setIntegral_prod_mul _ _ _ _
+      exact setIntegral_prod_mul (μ := (volume : Measure ℝ)) (ν := (volume : Measure ℝ))
+        (L := ℂ) (fun x : ℝ => (x : ℂ)^(i+j+1))
+        (fun y : ℝ => Complex.exp (((i : ℂ)-(j : ℂ))*Complex.I*y))
+        (Ioo 0 R) (Ioo (-Real.pi) Real.pi)
     _ = _ := by
       rw [radialIntegral R (i+j+1) hR, angularIntegral]
       by_cases h : i=j
@@ -137,7 +140,8 @@ theorem centered (R : ℝ) (i j : ℕ) (hR : 0 ≤ R) :
         rw [he]
         push_cast
         have hn : (i : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero i
-        rw [show 2 * (i : ℂ) + 2 = 2 * ((i : ℂ) + 1) by ring]
+        rw [show (i : ℂ) + (i : ℂ) + 1 + 1 = 2 * ((i : ℂ) + 1) by ring]
+        simp only [if_pos rfl]
         field_simp [hn]
         <;> ring
       · simp [h]
