@@ -33,7 +33,7 @@ theorem evContinuous (p : Poly) : Continuous (fun z : ℂ => ev z p) := by
     by_cases hi : i=0
     · simpa [coords,hi] using Complex.continuous_re
     · simpa [coords,hi] using Complex.continuous_im
-  simpa [ev, MvPolynomial.aeval_eq_eval] using p.continuous_eval.comp h
+  simpa [ev, MvPolynomial.aeval_eq_eval,Function.comp_def] using p.continuous_eval.comp h
 
 /-- The symbolic partial derivative equals the actual derivative along the
 corresponding real coordinate line. -/
@@ -46,7 +46,12 @@ theorem coordinateDerivative (p : Poly) (x : Fin 2 → ℝ) (k : Fin 2) :
   | C a =>
       simpa using (hasDerivAt_const (0:ℝ) a)
   | add p q hp hq =>
-      simpa only [map_add] using hp.add hq
+      simp only [map_add]
+      rw [show (fun t : ℝ => MvPolynomial.eval (fun i => x i + if i=k then t else 0) p +
+        MvPolynomial.eval (fun i => x i + if i=k then t else 0) q) =
+        (fun t : ℝ => MvPolynomial.eval (fun i => x i + if i=k then t else 0) p) +
+        (fun t : ℝ => MvPolynomial.eval (fun i => x i + if i=k then t else 0) q) by rfl]
+      exact hp.add hq
   | mul_X p n hp =>
       have hline : HasDerivAt (fun t : ℝ => x n + if n=k then t else 0)
           (if n=k then 1 else 0) 0 := by
@@ -56,8 +61,13 @@ theorem coordinateDerivative (p : Poly) (x : Fin 2 → ℝ) (k : Fin 2) :
       have hv : (fun i : Fin 2 => x i + if i=k then (0:ℝ) else 0) = x := by
         funext i
         split <;> simp
-      simpa [MvPolynomial.pderiv_mul,MvPolynomial.pderiv_X,Pi.single_apply,hv,
-        eq_comm, add_comm] using hp.mul hline
+      rw [show (fun t : ℝ => MvPolynomial.eval (fun i => x i + if i=k then t else 0)
+        (p * MvPolynomial.X n)) =
+        (fun t : ℝ => MvPolynomial.eval (fun i => x i + if i=k then t else 0) p) *
+        (fun t : ℝ => x n + if n=k then t else 0) by funext t; simp]
+      apply (hp.mul hline).congr_deriv
+      by_cases h : n=k <;> simp [MvPolynomial.pderiv_mul,MvPolynomial.pderiv_X,Pi.single_apply,
+        hv,h,eq_comm,add_comm,mul_comm]
 
 private theorem integrableEval (p : Poly) (c R : ℝ) :
     IntegrableOn (fun z : ℂ => ev z p) (Metric.ball (c:ℂ) R) :=
@@ -85,9 +95,8 @@ def integralEval (c R : ℝ) : Poly →ₗ[ℝ] ℝ where
 /-- Mass = integral of actual products of real polynomials. -/
 def mass : Disks Poly := fun c R =>
   { toFun := fun p => (integralEval c R).comp (LinearMap.mul ℝ Poly p)
-    map_add' := by intro p q; ext u; simp [LinearMap.comp_apply,LinearMap.mul_apply,add_mul]
-    map_smul' := by intro a p; ext u; simp [LinearMap.comp_apply,LinearMap.mul_apply,
-      smul_mul_assoc] }
+    map_add' := by intro p q; ext u; simp [LinearMap.comp_apply]
+    map_smul' := by intro a p; ext u; simp [LinearMap.comp_apply] }
 
 theorem massApply (c R : ℝ) (p q : Poly) :
     mass c R p q = scale *
@@ -104,7 +113,7 @@ private theorem diskSubset {c a d b : ℝ} (h : |c-d|+a ≤ b) :
   change dist z ((c/(Trial.q:ℝ):ℝ):ℂ) < a/Trial.q at hz
   change dist z ((d/(Trial.q:ℝ):ℝ):ℂ) < b/Trial.q
   have hc : dist ((c/(Trial.q:ℝ):ℝ):ℂ) ((d/(Trial.q:ℝ):ℝ):ℂ) = |c-d|/Trial.q := by
-    rw [dist_eq_norm,← Complex.ofReal_sub,← sub_div,Complex.norm_real,abs_div,abs_of_pos hq]
+    rw [dist_eq_norm,← Complex.ofReal_sub,← sub_div,Complex.norm_real,Real.norm_eq_abs,abs_div,abs_of_pos hq]
   have hd : a/(Trial.q:ℝ)+|c-d|/Trial.q ≤ b/Trial.q := by
     rw [← add_div]
     exact div_le_div_of_nonneg_right (by linarith) hq.le

@@ -7,6 +7,7 @@ on:
       - 'formalization/lean/PolyaDiskMoments.lean'
       - 'formalization/lean/PolyaGramMoments.lean'
       - 'formalization/lean/PolyaDiskForms.lean'
+      - 'formalization/lean/PolyaTransverseTrial.lean'
       - '.github/workflows/polya-exact-disk-moments.yml'
 permissions:
   contents: read
@@ -40,9 +41,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake exe cache get Mathlib/Analysis/SpecialFunctions/PolarCoord.lean Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean Mathlib/MeasureTheory/Integral/Prod.lean Mathlib/MeasureTheory/Group/Integral.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/FunProp.lean Mathlib/Tactic/IntervalCases.lean Mathlib/Algebra/MvPolynomial/PDeriv.lean Mathlib/Topology/Algebra/MvPolynomial.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean
-          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaDiskMoments,PolyaGramMoments,PolyaDiskForms,EccentricPolyaGram,EccentricPolyaSound,EccentricPolyaTiles,EccentricPolyaBridge}.lean .
-          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' PolyaDiskMoments.lean PolyaGramMoments.lean PolyaDiskForms.lean; then exit 1; fi
+          lake exe cache get Mathlib/Analysis/SpecialFunctions/PolarCoord.lean Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean Mathlib/MeasureTheory/Integral/Prod.lean Mathlib/MeasureTheory/Group/Integral.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/FunProp.lean Mathlib/Tactic/IntervalCases.lean Mathlib/Algebra/MvPolynomial/PDeriv.lean Mathlib/Topology/Algebra/MvPolynomial.lean Mathlib/LinearAlgebra/Dimension/Constructions.lean Mathlib/MeasureTheory/Measure/Lebesgue/EqHaar.lean Mathlib/MeasureTheory/Integral/Bochner/ContinuousLinearMap.lean
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaDiskMoments,PolyaGramMoments,PolyaDiskForms,PolyaTransverseTrial,EccentricPolyaGram,EccentricPolyaSound,EccentricPolyaTiles,EccentricPolyaBridge}.lean .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' PolyaDiskMoments.lean PolyaGramMoments.lean PolyaDiskForms.lean PolyaTransverseTrial.lean; then exit 1; fi
           lake env lean -DwarningAsError=true -j1 -o .lake/build/lib/lean/PolyaDiskMoments.olean PolyaDiskMoments.lean | tee moments.log
           lake env leanchecker PolyaDiskMoments
           lake env lean -DwarningAsError=true -j1 -o .lake/build/lib/lean/EccentricPolyaGram.olean EccentricPolyaGram.lean
@@ -51,12 +52,19 @@ jobs:
           for mod in EccentricPolyaSound EccentricPolyaTiles EccentricPolyaBridge; do
             lake env lean -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean"
           done
-          lake env lean -DwarningAsError=true -j1 -o .lake/build/lib/lean/PolyaDiskForms.olean PolyaDiskForms.lean | tee -a moments.log
-          lake env leanchecker PolyaDiskForms
+          status=0
+          for mod in PolyaDiskForms PolyaTransverseTrial; do
+            if lake env lean -DwarningAsError=true -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee -a moments.log; then
+              lake env leanchecker "$mod" || status=1
+            else
+              status=1
+            fi
+          done
+          test "$status" = 0
           python3 - <<'PY'
           import re
           s=open('moments.log').read()
-          for decl in re.findall(r'^#print axioms (\S+)',open('PolyaDiskMoments.lean').read()+'\n'+open('PolyaGramMoments.lean').read()+'\n'+open('PolyaDiskForms.lean').read(),re.M):
+          for decl in re.findall(r'^#print axioms (\S+)',open('PolyaDiskMoments.lean').read()+'\n'+open('PolyaGramMoments.lean').read()+'\n'+open('PolyaDiskForms.lean').read()+'\n'+open('PolyaTransverseTrial.lean').read(),re.M):
               m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m and set(m[1].split(', ')) <= {"propext","Classical.choice","Quot.sound"},decl
           PY
