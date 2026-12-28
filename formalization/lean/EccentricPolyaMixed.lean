@@ -4,13 +4,12 @@ namespace EccentricPolya.Box
 open Real Set MeasureTheory intervalIntegral Shoot
 set_option maxHeartbeats 2400000
 
-theorem mixed {a A B e X L : ℝ} {W : Field} (freq : 1/32768 ≤ X) (len : 2097152 ≤ L)
+theorem shortMixed {a A B e X L : ℝ} {W : Field} (xp : 0 < X) (len : 512 ≤ L) (span : 16/3 ≤ L*X)
     (cw : ContinuousOn W.uncurry (strip a (a+L)))
     (band : ∀ y ∈ Icc (0:ℝ) L, ∀ t ∈ Icc (0:ℝ) 1, |A+B*y+e*t-1| ≤ 1/65536)
     (le : ∀ y ∈ Icc (0:ℝ) L, ∀ t ∈ Icc (0:ℝ) 1, X^2*(A+B*y+e*t) ≤ W (a+y) t) :
     ∃ N, HasSpace a (a+L) W N ∧
-      (A+B*L/2+e/2)*L*X^2/π+L*X/32 ≤ 4*(N:ℝ) := by
-  have xp : 0 < X := by linarith
+      (A+B*L/2+e/2)*L*X^2/π+L*X/10 ≤ 4*(N:ℝ) := by
   have lp : 0 < L := by linarith
   have mean : A+B*L/2+e/2 ≤ 1+1/65536 := by
     linarith [(abs_le.mp (band (L/2) ⟨by linarith,by linarith⟩ (1/2) (by constructor <;> norm_num))).2]
@@ -29,7 +28,7 @@ theorem mixed {a A B e X L : ℝ} {W : Field} (freq : 1/32768 ≤ X) (len : 2097
       unfold Y
       linarith only [sq_nonneg X,mul_le_mul_of_nonneg_left
         (abs_le.mp (band _ (mem x hx) t ht)).1 (sq_nonneg X)]
-    apply Rectangle.mixed freq len mean _ (by intro; linarith)
+    apply Rectangle.shortMixed xp len span mean _ (by intro; linarith)
     intro _
     refine ⟨Y,⌈Y/π⌉₊,le_rfl,Nat.le_ceil _,?_⟩
     have e1 : (∑ i, ∫ y in (0:ℝ)..L, √(0-m.E i+0*y)) =
@@ -55,5 +54,17 @@ theorem mixed {a A B e X L : ℝ} {W : Field} (freq : 1/32768 ≤ X) (len : 2097
   linarith only [k,gain,mul_le_mul_of_nonneg_left size pi_pos.le,w,v,
       mul_le_mul_of_nonneg_right len xp.le,xp]
 
+theorem mixed {a A B e X L : ℝ} {W : Field} (freq : 1/32768 ≤ X) (len : 2097152 ≤ L)
+    (cw : ContinuousOn W.uncurry (strip a (a+L)))
+    (band : ∀ y ∈ Icc (0:ℝ) L, ∀ t ∈ Icc (0:ℝ) 1, |A+B*y+e*t-1| ≤ 1/65536)
+    (le : ∀ y ∈ Icc (0:ℝ) L, ∀ t ∈ Icc (0:ℝ) 1, X^2*(A+B*y+e*t) ≤ W (a+y) t) :
+    ∃ N, HasSpace a (a+L) W N ∧
+      (A+B*L/2+e/2)*L*X^2/π+L*X/32 ≤ 4*(N:ℝ) := by
+  have xp : 0 < X := by linarith
+  have span : 16/3 ≤ L*X := by linarith [mul_le_mul_of_nonneg_right len xp.le]
+  obtain ⟨n,w,k⟩ := shortMixed xp (by linarith : 512 ≤ L) span cw band le
+  exact ⟨n,w,by linarith only [span,k]⟩
+
 end EccentricPolya.Box
 #print axioms EccentricPolya.Box.mixed
+#print axioms EccentricPolya.Box.shortMixed

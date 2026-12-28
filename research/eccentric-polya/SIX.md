@@ -3,6 +3,8 @@
 Held work against #217 at 92efa237. These are component theorems for
 THIN-RINGS.md and BRIDGE.md. The planar Neumann conjecture remains open
 here. Frequencies are counted strictly, starting with the constant mode.
+[The variational index bounds](RING.md) use shorter cells and a separate
+low-frequency construction to remove the lower cutoff.
 
 1. **Phase.noLoss**. The corrected angle θ−t+(cos(2θ)−1)/(12t)
    is nondecreasing along the affine phase equation. Its correction

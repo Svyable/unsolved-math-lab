@@ -100,6 +100,42 @@ theorem sixth {X : ℝ} (hx : 0 < X) (N : ℕ) (cut : X/π ≤ N) :
       (Filter.Eventually.of_forall (fun x => sqrt_nonneg _))
       ((show Continuous (height X) by unfold height; fun_prop).intervalIntegrable _ _)) le_rfl) h
 
+/-- For short cells, switch to the constant transverse mode below 1/2.
+This avoids spending the sixth-mode estimate on the first integer loss. -/
+theorem shortMixed {X ℓ n a : ℝ} (xp : 0 < X) (len : 512 ≤ ℓ) (span : 16/3 ≤ ℓ*X)
+    (mean : a ≤ 1+1/65536)
+    (low : X ≤ 1024 → ∃ (Y : ℝ) (N : ℕ), (1-1/65536)*X ≤ Y ∧ Y/π ≤ N ∧
+      ℓ*(∑ j ∈ Finset.range N, height Y j) ≤ π*n+π+X)
+    (high : 1024 ≤ X → a*ℓ*X^2/4 + ℓ*X/4 ≤ π*n+2*π*X) :
+    a*ℓ*X^2/π + ℓ*X/10 ≤ 4*n := by
+  have lp : 0 < ℓ := by linarith
+  rw [← le_sub_iff_add_le,div_le_iff₀ pi_pos]
+  have pi := mul_le_mul_of_nonneg_right pi_le_four (show 0 ≤ ℓ*X by positivity)
+  rcases le_total X 1024 with l|h
+  · obtain ⟨Y,N,y,cut,cnt⟩ := low l
+    have lenX := mul_le_mul_of_nonneg_right len xp.le
+    rcases le_total X (1/2) with tiny|large
+    · have yp : 0 < Y := by linarith
+      have np : 0 < N := by exact_mod_cast (div_pos yp pi_pos).trans_le cut
+      have h0 := Finset.single_le_sum (f:=fun i : ℕ => height Y i)
+        (fun i (_ : i ∈ Finset.range N) => sqrt_nonneg (Y^2-π^2*(i:ℝ)^2))
+        (Finset.mem_range.mpr np)
+      rw [show height Y (↑(0:ℕ)) = Y by simp [height,sqrt_sq yp.le]] at h0
+      have gain : a*X^2 + 69*X/20 ≤ 4*Y := by
+        linarith only [mul_le_mul_of_nonneg_right mean (sq_nonneg X),y,
+          mul_le_mul_of_nonneg_right tiny xp.le,xp]
+      linarith only [pi,cnt,pi_le_four,lenX,span,mul_le_mul_of_nonneg_left gain lp.le,
+        mul_le_mul_of_nonneg_left h0 lp.le,xp]
+    have s := sixth (show 0 < Y by linarith) N cut
+    have ys := pow_le_pow_left₀ (show 0 ≤ (1-1/65536)*X by linarith) y 2
+    have gain : a*X^2 + X/2 ≤ 4*(Y^2/4 + Y/6) := by
+      linarith only [mul_le_mul_of_nonneg_right mean (sq_nonneg X),ys,y,
+        mul_le_mul_of_nonneg_right l xp.le,xp]
+    linarith only [pi,cnt,pi_le_four,large,lenX,mul_le_mul_of_nonneg_left gain lp.le,
+      mul_le_mul_of_nonneg_left s lp.le]
+  · linarith only [high h,pi,mul_le_mul_of_nonneg_right pi_le_four xp.le,
+      mul_le_mul_of_nonneg_right len xp.le,xp]
+
 /-- For scaled frequencies above 1/32768, one fixed length and dividend
 suffice in both regimes. Inputs are the separated count inequalities.
 Y is the scaled frequency at the minimum density. -/
@@ -110,21 +146,8 @@ theorem mixed {X ℓ n a : ℝ} (freq : 1/32768 ≤ X) (len : 2097152 ≤ ℓ)
     (high : 1024 ≤ X → a*ℓ*X^2/4 + ℓ*X/4 ≤ π*n+2*π*X) :
     a*ℓ*X^2/π + ℓ*X/32 ≤ 4*n := by
   have xp : 0 < X := by linarith
-  have lp : 0 < ℓ := by linarith
-  rw [← le_sub_iff_add_le,div_le_iff₀ pi_pos]
-  have pi := mul_le_mul_of_nonneg_right pi_le_four (show 0 ≤ ℓ*X by positivity)
-  rcases le_total X 1024 with l|h
-  · obtain ⟨Y,N,y,cut,cnt⟩ := low l
-    have s := sixth (show 0 < Y by linarith) N cut
-    have ys := pow_le_pow_left₀ (show 0 ≤ (1-1/65536)*X by linarith) y 2
-    have gain : a*X^2 + X/2 ≤ 4*(Y^2/4 + Y/6) := by
-      linarith only [mul_le_mul_of_nonneg_right mean (sq_nonneg X),ys,y,
-        mul_le_mul_of_nonneg_right l xp.le,xp]
-    have lenX := mul_le_mul_of_nonneg_right len xp.le
-    linarith only [pi,cnt,pi_le_four,freq,lenX,mul_le_mul_of_nonneg_left gain lp.le,
-      mul_le_mul_of_nonneg_left s lp.le]
-  · linarith only [high h,pi,mul_le_mul_of_nonneg_right pi_le_four xp.le,
-      mul_le_mul_of_nonneg_right len xp.le,xp]
+  have span : 16/3 ≤ ℓ*X := by linarith [mul_le_mul_of_nonneg_right len xp.le]
+  linarith only [span,shortMixed xp (by linarith : 512 ≤ ℓ) span mean low high]
 
 /-- L₀ = 2²¹, h₀ = 2⁻⁴³. R is cell radius divided by 1−a_Mobius.
 The affine intercept and every affine value are in the small band.
@@ -169,3 +192,4 @@ end EccentricPolya.Rectangle
 #print axioms EccentricPolya.Rectangle.mixed
 #print axioms EccentricPolya.Rectangle.cellConstants
 #print axioms EccentricPolya.Rectangle.cutoff
+#print axioms EccentricPolya.Rectangle.shortMixed

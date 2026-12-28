@@ -5,10 +5,10 @@ namespace EccentricPolya.Ring
 open Real Set MeasureTheory intervalIntegral Thin Box
 set_option maxHeartbeats 2600000
 
-def cost : ℝ := 43910096366862336
+def cost : ℝ := 338540800
 structure Small (a H x h : ℝ) extends Chart a H x where
   pos : 0 < h
-  thin : h ≤ 1/8796093022208
+  thin : h ≤ 1/1100000000
   gap : H ≤ 4*h*(1-a)
   freq : 1 ≤ 8*h*x
 
@@ -38,12 +38,12 @@ theorem peak (y : ℝ) : speed a H x y (1/2) ≤ 8*h*x := by
       have := sub_pos.mpr g.lt; positivity),
     mul_le_mul_of_nonneg_left lo (show 0 ≤ 8*h*x by positivity)]
 
-theorem approximate (l : ℝ) (len : 2097152 ≤ L) (cap : L ≤ 4194304) :
+theorem approximate (l : ℝ) (len : 512 ≤ L) (cap : L ≤ 520) :
     let X := speed a H x (l+L/2) (1/2)
     ∃ A B e : ℝ, ∀ y ∈ Icc (0:ℝ) L, ∀ t ∈ Icc (0:ℝ) 1,
       let W := weight a H x (l+y) t
       let G := A+B*y+e*t
-      |G-1| ≤ 1/65536 ∧ X^2*G ≤ W ∧ W-X^2*G ≤ cost*h^2*W ∧ W ≤ 2*X^2 := by
+      |G-1| ≤ 1/65536 ∧ X^2*G ≤ W ∧ W-X^2*G ≤ cost*h^2*W ∧ W ≤ 101/100*X^2 := by
   intro X
   let u := -H/2
   let v := H*(l+L/2)
@@ -55,7 +55,7 @@ theorem approximate (l : ℝ) (len : 2097152 ≤ L) (cap : L ≤ 4194304) :
   have lp : 0 < L := by linarith
   have dp : 0 < D := by unfold D; positivity
   have rp : 0 ≤ R := by unfold R; positivity
-  have rs : R ≤ 8388608*h := by
+  have rs : R ≤ 1040*h := by
     rw [show R = D/(1-a) from rfl,div_le_iff₀ ap]
     unfold D
     linarith only [g.gap,mul_le_mul_of_nonneg_left cap hp.le]
@@ -95,7 +95,13 @@ theorem approximate (l : ℝ) (len : 2097152 ≤ L) (cap : L ≤ 4194304) :
       mul_le_mul_of_nonneg_left (abs_le.mp h0).2 dp.le]
   obtain ⟨minor,err⟩ : G ≤ f ∧ f-G ≤ 312*R^2 :=
     minorant (t:=v) g.ha g.lt bp bq dp size path
-  obtain ⟨band,rel⟩ := Rectangle.cellConstants rp rs g.thin hG minor err
+  have band : |G-1| ≤ 1/65536 := by
+    linarith only [hG,small,pow_le_pow_left₀ rp small 2]
+  have rel : f-G ≤ cost*h^2*f := by
+    have half : 312/313 ≤ f := by linarith [minor,(abs_le.mp band).1]
+    unfold cost
+    linarith only [err,pow_le_pow_left₀ rp rs 2,
+      mul_le_mul_of_nonneg_left half (sq_nonneg h)]
   have eq : 1-B*(L/2)-e/2-56*R^2+B*y+e*t = G := by
     unfold G B e Thin.slope first p q D
     simp only [div_eq_mul_inv]
@@ -109,9 +115,8 @@ theorem approximate (l : ℝ) (len : 2097152 ≤ L) (cap : L ≤ 4194304) :
   dsimp only
   rw [eq,ew]
   refine ⟨band,mul_le_mul_of_nonneg_left minor (sq_nonneg X),?_,?_⟩
-  · unfold cost
-    linarith only [mul_le_mul_of_nonneg_left rel (sq_nonneg X)]
-  · have u2 : f ≤ 2 := by linarith [(abs_le.mp band).2,pow_le_pow_left₀ rp small 2]
+  · linarith only [mul_le_mul_of_nonneg_left rel (sq_nonneg X)]
+  · have u2 : f ≤ 101/100 := by linarith [(abs_le.mp band).2,pow_le_pow_left₀ rp small 2]
     linarith only [mul_le_mul_of_nonneg_left u2 (sq_nonneg X)]
 
 end EccentricPolya.Ring

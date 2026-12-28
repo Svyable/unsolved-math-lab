@@ -87,12 +87,12 @@ end Coordinates
 
 /-- A uniform lower bound at every frequency in the stated thin-ring
 window. No gap parameter enters the window or the surplus. -/
-theorem thinRing (hr : 0 < r) (inside : |d| < 1-r)
-    (thin : 1-r ≤ 1/8796093022208) (freq : 1 ≤ 8*(1-r)*x)
-    (upper : 2048*43910096366862336*(1-r)^3*x ≤ 1) :
+theorem optimizedRing (hr : 0 < r) (inside : |d| < 1-r)
+    (thin : 1-r ≤ 1/1100000000) (freq : 1 ≤ 8*(1-r)*x)
+    (upper : 128*338540800*(1-r)^3*x ≤ 1) :
     Nonempty (Coordinates d r) ∧ ∀ c : Coordinates d r,
       ∃ n : ℕ, c.Negative x n ∧ (n:ℕ∞) ≤ c.count x ∧
-        (1-r^2)*x^2+x/1024 ≤ 4*(n:ℝ) := by
+        (1-r^2)*x^2+x/512 ≤ 4*(n:ℝ) := by
   refine ⟨coordinates hr inside,?_⟩
   intro c
   have hp := (abs_nonneg d).trans_lt inside
@@ -104,7 +104,23 @@ theorem thinRing (hr : 0 < r) (inside : |d| < 1-r)
   have neg := c.transfer xp h
   exact ⟨n,neg,le_iSup_of_le n (le_iSup_of_le neg le_rfl),le⟩
 
+theorem thinRing (hr : 0 < r) (inside : |d| < 1-r)
+    (thin : 1-r ≤ 1/8796093022208) (freq : 1 ≤ 8*(1-r)*x)
+    (upper : 2048*43910096366862336*(1-r)^3*x ≤ 1) :
+    Nonempty (Coordinates d r) ∧ ∀ c : Coordinates d r,
+      ∃ n : ℕ, c.Negative x n ∧ (n:ℕ∞) ≤ c.count x ∧
+        (1-r^2)*x^2+x/1024 ≤ 4*(n:ℝ) := by
+  have h := (abs_nonneg d).trans_lt inside
+  have xp : 0 < x := pos_of_mul_pos_right (by linarith only [freq] : 0 < 8*(1-r)*x)
+    (by positivity)
+  obtain ⟨ex,main⟩ := optimizedRing hr inside (by linarith) freq (by linarith only [upper])
+  refine ⟨ex,?_⟩
+  intro c
+  obtain ⟨n,neg,le,b⟩ := main c
+  exact ⟨n,neg,le,by linarith only [b,xp]⟩
+
 end EccentricPolya.Ring
 #print axioms EccentricPolya.Ring.Coordinates.admissible
 #print axioms EccentricPolya.Ring.Coordinates.transfer
 #print axioms EccentricPolya.Ring.thinRing
+#print axioms EccentricPolya.Ring.optimizedRing

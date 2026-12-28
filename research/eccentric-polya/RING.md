@@ -1,20 +1,31 @@
-# A uniform thin-ring trial-space surplus
+# Strict variational Pólya bounds on eccentric rings
 
-The endpoint theorem is `EccentricPolya.Ring.neumannSurplus`. Take the unit disk
-with a closed disk of radius r and center (d,0) removed. Put h = 1−r,
-B = 43910096366862336. Assume
+Remove a closed disk of radius r and center (d,0) from the open unit disk.
+Write h = 1−r and assume 0 < r and |d| < h. There is no lower bound
+on the clearance h−|d|. Tangency itself is excluded.
 
-    0 < r,  |d| < h,  h ≤ 2⁻⁴³,
-    1 ≤ 8hx,  2048 B h³ x ≤ 1.
+`EccentricPolya.Ring.polyaPrefix` proves (1−r²) μₖ < 4k for k ≥ 1
+in either of these ranges
 
-There is a real n-dimensional space of physical Neumann form trials at
-frequency x with
+    h ≤ 1/8,            64 k h ≤ 1+r
+    h ≤ 1/1100000000,   4 k (43333222400)² h⁵ ≤ 1+r.
 
-    4n ≥ (1−r²)x² + x/1024.
+In the second range `uniformPrefix` covers at least the first
+428836219112345931207013 positive indices. The bound grows as h decreases.
 
-All nonzero coefficient vectors have strictly negative energy. There is
-no relative clearance constraint. Tangency itself is excluded. The
-frequency window is nonempty throughout this thickness range.
+`Coordinates.mu` is the infimum of y² over y > 0 for which the strict
+variational count exceeds k. This counts dimensions starting at index
+zero. `allLevels` supplies witnesses for every k when h ≤ 1/8,
+`monoMu` gives monotonicity and `constantZero` proves μ₀ = 0.
+At x = √(4k/(1−r²)), `belowBarrier` constructs a count exceeding k
+already at x−1/2048, giving μₖ ≤ (x−1/2048)².
+
+For every x > 0, `fullWindow` produces n independent trials with
+
+    4n ≥ (1−r²)x² + x/512
+
+provided h ≤ 1/1100000000 and 43333222400 h³ x ≤ 1. It also works
+when h ≤ 1/8 and hx ≤ 1/4. The earlier `neumannSurplus` remains available.
 
 ## Counting convention
 
@@ -55,6 +66,10 @@ of eigenvalues is outside this development.
 
 ## How the count is obtained
 
+* `Coordinates.wideArc` bounds the conformal scale near angle π.
+  `angularTrials` keeps the constant transverse mode on this arc.
+  Taking the better of these trials and the global constant function
+  gives `lowSurplus` with gain x/26 for hx ≤ 1/4 and h ≤ 1/8.
 * `Shoot.shiftedCap` generalizes the nodal trace argument to energy E.
   The reference scale stays positive even if q+E changes sign.
   `Shoot.layer` compares each shifted physical count with a subset of
@@ -67,7 +82,9 @@ of eigenvalues is outside this development.
   slice regularity and full energy formula. `Box.separation` assembles
   the transverse and longitudinal dimensions. The small-X proof uses
   `Shoot.cosineFamily`, including the constant mode.
-* `Box.mixed` now constructs the actual space under the uniform band
+* `Rectangle.shortMixed` uses the first transverse contribution for
+  X ≤ 1/2 and the sixth bound above it. This allows cells of scaled
+  length 512 to 520. `Box.shortMixed` constructs the actual space under the uniform band
   and affine minorant conditions. `Box.joinTest` checks continuity and
   the horizontal primitive identity across a cut. `Box.glue` adds
   dimensions and proves strict negativity on the direct sum.
@@ -79,7 +96,10 @@ of eigenvalues is outside this development.
   the full weighted outer length and area. `Ring.globalSpace` sums the
   actual spaces and yields the stronger estimate before absorbing the error
 
-      4n ≥ (1−Bh²+1/(256hx)) (1−r²)x² − 2πx/4096.
+      4n ≥ (1−Bh²+1/(32hx)) (1−r²)x² − 2πx/184.
+
+Here B = 338540800. The high-frequency argument starts at 8hx ≥ 1,
+so the two constructions overlap.
 
 The disk remainder estimate and frequencies outside the stated window
 remain separate problems. This result alone does not prove the all-index
