@@ -20,7 +20,8 @@ here. Frequencies are counted strictly, starting with the constant mode.
    Dividend.neumannQuarter obtains the same from the normalized phase
    equation with slope ≤ 1/2048 in modulus and the endpoint count.
    Shoot.neumannLaw proves the positive affine Neumann crossing law.
-   The two-dimensional separation argument remains open.
+   **Box.separation** and **Box.mixed** build the mixed trial spaces.
+   **Box.glue** adds the dimensions across zero-trace cuts.
 3. **Thin.annulus** constructs the two real parameters and checks both
    circle inequalities after clearing the inverse automorphism denominator.
    **Thin.stripHeight** gives H ≤ 4h(1−a) for h ≤ 1/8. **Thin.distortion** bounds
@@ -28,7 +29,8 @@ here. Frequencies are counted strictly, starting with the constant mode.
    28/(1−a)² when both direction components have modulus at most one.
    **Thin.minorant** gives a single affine lower comparison on a cell
    of coordinate radius L ≤ (1−a)/20 with error ≤ 312(L/(1−a))².
-   Summed geometric budgets and conformal energy transport remain open.
+   **Ring.total**, **Ring.perimeter** and **Coordinates.energyEq** give
+   the summed budgets and conformal energy transport. See [RING.md](RING.md).
 4. **Miller.ofSectors** constructs DiskLaw, the input to Miller.readSound
    and Miller.through300, from the top inequalities, recurrence, sector
    decomposition and local interlacing. The identity includes the radial

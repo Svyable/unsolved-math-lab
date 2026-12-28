@@ -19,6 +19,18 @@ theorem joinInt {f g : ℝ → ℝ} (ab : a ≤ b) (bc : b ≤ c)
   exact ⟨i.trans j,by rw [← integral_add_adjacent_intervals i j,
     integral_congr_Ioo_of_le ab hl,integral_congr_Ioo_of_le bc hr]⟩
 
+theorem joinMeas (ab : a ≤ b) (bc : b ≤ c) (l : Joint a b P) (r : Joint b c P') :
+    Joint a c (join b P P') := by
+  unfold Joint
+  rw [← Ioc_union_Ioc_eq_Ioc ab bc,Set.union_prod,aestronglyMeasurable_union_iff]
+  constructor
+  · exact AEStronglyMeasurable.congr l (ae_restrict_of_forall_mem
+      (measurableSet_Ioc.prod measurableSet_Icc) (fun p hp => by
+        simp [Function.uncurry,join,hp.1.2]))
+  · exact AEStronglyMeasurable.congr r (ae_restrict_of_forall_mem
+      (measurableSet_Ioc.prod measurableSet_Icc) (fun p hp => by
+        simp [Function.uncurry,join,hp.1.1.not_ge]))
+
 theorem joinTest (ab : a < b) (bc : b < c)
     (l : Test a b W U P V) (r : Test b c W U' P' V') :
     Test a c W (join b U U') (join b P P') (join b V V') ∧
@@ -45,7 +57,7 @@ theorem joinTest (ab : a < b) (bc : b < c)
     funext x; by_cases h : x ≤ b <;> simp [density,join,h]
   obtain ⟨i,j⟩ := joinInt ab.le bc.le l.int r.int
   rw [← eq] at i j
-  refine ⟨⟨cu,?_,?_,?_,?_,?_,i⟩,j⟩
+  refine ⟨⟨cu,?_,?_,?_,?_,?_,i,joinMeas ab.le bc.le l.mp r.mp,joinMeas ab.le bc.le l.mv r.mv⟩,j⟩
   · intro t ht
     have L := l.dx t ht
     have R := r.dx t ht

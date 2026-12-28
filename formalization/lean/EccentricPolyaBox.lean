@@ -9,6 +9,9 @@ def strip (a b : ℝ) := Icc a b ×ˢ Icc (0:ℝ) 1
 def density (W U P V : Field) (x : ℝ) := row (W x) (U x) (P x) (V x)
 def energy (a b : ℝ) (W U P V : Field) := ∫ x in a..b, density W U P V x
 
+def Joint (a b : ℝ) (P : Field) :=
+  AEStronglyMeasurable P.uncurry (volume.restrict (Ioc a b ×ˢ Icc (0:ℝ) 1))
+
 /-- Horizontal H¹ slices, classical vertical slices and the actual
 iterated energy integral. Artificial vertical cuts have zero trace. -/
 structure Test (a b : ℝ) (W U P V : Field) : Prop where
@@ -19,6 +22,8 @@ structure Test (a b : ℝ) (W U P V : Field) : Prop where
   cv : ∀ x ∈ Icc a b, ContinuousOn (V x) (Icc 0 1)
   ends : ∀ t, U a t = 0 ∧ U b t = 0
   int : IntervalIntegrable (density W U P V) volume a b
+  mp : Joint a b P
+  mv : Joint a b V
 
 /-- A strict negative subspace. Each coefficient vector has its own
 derivative witnesses. The synthesis of the functions is linear. -/
@@ -78,7 +83,7 @@ theorem increase {F : Field} (ab : a ≤ b) (cf : ContinuousOn F.uncurry (strip 
     rw [eq hx]
     exact sub_le_self _ (intervalIntegral.integral_nonneg zero_le_one fun t ht =>
       mul_nonneg (sub_nonneg.mpr (le x hx t ht)) (sq_nonneg _))
-  exact ⟨p,v,⟨d.cu,d.dx,d.dy,d.cp,d.cv,d.ends,j⟩,e.trans nn,fun ne => e.trans_lt (lt ne)⟩
+  exact ⟨p,v,⟨d.cu,d.dx,d.dy,d.cp,d.cv,d.ends,j,d.mp,d.mv⟩,e.trans nn,fun ne => e.trans_lt (lt ne)⟩
 
 end EccentricPolya.Box
 #print axioms EccentricPolya.Box.increase

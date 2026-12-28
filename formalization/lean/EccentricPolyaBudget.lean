@@ -15,7 +15,7 @@ theorem emptySpace (l r : ℝ) (W : Field) : HasSpace l r W 0 := by
   intro z
   refine ⟨fun _ _ => 0, fun _ _ => 0,⟨continuousOn_const,?_,fun _ _ t _ =>
     hasDerivAt_const t _,fun _ _ => continuousOn_const,fun _ _ => continuousOn_const,
-    fun _ => ⟨rfl,rfl⟩,?_⟩,?_,fun ne => (ne (Subsingleton.elim _ _)).elim⟩
+    fun _ => ⟨rfl,rfl⟩,?_,aestronglyMeasurable_const,aestronglyMeasurable_const⟩,?_,fun ne => (ne (Subsingleton.elim _ _)).elim⟩
   · simp [Shoot.Sobolev,continuousOn_const,intervalIntegrable_const]
   · unfold density Shoot.row; simp [intervalIntegrable_const]
   · simp [energy,density,Shoot.row]

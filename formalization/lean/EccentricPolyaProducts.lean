@@ -27,6 +27,17 @@ theorem sumSq {ι : Type} (v : ι → ℝ → ℝ) (s : Finset ι)
 def expand (m : Modes q 0 1 n false) (u : Fin n → ℝ → ℝ) : Field :=
   fun x => mix (fun i => u i x) m.U
 
+theorem jointMix (u w : Fin n → ℝ → ℝ) (iu : ∀ i, IntervalIntegrable (u i) volume a b)
+    (cw : ∀ i, ContinuousOn (w i) (Icc 0 1)) :
+    Joint a b (fun x => mix (fun i => u i x) w) := by
+  unfold Joint
+  rw [Measure.volume_eq_prod,← Measure.prod_restrict]
+  unfold Function.uncurry mix
+  apply Finset.aestronglyMeasurable_fun_sum
+  intro i _
+  exact (iu i).aestronglyMeasurable.comp_fst.mul
+    ((cw i).aestronglyMeasurable measurableSet_Icc).comp_snd
+
 theorem products (ab : a < b) (cq : Continuous q) (m : Modes q 0 1 n false)
     (u v : Fin n → ℝ → ℝ) (h : ∀ i, Sobolev a b (u i) (v i))
     (ends : ∀ i, u i a = 0 ∧ u i b = 0) :
@@ -47,7 +58,10 @@ theorem products (ab : a < b) (cq : Continuous q) (m : Modes q 0 1 n false)
     ((h i).2.1.sub (((show Continuous (fun x => A-m.E i+B*x) by fun_prop).continuousOn.mul
       ((h i).2.2.1.pow 2)).intervalIntegrable_of_Icc ab.le)).const_mul _
   refine ⟨⟨?_,?_,fun x _ => (m.regular _).2,fun x _ => (mixC m _).1,
-    fun x _ => (mixC m _).2,?_,by rw [eq]; exact sumInt _ (fun i _ => ig i)⟩,?_⟩
+    fun x _ => (mixC m _).2,?_,by rw [eq]; exact sumInt _ (fun i _ => ig i),
+    jointMix v m.U (fun i => (h i).1) (fun i => (m.w i).cu),
+    jointMix u m.V (fun i => (h i).2.2.1.intervalIntegrable_of_Icc ab.le)
+      (fun i => (m.w i).cv)⟩,?_⟩
   · refine continuousOn_finsetSum Finset.univ (f:=fun i (p : ℝ × ℝ) => u i p.1*m.U i p.2) ?_
     intro i _
     exact ((h i).2.2.1.comp continuousOn_fst (fun _ r => r.1)).mul
