@@ -86,7 +86,7 @@ theorem realMonomialNormalized (d r : ℝ) (hr : 0≤r) (i j : ℕ) :
   intro b _
   rw [monomialCoeffFactor,complexMomentReal d r _ _ hr]
   simp only [Complex.mul_re,Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,
-    zero_mul,mul_zero,sub_zero,add_zero,zero_add,phaseExact]
+    zero_mul,mul_zero,sub_zero,add_zero,phaseExact]
   ring
 
 /-- Actual normalized real disk difference on the native physical drum. -/

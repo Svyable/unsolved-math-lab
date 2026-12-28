@@ -7,6 +7,8 @@ on:
       - 'formalization/lean/PolyaRealCoefficientMoment.lean'
       - 'formalization/lean/PolyaSparseTrialCompiler.lean'
       - 'formalization/lean/PolyaDegreeTenMoments.lean'
+      - 'formalization/lean/PolyaSparseBudget.lean'
+      - 'formalization/lean/PolyaFifthSixth.lean'
       - '.github/workflows/polya-sparse-trial-compiler.yml'
 permissions:
   contents: read
@@ -60,7 +62,7 @@ jobs:
           cp PolyaTransverseTrial.lean PolyaTransverseTrial.original
           sed -i '/^  apply propext$/d' PolyaTransverseTrial.lean
           diff -u PolyaTransverseTrial.original PolyaTransverseTrial.lean || test "$?" = 1
-          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaPlaneDomain,PolyaSobolevTransverse,PolyaSobolevMinMax,PolyaSobolevGeometry,PolyaSobolevLipschitz,PolyaSobolevEigenvalue,PolyaSmoothLift,PolyaFiniteGramMinMax,PolyaFirstMargin,PolyaLongitudinalMoments,PolyaSecondEigenvalue,PolyaPolynomialMoment,PolyaRealMonomial,PolyaLowMoments,PolyaLowGram,PolyaThirdFourth,PolyaRealCoefficientMoment,PolyaSparseTrialCompiler,PolyaDegreeTenMoments}.lean .
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaPlaneDomain,PolyaSobolevTransverse,PolyaSobolevMinMax,PolyaSobolevGeometry,PolyaSobolevLipschitz,PolyaSobolevEigenvalue,PolyaSmoothLift,PolyaFiniteGramMinMax,PolyaFirstMargin,PolyaLongitudinalMoments,PolyaSecondEigenvalue,PolyaPolynomialMoment,PolyaRealMonomial,PolyaLowMoments,PolyaLowGram,PolyaThirdFourth,PolyaRealCoefficientMoment,PolyaSparseTrialCompiler,PolyaDegreeTenMoments,PolyaSparseBudget,PolyaFifthSixth}.lean .
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' Polya*.lean; then exit 1; fi
           compile() {
             local mod="$1"
@@ -100,9 +102,13 @@ jobs:
           compile PolyaRealCoefficientMoment
           compile PolyaSparseTrialCompiler
           compile PolyaDegreeTenMoments
+          cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaTrials.lean" .
+          compile EccentricPolyaTrials
+          compile PolyaSparseBudget
+          compile PolyaFifthSixth
           python3 - <<'PY'
           import re
-          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaPlaneDomain','PolyaSobolevTransverse','PolyaSobolevMinMax','PolyaSobolevGeometry','PolyaSobolevLipschitz','PolyaSobolevEigenvalue','PolyaSmoothLift','PolyaFiniteGramMinMax','PolyaFirstMargin','PolyaLongitudinalMoments','PolyaSecondEigenvalue','PolyaPolynomialMoment','PolyaRealMonomial','PolyaLowMoments','EccentricPolya','PolyaLowGram','PolyaThirdFourth','PolyaRealCoefficientMoment','PolyaSparseTrialCompiler','PolyaDegreeTenMoments']:
+          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaPlaneDomain','PolyaSobolevTransverse','PolyaSobolevMinMax','PolyaSobolevGeometry','PolyaSobolevLipschitz','PolyaSobolevEigenvalue','PolyaSmoothLift','PolyaFiniteGramMinMax','PolyaFirstMargin','PolyaLongitudinalMoments','PolyaSecondEigenvalue','PolyaPolynomialMoment','PolyaRealMonomial','PolyaLowMoments','EccentricPolya','PolyaLowGram','PolyaThirdFourth','PolyaRealCoefficientMoment','PolyaSparseTrialCompiler','PolyaDegreeTenMoments','EccentricPolyaTrials','PolyaSparseBudget','PolyaFifthSixth']:
               s=open(mod+'.log').read()
               for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
                   m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
