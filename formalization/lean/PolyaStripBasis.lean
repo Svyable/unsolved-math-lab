@@ -84,7 +84,7 @@ theorem mirror_partial_y (p : Poly) :
   | mul_X p i hp =>
       rw [map_mul,MvPolynomial.pderiv_mul,MvPolynomial.pderiv_mul,hp,
         map_add,map_mul,map_mul,mirror_X]
-      fin_cases i <;> simp [MvPolynomial.pderiv_X] <;> ring
+      fin_cases i <;> simp [MvPolynomial.pderiv_X]; ring
 
 /-- Conjugation preserves the actual shifted disk measure, including
 the outer disk and both strip enclosing disks. -/
