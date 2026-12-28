@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'formalization/lean/PolyaDiskMoments.lean'
+      - 'formalization/lean/PolyaGramMoments.lean'
       - '.github/workflows/polya-exact-disk-moments.yml'
 permissions:
   contents: read
@@ -38,15 +39,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake exe cache get Mathlib/Analysis/SpecialFunctions/PolarCoord.lean Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean Mathlib/MeasureTheory/Integral/Prod.lean Mathlib/MeasureTheory/Group/Integral.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/FunProp.lean
-          cp "$GITHUB_WORKSPACE/formalization/lean/PolyaDiskMoments.lean" .
-          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' PolyaDiskMoments.lean; then exit 1; fi
+          lake exe cache get Mathlib/Analysis/SpecialFunctions/PolarCoord.lean Mathlib/Analysis/SpecialFunctions/Integrals/Basic.lean Mathlib/MeasureTheory/Integral/Prod.lean Mathlib/MeasureTheory/Group/Integral.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/Ring.lean Mathlib/Tactic/Positivity.lean Mathlib/Tactic/FieldSimp.lean Mathlib/Tactic/FunProp.lean Mathlib/Tactic/IntervalCases.lean
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaDiskMoments,PolyaGramMoments,EccentricPolyaGram}.lean .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' PolyaDiskMoments.lean PolyaGramMoments.lean; then exit 1; fi
           lake env lean -DwarningAsError=true -j1 -o .lake/build/lib/lean/PolyaDiskMoments.olean PolyaDiskMoments.lean | tee moments.log
           lake env leanchecker PolyaDiskMoments
+          lake env lean -DwarningAsError=true -j1 -o .lake/build/lib/lean/EccentricPolyaGram.olean EccentricPolyaGram.lean
+          lake env lean -DwarningAsError=true -j1 -o .lake/build/lib/lean/PolyaGramMoments.olean PolyaGramMoments.lean | tee -a moments.log
+          lake env leanchecker PolyaGramMoments
           python3 - <<'PY'
           import re
           s=open('moments.log').read()
-          for decl in re.findall(r'^#print axioms (\S+)',open('PolyaDiskMoments.lean').read(),re.M):
+          for decl in re.findall(r'^#print axioms (\S+)',open('PolyaDiskMoments.lean').read()+'\n'+open('PolyaGramMoments.lean').read(),re.M):
               m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
               assert m and set(m[1].split(', ')) <= {"propext","Classical.choice","Quot.sound"},decl
           PY
