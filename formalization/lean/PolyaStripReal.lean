@@ -268,11 +268,11 @@ theorem real_lower (s : Cell) (hv : Valid s) (o i j : ℕ) (ho : o≤1)
   have hre := congrArg Complex.re h
   by_cases h0 : o=0
   · simp only [h0,parity,ite_true,Complex.mul_re,Complex.add_re,Complex.sub_re,
-      Complex.ofReal_re,Complex.ofReal_im,Complex.natCast_re,zero_mul,mul_zero,sub_zero,add_zero] at hre ⊢
+      Complex.ofReal_re,Complex.ofReal_im,Complex.natCast_re,zero_mul,sub_zero] at hre ⊢
     ring_nf at hre ⊢
     exact hre
-  · simp only [h0,parity,ite_false,Complex.mul_re,Complex.add_re,Complex.sub_re,
-      Complex.ofReal_re,Complex.ofReal_im,Complex.natCast_re,zero_mul,mul_zero,sub_zero,add_zero] at hre ⊢
+  · simp only [h0,parity,ite_false,Complex.mul_re,Complex.sub_re,
+      Complex.ofReal_re,Complex.ofReal_im,Complex.natCast_re,zero_mul,sub_zero] at hre ⊢
     ring_nf at hre ⊢
     exact hre
 
