@@ -87,12 +87,12 @@ private theorem coord_ver (z : ℂ) (t : ℝ) :
 
 private theorem re_deriv {f : ℝ → ℂ} {v : ℂ} (h : HasDerivAt f v 0) :
     HasDerivAt (fun t => (f t).re) v.re 0 := by
-  simpa [ContinuousLinearMap.comp_apply] using
+  simpa [Function.comp_def,ContinuousLinearMap.comp_apply] using
     (Complex.reCLM.hasFDerivAt.comp (0:ℝ) h.hasFDerivAt).hasDerivAt
 
 private theorem im_deriv {f : ℝ → ℂ} {v : ℂ} (h : HasDerivAt f v 0) :
     HasDerivAt (fun t => (f t).im) v.im 0 := by
-  simpa [ContinuousLinearMap.comp_apply] using
+  simpa [Function.comp_def,ContinuousLinearMap.comp_apply] using
     (Complex.imCLM.hasFDerivAt.comp (0:ℝ) h.hasFDerivAt).hasDerivAt
 
 private theorem comp_deriv (o : ℕ) {f : ℝ → ℂ} {v : ℂ} (h : HasDerivAt f v 0) :
@@ -133,7 +133,7 @@ private theorem dx_swap (a b : ℕ) (z : ℂ) : dx b a z=conj (dx a b z) := by
   ring
 
 private theorem dy_swap (a b : ℕ) (z : ℂ) : dy b a z=conj (dy a b z) := by
-  simp [dy,dz,db,map_add,map_sub,map_mul,map_pow,Complex.conj_I]
+  simp [dy,dz,db,map_sub,map_mul,map_pow,Complex.conj_I]
   ring
 
 def parity (o : ℕ) (u v : ℂ) : ℂ := if o=0 then u+v else u-v
@@ -188,12 +188,14 @@ private theorem integralParity (o : ℕ) (c R : ℝ) (f g : ℂ → ℂ)
   have h1 := intOnDisk hf c R
   have h2 := intOnDisk hg c R
   by_cases ho : o=0
-  · simp only [parity,ho,if_true]
+  · simp only [parity,ho,ite_true]
     have h := integral_re (h1.add h2)
+    simp_rw [Pi.add_apply] at h
     rw [integral_add h1 h2] at h
     simpa only [RCLike.re_eq_complex_re] using h
-  · simp only [parity,ho,if_false]
+  · simp only [parity,ho,ite_false]
     have h := integral_re (h1.sub h2)
+    simp_rw [Pi.sub_apply] at h
     rw [integral_sub h1 h2] at h
     simpa only [RCLike.re_eq_complex_re] using h
 
@@ -265,7 +267,8 @@ theorem real_lower (s : Cell) (hv : Valid s) (o i j : ℕ) (ho : o≤1)
   rw [raw_scaled s hv,raw_scaled s hv] at h
   have hre := congrArg Complex.re h
   by_cases h0 : o=0
-  · simp [h0,parity,Complex.mul_re,Complex.add_re,Complex.sub_re] at hre ⊢
+  · simp only [h0,parity,ite_false,Complex.mul_re,Complex.add_re,Complex.sub_re,
+      Complex.ofReal_re,Complex.ofReal_im,Complex.natCast_re,zero_mul,mul_zero,sub_zero,add_zero] at hre ⊢
     ring_nf at hre ⊢
     exact hre
   · simp [h0,parity,Complex.mul_re,Complex.add_re,Complex.sub_re] at hre ⊢
