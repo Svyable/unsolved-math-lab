@@ -13,6 +13,7 @@ construct actual elements of its complex weak Sobolev graph.
 -/
 
 noncomputable section
+set_option maxHeartbeats 5000000
 open Set Filter MeasureTheory TopologicalSpace Complex
 open scoped ENNReal InnerProductSpace Distributions
 
@@ -64,6 +65,7 @@ local instance finiteDomainMeasure (d r : ℝ) :
 theorem coordinateMemLp (d r : ℝ) :
     MemLp (fun x : Point 2 => x (1:Fin 2)) 2
       (volume.restrict (domain d r : Set (Point 2))) := by
+  change MemLp (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ) 2 _
   apply MemLp.of_bound (EuclideanSpace.proj (1:Fin 2)).continuous.aestronglyMeasurable 1
   filter_upwards [ae_restrict_mem (domain d r).isOpen.measurableSet] with x hx
   have hb := domain_subset d r hx
@@ -75,6 +77,8 @@ theorem coordinateLineDeriv (x : Point 2) (i : Fin 2) :
     lineDeriv ℝ (fun x : Point 2 => x (1:Fin 2)) x (EuclideanSpace.single i 1) =
       if i=1 then 1 else 0 := by
   have h := (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)
+  change lineDeriv ℝ (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ) x
+    (EuclideanSpace.single i 1) = _
   rw [h.differentiableAt.lineDeriv_eq_fderiv, h.fderiv]
   simp [EuclideanSpace.proj,PiLp.single_apply,Pi.single_apply,eq_comm]
 
@@ -95,7 +99,7 @@ def liftReal {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
   have hL : (∫ x in (Ω : Set (Point 2)),
       fderiv ℝ φ x (EuclideanSpace.single i 1) • u x) =
       ((∫ x in (Ω : Set (Point 2)), f x *
-        fderiv ℝ φ x (EuclideanSpace.single i 1)) : ℂ) := by
+        fderiv ℝ φ x (EuclideanSpace.single i 1) : ℝ) : ℂ) := by
     rw [← integral_complex_ofReal]
     apply integral_congr_ae
     filter_upwards [hmem.ofReal.coeFn_toLp] with x hx
@@ -104,7 +108,7 @@ def liftReal {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
     rw [hx]
     simp [Complex.real_smul,mul_comm]
   have hR : (∫ x in (Ω : Set (Point 2)), φ x • v i x) =
-      ((∫ x in (Ω : Set (Point 2)), g i x * φ x) : ℂ) := by
+      ((∫ x in (Ω : Set (Point 2)), g i x * φ x : ℝ) : ℂ) := by
     rw [← integral_complex_ofReal]
     apply integral_congr_ae
     filter_upwards [(hgm i).ofReal.coeFn_toLp] with x hx
@@ -125,7 +129,10 @@ theorem liftReal_value {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
     (hgm : ∀ i, MemLp (g i) 2 (volume.restrict (Ω : Set (Point 2)))) :
     ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
       value Ω (liftReal hf hmem g hg hgm) x = (f x : ℂ) :=
-  hmem.ofReal.coeFn_toLp
+  by
+    change ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
+      (hmem.ofReal.toLp (fun x => (f x:ℂ))) x = (f x:ℂ)
+    exact hmem.ofReal.coeFn_toLp
 
 /-- Pointwise gradient of the lift, modulo the L² quotient. -/
 theorem liftReal_gradient {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
@@ -136,19 +143,22 @@ theorem liftReal_gradient {Ω : Opens (Point 2)} {f : Point 2 → ℝ}
     (hgm : ∀ i, MemLp (g i) 2 (volume.restrict (Ω : Set (Point 2)))) (i : Fin 2) :
     ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
       gradient Ω (liftReal hf hmem g hg hgm) i x = (g i x : ℂ) :=
-  (hgm i).ofReal.coeFn_toLp
+  by
+    change ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))),
+      ((hgm i).ofReal.toLp (fun x => (g i x:ℂ))) x = (g i x:ℂ)
+    exact (hgm i).ofReal.coeFn_toLp
 
 /-- The actual constant function is in the donor's complex weak Sobolev graph. -/
 def constantTrial (d r : ℝ) : Sobolev (domain d r) :=
   liftReal (LipschitzWith.const (1:ℝ)) (memLp_const 1)
-    (fun _ _ => 0) (by intro i x; simp)
+    (fun _ _ => 0) (by intro i x; change deriv (fun _ : ℝ => (1:ℝ)) 0 = 0; simp)
     (fun _ => memLp_const 0)
 
 /-- The actual transverse coordinate is in the donor's complex weak Sobolev graph. -/
 def transverseTrial (d r : ℝ) : Sobolev (domain d r) :=
-  liftReal (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).lipschitz
+  liftReal (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).lipschitzWith
     (coordinateMemLp d r) (fun i _ => if i=1 then 1 else 0)
-    coordinateLineDeriv (fun _ => memLp_const _)
+    (fun i x => coordinateLineDeriv x i) (fun _ => memLp_const _)
 
 theorem constantValue (d r : ℝ) :
     ∀ᵐ x ∂(volume.restrict (domain d r : Set (Point 2))),

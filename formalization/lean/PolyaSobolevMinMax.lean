@@ -11,6 +11,7 @@ using their almost-everywhere representatives.
 -/
 
 noncomputable section
+set_option maxHeartbeats 5000000
 open Set Filter MeasureTheory TopologicalSpace Complex
 open scoped ENNReal InnerProductSpace Distributions ComplexConjugate
 namespace EccentricPolya.SobolevTransverse
@@ -22,7 +23,7 @@ theorem massOfRepresentatives {Ω : Opens (Point 2)} (u v : Sobolev Ω)
     (f g : Point 2 → ℝ)
     (hf : ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))), value Ω u x = (f x:ℂ))
     (hg : ∀ᵐ x ∂(volume.restrict (Ω : Set (Point 2))), value Ω v x = (g x:ℂ)) :
-    mass u v = ((∫ x in (Ω : Set (Point 2)), f x*g x):ℝ) := by
+    mass u v = ((∫ x in (Ω : Set (Point 2)), f x*g x :ℝ):ℂ) := by
   rw [mass,MeasureTheory.L2.inner_def,← integral_complex_ofReal]
   apply integral_congr_ae
   filter_upwards [hf,hg] with x hx hy
