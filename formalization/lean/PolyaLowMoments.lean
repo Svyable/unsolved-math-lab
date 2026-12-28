@@ -43,6 +43,7 @@ theorem lowDiskMomentExact (d r : ℝ) (hr : 0≤r) (i j : ℕ) (hij : i+j≤4) 
     norm_num [lowDiskMoment,monomialCoeff,Finset.sum_range_succ,Complex.div_re,Complex.div_im,
       Complex.mul_re,Complex.mul_im,Complex.normSq_apply,Complex.add_re,Complex.add_im,
       Complex.sub_re,Complex.sub_im,Complex.I_sq,hI3,hI4,hc,← Complex.ofReal_pow] <;> ring
+  all_goals norm_num [Complex.I_sq,hI3,hI4,Complex.mul_re,Complex.mul_im] <;> ring
 
 /-- The signed disk subtraction table in physical donor coordinates. -/
 def lowDrumMoment (d r : ℝ) (i j : ℕ) : ℝ :=
