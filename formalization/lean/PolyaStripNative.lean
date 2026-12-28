@@ -168,7 +168,9 @@ theorem mass_shell_native (d r : ℝ) (hfit : |d|+r<1) (p q : Poly) :
   congr 1
   norm_num [Trial.q]
   simp_rw [← ev_native]
-  rw [DiskMoments.drumIntegral d r hfit (realIntOnDisk ((evContinuous p).mul (evContinuous q)))]
+  have hf : IntegrableOn (fun z : ℂ => ev z p*ev z q) (Metric.ball (0:ℂ) 1) :=
+    realIntOnDisk ((evContinuous p).mul (evContinuous q))
+  exact (DiskMoments.drumIntegral d r hfit hf).symm
 
 theorem energy_shell_native (d r : ℝ) (hfit : |d|+r<1) (p q : Poly) :
     shell energy d r p q = scale *
@@ -180,16 +182,22 @@ theorem energy_shell_native (d r : ℝ) (hfit : |d|+r<1) (p q : Poly) :
   congr 1
   norm_num [Trial.q]
   simp_rw [← ev_native]
-  have h0 := realIntOnDisk ((evContinuous (MvPolynomial.pderiv 0 p)).mul
-    (evContinuous (MvPolynomial.pderiv 0 q)))
-  have h1 := realIntOnDisk ((evContinuous (MvPolynomial.pderiv 1 p)).mul
-    (evContinuous (MvPolynomial.pderiv 1 q)))
-  rw [← integral_add ((h0.mono_set (by
+  have h0 : IntegrableOn (fun z : ℂ => ev z (MvPolynomial.pderiv 0 p)*
+      ev z (MvPolynomial.pderiv 0 q)) (Metric.ball (0:ℂ) 1) :=
+    realIntOnDisk ((evContinuous _).mul (evContinuous _))
+  have h1 : IntegrableOn (fun z : ℂ => ev z (MvPolynomial.pderiv 1 p)*
+      ev z (MvPolynomial.pderiv 1 q)) (Metric.ball (0:ℂ) 1) :=
+    realIntOnDisk ((evContinuous _).mul (evContinuous _))
+  have hs : DiskMoments.drum d r ⊆ Metric.ball (0:ℂ) 1 := by
     unfold DiskMoments.drum
-    exact sdiff_subset))) ((h1.mono_set (by
-    unfold DiskMoments.drum
-    exact sdiff_subset)))]
-  rw [DiskMoments.drumIntegral d r hfit (h0.add h1)]
+    exact sdiff_subset
+  have h0' := h0.mono_set hs
+  have h1' := h1.mono_set hs
+  rw [← integral_add h0' h1']
+  have hv : IntegrableOn (fun z : ℂ => ev z (MvPolynomial.pderiv 0 p)*
+      ev z (MvPolynomial.pderiv 0 q)+ev z (MvPolynomial.pderiv 1 p)*
+      ev z (MvPolynomial.pderiv 1 q)) (Metric.ball (0:ℂ) 1) := h0.add h1
+  exact (DiskMoments.drumIntegral d r hfit hv).symm
 
 /-- Every certified strip-cell positive form gives the genuine native
 eccentric Neumann eigenvalue bound. The only supplied positivity is the
