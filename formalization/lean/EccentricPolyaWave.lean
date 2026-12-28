@@ -42,9 +42,9 @@ theorem primitive {f : ℝ → ℝ} (ab : a ≤ b) (c : ContinuousOn f (Icc a b)
   exact d.exp
 
 /-- Reconstruct a nonvanishing phase-space vector with unit initial amplitude. -/
-theorem reconstruct (ab : a ≤ b) (h : Fits s q a b) (z : Shot s a b x E) :
-    ∃ w : Wave q a b E, w.u a = sin x ∧ w.v a = s.p a * cos x ∧
-      (w.u b = 0 ↔ sin (z.θ b) = 0) ∧ (w.v b = 0 ↔ cos (z.θ b) = 0) := by
+theorem represent (ab : a ≤ b) (h : Fits s q a b) (z : Shot s a b x E) :
+    ∃ (w : Wave q a b E) (R : ℝ → ℝ), R a = 1 ∧ (∀ t, 0 < R t) ∧
+      ∀ t, w.u t = R t*sin (z.θ t) ∧ w.v t = s.p t*R t*cos (z.θ t) := by
   let f t := -2*s.g t*cos (z.θ t)^2 - E/s.p t*sin (z.θ t)*cos (z.θ t)
   have c : ContinuousOn f (Icc a b) := by
     have cp := s.cp
@@ -73,8 +73,14 @@ theorem reconstruct (ab : a ≤ b) (h : Fits s q a b) (z : Shot s a b x E) :
     field_simp
     simp only [Pi.mul_apply]
     linear_combination (s.p t*E*R t*sin (z.θ t)+2*(s.p t)^2*R t*cos (z.θ t)*s.g t)*c1
-  refine ⟨⟨u,v,du,dv⟩,?_,?_,?_,?_⟩ <;>
-    simp [u,v,ra,z.start,(rp b).ne',(s.pos b).ne']
+  exact ⟨⟨u,v,du,dv⟩,R,ra,rp,fun _ => ⟨rfl,rfl⟩⟩
+
+theorem reconstruct (ab : a ≤ b) (h : Fits s q a b) (z : Shot s a b x E) :
+    ∃ w : Wave q a b E, w.u a = sin x ∧ w.v a = s.p a * cos x ∧
+      (w.u b = 0 ↔ sin (z.θ b) = 0) ∧ (w.v b = 0 ↔ cos (z.θ b) = 0) := by
+  obtain ⟨w,R,ra,rp,hR⟩ := represent ab h z
+  refine ⟨w,?_,?_,?_,?_⟩ <;>
+    simp [(hR a).1,(hR a).2,(hR b).1,(hR b).2,ra,z.start,(rp b).ne',(s.pos b).ne']
 
 /-- Uniqueness on the closed interval, including both traces. -/
 theorem zeroData (w : Wave q a b E) (cq : ContinuousOn q (Icc a b))
@@ -115,3 +121,4 @@ theorem proportional (u w : Wave q a b E) (cq : ContinuousOn q (Icc a b))
 end EccentricPolya.Shoot
 #print axioms EccentricPolya.Shoot.reconstruct
 #print axioms EccentricPolya.Shoot.proportional
+#print axioms EccentricPolya.Shoot.represent

@@ -58,10 +58,21 @@ of their difference contradicts its one-sided boundary sign. The level
 at E=0 is therefore excluded exactly. This proof does not require
 differentiating the angle with respect to energy.
 
-The classical count and variational index have distinct Lean definitions.
-spectralTrials proves the direction classical count ≤ free index used
-for the lower estimate. No identification with an external PDE operator
-or abstract spectral library is required.
+**physicalNeumannLaw** identifies this count with the full free H¹
+negative index. The lower bound spectralTrials uses the classical modes.
+For the upper bound, picone regularizes the logarithmic derivative of a
+nonnegative solution y to y′/(y+δ). Compactness and vanishing traces of
+the trial function u at zeros of y give a uniform upper bound tending to
+zero for δ q u²/(y+δ). This controls the error after completing the square.
+oneCell allows a free right endpoint when y′ there is nonnegative.
+
+**nodalPins** cuts at angle π, restarts at angle zero and repeats. If
+the final angle is at most kπ+π/2, k trace constraints suffice to make
+the entire form nonnegative. A larger negative family has a nonzero
+coefficient vector in the kernel of the trace map, a contradiction.
+This proves freeCrossing without assuming completeness of the classical
+eigenfunctions. The positive-potential hypothesis belongs to this scaled
+angle formula. The lower bound physicalC₀ allows turning points.
 
 ## Sharpness and the integrated consequence
 
@@ -72,6 +83,7 @@ boundary term. Continuity of the scalar quadratic in k proves the
 inequality at π without dividing by an endpoint zero. **sharp** then
 forces C≥1 in any universal Dirichlet lower bound. **firstNeumann**
 checks exactly one strict negative energy for the same potential.
+**firstFree** checks the same value for the H¹ index.
 The constant survives and the first cosine is excluded.
 
 **physicalQuarter** combines both one-dimensional results. On [0,1]
