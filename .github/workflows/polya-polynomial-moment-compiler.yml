@@ -1,0 +1,109 @@
+name: Pólya polynomial moment compiler
+on:
+  push:
+    branches: [research/polya-polynomial-moment-compiler]
+  pull_request:
+    paths:
+      - 'formalization/lean/PolyaPolynomialMoment.lean'
+      - 'formalization/lean/PolyaRealMonomial.lean'
+      - 'formalization/lean/PolyaLowMoments.lean'
+      - 'formalization/lean/PolyaLowGram.lean'
+      - 'formalization/lean/PolyaThirdFourth.lean'
+      - '.github/workflows/polya-polynomial-moment-compiler.yml'
+permissions:
+  contents: read
+jobs:
+  sobolev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - uses: actions/checkout@v4
+        with:
+          repository: QuanyuTang-alt/neumann-polya-high-dimensional-lipschitz
+          ref: c73533c791b258cb0515a394a20834ee372c51f8
+          path: donor
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: donor
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Build native donor weak/mass/variational graph
+        working-directory: donor
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = c73533c791b258cb0515a394a20834ee372c51f8
+          lake exe cache get
+          lake build +HighDimensionalNeumannPolya.ComplexVariational +HighDimensionalNeumannPolya.LipschitzMinMax
+      - name: Replay exact existing continuum dependency and original Sobolev adapter
+        working-directory: donor
+        run: |
+          set -euo pipefail
+          # This is the exact earlier certified source pin of the two continuum
+          # modules, before the additional conditional finite-dimensional client.
+          git -C "$GITHUB_WORKSPACE" show e160921a78e65242e6b684234b976dfe752a682b:formalization/lean/PolyaDiskMoments.lean > PolyaDiskMoments.lean
+          git -C "$GITHUB_WORKSPACE" show e160921a78e65242e6b684234b976dfe752a682b:formalization/lean/PolyaTransverseTrial.lean > PolyaTransverseTrial.lean
+          # Lean 4.36 renamed these two lemmas. This is a visible compatibility-only
+          # substitution of the pinned old source, not a new proof or a warning waiver.
+          cp PolyaDiskMoments.lean PolyaDiskMoments.original
+          sed -i -e 's/\bif_pos\b/ite_eq_left/g' -e 's/\bif_neg\b/ite_eq_right/g' PolyaDiskMoments.lean
+          diff -u PolyaDiskMoments.original PolyaDiskMoments.lean || test "$?" = 1
+          # The 4.36 set-AE filter-upwards goal is already iff (not Prop equality).
+          cp PolyaTransverseTrial.lean PolyaTransverseTrial.original
+          sed -i '/^  apply propext$/d' PolyaTransverseTrial.lean
+          diff -u PolyaTransverseTrial.original PolyaTransverseTrial.lean || test "$?" = 1
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaPlaneDomain,PolyaSobolevTransverse,PolyaSobolevMinMax,PolyaSobolevGeometry,PolyaSobolevLipschitz,PolyaSobolevEigenvalue,PolyaSmoothLift,PolyaFiniteGramMinMax,PolyaFirstMargin,PolyaLongitudinalMoments,PolyaSecondEigenvalue,PolyaPolynomialMoment,PolyaRealMonomial,PolyaLowMoments,PolyaLowGram,PolyaThirdFourth}.lean .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' Polya*.lean; then exit 1; fi
+          compile() {
+            local mod="$1"
+            lake env lean -DwarningAsError=true -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log" || return 1
+            lake env leanchecker -v "$mod"
+          }
+          for mod in PolyaDiskMoments PolyaTransverseTrial PolyaPlaneDomain; do compile "$mod"; done
+          status=0
+          if compile PolyaSobolevTransverse; then compile PolyaSobolevMinMax || status=1; else status=1; fi
+          if compile PolyaSobolevGeometry; then compile PolyaSobolevLipschitz || status=1; else status=1; fi
+          test "$status" = 0
+          compile PolyaSobolevEigenvalue
+          status=0
+          compile PolyaFirstMargin || status=1
+          long=0
+          compile PolyaLongitudinalMoments || { status=1; long=1; }
+          if compile PolyaSmoothLift; then
+            if compile PolyaFiniteGramMinMax; then
+              if [ "$long" = 0 ]; then compile PolyaSecondEigenvalue || status=1; fi
+            else status=1; fi
+          else status=1; fi
+          test "$status" = 0
+          status=0
+          compile PolyaPolynomialMoment || status=1
+          if compile PolyaRealMonomial; then
+            if compile PolyaLowMoments; then
+              cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolya.lean" .
+              cp EccentricPolya.lean EccentricPolya.original
+              sed -i 's/^import Mathlib.Data.Real.Basic$/import Mathlib.Basic.Real.Basic/' EccentricPolya.lean
+              diff -u EccentricPolya.original EccentricPolya.lean || test "$?" = 1
+              if compile EccentricPolya; then
+                if compile PolyaLowGram; then compile PolyaThirdFourth || status=1; else status=1; fi
+              else status=1; fi
+            else status=1; fi
+          else status=1; fi
+          test "$status" = 0
+          python3 - <<'PY'
+          import re
+          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaPlaneDomain','PolyaSobolevTransverse','PolyaSobolevMinMax','PolyaSobolevGeometry','PolyaSobolevLipschitz','PolyaSobolevEigenvalue','PolyaSmoothLift','PolyaFiniteGramMinMax','PolyaFirstMargin','PolyaLongitudinalMoments','PolyaSecondEigenvalue','PolyaPolynomialMoment','PolyaRealMonomial','PolyaLowMoments','EccentricPolya','PolyaLowGram','PolyaThirdFourth']:
+              s=open(mod+'.log').read()
+              for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
+                  m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
+                  assert m and set(a.strip() for a in m[1].split(',')) <= {"propext","Classical.choice","Quot.sound"},decl
+          PY
