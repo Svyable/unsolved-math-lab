@@ -78,79 +78,79 @@ theorem lowMassExact (d r : ℝ) (hr : 0≤r) (hfit : |d|+r<1) (i j : Fin 5) :
   change drumEval d r (lowBasis i*lowBasis j) = _
   fin_cases i <;> fin_cases j
   · change drumEval d r ((1 : PlanePoly) * (1 : PlanePoly)) = lowDrumMoment d r 0 0
-    rw [show (1 : PlanePoly) * (1 : PlanePoly) = mono 0 0 by simp [mono] <;> ring]
+    rw [show (1 : PlanePoly) * (1 : PlanePoly) = mono 0 0 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((1 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly)) = lowDrumMoment d r 1 0
-    rw [show (1 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 1 0 by simp [mono] <;> ring]
+    rw [show (1 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 1 0 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((1 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly)) = lowDrumMoment d r 0 1
-    rw [show (1 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 0 1 by simp [mono] <;> ring]
+    rw [show (1 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 0 1 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((1 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) = lowDrumMoment d r 1 1
-    rw [show (1 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 1 1 by simp [mono] <;> ring]
+    rw [show (1 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 1 1 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((1 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) = lowDrumMoment d r 2 0 - lowDrumMoment d r 0 2
-    rw [show (1 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 2 0 - mono 0 2 by simp [mono] <;> ring]
+    rw [show (1 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 2 0 - mono 0 2 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 0 : PlanePoly) * (1 : PlanePoly)) = lowDrumMoment d r 1 0
-    rw [show (MvPolynomial.X 0 : PlanePoly) * (1 : PlanePoly) = mono 1 0 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 0 : PlanePoly) * (1 : PlanePoly) = mono 1 0 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 0 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly)) = lowDrumMoment d r 2 0
-    rw [show (MvPolynomial.X 0 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 2 0 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 0 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 2 0 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 0 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly)) = lowDrumMoment d r 1 1
-    rw [show (MvPolynomial.X 0 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 1 1 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 0 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 1 1 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 0 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) = lowDrumMoment d r 2 1
-    rw [show (MvPolynomial.X 0 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 2 1 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 0 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 2 1 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 0 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) = lowDrumMoment d r 3 0 - lowDrumMoment d r 1 2
-    rw [show (MvPolynomial.X 0 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 3 0 - mono 1 2 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 0 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 3 0 - mono 1 2 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 1 : PlanePoly) * (1 : PlanePoly)) = lowDrumMoment d r 0 1
-    rw [show (MvPolynomial.X 1 : PlanePoly) * (1 : PlanePoly) = mono 0 1 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 1 : PlanePoly) * (1 : PlanePoly) = mono 0 1 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 1 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly)) = lowDrumMoment d r 1 1
-    rw [show (MvPolynomial.X 1 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 1 1 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 1 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 1 1 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 1 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly)) = lowDrumMoment d r 0 2
-    rw [show (MvPolynomial.X 1 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 0 2 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 1 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 0 2 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 1 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) = lowDrumMoment d r 1 2
-    rw [show (MvPolynomial.X 1 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 1 2 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 1 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 1 2 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r ((MvPolynomial.X 1 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) = lowDrumMoment d r 2 1 - lowDrumMoment d r 0 3
-    rw [show (MvPolynomial.X 1 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 2 1 - mono 0 3 by simp [mono] <;> ring]
+    rw [show (MvPolynomial.X 1 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 2 1 - mono 0 3 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (1 : PlanePoly)) = lowDrumMoment d r 1 1
-    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (1 : PlanePoly) = mono 1 1 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (1 : PlanePoly) = mono 1 1 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (MvPolynomial.X 0 : PlanePoly)) = lowDrumMoment d r 2 1
-    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 2 1 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 2 1 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (MvPolynomial.X 1 : PlanePoly)) = lowDrumMoment d r 1 2
-    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 1 2 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 1 2 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) = lowDrumMoment d r 2 2
-    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 2 2 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 2 2 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) = lowDrumMoment d r 3 1 - lowDrumMoment d r 1 3
-    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 3 1 - mono 1 3 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 3 1 - mono 1 3 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (1 : PlanePoly)) = lowDrumMoment d r 2 0 - lowDrumMoment d r 0 2
-    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (1 : PlanePoly) = mono 2 0 - mono 0 2 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (1 : PlanePoly) = mono 2 0 - mono 0 2 by simp [mono]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly)) = lowDrumMoment d r 3 0 - lowDrumMoment d r 1 2
-    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 3 0 - mono 1 2 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (MvPolynomial.X 0 : PlanePoly) = mono 3 0 - mono 1 2 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly)) = lowDrumMoment d r 2 1 - lowDrumMoment d r 0 3
-    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 2 1 - mono 0 3 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * (MvPolynomial.X 1 : PlanePoly) = mono 2 1 - mono 0 3 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) = lowDrumMoment d r 3 1 - lowDrumMoment d r 1 3
-    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 3 1 - mono 1 3 by simp [mono] <;> ring]
+    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 3 1 - mono 1 3 by simp [mono]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) = lowDrumMoment d r 4 0 - 2*(lowDrumMoment d r 2 2) + lowDrumMoment d r 0 4
-    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 4 0 - (2:ℝ) • (mono 2 2) + mono 0 4 by simp [mono,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
+    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 4 0 - (2:ℝ) • (mono 2 2) + mono 0 4 by simp [mono,MvPolynomial.smul_eq_C_mul,CTwo]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
 
 /-- Exact actual full five-mode Dirichlet energy matrix. -/
@@ -172,175 +172,175 @@ theorem lowEnergyExact (d r : ℝ) (hr : 0≤r) (hfit : |d|+r<1) (i j : Fin 5) :
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (1 : PlanePoly))*(MvPolynomial.pderiv 0 (1 : PlanePoly))+
       (MvPolynomial.pderiv 1 (1 : PlanePoly))*(MvPolynomial.pderiv 1 (1 : PlanePoly)) =
-      0 by simp <;> ring]
+      0 by simp]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (1 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (1 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))+
       (MvPolynomial.pderiv 1 (1 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (1 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (1 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))+
       (MvPolynomial.pderiv 1 (1 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (1 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (1 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))+
       (MvPolynomial.pderiv 1 (1 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (1 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (1 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))+
       (MvPolynomial.pderiv 1 (1 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X,pow_two] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X,pow_two]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)) *
         (MvPolynomial.pderiv l (1 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 0 (1 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 1 (1 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)))) = lowDrumMoment d r 0 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly)) =
-      mono 0 0 by simp [mono,MvPolynomial.pderiv_X] <;> ring]
+      mono 0 0 by simp [mono,MvPolynomial.pderiv_X]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)))) = lowDrumMoment d r 0 1
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) =
-      mono 0 1 by simp [mono,MvPolynomial.pderiv_X] <;> ring]
+      mono 0 1 by simp [mono,MvPolynomial.pderiv_X]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)))) = 2*(lowDrumMoment d r 1 0)
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) =
-      (2:ℝ) • (mono 1 0) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
+      (2:ℝ) • (mono 1 0) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)) *
         (MvPolynomial.pderiv l (1 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 0 (1 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 1 (1 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)))) = lowDrumMoment d r 0 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly)) =
-      mono 0 0 by simp [mono,MvPolynomial.pderiv_X] <;> ring]
+      mono 0 0 by simp [mono,MvPolynomial.pderiv_X]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)))) = lowDrumMoment d r 1 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) =
-      mono 1 0 by simp [mono,MvPolynomial.pderiv_X] <;> ring]
+      mono 1 0 by simp [mono,MvPolynomial.pderiv_X]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)))) = -2*(lowDrumMoment d r 0 1)
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) =
-      -(2:ℝ) • (mono 0 1) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
+      -(2:ℝ) • (mono 0 1) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) *
         (MvPolynomial.pderiv l (1 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 0 (1 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 1 (1 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)))) = lowDrumMoment d r 0 1
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly)) =
-      mono 0 1 by simp [mono,MvPolynomial.pderiv_X] <;> ring]
+      mono 0 1 by simp [mono,MvPolynomial.pderiv_X]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)))) = lowDrumMoment d r 1 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly)) =
-      mono 1 0 by simp [mono,MvPolynomial.pderiv_X] <;> ring]
+      mono 1 0 by simp [mono,MvPolynomial.pderiv_X]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)))) = lowDrumMoment d r 0 2 + lowDrumMoment d r 2 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) =
-      mono 0 2 + mono 2 0 by simp [mono,MvPolynomial.pderiv_X,pow_two] <;> ring]
+      mono 0 2 + mono 2 0 by simp [mono,MvPolynomial.pderiv_X,pow_two]]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X,pow_two] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X,pow_two]; ring]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) *
         (MvPolynomial.pderiv l (1 : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 0 (1 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 1 (1 : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X,pow_two] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X,pow_two]]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 0 : PlanePoly)))) = 2*(lowDrumMoment d r 1 0)
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly)) =
-      (2:ℝ) • (mono 1 0) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
+      (2:ℝ) • (mono 1 0) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)))) = -2*(lowDrumMoment d r 0 1)
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly)) =
-      -(2:ℝ) • (mono 0 1) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
+      -(2:ℝ) • (mono 0 1) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)))) = 0
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) =
-      0 by simp [MvPolynomial.pderiv_X,pow_two] <;> ring]
+      0 by simp [MvPolynomial.pderiv_X,pow_two]; ring]
     simp (disch := omega)
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)))) = 4*(lowDrumMoment d r 2 0) + 4*(lowDrumMoment d r 0 2)
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) =
-      (4:ℝ) • (mono 2 0) + (4:ℝ) • (mono 0 2) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CFour] <;> ring]
+      (4:ℝ) • (mono 2 0) + (4:ℝ) • (mono 0 2) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CFour]; ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
 
 end EccentricPolya.SobolevTransverse
