@@ -37,8 +37,17 @@ here. Frequencies are counted strictly, starting with the constant mode.
    1+z₁, angular multiplicity two, and an exact terminal correction.
    Accepted comparisons still use Clear. No assertion resolves unaccepted
    thresholds. Spectral completeness and the Bessel hypotheses remain open.
-5. **Thin.smallerBox** uses C ≤ h₀Y⁴ and 48BC³ < 5cY for h₀ ≤ 1/2.
-   A violation forces 2k < CY¹⁸. This still requires Thin.Inputs.
+5. **Rectangle.sixth** proves S(X) ≥ X²/4 + X/6 for every X > 0.
+   Each unit interval contributes at least one sixth of the height drop
+   in excess of its area, including an interval crossing the cutoff.
+   **Rectangle.mixed** handles both frequency regimes from separated
+   count inputs with L₀ = 2²¹, δ = 1/32768 and c = 1/32.
+   **Rectangle.cellConstants** translates the minorant errors to a
+   relative bound with B = 43910096366862336, h₀ = 2⁻⁴³.
+   **Thin.smallerBox** uses C ≤ h₀Y⁴ and 48BC³ < 5cY for h₀ ≤ 1/2.
+   A violation forces 2k < CY¹⁸. **Rectangle.cutoff** specializes
+   this with Y = 13525000000000000000 C³ for C ≥ 1. This still
+   requires Thin.Inputs with the specified constants.
    No explicit disk remainder constant or unconditional K is claimed.
 6. **Analytic.angularPos** discharges Angular.pos using radialMass for
    strictly interior holes and any degree. Each stored coordinate has
