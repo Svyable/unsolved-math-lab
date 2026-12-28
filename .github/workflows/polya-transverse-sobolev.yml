@@ -82,5 +82,5 @@ jobs:
               s=open(mod+'.log').read()
               for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
                   m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
-                  assert m and set(m[1].split(', ')) <= {"propext","Classical.choice","Quot.sound"},decl
+                  assert m and set(a.strip() for a in m[1].split(',')) <= {"propext","Classical.choice","Quot.sound"},decl
           PY
