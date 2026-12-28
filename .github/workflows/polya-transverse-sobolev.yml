@@ -1,0 +1,65 @@
+name: Pólya native Sobolev transverse lift
+on:
+  push:
+    branches: [research/polya-transverse-sobolev]
+  pull_request:
+    paths:
+      - 'formalization/lean/PolyaSobolevTransverse.lean'
+      - '.github/workflows/polya-transverse-sobolev.yml'
+permissions:
+  contents: read
+jobs:
+  sobolev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - uses: actions/checkout@v4
+        with:
+          repository: QuanyuTang-alt/neumann-polya-high-dimensional-lipschitz
+          ref: c73533c791b258cb0515a394a20834ee372c51f8
+          path: donor
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          lake-package-directory: donor
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Build native donor weak/mass/variational graph
+        working-directory: donor
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = c73533c791b258cb0515a394a20834ee372c51f8
+          lake exe cache get
+          lake build +HighDimensionalNeumannPolya.ComplexVariational
+      - name: Replay exact existing continuum dependency and original Sobolev adapter
+        working-directory: donor
+        run: |
+          set -euo pipefail
+          # This is the exact earlier certified source pin of the two continuum
+          # modules, before the additional conditional finite-dimensional client.
+          git -C "$GITHUB_WORKSPACE" show e160921a78e65242e6b684234b976dfe752a682b:formalization/lean/PolyaDiskMoments.lean > PolyaDiskMoments.lean
+          git -C "$GITHUB_WORKSPACE" show e160921a78e65242e6b684234b976dfe752a682b:formalization/lean/PolyaTransverseTrial.lean > PolyaTransverseTrial.lean
+          cp "$GITHUB_WORKSPACE/formalization/lean/PolyaSobolevTransverse.lean" .
+          if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' Polya*.lean; then exit 1; fi
+          for mod in PolyaDiskMoments PolyaTransverseTrial PolyaSobolevTransverse; do
+            lake env lean -DwarningAsError=true -j1 -o ".lake/build/lib/lean/$mod.olean" "$mod.lean" | tee "$mod.log"
+            lake env leanchecker -v "$mod"
+          done
+          python3 - <<'PY'
+          import re
+          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaSobolevTransverse']:
+              s=open(mod+'.log').read()
+              for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
+                  m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)
+                  assert m and set(m[1].split(', ')) <= {"propext","Classical.choice","Quot.sound"},decl
+          PY
