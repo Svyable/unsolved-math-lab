@@ -20,11 +20,25 @@ open HighDimensionalNeumannPolya.ComplexNeumann
 private def affineFamily (i : Fin 3) (x : Point 2) : ℝ :=
   if i=0 then 1 else if i=1 then x 0 else x 1
 
+private theorem familyZero : affineFamily 0 = (fun _ : Point 2 => (1:ℝ)) := by
+  funext x
+  simp [affineFamily]
+
+private theorem familyOne : affineFamily 1 =
+    ((EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ) : Point 2 → ℝ) := by
+  funext x
+  simp [affineFamily,EuclideanSpace.proj]
+
+private theorem familyTwo : affineFamily 2 =
+    ((EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ) : Point 2 → ℝ) := by
+  funext x
+  simp [affineFamily,EuclideanSpace.proj]
+
 private theorem affineSmooth (i : Fin 3) : ContDiff ℝ 1 (affineFamily i) := by
   fin_cases i
-  · simpa [affineFamily] using (contDiff_const : ContDiff ℝ 1 (fun _ : Point 2 => (1:ℝ)))
-  · simpa [affineFamily] using ((EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ).contDiff (n:=1))
-  · simpa [affineFamily] using ((EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).contDiff (n:=1))
+  · rw [familyZero]; exact contDiff_const
+  · rw [familyOne]; exact (EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ).contDiff
+  · rw [familyTwo]; exact (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).contDiff
 
 private def affineGradient (i : Fin 3) (l : Fin 2) : ℝ :=
   if i=0 then 0 else if i=1 then (if l=0 then 1 else 0) else if l=1 then 1 else 0
@@ -32,13 +46,11 @@ private def affineGradient (i : Fin 3) (l : Fin 2) : ℝ :=
 private theorem affineDerivative (i : Fin 3) (x : Point 2) (l : Fin 2) :
     fderiv ℝ (affineFamily i) x (EuclideanSpace.single l 1) = affineGradient i l := by
   fin_cases i
-  · simp [affineFamily,affineGradient]
-  · have h := (EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)
-    simpa [affineFamily,affineGradient,EuclideanSpace.proj,PiLp.single_apply,eq_comm]
-      using congrArg (fun A : Point 2 →L[ℝ] ℝ => A (EuclideanSpace.single l 1)) h.fderiv
-  · have h := (EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)
-    simpa [affineFamily,affineGradient,EuclideanSpace.proj,PiLp.single_apply,eq_comm]
-      using congrArg (fun A : Point 2 →L[ℝ] ℝ => A (EuclideanSpace.single l 1)) h.fderiv
+  · rw [familyZero]; simp [affineGradient]
+  · rw [familyOne,((EuclideanSpace.proj (0:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)).fderiv]
+    simp [affineGradient,EuclideanSpace.proj,eq_comm]
+  · rw [familyTwo,((EuclideanSpace.proj (1:Fin 2) : Point 2 →L[ℝ] ℝ).hasFDerivAt (x:=x)).fderiv]
+    simp [affineGradient,EuclideanSpace.proj,eq_comm]
 
 private def affineM (d r : ℝ) : Fin 3 → Fin 3 → ℝ :=
   ![![Real.pi*(1-r^2),-Real.pi*d*r^2,0],
@@ -60,7 +72,7 @@ private theorem affineEnergyActual (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1) (i j 
       affineK r i j := by
   have ha := (physicalIntegrals d r hr hfit).1
   simp at ha
-  fin_cases i <;> fin_cases j <;> simp [affineK,affineGradient,Fin.sum_univ_two,ha]
+  fin_cases i <;> fin_cases j <;> simp [affineK,affineGradient,ha]
 
 /-- The clearance-only inequality controlling the longitudinal mass loss. -/
 theorem affineClearance (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1) :
@@ -109,8 +121,8 @@ theorem affinePositive (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1)
   have hex : coefficientForm (affineM d r) (affineK r) E a =
       E*V*(a 0+B/V*a 1)^2 + (E*(W-B^2/V)-V)*(a 1)^2 + (E*Y-V)*(a 2)^2 := by
     unfold coefficientForm
-    simp only [Fin.sum_univ_three,affineM,affineK,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two]
+    simp only [Fin.sum_univ_three]
+    simp [affineM,affineK]
     dsimp [E,V,B,W,Y] at *
     field_simp [Real.pi_ne_zero,hq.ne']
     ring
