@@ -4,14 +4,24 @@ Remove a closed disk of radius r and center (d,0) from the open unit disk.
 Write h = 1−r and assume 0 < r and |d| < h. There is no lower bound
 on the clearance h−|d|. Tangency itself is excluded.
 
-`EccentricPolya.Ring.polyaPrefix` proves (1−r²) μₖ < 4k for k ≥ 1
-in either of these ranges
+`EccentricPolya.Ring.polyaPrefix` and `extendedPrefix` prove
+(1−r²) μₖ < 4k for k ≥ 1 in the following respective ranges
 
-    h ≤ 1/8,            64 k h ≤ 1+r
-    h ≤ 1/1100000000,   4 k (43333222400)² h⁵ ≤ 1+r.
+    h ≤ 1/8,           64 k h ≤ 1+r
+    h ≤ 1/332200000,   4 k (380000000)² h⁵ ≤ 1+r.
 
-In the second range `uniformPrefix` covers at least the first
-428836219112345931207013 positive indices. The bound grows as h decreases.
+At h ≤ 1/1100000000, `thinPrefix` now covers all indices from 1
+through 5576558169210353185595567867. The bound grows as h decreases.
+The signed offset and radius assumptions guarantee the existence of
+the chart via `coordinates`. The result holds for every such chart.
+
+`Coordinates.tightHeight` keeps the factor 1+a² in the height estimate
+and bounds (1+a)/(1+a²) by 1.2072. The resulting height bound is
+1.208 h (1−a). Thus `tightWindow` can run the partition proof at
+b = 151 h / 500 while keeping the true area. Angular trials handle
+the transition to 8 b x ≥ 1. The gain is x/2048 for all x > 0 with
+380000000 h³ x ≤ 1 when h ≤ 1/332200000. `tightBarrier` lowers
+the frequency by 1/8192 to get strictness.
 
 `Coordinates.mu` is the infimum of y² over y > 0 for which the strict
 variational count exceeds k. This counts dimensions starting at index
@@ -123,3 +133,40 @@ The two alternatives force y < Y, hence 2k < C Y¹⁸ and 2 < h Y²².
 estimate as spectral input. It removes both the angular estimate and
 the partition witness from the earlier conditional argument in
 `Thin.uniformRegime`. No numerical disk constant C is claimed.
+
+## Disk estimates and sharper conditional cutoff
+
+`Disk.count` sums strict radial form indices with Neumann boundary
+conditions in real polar separation. The angular multiplicities are one
+at zero and two otherwise. The radial form uses the weights s for mass
+and derivative energy and m²/s for angular energy. Local absolute
+continuity is required only away from the singular center.
+
+`radialPin` bounds weighted mass by the squared interval length times
+weighted derivative energy when the outer trace vanishes. The proof
+applies even to the first interval starting at zero. On a grid of N
+equal intervals, `rankBound` gives at most N negative directions for
+x² ≤ N² + m². The centrifugal term alone excludes m ≥ x.
+Consequences for E(t) = 4 D(t) − t² − 2t include
+
+* `firstBand` and `smallError` give D(t) = 1 on (0,1] and |E(t)| ≤ 4
+  on [0,1]. `constantFloor` proves this constant is optimal there.
+* `finiteEnvelope` gives |E(t)|¹¹ ≤ (5 × 10³³)¹¹ t⁷ for 1 ≤ t ≤ 10²⁴.
+  This crude bound depends on the endpoint.
+* `scaledError` uses `boxError` directly for the bounded frequencies.
+  When y ≥ 10⁷ the budget y⁷ covers them without increasing the tail
+  constant. The finite envelope constant never enters the index cutoff.
+
+`effectiveRegime` proves the strict inequality for all k at least
+
+    ceil(C (380000000 C³)¹⁸ / 2)
+
+under two outstanding hypotheses and C ≥ 1. `TailEstimate` requires
+|E(t)|¹¹ ≤ C¹¹ t⁷ for t ≥ 10²⁴. `DiskCut` requires that D(t) is
+bounded by the ring index plus D(rt) for t > 0. This second step
+requires relating the separated variational count to restriction on
+the physical disks. Neither assumption has been discharged.
+`limitAtBarrier` takes limits only of polynomial inequalities from
+below, avoiding any continuity assumption on the count at a multiple
+eigenvalue. `savings` proves a factor greater than 10³⁷ for the real
+cutoffs before rounding at the same C.
