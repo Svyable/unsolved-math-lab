@@ -87,7 +87,6 @@ theorem weakGradientOfRepresentatives {Ω : Opens (Point 2)}
     rw [← integral_complex_ofReal]
     apply integral_congr_ae
     filter_upwards [hu] with x hx
-    change _ • u x = ↑(f x * _)
     rw [hx]
     simp [Complex.real_smul,mul_comm]
   have hR : (∫ x in (Ω : Set (Point 2)), φ x • v i x) =
@@ -146,7 +145,7 @@ private theorem constantLine (i : Fin 2) (x : Point 2) :
   change deriv (fun _ : ℝ => (1:ℝ)) 0 = 0
   simp
 
-private theorem constantGradientMem (d r : ℝ) (i : Fin 2) :
+private theorem constantGradientMem (d r : ℝ) (_i : Fin 2) :
     MemLp (fun _ : Point 2 => (0:ℝ)) 2 (volume.restrict (domain d r : Set (Point 2))) :=
   memLp_const 0
 

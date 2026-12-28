@@ -48,7 +48,7 @@ private theorem radialJoin (d r ρ : ℝ) (hr : 0 < r) (hρ : r<ρ)
     change dist y (d:ℂ) = ρ
     rw [dist_eq_norm]
     dsimp [y]
-    rw [add_sub_cancel_left,norm_smul,Real.norm_eq_abs,abs_of_pos hα]
+    rw [add_sub_cancel_left,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hα]
     change (ρ/D)*D = ρ
     exact div_mul_cancel₀ _ hD0.ne'
   refine ⟨y,hy,JoinedIn.of_segment_subset ?_⟩
@@ -60,7 +60,6 @@ private theorem radialJoin (d r ρ : ℝ) (hr : 0 < r) (hρ : r<ρ)
   rw [dist_eq_norm]
   have he : a • x+b • y-(d:ℂ) = (a+b*α) • w := by
     dsimp [y,w]
-    simp only [Complex.real_smul]
     push_cast
     have h : (a:ℂ)+(b:ℂ)=1 := by exact_mod_cast hab
     linear_combination h*(d:ℂ)
