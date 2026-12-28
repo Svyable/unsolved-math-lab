@@ -103,6 +103,10 @@ jobs:
           compile PolyaSparseTrialCompiler
           compile PolyaDegreeTenMoments
           cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolyaTrials.lean" .
+          cp EccentricPolyaTrials.lean EccentricPolyaTrials.original
+          # Four unused binder names are newly linted in Lean 4.36; alpha rename only.
+          sed -i -E 's/^(def (even5p|odd5p|even6p|odd6p) \(r) d /\1 _d /' EccentricPolyaTrials.lean
+          diff -u EccentricPolyaTrials.original EccentricPolyaTrials.lean || test "$?" = 1
           compile EccentricPolyaTrials
           compile PolyaSparseBudget
           compile PolyaFifthSixth
