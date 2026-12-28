@@ -20,9 +20,10 @@ private theorem form_sum {n : ℕ} (B : Form Poly) (p : Fin n → Poly) (a : Fin
     B (∑ i,a i • p i) (∑ i,a i • p i) =
       ∑ i,∑ j,a i*a j*B (p i) (p j) := by
   simp only [map_sum,map_smul,LinearMap.sum_apply,LinearMap.smul_apply,smul_eq_mul]
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro i _
-  rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
   ring
@@ -105,7 +106,7 @@ theorem exact_family (s : Cell) (V W : Block) (hv : Valid s)
   have ha' : pad V.length W.length (s.k+1) a ≠ 0 := by
     intro hz
     apply ha
-    exact pad_injective _ _ _ (by omega) (by rwa [map_zero])
+    exact pad_injective V.length W.length (s.k+1) (by omega) (by simpa using hz)
   have hsum : (∑ i,a i • p i)=L a := by
     unfold p
     simp_rw [← map_smul,← map_sum]
@@ -164,8 +165,8 @@ theorem mass_shell_native (d r : ℝ) (hfit : |d|+r<1) (p q : Poly) :
   unfold shell
   simp only [LinearMap.sub_apply]
   rw [massApply,massApply,← mul_sub,transferIntegral]
+  congr 1
   norm_num [Trial.q]
-  rw [show 200000*d/200000=d by ring,show 200000*r/200000=r by ring]
   simp_rw [← ev_native]
   rw [DiskMoments.drumIntegral d r hfit (realIntOnDisk ((evContinuous p).mul (evContinuous q)))]
 
@@ -176,8 +177,8 @@ theorem energy_shell_native (d r : ℝ) (hfit : |d|+r<1) (p q : Poly) :
   unfold shell
   simp only [LinearMap.sub_apply]
   rw [energyApply,energyApply,← mul_sub,Fin.sum_univ_two,transferIntegral,transferIntegral]
+  congr 1
   norm_num [Trial.q]
-  rw [show 200000*d/200000=d by ring,show 200000*r/200000=r by ring]
   simp_rw [← ev_native]
   have h0 := realIntOnDisk ((evContinuous (MvPolynomial.pderiv 0 p)).mul
     (evContinuous (MvPolynomial.pderiv 0 q)))
@@ -243,7 +244,7 @@ theorem native_cell (s : Cell) (V W : Block) (hv : Valid s)
       intro j _
       ring
     rw [hpull] at h
-    exact pos_of_mul_pos_left h (mul_nonneg hscale.le hq.le))
+    exact pos_of_mul_pos_right h (mul_nonneg hscale.le hq.le))
   have h := (lt_div_iff₀ hq).mp hv'
   rwa [mul_comm] at h
 
