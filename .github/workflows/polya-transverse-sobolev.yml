@@ -49,6 +49,11 @@ jobs:
           # modules, before the additional conditional finite-dimensional client.
           git -C "$GITHUB_WORKSPACE" show e160921a78e65242e6b684234b976dfe752a682b:formalization/lean/PolyaDiskMoments.lean > PolyaDiskMoments.lean
           git -C "$GITHUB_WORKSPACE" show e160921a78e65242e6b684234b976dfe752a682b:formalization/lean/PolyaTransverseTrial.lean > PolyaTransverseTrial.lean
+          # Lean 4.36 renamed these two lemmas. This is a visible compatibility-only
+          # substitution of the pinned old source, not a new proof or a warning waiver.
+          cp PolyaDiskMoments.lean PolyaDiskMoments.original
+          sed -i -e 's/\bif_pos\b/ite_eq_left/g' -e 's/\bif_neg\b/ite_eq_right/g' PolyaDiskMoments.lean
+          diff -u PolyaDiskMoments.original PolyaDiskMoments.lean || test "$?" = 1
           cp "$GITHUB_WORKSPACE/formalization/lean/PolyaSobolevTransverse.lean" .
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' Polya*.lean; then exit 1; fi
           for mod in PolyaDiskMoments PolyaTransverseTrial PolyaSobolevTransverse; do
