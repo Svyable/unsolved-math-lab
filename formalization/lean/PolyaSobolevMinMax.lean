@@ -92,7 +92,9 @@ private theorem energyYY (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) :
     energy (transverseTrial d r) (transverseTrial d r) = ((Real.pi*(1-r^2):ℝ):ℂ) := by
   rw [energyOfRepresentatives _ _ (fun i _=>if i=1 then 1 else 0)
     (fun i _=>if i=1 then 1 else 0) (transverseGradient d r) (transverseGradient d r)]
-  simp [Fin.sum_univ_two,(physicalIntegrals d r hr hfit).1]
+  have hv := (physicalIntegrals d r hr hfit).1
+  simp at hv
+  simp [Fin.sum_univ_two,hv]
 
 /-- Complex linear combination of the actual two Sobolev trial functions. -/
 def trial (d r : ℝ) : (ℂ × ℂ) →ₗ[ℂ] Sobolev (domain d r) :=
@@ -108,8 +110,13 @@ theorem trialMass (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) (p : ℂ × ℂ) :
       ‖p.1‖^2*(Real.pi*(1-r^2)) + ‖p.2‖^2*(Real.pi*(1-r^4)/4) := by
   unfold massSq mass
   rw [trial_apply]
-  simp only [map_add,map_smul,inner_add_left,inner_add_right,inner_smul_left,inner_smul_right,
-    ← mass,massCC d r hr hfit,massCY d r hr hfit,massYC d r hr hfit,massYY d r hr hfit]
+  have hcc := massCC d r hr hfit
+  have hcy := massCY d r hr hfit
+  have hyc := massYC d r hr hfit
+  have hyy := massYY d r hr hfit
+  simp only [mass] at hcc hcy hyc hyy
+  simp only [map_add,map_smul,inner_add_left,inner_add_right,inner_smul_left,inner_smul_right]
+  rw [hcc,hcy,hyc,hyy]
   simp [Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
     Complex.sq_norm,Complex.normSq_apply]
   ring
@@ -119,8 +126,13 @@ theorem trialEnergy (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) (p : ℂ × ℂ) :
     energySq (trial d r p) = ‖p.2‖^2*(Real.pi*(1-r^2)) := by
   unfold energySq energy
   rw [trial_apply]
-  simp only [map_add,map_smul,inner_add_left,inner_add_right,inner_smul_left,inner_smul_right,
-    ← energy,energyCC d r,energyCY d r,energyYC d r,energyYY d r hr hfit]
+  have hcc := energyCC d r
+  have hcy := energyCY d r
+  have hyc := energyYC d r
+  have hyy := energyYY d r hr hfit
+  simp only [energy] at hcc hcy hyc hyy
+  simp only [map_add,map_smul,inner_add_left,inner_add_right,inner_smul_left,inner_smul_right]
+  rw [hcc,hcy,hyc,hyy]
   simp [Complex.mul_re,Complex.mul_im,Complex.conj_re,Complex.conj_im,
     Complex.sq_norm,Complex.normSq_apply]
   ring
@@ -174,7 +186,7 @@ theorem actualVariationalFirst (d r : ℝ) (hr : 0 < r) (hfit : |d|+r<1) :
     exact (lt_div_iff₀ hq).2 (by linarith)
   let T := trial d r
   let S := LinearMap.range T
-  letI : FiniteDimensional ℂ S := LinearMap.finiteDimensional_range T
+  let : FiniteDimensional ℂ S := LinearMap.finiteDimensional_range T
   have hdim : Module.finrank ℂ S = 1+1 := by
     dsimp [S]
     rw [LinearMap.finrank_range_of_inj (trialInjective d r hr hfit)]

@@ -19,7 +19,7 @@ set_option maxHeartbeats 5000000
 open Set Metric TopologicalSpace Complex
 open scoped ComplexConjugate
 namespace EccentricPolya.SobolevTransverse
-open NeumannProduct (Point tangent)
+open NeumannProduct (Point tangent HasLipschitzBoundary)
 
 private def profile (R s : ℝ) : ℝ := R-Real.sqrt (R^2-min s (R/2)^2)
 
@@ -40,14 +40,14 @@ private theorem profileAbs (R s t : ℝ) (hR : 0<R) (hs : 0≤s) (ht : 0≤t) :
   have hsum : R≤a+b := by linarith
   have hsum0 : 0≤a+b := hR.le.trans hsum
   have huvs : 0≤u+v := add_nonneg hu hv
-  have hab : |a-b|*(a+b)=|u-v|*(u+v) := by
+  have hab : |a-b| *(a+b)=|u-v| *(u+v) := by
     calc
       _ = |(a-b)*(a+b)| := by rw [abs_mul,abs_of_nonneg hsum0]
       _ = |-(u-v)*(u+v)| := by
         congr 1
         nlinarith [ha2,hb2]
       _ = _ := by rw [abs_mul,abs_neg,abs_of_nonneg huvs]
-  have hle : |a-b|*R ≤ |u-v|*R :=
+  have hle : |a-b| *R ≤ |u-v| *R :=
     (mul_le_mul_of_nonneg_left hsum (abs_nonneg _)).trans
       (hab.le.trans (mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)))
   have hdiff : |a-b|≤|u-v| := le_of_mul_le_mul_right hle hR
@@ -75,16 +75,15 @@ private theorem profileZero (R : ℝ) (hR : 0<R) : profile R 0=0 := by
 private theorem rotateUp (ν : Point 2) (hν : ‖ν‖=1) :
     ∃ e : Point 2 ≃ₗᵢ[ℝ] Point 2, e ν = repr Complex.I := by
   let z : ℂ := repr.symm ν
-  have hz : ‖z‖=1 := by simpa [z] using hν
+  have hz : ‖z‖=1 := (repr.symm.norm_map ν).trans hν
   let a : Circle := ⟨Complex.I*conj z, by
-    change ‖Complex.I*conj z‖=1
-    simp [norm_mul,hz]⟩
+    exact mem_sphere_zero_iff_norm.2 (by simp [norm_mul,hz])⟩
   let e : Point 2 ≃ₗᵢ[ℝ] Point 2 :=
-    repr.symm.trans ((Complex.rotation a).trans repr)
+    repr.symm.trans ((rotation a).trans repr)
   refine ⟨e,?_⟩
-  change repr (Complex.rotation a z) = repr Complex.I
+  change repr (rotation a z) = repr Complex.I
   congr 1
-  rw [Complex.rotation_apply]
+  rw [rotation_apply]
   change (Complex.I*conj z)*z = Complex.I
   rw [mul_assoc,Complex.conj_mul',hz]
   simp
@@ -126,7 +125,8 @@ private theorem localBall (c p : Point 2) (R : ℝ) (hR : 0<R)
     rw [← e.norm_map (x-c),hxy,rotatedNormSq]
   have hy : ‖y‖<R/2 := by
     change dist x p<R/2 at hx
-    simpa [y,dist_eq_norm] using hx
+    rw [dist_eq_norm] at hx
+    exact (e.norm_map (x-p)).symm ▸ hx
   have hs : |y 0|<R/2 := by
     exact (PiLp.norm_apply_le (p:=2) y 0).trans_lt hy
   have ht : |y 1|<R/2 := by
@@ -189,7 +189,8 @@ theorem domain_eq_sdiff (d r : ℝ) :
   ext x
   change (repr.symm x∈Metric.ball (0:ℂ) 1 ∧
     repr.symm x∉Metric.closedBall (d:ℂ) r) ↔ _
-  have h0 : dist (repr.symm x) 0=dist x 0 := by simp [dist_zero_right]
+  have h0 : dist (repr.symm x) 0=dist x 0 := by
+    rw [dist_zero_right,dist_zero_right,repr.symm.norm_map]
   have hc : dist (repr.symm x) (d:ℂ)=dist x (repr (d:ℂ)) := by
     rw [← repr.dist_map,LinearIsometryEquiv.apply_symm_apply]
   simp only [Metric.mem_ball,Metric.mem_closedBall,mem_sdiff,h0,hc]
