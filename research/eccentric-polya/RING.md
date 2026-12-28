@@ -104,3 +104,22 @@ so the two constructions overlap.
 The disk remainder estimate and frequencies outside the stated window
 remain separate problems. This result alone does not prove the all-index
 eccentric Pólya conjecture.
+
+## What remains at high indices
+
+For any failure, `failureCost` proves that every y > 0 with
+4k ≤ (1−r²)y²² must satisfy
+
+    y⁴/1100000000 < h y⁴   or   y < 43333222400 (h y⁴)³.
+
+This is unconditional. The following consequence still needs an estimate
+from disk comparison. If at one such y we have
+
+    (1−r²)y²² + 2h y¹¹ ≤ 4k + 2C y⁷,
+
+then h y⁴ ≤ C. Put Y = max((1100000000 C)^(1/4), 43333222400 C³).
+The two alternatives force y < Y, hence 2k < C Y¹⁸ and 2 < h Y²².
+`uniformDiskRegime` excludes failures outside this box with just that
+estimate as spectral input. It removes both the angular estimate and
+the partition witness from the earlier conditional argument in
+`Thin.uniformRegime`. No numerical disk constant C is claimed.
