@@ -88,7 +88,7 @@ theorem affinePositive (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1)
   have hq : 0<1-r^2 := by nlinarith
   have hV : 0<V := by dsimp [V]; positivity
   have hE : 0<E := by dsimp [E]; positivity
-  have hC : 0<1+3*r^2-2*r := by nlinarith [sq_nonneg (r-1),sq_nonneg r]
+  have hC : 0<1+3*r^2-2*r := by nlinarith [sq_nonneg (r-1),sq_pos_of_pos hr]
   have hcharge : 8*d^2*r^2/(1-r^2)^2 ≤ 2*r := by
     apply (div_le_iff₀ (sq_pos_of_pos hq)).mpr
     have h := mul_le_mul_of_nonneg_left (affineClearance d r hr hfit) (show 0≤2*r by positivity)

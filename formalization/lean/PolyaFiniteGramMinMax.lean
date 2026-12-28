@@ -79,7 +79,7 @@ theorem complexPositiveForm (u : Fin m → Sobolev Ω) (M K : Fin m → Fin m �
   rw [massExpansion,energyExpansion]
   simp only [hm,hk,reSum,Complex.mul_re,Complex.mul_im,
     Complex.conj_re,Complex.conj_im,Complex.ofReal_re,Complex.ofReal_im]
-  simp only [mul_zero,sub_zero,zero_mul,neg_mul,sub_neg_eq_add]
+  simp only [mul_zero,sub_zero,neg_mul,sub_neg_eq_add]
   rw [Finset.mul_sum,← Finset.sum_sub_distrib,← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro i _
