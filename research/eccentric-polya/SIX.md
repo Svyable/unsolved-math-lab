@@ -8,12 +8,9 @@ here. Frequencies are counted strictly, starting with the constant mode.
    is nondecreasing along the affine phase equation. Its correction
    vanishes at a Dirichlet start and is nonpositive everywhere, hence
    θ(b) ≥ b−a on every truncation a > 0. Phase.crossings gives distinct
-   interior hits by continuity. Phase.strictBudget obtains C₀ = 1 by
-   taking arbitrarily small positive truncations, including terminal
-   equality. Phase.polar derives the angle equation from the two state
-   equations in action time. Phase.flat checks strict rounding for the
-   constant spectrum. The physical action change, existence of lifted
-   solutions, Sturm index comparison and form inclusion remain open.
+   interior hits by continuity. [Physical shooting](PHYSICAL.md) now
+   proves the actual affine form bound C₀ = 1 for both endpoint
+   choices, with turning points and either slope sign.
 2. **Dividend.affineSurplus**. On [η,1−η], with continuous density A on
    [0,1] in 1±η², the integrated excess over the action is at least
    (1−2η)(1/2−ε)−2/(Xη) given the shifted ceiling lower bound.
@@ -22,7 +19,8 @@ here. Frequencies are counted strictly, starting with the constant mode.
    takes η = ε = 1/64, X ≥ 1024, and outside contribution ≥ −9/128.
    Dividend.neumannQuarter obtains the same from the normalized phase
    equation with slope ≤ 1/2048 in modulus and the endpoint count.
-   The Neumann crossing law, outside estimate and separation remain open.
+   Shoot.neumannLaw proves the positive affine Neumann crossing law.
+   The two-dimensional separation argument remains open.
 3. **Thin.annulus** constructs the two real parameters and checks both
    circle inequalities after clearing the inverse automorphism denominator.
    **Thin.stripHeight** gives H ≤ 4h(1−a) for h ≤ 1/8. **Thin.distortion** bounds
