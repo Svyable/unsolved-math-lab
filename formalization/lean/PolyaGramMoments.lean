@@ -148,11 +148,12 @@ private theorem outerScaled (i j : ℕ) (hd : i+j ≤ 68) :
   · subst j
     have hi : i+1 ∣ Trial.den := den_dvd _ (by omega) (by omega)
     have hu : i+1 ∣ Trial.unit := dvd_mul_of_dvd_left hi _
-    split_ifs
-    simp only [Complex.ofReal_one, one_pow, mul_one]
-    rw [Nat.cast_div hu (by exact_mod_cast Nat.succ_ne_zero i : ((i+1 : ℕ) : ℂ) ≠ 0)]
-    push_cast
-    ring
+    split_ifs with hdiag
+    · simp only [Complex.ofReal_one, one_pow, mul_one]
+      rw [Nat.cast_div hu (by exact_mod_cast Nat.succ_ne_zero i : ((i+1 : ℕ) : ℂ) ≠ 0)]
+      push_cast
+      ring
+    · exact (hdiag rfl).elim
   · simp [h]
 
 /-- End-to-end exact semantic identity of the signed archive moment. The
