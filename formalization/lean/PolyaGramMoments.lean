@@ -36,7 +36,6 @@ theorem normalized (q c R : ℝ) (i j : ℕ) (hq : 0 < q) (hR : 0 ≤ R) :
   push_cast
   rw [← he, pow_add, div_pow, div_pow]
   field_simp [hq',ht0]
-  ring
 
 private theorem den_dvd (n : ℕ) (h1 : 1 ≤ n) (h2 : n ≤ 71) :
     n ∣ Trial.den := by
@@ -87,7 +86,8 @@ private theorem series_exact (i j c r n t : ℕ) (hc : 0 < c) (hd : i+j ≤ 68)
   | zero => simp [Trial.series]
   | succ n ih =>
       rw [Trial.series, nextTerm i j c r t hc hd (by omega),
-        ih (t+1) (by omega), Finset.sum_range_succ']
+        ih (t+1) (by omega)]
+      conv_rhs => rw [Finset.sum_range_succ']
       simp only [Nat.add_zero]
       rw [add_comm]
       congr 1
@@ -124,8 +124,9 @@ theorem holeMomentScaled (i j c r : ℕ) (hc : 0 < c) (hd : i+j ≤ 68) :
     _ = (Trial.den : ℂ) * (Trial.q : ℂ)^(68-i-j) *
         ((Trial.q : ℂ)^(i+j+2) * moment ((c : ℝ)/Trial.q) ((r : ℝ)/Trial.q) i j) := by ring
     _ = _ := by
-      rw [normalized (Trial.q : ℝ) c r i j hq (by positivity)]
-      push_cast
+      have hn := normalized (Trial.q : ℝ) c r i j hq (by positivity)
+      push_cast at hn
+      rw [hn]
       rw [Finset.mul_sum,Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro t ht
@@ -147,7 +148,8 @@ private theorem outerScaled (i j : ℕ) (hd : i+j ≤ 68) :
   · subst j
     have hi : i+1 ∣ Trial.den := den_dvd _ (by omega) (by omega)
     have hu : i+1 ∣ Trial.unit := dvd_mul_of_dvd_left hi _
-    simp only [if_pos rfl, Complex.ofReal_one, one_pow, mul_one]
+    split_ifs
+    simp only [Complex.ofReal_one, one_pow, mul_one]
     rw [Nat.cast_div hu (by exact_mod_cast Nat.succ_ne_zero i : ((i+1 : ℕ) : ℂ) ≠ 0)]
     push_cast
     ring
