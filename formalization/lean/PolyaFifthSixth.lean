@@ -131,14 +131,18 @@ private theorem sixthArchivePos (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1)
 /-- Actual native index 5, every strictly separated eccentric geometry. -/
 theorem actualFifthEigenvalue (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1) :
     (1-r^2)*(admissibleDomain d r hr hfit).mu 5 < 20 := by
-  simpa using sparseBudgetEigenvalue d r hr hfit 5 (by decide) fifthBasis
+  have h := sparseBudgetEigenvalue d r hr hfit 5 (by decide) fifthBasis
     (fifthArchive r d) (fifthEntries d r) (fifthArchivePos d r hr hfit)
+  norm_num at h
+  exact h
 
 /-- Actual native index 6, every strictly separated eccentric geometry. -/
 theorem actualSixthEigenvalue (d r : ℝ) (hr : 0<r) (hfit : |d|+r<1) :
     (1-r^2)*(admissibleDomain d r hr hfit).mu 6 < 24 := by
-  simpa using sparseBudgetEigenvalue d r hr hfit 6 (by decide) sixthBasis
+  have h := sparseBudgetEigenvalue d r hr hfit 6 (by decide) sixthBasis
     (sixthArchive r d) (sixthEntries d r) (sixthArchivePos d r hr hfit)
+  norm_num at h
+  exact h
 
 end EccentricPolya.SobolevTransverse
 #print axioms EccentricPolya.SobolevTransverse.fifthEntries
