@@ -152,9 +152,9 @@ theorem energyApply (c R : ℝ) (p q : Poly) :
   congr 1
   symm
   apply integral_add
-  · simpa only [map_mul] using
+  · simpa only [IntegrableOn,map_mul] using
       integrableEval (MvPolynomial.pderiv 0 p * MvPolynomial.pderiv 0 q) (c/Trial.q) (R/Trial.q)
-  · simpa only [map_mul] using
+  · simpa only [IntegrableOn,map_mul] using
       integrableEval (MvPolynomial.pderiv 1 p * MvPolynomial.pderiv 1 q) (c/Trial.q) (R/Trial.q)
 
 /-- Discharges the actual energy-monotonicity premise of #217. -/

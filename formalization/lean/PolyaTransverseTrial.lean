@@ -1,4 +1,5 @@
 import PolyaDiskMoments
+import EccentricPolyaBridge
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
@@ -241,6 +242,29 @@ theorem transverseAffineForm (d r a b : ℝ) (hr : 0 < r) (hfit : |d|+r<1)
           (mul_nonneg (sq_nonneg a) (by positivity))
           (mul_pos (sq_pos_of_ne_zero hb) hG)
 
+/-- The physical transverse trial now needs only the one-mode orthogonality
+estimate on its actual L² and Dirichlet integrals. This does not construct
+the orthogonality map of a Neumann operator. -/
+theorem transverseFirstIndex (d r μ : ℝ) (hr : 0 < r) (hfit : |d|+r<1)
+    (P : (ℝ × ℝ) →ₗ[ℝ] ℝ)
+    (gap : ∀ a b : ℝ, P (a,b) = 0 →
+      μ*(∫ z in drum d r, (a+b*z.im)^2) ≤ ∫ _ in drum d r, b^2) :
+    (1-r^2)*μ < 4 := by
+  obtain ⟨⟨a,b⟩,hne,hker⟩ := Analytic.escape P (by simp [Module.finrank_prod])
+  have hab : a ≠ 0 ∨ b ≠ 0 := by
+    by_contra! h
+    exact hne (by rw [h.1,h.2]; rfl)
+  have hform := transverseAffineForm d r a b hr hfit hab
+  have hm : 0 ≤ ∫ z in drum d r, (a+b*z.im)^2 :=
+    integral_nonneg fun z => sq_nonneg _
+  have hr1 : r < 1 := by linarith [abs_nonneg d]
+  have hw : 0 ≤ 1-r^2 := by nlinarith
+  apply lt_of_not_ge
+  intro hbad
+  have hlo := mul_le_mul_of_nonneg_right hbad hm
+  have hhi := mul_le_mul_of_nonneg_left (gap a b hker) hw
+  linarith only [hform,hlo,hhi]
+
 end EccentricPolya.DiskMoments
 
 #print axioms EccentricPolya.DiskMoments.drumIntegral
@@ -253,3 +277,5 @@ end EccentricPolya.DiskMoments
 
 #print axioms EccentricPolya.DiskMoments.transverseAffineDerivatives
 #print axioms EccentricPolya.DiskMoments.transverseAffineForm
+
+#print axioms EccentricPolya.DiskMoments.transverseFirstIndex
