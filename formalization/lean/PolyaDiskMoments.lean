@@ -36,7 +36,7 @@ private theorem angularIntegral (i j : ℕ) :
     (by linarith [Real.pi_pos] : -Real.pi ≤ Real.pi)]
   by_cases h : i = j
   · subst j
-    simp only [sub_self, zero_mul, Complex.exp_zero, if_pos rfl]
+    simp only [sub_self, zero_mul, Complex.exp_zero]
     simp [intervalIntegral.integral_const, Complex.real_smul]
     <;> push_cast <;> ring
   · rw [if_neg h]
@@ -55,13 +55,13 @@ private theorem angularIntegral (i j : ℕ) :
               push_cast
               ring
         _ = _ := by rw [Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I, mul_one]
-    rw [hp, sub_self, zero_div]
+    simp only [Complex.ofReal_neg, hp, sub_self, zero_div]
 
 private theorem radialIntegral (R : ℝ) (n : ℕ) (hR : 0 ≤ R) :
     (∫ t in Ioo 0 R, (t : ℂ)^n) = (R : ℂ)^(n+1)/(n+1) := by
   rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hR]
   simp_rw [← Complex.ofReal_pow]
-  rw [← intervalIntegral.integral_ofReal, integral_pow]
+  rw [intervalIntegral.integral_ofReal, integral_pow]
   push_cast
   simp
 
@@ -116,6 +116,8 @@ theorem centered (R : ℝ) (i j : ℕ) (hR : 0 ≤ R) :
         change dist (Complex.polarCoord.symm p) 0 < R ↔ _
         rw [dist_zero_right, Complex.norm_polarCoord_symm, abs_of_pos hpos]
         exact ⟨fun h => ⟨⟨hpos,h⟩,hp.2⟩, fun h => h.1.2⟩
+      change p.1 • (Metric.ball (0:ℂ) R).indicator (fun z => z^i * conj z^j)
+        (Complex.polarCoord.symm p) = t.indicator f p
       by_cases h : p ∈ t
       · rw [Set.indicator_of_mem (hb.mpr h), Set.indicator_of_mem h]
         exact polarMonomial i j p
@@ -123,16 +125,20 @@ theorem centered (R : ℝ) (i j : ℕ) (hR : 0 ≤ R) :
     _ = ∫ p in t, f p := by rw [setIntegral_indicator ht, inter_eq_right.mpr hts]
     _ = (∫ x in Ioo 0 R, (x : ℂ)^(i+j+1)) *
         (∫ y in Ioo (-Real.pi) Real.pi, Complex.exp (((i : ℂ)-(j : ℂ))*Complex.I*y)) := by
+      change (∫ p in Ioo 0 R ×ˢ Ioo (-Real.pi) Real.pi,
+        (p.1 : ℂ)^(i+j+1) * Complex.exp (((i : ℂ)-(j : ℂ))*Complex.I*p.2)
+        ∂(volume.prod volume)) = _
       exact setIntegral_prod_mul _ _ _ _
     _ = _ := by
       rw [radialIntegral R (i+j+1) hR, angularIntegral]
       by_cases h : i=j
       · subst j
-        simp only [if_pos rfl]
         have he : i+i+1+1 = 2*i+2 := by omega
         rw [he]
         push_cast
-        field_simp
+        have hn : (i : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero i
+        rw [show 2 * (i : ℂ) + 2 = 2 * ((i : ℂ) + 1) by ring]
+        field_simp [hn]
         <;> ring
       · simp [h]
 
