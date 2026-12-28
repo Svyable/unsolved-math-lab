@@ -90,6 +90,9 @@ jobs:
           if compile PolyaRealMonomial; then
             if compile PolyaLowMoments; then
               cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolya.lean" .
+              cp EccentricPolya.lean EccentricPolya.original
+              sed -i 's/^import Mathlib.Data.Real.Basic$/import Mathlib.Basic.Real.Basic/' EccentricPolya.lean
+              diff -u EccentricPolya.original EccentricPolya.lean || test "$?" = 1
               if compile EccentricPolya; then
                 if compile PolyaLowGram; then compile PolyaThirdFourth || status=1; else status=1; fi
               else status=1; fi

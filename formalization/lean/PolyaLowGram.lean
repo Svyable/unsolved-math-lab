@@ -35,6 +35,12 @@ private def drumEval (d r : ℝ) : PlanePoly →ₗ[ℝ] ℝ where
       funext x; simp [polynomial,MvPolynomial.smul_eq_C_mul]
     rw [he,integral_const_mul]; rfl
 
+private theorem CTwo : (MvPolynomial.C (2:ℝ) : PlanePoly) = 2 := by
+  exact map_natCast (MvPolynomial.C : ℝ →+* PlanePoly) 2
+
+private theorem CFour : (MvPolynomial.C (4:ℝ) : PlanePoly) = 4 := by
+  exact map_natCast (MvPolynomial.C : ℝ →+* PlanePoly) 4
+
 private def mono (i j : ℕ) : PlanePoly := (MvPolynomial.X 0)^i*(MvPolynomial.X 1)^j
 
 private theorem drumEvalMono (d r : ℝ) (hr : 0≤r) (hfit : |d|+r<1) (i j : ℕ) (hij : i+j≤4) :
@@ -144,7 +150,7 @@ theorem lowMassExact (d r : ℝ) (hr : 0≤r) (hfit : |d|+r<1) (i j : Fin 5) :
     rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly) = mono 3 1 - mono 1 3 by simp [mono] <;> ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change drumEval d r (((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) = lowDrumMoment d r 4 0 - 2*(lowDrumMoment d r 2 2) + lowDrumMoment d r 0 4
-    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 4 0 - (2:ℝ) • (mono 2 2) + mono 0 4 by simp [mono,MvPolynomial.smul_eq_C_mul] <;> ring]
+    rw [show ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) * ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly) = mono 4 0 - (2:ℝ) • (mono 2 2) + mono 0 4 by simp [mono,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
 
 /-- Exact actual full five-mode Dirichlet energy matrix. -/
@@ -229,7 +235,7 @@ theorem lowEnergyExact (d r : ℝ) (hr : 0≤r) (hfit : |d|+r<1) (i j : Fin 5) :
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) =
-      (2:ℝ) • (mono 1 0) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul] <;> ring]
+      (2:ℝ) • (mono 1 0) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)) *
         (MvPolynomial.pderiv l (1 : PlanePoly)))) = 0
@@ -264,7 +270,7 @@ theorem lowEnergyExact (d r : ℝ) (hr : 0≤r) (hfit : |d|+r<1) (i j : Fin 5) :
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))+
       (MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) =
-      -(2:ℝ) • (mono 0 1) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul] <;> ring]
+      -(2:ℝ) • (mono 0 1) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)) *
         (MvPolynomial.pderiv l (1 : PlanePoly)))) = 0
@@ -313,14 +319,14 @@ theorem lowEnergyExact (d r : ℝ) (hr : 0≤r) (hfit : |d|+r<1) (i j : Fin 5) :
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 0 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 0 : PlanePoly)) =
-      (2:ℝ) • (mono 1 0) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul] <;> ring]
+      (2:ℝ) • (mono 1 0) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) *
         (MvPolynomial.pderiv l (MvPolynomial.X 1 : PlanePoly)))) = -2*(lowDrumMoment d r 0 1)
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 0 (MvPolynomial.X 1 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 1 (MvPolynomial.X 1 : PlanePoly)) =
-      -(2:ℝ) • (mono 0 1) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul] <;> ring]
+      -(2:ℝ) • (mono 0 1) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CTwo] <;> ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
   · change (∑ l : Fin 2, drumEval d r ((MvPolynomial.pderiv l ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) *
         (MvPolynomial.pderiv l ((MvPolynomial.X 0)*(MvPolynomial.X 1) : PlanePoly)))) = 0
@@ -334,7 +340,7 @@ theorem lowEnergyExact (d r : ℝ) (hr : 0≤r) (hfit : |d|+r<1) (i j : Fin 5) :
     rw [Fin.sum_univ_two,← map_add]
     rw [show (MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 0 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))+
       (MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly))*(MvPolynomial.pderiv 1 ((MvPolynomial.X 0)^2-(MvPolynomial.X 1)^2 : PlanePoly)) =
-      (4:ℝ) • (mono 2 0) + (4:ℝ) • (mono 0 2) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul] <;> ring]
+      (4:ℝ) • (mono 2 0) + (4:ℝ) • (mono 0 2) by simp [mono,MvPolynomial.pderiv_X,pow_two,MvPolynomial.smul_eq_C_mul,CFour] <;> ring]
     simp (disch := omega) [drumEvalMono d r hr hfit]
 
 end EccentricPolya.SobolevTransverse
