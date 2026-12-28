@@ -6,6 +6,9 @@ on:
     paths:
       - 'formalization/lean/PolyaPolynomialMoment.lean'
       - 'formalization/lean/PolyaRealMonomial.lean'
+      - 'formalization/lean/PolyaLowMoments.lean'
+      - 'formalization/lean/PolyaLowGram.lean'
+      - 'formalization/lean/PolyaThirdFourth.lean'
       - '.github/workflows/polya-polynomial-moment-compiler.yml'
 permissions:
   contents: read
@@ -59,7 +62,7 @@ jobs:
           cp PolyaTransverseTrial.lean PolyaTransverseTrial.original
           sed -i '/^  apply propext$/d' PolyaTransverseTrial.lean
           diff -u PolyaTransverseTrial.original PolyaTransverseTrial.lean || test "$?" = 1
-          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaPlaneDomain,PolyaSobolevTransverse,PolyaSobolevMinMax,PolyaSobolevGeometry,PolyaSobolevLipschitz,PolyaSobolevEigenvalue,PolyaSmoothLift,PolyaFiniteGramMinMax,PolyaFirstMargin,PolyaLongitudinalMoments,PolyaSecondEigenvalue,PolyaPolynomialMoment,PolyaRealMonomial}.lean .
+          cp "$GITHUB_WORKSPACE"/formalization/lean/{PolyaPlaneDomain,PolyaSobolevTransverse,PolyaSobolevMinMax,PolyaSobolevGeometry,PolyaSobolevLipschitz,PolyaSobolevEigenvalue,PolyaSmoothLift,PolyaFiniteGramMinMax,PolyaFirstMargin,PolyaLongitudinalMoments,PolyaSecondEigenvalue,PolyaPolynomialMoment,PolyaRealMonomial,PolyaLowMoments,PolyaLowGram,PolyaThirdFourth}.lean .
           if grep -En '\b(sorry|admit|sorryAx|native_decide)\b|^[[:space:]]*axiom[[:space:]]' Polya*.lean; then exit 1; fi
           compile() {
             local mod="$1"
@@ -84,11 +87,18 @@ jobs:
           test "$status" = 0
           status=0
           compile PolyaPolynomialMoment || status=1
-          compile PolyaRealMonomial || status=1
+          if compile PolyaRealMonomial; then
+            if compile PolyaLowMoments; then
+              cp "$GITHUB_WORKSPACE/formalization/lean/EccentricPolya.lean" .
+              if compile EccentricPolya; then
+                if compile PolyaLowGram; then compile PolyaThirdFourth || status=1; else status=1; fi
+              else status=1; fi
+            else status=1; fi
+          else status=1; fi
           test "$status" = 0
           python3 - <<'PY'
           import re
-          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaPlaneDomain','PolyaSobolevTransverse','PolyaSobolevMinMax','PolyaSobolevGeometry','PolyaSobolevLipschitz','PolyaSobolevEigenvalue','PolyaSmoothLift','PolyaFiniteGramMinMax','PolyaFirstMargin','PolyaLongitudinalMoments','PolyaSecondEigenvalue','PolyaPolynomialMoment','PolyaRealMonomial']:
+          for mod in ['PolyaDiskMoments','PolyaTransverseTrial','PolyaPlaneDomain','PolyaSobolevTransverse','PolyaSobolevMinMax','PolyaSobolevGeometry','PolyaSobolevLipschitz','PolyaSobolevEigenvalue','PolyaSmoothLift','PolyaFiniteGramMinMax','PolyaFirstMargin','PolyaLongitudinalMoments','PolyaSecondEigenvalue','PolyaPolynomialMoment','PolyaRealMonomial','PolyaLowMoments','EccentricPolya','PolyaLowGram','PolyaThirdFourth']:
               s=open(mod+'.log').read()
               for decl in re.findall(r'^#print axioms (\S+)',open(mod+'.lean').read(),re.M):
                   m=re.search(r"'"+re.escape(decl)+r"' depends on axioms: \[([^\]]*)\]",s)

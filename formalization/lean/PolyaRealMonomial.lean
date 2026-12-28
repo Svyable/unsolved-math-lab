@@ -14,7 +14,7 @@ open scoped ComplexConjugate
 namespace EccentricPolya.SobolevTransverse
 open NeumannProduct (Point)
 
-private def monomialCoeff (i j a b : ℕ) : ℂ :=
+def monomialCoeff (i j a b : ℕ) : ℂ :=
   (i.choose a : ℂ)*(j.choose b : ℂ)*(-1:ℂ)^(j-b) / ((2:ℂ)^i*(2*Complex.I)^j)
 
 /-- Exact pointwise binomial change from X,Y to z,z̄. -/
@@ -24,10 +24,10 @@ theorem realMonomialPoint (z : ℂ) (i j : ℕ) :
         monomialCoeff i j a b * (z^(a+b)*conj z^((i-a)+(j-b))) := by
   push_cast
   rw [Complex.re_eq_add_conj,Complex.im_eq_sub_conj,div_pow,div_pow,div_mul_div_comm,
-    sub_eq_add_neg,add_pow,add_pow,Finset.sum_mul_sum,← Finset.sum_div]
+    sub_eq_add_neg,add_pow,add_pow,Finset.sum_mul_sum,Finset.sum_div]
   apply Finset.sum_congr rfl
   intro a _
-  rw [← Finset.sum_div]
+  rw [Finset.sum_div]
   apply Finset.sum_congr rfl
   intro b _
   unfold monomialCoeff
@@ -74,7 +74,7 @@ theorem realMonomialDrum (d r : ℝ) (i j : ℕ) (hfit : |d|+r<1) :
     (hcont.continuousOn.integrableOn_compact (isCompact_closedBall (0:ℂ) 1)).mono_set
       Metric.ball_subset_closedBall
   rw [transferIntegral]
-  simp only [Complex.orthonormalBasisOneI_repr_apply]
+  simp only [Complex.orthonormalBasisOneI_repr_apply,Matrix.cons_val_zero,Matrix.cons_val_one]
   rw [DiskMoments.drumIntegral d r hfit hi,← Complex.ofReal_zero,
     realMonomialDisk,realMonomialDisk,← Complex.sub_re,← Finset.sum_sub_distrib]
   congr 1
