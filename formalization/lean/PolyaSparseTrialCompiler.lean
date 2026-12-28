@@ -67,13 +67,11 @@ private theorem termPartialPoly (i : Fin 2) (t : TrialTerm) :
     MvPolynomial.pderiv i (termPoly t) = termPoly (termPartial i t) := by
   by_cases hi : i=0
   · subst i
-    simp [termPoly,termPartial,MvPolynomial.pderiv_mul,MvPolynomial.pderiv_pow,
-      MvPolynomial.pderiv_X,Int.cast_mul,Int.cast_ofNat,map_mul,map_natCast]
+    simp [termPoly,termPartial,MvPolynomial.pderiv_X,Int.cast_mul,map_mul,map_natCast]
     ring
   · have h1 : i=1 := by omega
     subst i
-    simp [termPoly,termPartial,MvPolynomial.pderiv_mul,MvPolynomial.pderiv_pow,
-      MvPolynomial.pderiv_X,Int.cast_mul,Int.cast_ofNat,map_mul,map_natCast]
+    simp [termPoly,termPartial,MvPolynomial.pderiv_X,Int.cast_mul,map_mul,map_natCast]
     ring
 
 /-- List differentiation agrees with the exact native symbolic partial. -/
