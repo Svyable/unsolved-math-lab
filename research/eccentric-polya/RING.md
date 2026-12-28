@@ -170,3 +170,64 @@ the physical disks. Neither assumption has been discharged.
 below, avoiding any continuity assumption on the count at a multiple
 eigenvalue. `savings` proves a factor greater than 10³⁷ for the real
 cutoffs before rounding at the same C.
+
+## A global leading term for the separated count
+
+For every t ≥ 1, the unconditional estimates `Disk.lowerWeyl` and
+`Disk.upperWeyl` give
+
+    t² − 28 (√t + 1) t ≤ 4 D(t) ≤ t² + 52 (√t + 1) t.
+
+Thus `Disk.highRelative` bounds |4 D(t) − t²| / t² by 53 / 10¹²
+throughout t ≥ 10²⁴. The error in this proof is of order t^(3/2).
+It exceeds the boundary scale t and cannot supply `TailEstimate`.
+
+The proof divides the radial variable into N = ceil(√t) intervals of
+width δ = 1/N. At the center, N finer weighted pins bound the upper
+count and the lower construction uses no trials. On each remaining
+interval [a,b] and angular order m, the two comparison frequencies are
+
+    p₋ = √max(0,(at)²−m²) / b
+    p₊ = √max(0,(bt)²−m²) / a.
+
+The lower construction glues strict Dirichlet trials with dimension
+max(0,ceil(δ p₋ / π)−1). The upper construction uses ceil(δ p₊ / π)
+linear constraints from Neumann shooting. This gives the correct
+inequalities also at an exact crossing. `Disk.arcSum` compares the
+angular sum to a quarter-circle integral. Summing over the radial
+intervals telescopes the leading contributions.
+
+## What the restriction argument establishes
+
+`Disk.fullSpace` attains the separated count and `Disk.noLarger`
+proves maximality for arbitrary coupled coefficient maps into the
+retained modes. The polarization argument in `Channel.annihilator`
+starts with a maximal negative subspace in the given family. Pairing
+against its basis gives constraints with nonnegative energy on their
+common kernel. Otherwise one more strictly negative direction could
+be adjoined. `Disk.joint` combines these constraints over all sectors.
+
+`Ring.restrictionRank` constructs an injective trial map on the physical
+ring from this kernel. It uses `Restricts`, the remaining analytic step
+of producing the physical restriction and inner Fourier coefficients
+with the required energy inequality. Neither injectivity nor a spectral
+rank estimate for the restriction is assumed. The comparison below
+frequency one, including equality, follows from the constant trial.
+
+## Discrete upper-pincer criterion
+
+`Ring.SampleTail` asks for every integer n ≥ 10⁴⁸ that
+
+    (|E(√n)| + 3)¹¹ ≤ C¹¹ (√(n−1))⁷.
+
+`sampleTailEstimate` extends this stronger sampled estimate to the
+continuous tail by monotonicity. The three units cover rounding
+the squared frequency by at most one and the doubled frequency by at
+most two. No continuity of the strict count is used.
+
+`sampledRegime` needs only this sampled estimate for C ≥ 1 and the
+analytic restriction at the single frequency √(ceil(B)−1), where
+B = 4k/(1−r²). It rounds the inner squared frequency up to ceil(r² B).
+The same index threshold `indexCap C` applies. Both the sampled
+estimate and the analytic restriction remain unproved, so there is
+still no unconditional numerical upper cutoff.
