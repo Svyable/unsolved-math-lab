@@ -1,0 +1,61 @@
+name: Erdős 156 finite moment and coverage audit
+on:
+  push:
+    branches: [research/156-signed-triple-moment-deficit]
+    paths:
+      - 'research/erdos156-signed-triple/**'
+      - '.github/workflows/erdos156-moment.yml'
+  pull_request:
+    paths:
+      - 'research/erdos156-signed-triple/**'
+      - '.github/workflows/erdos156-moment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: erdos156-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: research/erdos156-signed-triple
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/leanprover/elan/releases/download/v4.0.0/elan-x86_64-unknown-linux-gnu.tar.gz -o /tmp/elan.tar.gz
+          tar -xzf /tmp/elan.tar.gz -C /tmp
+          /tmp/elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+      - name: Resolve pinned dependencies and cache
+        run: |
+          set -euo pipefail
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          git diff --exit-code -- lake-manifest.json
+          lake exe cache get Mathlib.Tactic.NormNum Mathlib.Tactic.Linarith Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Data.Rat.Cast.Order Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Int.Interval Mathlib.Tactic.Ring Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Tactic.FieldSimp Mathlib.Algebra.Order.Archimedean.Basic
+      - name: Build exact checkout
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          lake build
+      - name: Audit transitive axioms
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true Audit.lean | tee audit.log
+          python3 audit_axioms.py audit.log
+      - name: Exact finite and adversarial controls
+        run: |
+          set -euo pipefail
+          python3 check156.py
+          python3 -O check156.py
+          python3 check_bridges.py
+          python3 -O check_bridges.py
