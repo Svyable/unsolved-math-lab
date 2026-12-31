@@ -1,0 +1,42 @@
+name: Erdos 650 Selfridge variant Lean
+on:
+  pull_request:
+    paths:
+      - 'research/free-variants/erdos-650/**'
+      - '.github/workflows/erdos-650-selfridge.yml'
+  push:
+    branches: ['research/free-variant-650']
+    paths:
+      - 'research/free-variants/erdos-650/**'
+      - '.github/workflows/erdos-650-selfridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: research/free-variants/erdos-650
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean release
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/lean.tar.zst" https://github.com/leanprover/lean4/releases/download/v4.35.0-rc2/lean-4.35.0-rc2-linux.tar.zst
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.35.0-rc2-linux/bin" >> "$GITHUB_PATH"
+      - name: Fetch mathlib cache
+        run: lake exe cache get
+      - name: Build and audit axioms
+        run: |
+          set -o pipefail
+          lean --version
+          lake build 2>&1 | tee "$RUNNER_TEMP/erdos650-build.log"
+          lake env lean Erdos650Selfridge.lean 2>&1 | tee "$RUNNER_TEMP/erdos650-axioms.log"
+          if grep -Eq 'sorryAx|Lean.ofReduceBool|Lean.ofReduceNat|declaration uses .sorry.' "$RUNNER_TEMP/erdos650-axioms.log"; then exit 1; fi
+          grep -q "erdos_selfridge" "$RUNNER_TEMP/erdos650-axioms.log"
+      - name: Independent computational controls
+        run: python3 -O controls.py
