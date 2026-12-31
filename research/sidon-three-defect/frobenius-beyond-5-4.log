@@ -1,0 +1,155 @@
+FROBENIUS-BEYOND-5-4 — replay log
+branch: research/frobenius-beyond-5-4
+node: v24.22.1
+
+$ node research/sidon-three-defect/frobenius-beyond-5-4.mjs
+
+=== (1) Bullet-1 extension: s <= q*w1, w1 = (log q)(log log q)^2 ===
+params: t0 = least p-power >= (log q)^4, J0 = floor(log q/(16 log log q)), H0 = q^(11/8)
+p=2 e=8 q=p^8: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=10 q=p^10: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=12 q=p^12: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=16 q=p^16: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=20 q=p^20: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=24 q=p^24: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=32 q=p^32: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=48 q=p^48: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=64 q=p^64: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=96 q=p^96: J0=0 < 2 (asymptotic regime not reached)
+p=2 e=128 q=p^128: J0=1 < 2 (asymptotic regime not reached)
+p=2 e=192 q=p^192: J0=1 < 2 (asymptotic regime not reached)
+p=2 e=256: J0=2 t0=p^30 lossRatio=0.0062 winMargin/L=0.2101 corrMargin=21.4876 stripMargin/L=0.8312 sMargin=12.2469 PASS
+p=2 e=384: J0=2 t0=p^33 lossRatio=0.0036 winMargin/L=0.2552 corrMargin=32.5779 stripMargin/L=0.8776 sMargin=13.3125 PASS
+p=2 e=512: J0=3 t0=p^34 lossRatio=0.0046 winMargin/L=0.2157 corrMargin=43.2628 stripMargin/L=0.8387 sMargin=14.0751 PASS
+p=2 e=768: J0=5 t0=p^37 lossRatio=0.0057 winMargin/L=0.1636 corrMargin=64.9327 stripMargin/L=0.7873 sMargin=15.1580 PASS
+p=2 e=1024: J0=6 t0=p^38 lossRatio=0.0051 winMargin/L=0.1749 corrMargin=86.9311 stripMargin/L=0.7989 sMargin=15.9314 PASS
+p=2 e=1500: J0=9 t0=p^41 lossRatio=0.0056 winMargin/L=0.1459 corrMargin=127.7679 stripMargin/L=0.7703 sMargin=16.9636 PASS
+p=3 e=8 q=p^8: J0=0 < 2 (asymptotic regime not reached)
+p=3 e=10 q=p^10: J0=0 < 2 (asymptotic regime not reached)
+p=3 e=12 q=p^12: J0=0 < 2 (asymptotic regime not reached)
+p=3 e=16 q=p^16: J0=0 < 2 (asymptotic regime not reached)
+p=3 e=20 q=p^20: J0=0 < 2 (asymptotic regime not reached)
+p=3 e=24 q=p^24: J0=0 < 2 (asymptotic regime not reached)
+p=3 e=32 q=p^32: J0=0 < 2 (asymptotic regime not reached)
+p=3 e=48 q=p^48: J0=0 < 2 (asymptotic regime not reached)
+p=3 e=64 q=p^64: J0=1 < 2 (asymptotic regime not reached)
+p=3 e=96 q=p^96: J0=1 < 2 (asymptotic regime not reached)
+p=3 e=128 q=p^128: J0=1 < 2 (asymptotic regime not reached)
+p=3 e=192: J0=2 t0=p^20 lossRatio=0.0049 winMargin/L=0.2296 corrMargin=25.6735 stripMargin/L=0.8513 sMargin=12.6999 PASS
+p=3 e=256: J0=3 t0=p^21 lossRatio=0.0062 winMargin/L=0.1786 corrMargin=34.0570 stripMargin/L=0.8011 sMargin=13.4582 PASS
+p=3 e=384: J0=4 t0=p^23 lossRatio=0.0056 winMargin/L=0.1725 corrMargin=51.3471 stripMargin/L=0.7958 sMargin=14.5357 PASS
+p=3 e=512: J0=5 t0=p^24 lossRatio=0.0053 winMargin/L=0.1697 corrMargin=68.7017 stripMargin/L=0.7934 sMargin=15.3058 PASS
+p=3 e=768: J0=7 t0=p^25 lossRatio=0.0051 winMargin/L=0.1672 corrMargin=103.5209 stripMargin/L=0.7914 sMargin=16.3980 PASS
+p=3 e=1024: J0=10 t0=p^26 lossRatio=0.0059 winMargin/L=0.1368 corrMargin=138.3198 stripMargin/L=0.7612 sMargin=17.1775 PASS
+p=3 e=1500: J0=13 t0=p^27 lossRatio=0.0052 winMargin/L=0.1521 corrMargin=203.4249 stripMargin/L=0.7767 sMargin=18.2169 PASS
+p=5 e=8 q=p^8: J0=0 < 2 (asymptotic regime not reached)
+p=5 e=10 q=p^10: J0=0 < 2 (asymptotic regime not reached)
+p=5 e=12 q=p^12: J0=0 < 2 (asymptotic regime not reached)
+p=5 e=16 q=p^16: J0=0 < 2 (asymptotic regime not reached)
+p=5 e=20 q=p^20: J0=0 < 2 (asymptotic regime not reached)
+p=5 e=24 q=p^24: J0=0 < 2 (asymptotic regime not reached)
+p=5 e=32 q=p^32: J0=0 < 2 (asymptotic regime not reached)
+p=5 e=48 q=p^48: J0=1 < 2 (asymptotic regime not reached)
+p=5 e=64 q=p^64: J0=1 < 2 (asymptotic regime not reached)
+p=5 e=96 q=p^96: J0=1 < 2 (asymptotic regime not reached)
+p=5 e=128: J0=2 t0=p^14 lossRatio=0.0051 winMargin/L=0.2235 corrMargin=25.0579 stripMargin/L=0.8452 sMargin=12.6378 PASS
+p=5 e=192: J0=3 t0=p^15 lossRatio=0.0055 winMargin/L=0.1889 corrMargin=37.5279 stripMargin/L=0.8117 sMargin=13.7075 PASS
+p=5 e=256: J0=4 t0=p^15 lossRatio=0.0058 winMargin/L=0.1759 corrMargin=50.1157 stripMargin/L=0.7992 sMargin=14.4727 PASS
+p=5 e=384: J0=6 t0=p^16 lossRatio=0.0061 winMargin/L=0.1502 corrMargin=75.4613 stripMargin/L=0.7741 sMargin=15.5587 PASS
+p=5 e=512: J0=7 t0=p^17 lossRatio=0.0053 winMargin/L=0.1630 corrMargin=101.0581 stripMargin/L=0.7872 sMargin=16.3342 PASS
+p=5 e=768: J0=10 t0=p^18 lossRatio=0.0052 winMargin/L=0.1551 corrMargin=152.2035 stripMargin/L=0.7796 sMargin=17.4333 PASS
+p=5 e=1024: J0=13 t0=p^19 lossRatio=0.0052 winMargin/L=0.1454 corrMargin=203.4431 stripMargin/L=0.7700 sMargin=18.2171 PASS
+p=5 e=1500: J0=19 t0=p^20 lossRatio=0.0054 winMargin/L=0.1301 corrMargin=298.8252 stripMargin/L=0.7548 sMargin=19.2619 PASS
+first e with J0>=2 and all five constraints: {"2":256,"3":192,"5":128}
+
+=== (2) Bootstrap interval (contrast: Sidon interval empty at 5/4) ===
+Sidon version: log(s/q) = L/4, log(q^(3/2)/s) = 3L/2 - 5L/4 = L/4: EQUAL, interval empty at every q.
+Bootstrap version: lower t >= s/(q w1) = q^(1/4) S/w1, upper t <= q^(3/2)/(s om) = q^(1/4)/(S om).
+p=2 e=8: width=2.1707 log_p units, no p-power (kLo=1 > kHi=0)
+p=2 e=10: width=2.6046 t=p^1 margins lo=1.7337 hi=0.0717 overlap=1.7337 window=0.0717
+p=2 e=12: width=2.9300 t=p^1 margins lo=1.7038 hi=0.3271 overlap=1.7038 window=0.3271
+p=2 e=16: width=3.4012 t=p^1 margins lo=1.4811 hi=0.8764 overlap=1.4811 window=0.8764
+p=2 e=20: width=3.7376 t=p^1 margins lo=1.1327 hi=1.4580 overlap=1.1327 window=1.4580
+p=2 e=24: width=3.9968 t=p^1 margins lo=0.7104 hi=2.0600 overlap=0.7104 window=2.0600
+p=2 e=32: width=4.3816 t=p^2 margins lo=0.4278 hi=2.6093 overlap=0.4278 window=2.6093
+p=2 e=48: width=4.8826 t=p^5 margins lo=0.2847 hi=3.0997 overlap=0.2847 window=3.0997
+p=2 e=64: width=5.2140 t=p^9 margins lo=0.6582 hi=2.9558 overlap=0.6582 window=2.9558
+p=2 e=96: width=5.6533 t=p^16 margins lo=0.4723 hi=3.4463 overlap=0.4723 window=3.4463
+p=2 e=128: width=5.9484 t=p^23 margins lo=0.1275 hi=3.9956 overlap=0.1275 window=3.9956
+p=2 e=192: width=6.3443 t=p^39 margins lo=0.6047 hi=3.7928 overlap=0.6047 window=3.7928
+p=2 e=256: width=6.6130 t=p^54 margins lo=0.2416 hi=4.3421 overlap=0.2416 window=4.3421
+p=2 e=384: width=6.9767 t=p^85 margins lo=0.0033 hi=4.8326 overlap=0.0033 window=4.8326
+p=2 e=512: width=7.2254 t=p^117 margins lo=0.3196 hi=4.6887 overlap=0.3196 window=4.6887
+p=2 e=768: width=7.5643 t=p^180 margins lo=0.0641 hi=5.1791 overlap=0.0641 window=5.1791
+p=2 e=1024: width=7.7974 t=p^244 margins lo=0.3694 hi=5.0353 overlap=0.3694 window=5.0353
+p=2 e=1500: width=8.0982 t=p^362 margins lo=0.0757 hi=5.5376 overlap=0.0757 window=5.5376
+p=3 e=8: width=1.9079 t=p^1 margins lo=2.0842 hi=0.0119 overlap=2.0842 window=0.0119
+p=3 e=10: width=2.1366 t=p^1 margins lo=1.8977 hi=0.4496 overlap=1.8977 window=0.4496
+p=3 e=12: width=2.3116 t=p^1 margins lo=1.6318 hi=0.9077 overlap=1.6318 window=0.9077
+p=3 e=16: width=2.5695 t=p^1 margins lo=0.9604 hi=1.8625 overlap=0.9604 window=1.8625
+p=3 e=20: width=2.7568 t=p^1 margins lo=0.1791 hi=2.8496 overlap=0.1791 window=2.8496
+p=3 e=24: width=2.9027 t=p^2 margins lo=0.4305 hi=2.7584 overlap=0.4305 window=2.7584
+p=3 e=32: width=3.1215 t=p^4 margins lo=0.8148 hi=2.6146 overlap=0.8148 window=2.6146
+p=3 e=48: width=3.4102 t=p^7 margins lo=0.2360 hi=3.5104 overlap=0.2360 window=3.5104
+p=3 e=64: width=3.6031 t=p^11 margins lo=0.5919 hi=3.3666 overlap=0.5919 window=3.3666
+p=3 e=96: width=3.8612 t=p^19 margins lo=1.0781 hi=3.1639 overlap=1.0781 window=3.1639
+p=3 e=128: width=4.0357 t=p^26 margins lo=0.3151 hi=4.1186 overlap=0.3151 window=4.1186
+p=3 e=192: width=4.2714 t=p^42 margins lo=0.7768 hi=3.9159 overlap=0.7768 window=3.9159
+p=3 e=256: width=4.4322 t=p^58 margins lo=1.0972 hi=3.7721 overlap=1.0972 window=3.7721
+p=3 e=384: width=4.6509 t=p^89 margins lo=0.4416 hi=4.6679 overlap=0.4416 window=4.6679
+p=3 e=512: width=4.8010 t=p^121 margins lo=0.7503 hi=4.5241 overlap=0.7503 window=4.5241
+p=3 e=768: width=5.0063 t=p^184 margins lo=0.0800 hi=5.4200 overlap=0.0800 window=5.4200
+p=3 e=1024: width=5.1478 t=p^248 margins lo=0.3793 hi=5.2761 overlap=0.3793 window=5.2761
+p=3 e=1500: width=5.3310 t=p^367 margins lo=0.7715 hi=5.0853 overlap=0.7715 window=5.0853
+p=5 e=8: width=1.5628 t=p^1 margins lo=2.1834 hi=0.3318 overlap=2.1834 window=0.3318
+p=5 e=10: width=1.7015 t=p^1 margins lo=1.7135 hi=1.0249 overlap=1.7135 window=1.0249
+p=5 e=12: width=1.8088 t=p^1 margins lo=1.1726 hi=1.7385 overlap=1.1726 window=1.7385
+p=5 e=16: width=1.9687 t=p^2 margins lo=1.5738 hi=1.5946 overlap=1.5738 window=1.5946
+p=5 e=20: width=2.0859 t=p^2 margins lo=0.2646 hi=3.0925 overlap=0.2646 window=3.0925
+p=5 e=24: width=2.1778 t=p^3 margins lo=0.5038 hi=3.0013 overlap=0.5038 window=3.0013
+p=5 e=32: width=2.3167 t=p^5 margins lo=0.8711 hi=2.8575 overlap=0.8711 window=2.8575
+p=5 e=48: width=2.5014 t=p^9 margins lo=1.3710 hi=2.6548 overlap=1.3710 window=2.6548
+p=5 e=64: width=2.6257 t=p^12 margins lo=0.1055 hi=4.1204 overlap=0.1055 window=4.1204
+p=5 e=96: width=2.7929 t=p^20 margins lo=0.5773 hi=3.9176 overlap=0.5773 window=3.9176
+p=5 e=128: width=2.9065 t=p^28 margins lo=0.9041 hi=3.7738 overlap=0.9041 window=3.7738
+p=5 e=192: width=3.0607 t=p^44 margins lo=1.3549 hi=3.5711 overlap=1.3549 window=3.5711
+p=5 e=256: width=3.1662 t=p^59 margins lo=0.0591 hi=5.0367 overlap=0.0591 window=5.0367
+p=5 e=384: width=3.3102 t=p^91 margins lo=0.4936 hi=4.8339 overlap=0.4936 window=4.8339
+p=5 e=512: width=3.4093 t=p^123 margins lo=0.7969 hi=4.6901 overlap=0.7969 window=4.6901
+p=5 e=768: width=3.5451 t=p^187 margins lo=1.2183 hi=4.4874 overlap=1.2183 window=4.4874
+p=5 e=1024: width=3.6390 t=p^251 margins lo=1.5133 hi=4.3435 overlap=1.5133 window=4.3435
+p=5 e=1500: width=3.7608 t=p^369 margins lo=0.2907 hi=5.7621 overlap=0.2907 window=5.7621
+first e with a p-power in the bootstrap interval: {"2":{"e":10,"k":1},"3":{"e":8,"k":1},"5":{"e":8,"k":1}}
+
+=== (3) Iteration: alpha_{k+1} = 3/4 + alpha_k/2, c_{k+1} = (c_k + sqrt(2-c_k^2))/2 ===
+k=0: alpha=1.250000 (3/2-alpha=2.500e-1) c=0.707106781187 1-c=2.929e-1
+k=1: alpha=1.375000 (3/2-alpha=1.250e-1) c=0.965925826289 1-c=3.407e-2
+k=2: alpha=1.437500 (3/2-alpha=6.250e-2) c=0.999438299322 1-c=5.617e-4
+k=3: alpha=1.468750 (3/2-alpha=3.125e-2) c=0.999999842335 1-c=1.577e-7
+k=4: alpha=1.484375 (3/2-alpha=1.563e-2) c=1.000000000000 1-c=1.243e-14
+k=5: alpha=1.492188 (3/2-alpha=7.813e-3) c=(1 - d_k, below double resolution) 1-c=7.724e-29
+k=6: alpha=1.496094 (3/2-alpha=3.906e-3) c=(1 - d_k, below double resolution) 1-c=2.983e-57
+k=7: alpha=1.498047 (3/2-alpha=1.953e-3) c=(1 - d_k, below double resolution) 1-c=4.450e-114
+
+=== (4) Terminal wall: M_q(q^(3/2))/sqrt(q) >= (q+1)q/(q^2+q+1) -> 1 ===
+exact rational (BigInt), q = 2^(2m), s = q^(3/2) = 2^(3m) exact:
+q=2^2: LB = 0.952380952380 (1-LB ~ 4.76e-2)
+q=2^4: LB = 0.996336996336 (1-LB ~ 3.66e-3)
+q=2^6: LB = 0.999759673155 (1-LB ~ 2.40e-4)
+q=2^8: LB = 0.999984800814 (1-LB ~ 1.52e-5)
+q=2^10: LB = 0.999999047257 (1-LB ~ 9.53e-7)
+q=2^12: LB = 0.999999940409 (1-LB ~ 5.96e-8)
+q=2^14: LB = 0.999999996274 (1-LB ~ 3.73e-9)
+q=2^16: LB = 0.999999999767 (1-LB ~ 2.33e-10)
+q=2^18: LB = 0.999999999985 (1-LB ~ 1.46e-11)
+q=2^20: LB = 0.999999999999 (1-LB ~ 9.09e-13)
+q=2^22: LB = 0.999999999999 (1-LB ~ 5.68e-14)
+q=2^24: LB = 0.999999999999 (1-LB ~ 3.55e-15)
+For s = q^alpha, alpha > 3/2: lower bound q^(alpha-3/2) -> infinity, so NO deficit
+constant < 1 is possible at any s >= q^(3/2). The Frobenius deficit range is exactly alpha < 3/2.
+
+BOOTSTRAP REPLAY COMPLETE
+
+$ git show e4b47f8:research/sidon-three-defect/frobenius-cluster-deficit.mjs > /tmp/f.mjs && node /tmp/f.mjs
+(base identities re-run firsthand; expected counts from e4b47f8)
+{ overlap: 380313, packing: 191817, controls: 20727 }
