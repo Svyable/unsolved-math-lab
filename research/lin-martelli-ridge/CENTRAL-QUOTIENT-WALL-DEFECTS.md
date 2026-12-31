@@ -1,0 +1,19 @@
+# Central-quotient wall defects in regular eight-sheeted covers
+
+## Exact statement
+
+Let X be the genuine hyperbolic 128-chamber manifold from [Lin–Martelli §2.2](https://arxiv.org/html/2610.15698v1#S2.SS2). Suppose a connected regular cover coorients all its Coxeter walls, with an eight-element deck group G having a central involution z and G/⟨z⟩≅V₄. Consider the intermediate four-sheeted cover obtained by quotienting by ⟨z⟩.
+
+At least two distinct one-sided base wall components have a one-sided lift in this intermediate cover. More precisely, at least one comes from the facet types in rows 0 or 3 and at least one from rows 6 or 9 of the exact fixture. If there are at most four such components in total, then at least one has type 30–39 and another has type 90–99. This applies to the dihedral group of order eight and C₄×C₂ (using the square subgroup); it does not rule out either group. The quaternion group has already been excluded by [the separate proof](QUATERNION-WALL-OBSTRUCTION.md).
+
+## Factorization and obstruction
+
+Fix a base wall component W. Let ρ be the deck quotient of π₁(X); its wall side character factors through ρ(π₁(W)), since every loop in the deck kernel lifts closed to the assumed cooriented top cover. Call W exceptional if this factored character is nonzero on z (which requires z in the image of its wall group). A wall has a one-sided lift in the intermediate cover exactly when it is exceptional: the wall subgroup of the lifted wall is the preimage of ⟨z⟩ inside the base wall group, and its side character is the restriction. This property is invariant under changes of lifts and basepaths.
+
+For any nonexceptional one-sided W, its side character descends to a **nonzero** linear functional on the projected wall subgroup of G/⟨z⟩. Extend it to one of the three nonzero linear functionals on the full quotient. This produces a single label per actual base component. When comparing walls in another chamber, the wall group may be conjugated, but its projection to the abelian deck quotient is unchanged, so the same label is valid. The abelian quotient is essential to this global labeling argument.
+
+Each edge of the unequal-side graph connects two adjacent wall components in some chamber with a common stabilizer loop having side vector (1,0) or (0,1). If neither endpoint is exceptional, they must have different labels: evaluate both labels on the image of that same loop. Thus every non-three-colorable induced subgraph must contain an exceptional component. The finite fixture supplies two disjoint families of such graphs. Each family comprises four 20-vertex, 40-edge graphs. Its four graphs share exactly ten common vertices, and their other ten vertices apiece are pairwise disjoint. In the first family the common vertices have types 30–39; in the second they have types 90–99. Therefore each family needs at least one exceptional component, and a family with no exceptional common vertex needs at least four on its own, giving at least five in total. This proves both assertions.
+
+## Certificate and remaining gap
+
+`node research/lin-martelli-ridge/four-sheet-coorientation.mjs` now checks all eight graphs across the actual chamber labels, support disjointness, edge and backbone counts, and exact three-color impossibility. The same arithmetic fixture gives the common-loop witnesses by testing the central color against the span of common-neighbor colors. The factoring argument is written, not Lean-certified. The result supplies locations for the needed central-reversing walls, not a contradiction. A local relaxation that only assigns a subgroup and side character per facet of a single chamber admits dihedral assignments; the next useful restriction is compatibility of actual loop images across chambers or algebraic relations in the wall stabilizers. No change to the possible minimum {8,12,16} and no symplectic conclusion.
