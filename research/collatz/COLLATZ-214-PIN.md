@@ -1,3 +1,18 @@
+# December 10 reactivation — newer upstream artifact
+
+**Current verdict: source and specification gates reopened; independent certification and leverage gates pending.** The historical Phase 1 BREAK below is retained as an audit record of the earlier evidence, not as the current verdict. In particular, the newer one-family theorem is not the earlier low-clock theorem.
+
+Direct source: [PrincipiaMathOrg/collatz-low-clocks PR #8](https://github.com/PrincipiaMathOrg/collatz-low-clocks/pull/8), head [11eed2df36508618af4ec2a3df933af752e8d6d2](https://github.com/PrincipiaMathOrg/collatz-low-clocks/tree/11eed2df36508618af4ec2a3df933af752e8d6d2).
+Inspected OneFamilyReduction.lean: `collatz_iff_profile214` states unrestricted positive-integer ReachesOne iff every k satisfies ReachesOne(10+144k) iff ReachesOne(89+1296k).
+Inspected OneFamilyStepBridge.lean: `collatz_iff_stepOn_residual11` states unrestricted Collatz iff StepOn Residual11, with Residual11 B := Residual4 B ∧ ¬ Class11 B.
+Both conclusions are full reachability, not merely no divergence. This corrects the previous source-availability and specification blockers for the newer theorem; it does not certify the theorem.
+
+The active adjacent attack is [Svyable/collatz PR #6](https://github.com/Svyable/collatz/pull/6). It contains exact affine certificates on 13 disjoint dyadic rays of the adjacent subproblem (82/256 parameter residue classes at depth 8), proposed Lean formalization, and a replay script. No actual Residual11 shrink is asserted. Its sparse-rank gate B0=298+432j is ordinarily smaller than B=3178+4608j but 1769481 B0 > B. Thus an ordinary smaller-parent argument does not pay the gate unless it belongs to S. Next task: prove or falsify sparse membership transfer, check the intersection with Residual11, and independently compile the upstream theorem closure and audit its axioms.
+
+PP-0008's separate M2/R2 certification in [PR #39](https://github.com/Svyable/unsolved-math-lab/pull/39) remains a conditional reduction-step result with uniform F-iteration termination open. Neither result solves Collatz. No upstream modification.
+
+---
+
 # Collatz (2;1,4) — pin + adversarial Phase 1 verdict
 
 Date: 2026-12-10. Author: Muse (subagent, for Sven). Status: **Phase 1 BREAK — the reduction does not exist in the claimed single-premise form. Phase 2 not started.**
