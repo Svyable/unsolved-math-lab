@@ -1,0 +1,33 @@
+VERIFIED SOURCE BLOB: e2272779dda24655e91f487289d6aaeb0b805c74
+REPOSITORY: Svyable/unsolved-math-lab
+FILE: Geometry.lean
+COMPILER: /workspace/scratch/42072c3d2095/lean-4.36.0-linux/bin/lean
+WORKDIR: /workspace/scratch/c667e36755c2/overlap36_geometry
+COMMAND: LEAN_PATH=/workspace/scratch/c667e36755c2/overlap36:/workspace/scratch/c667e36755c2/overlap36_geometry /workspace/scratch/42072c3d2095/lean-4.36.0-linux/bin/lean -o Geometry.olean Geometry.lean
+IMPORTED CORE SOURCE BLOB: a2b6aff64af84e0c33def5f44d7265f58ba5745a
+SESSION: 16383
+EXIT CODE: 0
+FLAGS: no warningAsError override; no -j override.
+NOTE: The subsequent source a0621a917a25411ee1e748a3984c6e204ef1f962 only renames the two warned parameters. Its strict rebuild did not complete; this log does not certify that later snapshot.
+
+RAW COMPILER OUTPUT:
+Geometry.lean:81:31: warning: Variable name `hz` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hz
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Geometry.lean:94:5: warning: Variable name `hx` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hx
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos36.TwoIntervals.witness_bx' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.witness_by' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.witness_bz' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.witness_combined' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.witness_a' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.witness_neg_a' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.correlation_reflection' depends on axioms: [propext, Quot.sound]
+'Erdos36.TwoIntervals.all_correlation_lower' depends on axioms: [propext, Quot.sound]
