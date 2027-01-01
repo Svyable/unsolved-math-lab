@@ -46,3 +46,7 @@ Pages label claims as `open`, `conjecture`, `lemma`, `proved`, `failed` or `need
 The most useful contribution is a specific one: a gap in an argument, a missing citation, a counterexample or an independent replay. [Open an issue](https://github.com/Svyable/unsolved-math-lab/issues/new) with the file and line. [AGENTS.md](AGENTS.md) covers the working rules for AI-assisted contributions.
 
 Research here is AI-assisted and directed by [Sven Hardy Benson](https://github.com/Svyable).
+
+## License
+
+Original work in this repository is licensed under the [Apache License, Version 2.0](LICENSE). Third-party material, and folders with their own LICENSE file, keep their own terms. See [THIRD_PARTY.md](THIRD_PARTY.md).
