@@ -58,3 +58,7 @@ Suggested GitHub repo names:
 - `svyable-math-lab`
 - `frontier-math-agents`
 - `erdos-problem-lab`
+
+## License
+
+Original work in this repository is licensed under the [Apache License, Version 2.0](LICENSE). Third-party material, and folders with their own LICENSE file, keep their own terms. See [THIRD_PARTY.md](THIRD_PARTY.md).
